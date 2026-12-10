@@ -236,6 +236,19 @@ main.white{background:#fff;padding:24px 24px 120px}
 .ban{position:relative;height:240px;border-radius:12px;overflow:hidden;color:#fff;padding:20px 24px}
 .ban svg.art{position:absolute;inset:0;width:100%;height:100%}
 .ban h1{position:relative;margin:0;font:400 36px/44px var(--hd)}
+.ban .binfo{position:absolute;right:12px;bottom:12px;width:40px;height:40px;color:#fff;z-index:2;background:none}
+.ban .binfo:hover{background:rgba(255,255,255,.18)}
+.ban .binfo .ms{font-size:24px}
+.ban.lightb .binfo{color:#1f1f1f}.ban.lightb .binfo:hover{background:rgba(0,0,0,.08)}
+.cinfo{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 24px 18px;margin-top:16px;display:grid;gap:10px}
+.cinfo h2{margin:0 0 4px;font:400 22px/28px var(--hd)}
+.cinfo .r{display:flex;gap:16px;font:400 14px/20px var(--hd)}
+.cinfo .r b{font-weight:500;color:var(--mute);min-width:96px;flex:none}
+.cinfo .ccode{font:500 15px/20px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px}
+.annrow{margin:0 0 16px}
+.annbtn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 20px 0 16px;border-radius:20px;border:0;background:#c2e7ff;color:#001d35;font:500 14px var(--hd);cursor:pointer;transition:box-shadow .15s}
+.annbtn .ms{font-size:18px}
+.annbtn:hover{box-shadow:0 1px 3px rgba(60,64,67,.3),0 2px 6px 2px rgba(60,64,67,.15)}
 .ban p{position:relative;margin:4px 0 0;font:400 22px/28px var(--hd)}
 @media(max-width:700px){.ban{height:160px}.ban h1{font-size:28px;line-height:36px}}
 .sg{display:grid;grid-template-columns:196px minmax(0,1fr);gap:24px;margin-top:24px}
@@ -913,9 +926,10 @@ function renderClass(){
  if(t==='stream'){
   const feed=[...c.posts.map(p=>({...p,k:'p'})),...c.work.map(a=>({k:'a',a,when:a.posted||a.due||''}))].sort((x,y)=>(y.when||'').localeCompare(x.when||''));
   const up=c.work.filter(a=>isWork(a)&&!isDone(a)&&a.due&&pD(a.due)>=pD(d(0))).sort((x,y)=>x.due.localeCompare(y.due)).slice(0,3);
-  h=`<div class="cw"><div class="ban ${c.light?'lightb':''}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<h1>${esc(c.name)}</h1>${c.section?`<p>${esc(c.section)}</p>`:''}</div>
+  h=`<div class="cw"><div class="ban ${c.light?'lightb':''}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<h1>${esc(c.name)}</h1>${c.section?`<p>${esc(c.section)}</p>`:''}<button type="button" class="ib binfo" id="binfo" aria-expanded="${view.info?'true':'false'}" aria-controls="cinfo" title="View class information" aria-label="View class information">${ms('info')}</button></div>
+  ${view.info?`<div class="cinfo" id="cinfo"><h2>${esc(c.name)}</h2>${c.section?`<div class="r"><b>Section</b><span>${esc(c.section)}</span></div>`:''}<div class="r"><b>${(c.teachers||[c.teacher]).length>1?'Teachers':'Teacher'}</b><span>${(c.teachers||[c.teacher]).map(esc).join(', ')}</span></div>${c.code?`<div class="r"><b>Class code</b><span class="ccode">${esc(c.code)}</span></div>`:''}<div class="r"><b>Students</b><span>${Math.max(+c.n||0,kidsOf(c).length+1)}</span></div><div class="r"><b>Classwork</b><span>${c.work.length} item${c.work.length===1?'':'s'}</span></div></div>`:''}
   <div class="sg"><aside class="side"><div class="upb"><h2>Upcoming</h2>${up.length?up.map(a=>`<a class="ul" data-asg="${esc(a.id)}" data-c="${esc(c.id)}"><small>Due ${esc(dueLabel(a.due,a.tm))}</small>${esc(a.title)}</a>`).join(''):'<p>Woohoo, no work due soon!</p>'}<div class="va"><button class="lnk" data-cls="${esc(c.id)}" data-tab="work">View all</button></div></div></aside>
-  <div>${c.teacher==='You'?`<div class="ann" id="ann"><div class="av meav">${meFace()}</div>Announce something to your class</div>`:''}
+  <div><div class="annrow"><button type="button" class="annbtn" id="ann">${ms('edit')}New announcement</button></div>
   ${feed.map(f=>f.k==='p'?`<div class="spost"><div class="ph">${(c.teachers||[c.teacher]).includes(f.who)?avP('n:'+f.who,40):`<div class="av" style="width:40px;height:40px;background:${f.who==='You'?'#7b1fa2':esc(c.color)}">${f.who==='You'?meFace():esc(ini(f.who))}</div>`}<div class="tx"><b>${esc(f.who)}</b><small>${esc(fD(f.when))}</small></div><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div><div class="ptx">${esc(f.text)}</div></div>`
    :`<div class="srow" data-asg="${esc(f.a.id)}" data-c="${esc(c.id)}"><span class="sic">${ms(icoFor(f.a))}</span><div class="tx"><b>${esc(f.a.by||c.teacher)} posted a new ${f.a.type==='mat'?'material':'assignment'}: ${esc(f.a.title)}</b><small>${f.a.posted?esc(fD(f.a.posted)):''}</small></div><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>`).join('')||'<p style="color:var(--mute)">Nothing posted yet.</p>'}</div></div></div>`;
  }else if(t==='work'){
@@ -934,6 +948,7 @@ function renderClass(){
  }
  main.innerHTML=h;
  const an=$('ann');if(an)an.onclick=()=>composePost(c);
+ const bi=$('binfo');if(bi)bi.onclick=()=>{view.info=!view.info;renderClass();const b=$('binfo');if(b)b.focus()};
  const na=$('newAsg');if(na)na.onclick=()=>newAssignment(c);
  const ek=$('editKids');if(ek)ek.onclick=()=>editGroups(c.id);
  const tf=$('tfil');if(tf)tf.onchange=e=>{cwFilter=e.target.value;renderClass()};
