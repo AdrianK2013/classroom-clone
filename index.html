@@ -360,6 +360,21 @@ a.att:hover,a.att:focus-visible{border-color:#747775;background:#f8fafd}
 .keyrow input{flex:1 1 220px;border:1px solid #747775;border-radius:8px;padding:10px 12px;font:16px var(--hd);background:#fff;color:var(--ink)}
 .keyrow input:focus{outline:2px solid #0b57d0;outline-offset:-1px}
 p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
+.syncbox{background:#fff;border-radius:20px;padding:12px 14px;margin:0 0 10px;text-align:left}
+.setsync{padding:0;margin:8px 0 0;background:none}
+.syl{display:flex;gap:12px;align-items:flex-start}
+.syl>.ms{color:#0b57d0;font-size:22px;width:22px;height:22px;margin-top:1px}
+.syl b{display:block;font:500 14px/20px var(--hd);color:var(--ink)}
+.syl small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
+.syb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0 34px}
+.syb .pill,.dlg .pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:1px solid #747775;background:#fff;color:#0b57d0;font:500 14px var(--hd);cursor:pointer}
+.syb .pill .ms,.dlg .pill .ms{font-size:18px;width:18px;height:18px}
+.syb .pill.pri{background:#0b57d0;border-color:#0b57d0;color:#fff}
+.synote{font-size:11.5px;line-height:16px;color:var(--mute);margin:10px 0 0 34px}
+.keybox{font:600 20px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:14px 10px;border-radius:12px;background:#f0f4f9;color:#041e49;user-select:all;word-break:break-all}
+.dlg .pill{justify-self:start}
+.kchk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:14px!important;color:var(--ink)!important}
+.kchk input{width:18px!important;height:18px;padding:0!important}
 .acct .rmp{display:block;margin:-6px auto 8px;font-size:12px;padding:4px 10px}
 .nmi:focus{border-color:#0b57d0;box-shadow:0 0 0 1px #0b57d0}
 .acct .sub{font-size:13px;color:var(--mute);margin-bottom:14px}
@@ -690,7 +705,8 @@ if(!S.v3){const add=(cid,m)=>{const c=S.classes.find(x=>x.id===cid);if(c&&!c.wor
  add('c2',{id:'m3',type:'mat',topic:'Cells & energy',title:'Photosynthesis reading',posted:d(-2),due:'',pts:0,desc:'Read pages 112–118 before starting the comparison assignment.'});
  S.v3=1}
 {const p=S.classes[0]&&S.classes[0].posts.find(x=>x.id==='p1');if(p&&/AI tutor/.test(p.text))p.text=p.text.replace(/\n?Stuck on practice problems\?.*$/,'\nStuck on practice problems? Come see me at lunch or ask a classmate.')}
-const save=()=>{try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){}};
+const SY={mode:null,ready:false,busy:false,last:0,err:'',who:'',state:''};
+const save=()=>{if(SY.ready)S.t=Date.now();try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){};syncSoon()};
 if(!S.v6){SEED.classes.forEach(sc=>{const c=S.classes.find(x=>x.id===sc.id);if(!c)return;if(sc.teachers)c.teachers=sc.teachers;sc.work.forEach(sw=>{const w=c.work.find(x=>x.id===sw.id);if(w&&sw.att)w.att=sw.att})});Object.entries(SEED.subs).forEach(([id,s])=>{const u=S.subs[id];if(!u)S.subs[id]=structuredClone(s);else if(!u.files.length&&s.files.length)u.files=structuredClone(s.files)});S.v6=1}
 if(/^t:/.test(S.ai.opener||'')){const oc=S.classes.find(x=>x.id===S.ai.opener.slice(2));S.ai.opener='n:'+(oc?oc.teacher:'derek cordick')}
 if(!person(S.ai.opener))S.ai.opener='n:derek cordick';
@@ -874,10 +890,11 @@ function renderCal(){
 }
 
 function renderAcct(){$('acct').innerHTML=`<button class="av big pfp" id="bigAv" type="button" title="Upload profile photo" aria-label="Upload profile photo">${meFace()}<span class="cam">${ms('photo_camera')}</span></button><input type="file" id="pfpIn" accept="image/*" hidden>${S.myPhoto?`<button class="lnk rmp" id="rmPfp" type="button">Remove photo</button>`:''}<h3 class="hi">Hi, <input id="nmIn" class="nmi" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="your name" aria-label="Your name" value="${esc(S.myName||'')}"><span style="margin-left:-3px">!</span></h3>
+ <div class="syncbox"></div>
  <div class="panel"><div class="ph2">${ms('smart_toy')}<span>Hidden AI chat<small>Choose a person — clicking their profile picture opens the AI assistant (after your secret code).</small></span></div>${pickHTML()}
  <div class="glab" style="margin-top:14px">AI personality</div>${styleHTML()}${whereHTML()}</div>
  <div class="acts"><button class="pill" data-go="set">${ms('settings')}All settings</button></div>`;
- const ni=$('nmIn');const fit=()=>{ni.style.width=Math.max(5,Math.min(16,(ni.value||ni.placeholder).length+1))+'ch'};fit();
+ paintSync();const ni=$('nmIn');const fit=()=>{ni.style.width=Math.max(5,Math.min(16,(ni.value||ni.placeholder).length+1))+'ch'};fit();
  ni.oninput=()=>{S.myName=ni.value.trim();save();fit();paintMe()};ni.onkeydown=e=>{if(e.key==='Enter')ni.blur()};
  const pi=$('pfpIn');$('bigAv').onclick=()=>pi.click();
  pi.onchange=async()=>{const f=pi.files[0];pi.value='';if(!f)return;
@@ -900,6 +917,7 @@ function renderSettings(){setHeader(null,false,'Settings');
  <div class="bx setbx"><h2>Secret code</h2><p>${S.ai.pinHash?'The AI chat asks for your secret code every time it opens. It locks when you close it, or after 10 minutes of no activity.':'No code yet — you’ll create one the first time you open the AI chat.'}</p><p style="font-size:12px">The code is stored scrambled in this browser only. It keeps casual snoopers out, but it isn't bank-level security.</p>${S.ai.pinHash?'<button class="btn" id="chgCode">Change secret code</button>':''}</div>
  <div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>`<button type="button" class="pick ${S.ai.style===q.id?'on':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}<small>${esc(q.role)}</small></span><span class="ms rad">${S.ai.style===q.id?'radio_button_checked':'radio_button_unchecked'}</span></button>`).join('')}</div></div>
  <div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), stored only in this browser.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
+ <div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>
  <div class="bx setbx"><h2>AI model</h2><p>Pick which Claude model answers and how hard it thinks. Haiku 5.5 is the default.</p>
  <div class="mcards">${MODELS.map(m=>`<button type="button" class="mcard ${m.id===mdl().id?'on':''}" data-setmodel="${m.id}" aria-pressed="${m.id===mdl().id}"><span class="ms">${m.i}</span><span><b>${esc(m.n)}${m.id==='claude-haiku-5-5'?' <em class="dflt">Default</em>':''}</b><small>${esc(m.d)}</small></span></button>`).join('')}</div>
  <div class="glab" style="margin-top:16px">Effort</div><div class="seg wide" role="radiogroup" aria-label="Effort">${EFFORTS.map(e=>`<button type="button" role="radio" aria-checked="${e[0]===S.ai.effort}" class="${e[0]===S.ai.effort?'on':''}" data-seteffort="${e[0]}"><span class="ms">${e[3]}</span>${e[1]}</button>`).join('')}</div>
@@ -911,6 +929,7 @@ function renderSettings(){setHeader(null,false,'Settings');
  <div class="bx setbx"><h2>Classmates</h2><p>${S.groups.map(g=>`<b>${esc(g.name)}</b> (${(g.kids||[]).length})`).join(' · ')}</p><button class="btn" id="edGrp">Edit groups</button></div>
  <div class="bx setbx"><h2>Profile</h2><p style="margin:0">Your classes and work are saved only in this browser.</p></div></div>`;
  const cc=$('chgCode');if(cc)cc.onclick=()=>changeCode(renderSettings);
+ paintSync();
  const eg=$('edGrp');if(eg)eg.onclick=()=>editGroups(null);
  main.querySelectorAll('[data-setmodel]').forEach(b=>b.onclick=()=>{S.ai.model=b.dataset.setmodel;save();paintModel();renderSettings();toast(mdl().n+' will answer your questions')});
  main.querySelectorAll('[data-seteffort]').forEach(b=>b.onclick=()=>{S.ai.effort=b.dataset.seteffort;save();paintModel();renderSettings()});
@@ -1116,7 +1135,7 @@ function gate(onOk,onCancel,forceCreate,why){
  <div class="gin"><input id="gc1" type="password" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Secret code" placeholder="${has?'Secret code':'New code'}"><button type="button" class="ib eye" id="geye" aria-label="Show code" title="Show code">${ms('visibility')}</button></div>
  ${has?'':`<div class="gin"><input id="gc2" type="password" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Confirm secret code" placeholder="Confirm code"></div>`}
  <div class="gerr" id="gerr" role="alert"></div><div class="grow"><button type="button" id="gcancel">Cancel</button><button class="gp" id="gok">${has?'Unlock':'Create code'}</button></div>
- ${has?'<button type="button" class="gforgot" id="gforgot">Forgot code?</button>':''}</form></div>`;
+ ${has?'<button type="button" class="gforgot" id="gforgot">Forgot code?</button>':(!inClaude()&&!syncKey()?'<button type="button" class="gforgot" id="gsync">Have an account? Sign in</button>':'')}</form></div>`;
  const g1=$('gc1'),g2=$('gc2'),err=$('gerr'),box=$('gform');
  const shut=()=>{clearInterval(gateTimer);L.innerHTML=''};
  const fail=t=>{err.textContent=t;box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')};
@@ -1127,6 +1146,7 @@ function gate(onOk,onCancel,forceCreate,why){
  $('gcancel').onclick=()=>{shut();onCancel&&onCancel()};
  $('gwrap').addEventListener('click',e=>{if(e.target.id==='gwrap'){shut();onCancel&&onCancel()}});
  $('gwrap').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut();onCancel&&onCancel()}});
+ const gs=$('gsync');if(gs)gs.onclick=()=>{shut();keySignIn(()=>gate(onOk,onCancel,false,why))};
  const fg=$('gforgot');if(fg)fg.onclick=()=>{const n=S.chats.length;box.innerHTML=`<div class="lk" style="background:#fce8e6;color:#b3261e">${ms('warning')}</div><h2>Reset secret code?</h2><p>To keep your chats private, resetting also deletes ${n?`all ${n} saved chat${n>1?'s':''}`:'your chat history'} from this browser. This can't be undone.</p><div class="grow"><button type="button" id="gback">Cancel</button><button type="button" class="gp" id="greset" style="background:#b3261e">Reset & delete</button></div>`;
   $('gback').onclick=()=>gate(onOk,onCancel,false,why);
   $('greset').onclick=()=>{S.ai.pinHash=null;S.ai.fails=0;S.ai.lockUntil=0;S.chats=[];cur=null;save();toast('Code reset — create a new one');gate(onOk,onCancel,true,why)}};
@@ -1288,8 +1308,83 @@ async function run(um){
 document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-prof]')){e.preventDefault();e.target.click()}
  if(e.key==='Escape'){if($('gwrap'))return;if(!$('acct').classList.contains('hide'))$('acct').classList.add('hide');else if(!$('tmenu').classList.contains('hide'))$('tmenu').classList.add('hide');else if(tut.classList.contains('showlist'))tut.classList.remove('showlist');else if(tut.classList.contains('open'))closeTutor();else drawer(false)}});
+
+/* ----- accounts & sync across devices ----- */
+let syncTimer=null,syncDoc=null,syncMat=null;
+const inClaude=()=>!!(window.claude&&window.claude.use);
+function syncKey(){try{return localStorage.getItem('clone.sync')||''}catch(e){return ''}}
+const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+async function gz(str){return new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()}
+async function gunz(buf){return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+function payload(){const c=JSON.parse(JSON.stringify(S));c.chats=(c.chats||[]).map(ch=>({...ch,msgs:(ch.msgs||[]).map(m=>m.imgs&&m.imgs.length?Object.assign({},m,{imgs:undefined,ni:m.imgs.length}):m)}));return JSON.stringify(c)}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
+const KEYCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newKey(){const r=crypto.getRandomValues(new Uint8Array(20));let s='';r.forEach((x,i)=>{s+=KEYCH[x%32];if(i%5===4&&i<19)s+='-'});return s}
+const normKey=k=>String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(.{5})(?=.)/g,'$1-');
+async function keyMat(k){const enc=new TextEncoder();const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('cc-sync-id:'+k)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const base=await crypto.subtle.importKey('raw',enc.encode(k),'PBKDF2',false,['deriveKey']);
+ const ak=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('classroom-clone-sync-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);return {id,ak}}
+async function seal(ak){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ak,await gz(payload()));return {d:b64(ct),iv:b64(iv),t:S.t||Date.now()}}
+async function unseal(ak,o){return JSON.parse(await gunz(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},ak,unb64(o.d))))}
+function syncSoon(){if(!SY.mode||!SY.ready)return;clearTimeout(syncTimer);syncTimer=setTimeout(pushNow,1500)}
+async function pushNow(){if(!SY.mode||!SY.ready)return;if(SY.busy){syncSoon();return}SY.busy=true;paintSync();
+ try{if(SY.mode==='claude'){await syncDoc.set({d:b64(await gz(payload())),t:S.t||Date.now()})}
+  else{const r=await fetch('/api/sync?id='+syncMat.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(syncMat.ak))});if(!r.ok)throw new Error('http '+r.status)}
+  SY.last=Date.now();SY.err=''}catch(e){SY.err='Couldn’t sync just now — trying again soon';setTimeout(syncSoon,20000)}
+ SY.busy=false;paintSync()}
+function applyState(st){if(!st||!Array.isArray(st.classes))return;if(tut.classList.contains('open'))closeTutor();S=st;try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){}
+ if(Array.isArray(S.kids)&&S.kids.length)KIDS=S.kids;cur=null;paintMe();applyPersona();paintModel();
+ const v=view&&view.name&&view.name!=='set'?view:{name:'home'};try{go(v)}catch(e){go({name:'home'})}if(!$('acct').classList.contains('hide'))renderAcct()}
+function reconcile(remote,t){SY.ready=true;if(remote&&t>(S.t||0)){applyState(remote);SY.last=Date.now()}else if(!remote||(S.t||0)>t){if(!S.t)S.t=Date.now();syncSoon()}else SY.last=Date.now();paintSync()}
+async function initSync(){
+ if(inClaude()){let db=null,user=null;try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
+  if(!db||!user){paintSync();return}
+  SY.mode='claude';SY.state='Connecting…';paintSync();
+  try{const id=await user.id();syncDoc=db.collection('data/users/'+id).doc('state');
+   try{const me=await user.me();SY.who=(me&&me.name)||''}catch(e){}
+   const snap=await withTimeout(syncDoc.get(),10000);SY.state='';
+   if(snap.exists){const o=snap.data();reconcile(JSON.parse(await gunz(unb64(o.d))),o.t||0)}
+   else if(snap.metadata&&snap.metadata.fromCache){SY.ready=true;SY.state='';paintSync()}
+   else reconcile(null,0)}
+  catch(e){SY.state='';SY.err='Couldn’t reach your account right now';SY.ready=false;paintSync()}
+  return}
+ const k=syncKey();if(k){try{await keyLogin(k,false)}catch(e){SY.err=e==='nf'?'That account no longer exists':'Couldn’t reach your account right now';paintSync()}}else paintSync()}
+async function keyLogin(k,create){k=normKey(k);if(!/^[A-Z2-9]{5}(-[A-Z2-9]{5}){3}$/.test(k))throw 'bad';
+ if(location.protocol==='file:')throw 'web';
+ const m=await keyMat(k);const r=await fetch('/api/sync?id='+m.id,{cache:'no-store'});
+ if(r.status===404){if(!create)throw 'nf';syncMat=m;SY.mode='key';if(!S.t)S.t=Date.now();
+  const c=await fetch('/api/sync?id='+m.id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(m.ak))});if(!c.ok)throw (c.status===409?'exists':'net');
+  try{localStorage.setItem('clone.sync',k)}catch(e){}SY.ready=true;SY.last=Date.now();SY.err='';paintSync();return}
+ if(!r.ok)throw 'net';if(create)throw 'exists';
+ const o=await r.json();let st;try{st=await unseal(m.ak,o)}catch(e){throw 'bad'}
+ syncMat=m;SY.mode='key';SY.err='';try{localStorage.setItem('clone.sync',k)}catch(e){}reconcile(st,o.t||0)}
+function syncAgo(){if(!SY.last)return '';const s=Math.round((Date.now()-SY.last)/1000);return s<45?'just now':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'}
+function syncHTML(){
+ if(SY.mode==='claude')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in with your Claude account'}</b><small>${esc(SY.state||SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · works on all your devices':'Your work follows your Claude account'))}</small></span></div>`;
+ if(SY.mode==='key')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>Signed in · syncing across devices</b><small>${esc(SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo():'Connected'))}</small></span></div><div class="syb"><button type="button" class="pill" data-sy="show">${ms('key')}Account key</button><button type="button" class="pill" data-sy="out">${ms('logout')}Sign out</button></div>`;
+ if(inClaude())return '';
+ return `<div class="syl">${ms('devices')}<span><b>Use Classroom on all your devices</b><small>${esc(SY.err||'Sign in to keep your classes, work, chats and settings in sync.')}</small></span></div><div class="syb"><button type="button" class="pill pri" data-sy="new">Create account</button><button type="button" class="pill" data-sy="in">Sign in</button></div><p class="synote">Not affiliated with Google. This uses a private account key — never your Google or school password.</p>`}
+function paintSync(){document.querySelectorAll('.syncbox').forEach(b=>{b.innerHTML=syncHTML();b.classList.toggle('hide',!b.innerHTML)})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sy]');if(!b)return;e.stopPropagation();const a=b.dataset.sy;
+ if(a==='new')keyCreate();else if(a==='in')keySignIn();else if(a==='show')keyShow();else if(a==='out')keySignOut()},true);
+function keyShow(){const k=syncKey();modal(`<h2>Your account key</h2><p class="gnote">Use this key to sign in on another phone, tablet or computer. Keep it private — anyone with it can open your account.</p><div class="keybox" id="kbx">${esc(k)}</div><button type="button" class="pill" id="kcp">${ms('content_copy')}Copy key</button>`,()=>{},'Done');
+ $('kcp').onclick=()=>{navigator.clipboard.writeText(k).then(()=>toast('Key copied'),()=>toast('Select the key and copy it'))}}
+async function keyCreate(){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
+ const k=newKey();modal(`<h2>Create your account</h2><p class="gnote">This is your <b>account key</b>. Save it somewhere safe (a note or a photo) — you’ll type it to sign in on other devices, and it can’t be recovered if you lose it.</p><div class="keybox">${esc(k)}</div><button type="button" class="pill" id="kcp">${ms('content_copy')}Copy key</button><label class="kchk"><input type="checkbox" id="ksaved"> I saved my key</label><p class="synote" style="margin:0">Not affiliated with Google. Don’t use your Google or school password anywhere here.</p>`,
+  ()=>{if(!$('ksaved').checked){toast('Tick “I saved my key” first');return false}const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Creating…';
+   keyLogin(k,true).then(()=>{$('layer').innerHTML='';toast('Account created — you’re signed in');if(!$('acct').classList.contains('hide'))renderAcct()}).catch(err=>{btn.disabled=false;btn.textContent='Create account';toast(err==='exists'?'Try again':'Couldn’t create the account — check your connection')});return false},'Create account');
+ $('kcp').onclick=()=>{navigator.clipboard.writeText(k).then(()=>toast('Key copied'),()=>toast('Select the key and copy it'))}}
+function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
+ modal(`<h2>Sign in</h2><p class="gnote">Type the account key you saved when you made your account. Your classes, work, chats and settings will load on this device.</p><label>Account key<input type="text" name="k" id="kin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" required></label><p class="synote" style="margin:0">Not affiliated with Google. Never type your Google or school password here.</p>`,
+  fd=>{const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Signing in…';
+   keyLogin(fd.get('k'),false).then(()=>{$('layer').innerHTML='';toast('Signed in — your work is synced');if(after)after();else if(!$('acct').classList.contains('hide'))renderAcct()})
+    .catch(err=>{btn.disabled=false;btn.textContent='Sign in';toast(err==='bad'?'That key doesn’t look right — check it and try again':err==='nf'?'No account found for that key':err==='web'?'Accounts work on the website version':'Couldn’t sign in — check your connection')});return false},'Sign in');
+ const ki=$('kin');ki.addEventListener('input',()=>{const p=ki.selectionStart===ki.value.length;ki.value=normKey(ki.value).slice(0,23);if(p)ki.selectionStart=ki.selectionEnd=ki.value.length})}
+function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work stays saved in your account. This device keeps its current copy but stops syncing. You’ll need your account key to sign back in.</p>`,()=>{try{localStorage.removeItem('clone.sync')}catch(e){}SY.mode=null;SY.ready=false;syncMat=null;SY.last=0;SY.err='';paintSync();toast('Signed out on this device')},'Sign out')}
+setInterval(()=>{if(SY.mode&&!SY.busy)paintSync()},30000);
 applyPersona();paintMe();
-go({name:'home'});
+go({name:'home'});initSync();
 }
 </script>
 </body>
