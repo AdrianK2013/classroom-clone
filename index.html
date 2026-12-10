@@ -812,7 +812,7 @@ const MODELS=[{id:'claude-haiku-5-5',n:'Haiku 5.5',d:'Fastest — great for quic
  {id:'claude-fable-5-2',n:'Fable 5.2',d:'Most capable, slower — not on every account',i:'diamond',tier:'complex'}];
 const EFFORTS=[['low','Low','Quick, short answers','signal_cellular_alt_1_bar'],['medium','Medium','Balanced — the default','signal_cellular_alt_2_bar'],['high','High','Thinks harder, takes longer','signal_cellular_alt']];
 function mdl(){return MODELS.find(m=>m.id===S.ai.model)||MODELS[0]}
-function mName(id){if(id==='free-backup')return 'Free AI';const m=MODELS.find(x=>x.id===id);if(m)return m.n;id=String(id||'');return /^claude-/.test(id)?id.replace(/^claude-/,'').replace(/-(\d+)-(\d+)$/,' $1.$2').replace(/^./,c=>c.toUpperCase()):'Claude'}
+function mName(id){const m=MODELS.find(x=>x.id===id);if(m)return m.n;id=String(id||'');return /^claude-/.test(id)?id.replace(/^claude-/,'').replace(/-(\d+)-(\d+)$/,' $1.$2').replace(/^./,c=>c.toUpperCase()):'Claude'}
 function effOf(k){return EFFORTS.find(e=>e[0]===k)||EFFORTS[1]}
 function getKey(){try{return localStorage.getItem('clone.key')||''}catch(e){return ''}}
 function setKey(k){try{k?localStorage.setItem('clone.key',k):localStorage.removeItem('clone.key');return true}catch(e){return false}}
@@ -1357,7 +1357,7 @@ $('tmode').onclick=e=>{e.stopPropagation();const mn=$('tmenu');if(!mn.classList.
 $('tmenu').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){setMode(b.dataset.mode);tq.focus()}};
 document.addEventListener('click',e=>{if(!e.target.closest('#tmenu,#tmode'))$('tmenu').classList.add('hide')});
 function paintModel(){const M=mdl(),E=effOf(S.ai.effort);$('tmodelLbl').textContent=M.n;$('tmodelIco').textContent=E[3];$('tmodel').title=M.n+' · '+E[1]+' effort'}
-function modelMenuHTML(){const M=mdl();const where=hasClaude()?'Runs on your Claude account — no API key needed here.':getKey()?'Uses your Anthropic API key from Settings.':'Free AI (Pollinations) — add an API key in Settings for Claude.';
+function modelMenuHTML(){const M=mdl();const where=hasClaude()?'Runs on your Claude account — no API key needed here.':getKey()?'Uses your Anthropic API key from Settings.':'No AI connection yet — add an API key in Settings.';
  return `<div class="mh">Model</div>${MODELS.map(m=>`<button type="button" role="menuitemradio" aria-checked="${m.id===M.id}" class="${m.id===M.id?'on':''}" data-model="${m.id}"><span class="ms">${m.i}</span><span>${esc(m.n)}${m.id==='claude-haiku-5-5'?' <em class="dflt">Default</em>':''}<small>${esc(m.d)}</small></span>${m.id===M.id?'<span class="ms ck">check</span>':''}</button>`).join('')}
  <div class="mh">Effort</div><div class="seg" role="radiogroup" aria-label="Effort">${EFFORTS.map(e=>`<button type="button" role="radio" aria-checked="${e[0]===S.ai.effort}" class="${e[0]===S.ai.effort?'on':''}" data-effort="${e[0]}" title="${esc(e[2])}"><span class="ms">${e[3]}</span>${e[1]}</button>`).join('')}</div>
  <div class="mnote">${esc(effOf(S.ai.effort)[2])}. ${where}</div>`}
@@ -1816,24 +1816,6 @@ function apiMsgs(turns){const out=[];
  const L=out[out.length-1];if(L)L.content[L.content.length-1].cache_control={type:'ephemeral'};
  return out}
 let LIM;async function sampleLimits(){if(LIM!==undefined)return LIM;try{LIM=await sample.limits()}catch(_){LIM=null}return LIM}
-/* ----- free AI without a key: Pollinations ----- */
-let lastPolli=0;
-async function callPolli(sys,turns,o){
- const wait=async ms=>{const end=Date.now()+ms;while(Date.now()<end){if(o.signal&&o.signal.aborted)throw {code:'aborted'};o.onStatus('Free AI — your turn in '+Math.ceil((end-Date.now())/1000)+'s…');await new Promise(r=>setTimeout(r,500))}o.onStatus('')};
- const gap=31000-(Date.now()-lastPolli);if(lastPolli&&gap>0)await wait(gap);
- const msgs=[{role:'system',content:sys},...turns.map(t=>({role:t.role,content:t.text||'(empty)'}))];
- const go=()=>fetch('https://text.pollinations.ai/openai',{method:'POST',signal:o.signal,headers:{'content-type':'application/json'},body:JSON.stringify({messages:msgs,stream:true,private:true})});
- let r;try{lastPolli=Date.now();r=await go()}catch(e){if(o.signal&&o.signal.aborted)throw e;throw {code:'offline'}}
- if(r.status===402||r.status===429){const ra=Math.min(60,parseInt(r.headers.get('retry-after')||'30',10)||30);await wait(ra*1000);lastPolli=Date.now();r=await go()}
- if(r.status===402||r.status===429)throw {code:'free_busy'};
- if(!r.ok)throw {code:'free_down',message:'HTTP '+r.status};
- const ct=r.headers.get('content-type')||'';let txt='';
- if(!/event-stream/.test(ct)){const raw=await r.text();try{const j=JSON.parse(raw);txt=j.choices&&j.choices[0]&&j.choices[0].message?j.choices[0].message.content||'':raw}catch(_){txt=raw}o.onText(txt);return txt}
- const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
- for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
-  while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(d==='[DONE]')continue;
-   try{const j=JSON.parse(d),c=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(c){txt+=c;o.onText(txt)}}catch(_){}}}
- return txt}
 async function callAnthropic(sys,messages,o){o=o||{};const key=getKey(),M=mdl(),ef=effOf(S.ai.effort)[0],maxT=ef==='high'?16000:ef==='low'?4096:8192;
  const body=(eff,web)=>{const b={model:M.id,max_tokens:maxT,system:[{type:'text',text:sys,cache_control:{type:'ephemeral'}}],messages,stream:true};if(eff)b.output_config={effort:ef};if(web)b.tools=[{type:'web_search_20250305',name:'web_search',max_uses:4}];return JSON.stringify(b)};
  const ask=(eff,web)=>fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:o.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:body(eff,web)});
@@ -1877,15 +1859,13 @@ function errText(c,err){const T={
  refused:'I can’t help with that one. Try asking in a different way.',
  empty_completion:'I couldn’t come up with an answer — try rephrasing your question.',
  no_ai:'The AI couldn’t connect. Reload the page and try again.',
- no_key:'The free AI couldn’t answer right now. Try again in a minute.',
+ no_key:'This website has no AI connection yet. Add your Anthropic API key in **Settings › Account › Anthropic API key**.',
  bad_key:'Your API key was turned down. Check it in **Settings › AI model**.',
  no_model:`${mdl().n} isn’t available with this key. Pick another model from the model button.`,
  offline:'Can’t reach the AI — check your internet connection and try again.',
  overloaded:'Claude is very busy right now. Wait a few seconds and try again.',
  credit:'Your Anthropic account is out of credit. Add credit in the Anthropic Console, then try again.',
- upstream_error:'The connection dropped before I finished. Try again.',
- free_busy:'The free AI is busy — wait about 30 seconds and try again.',
- free_down:'The free AI couldn’t answer right now. Try again in a minute.'};
+ upstream_error:'The connection dropped before I finished. Try again.'};
  return T[c]||'Something went wrong reaching the AI ('+(c||'unknown')+(err&&err.message?': '+err.message:'')+').'}
 function thinkLabel(m){const k=(m.att||[]).map(a=>a.kind);return k.includes('video')?'Watching your video…':k.some(x=>/^(pdf|doc|slides|sheet|book|zip|code|text|file)$/.test(x))?'Reading your files…':k.includes('image')?'Looking at your picture…':k.includes('audio')?'Checking your file…':'Thinking…'}
 async function run(um){
@@ -1918,10 +1898,7 @@ async function run(um){
    const C=compose(true,20,sys);
    const res=await callAnthropic(sys,apiMsgs(C.turns),{signal:my.signal,onText:upd,onStatus:status,onSources:s=>{srcs=s},web});
    txt=res.text;via=res.via;cut=res.cut;srcs=res.sources||srcs;if(res.webOff)toast('Web search isn’t turned on for this API key, so I answered without it');
-  }else{
-   const C=compose(false,0,sys);
-   txt=await callPolli(sys,C.turns,{signal:my.signal,onText:upd,onStatus:status});via={id:'free-backup',ef:'',free:'polli'}
-  }
+  }else throw {code:'no_key'};
   if(!cleanTxt(txt).trim())throw {code:'empty_completion'};
   ok=true;
  }catch(e){err=e;if(e&&e.text&&!txt)txt=e.text;if(e&&e.code==='refused')txt=''}
