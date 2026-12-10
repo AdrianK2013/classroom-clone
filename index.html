@@ -111,7 +111,8 @@ main.white{background:#fff;padding:24px 24px 120px}
 .dr .dc a:hover{text-decoration:underline}
 .dr .dd{font:14px var(--hd);white-space:nowrap;text-align:right}
 @media(max-width:700px){.dr{grid-template-columns:24px minmax(0,1fr) 40px}.dr .dc,.dr .dd{display:none}}
-.cards{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,296px);gap:16px;justify-content:center}
+@media(max-width:660px){.cards{grid-template-columns:minmax(0,1fr)}}
 .card{width:296px;height:296px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column;position:relative}
 @media(max-width:660px){.card{width:100%}}
 .card:hover{box-shadow:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15)}
@@ -674,7 +675,7 @@ if(!S.v6){SEED.classes.forEach(sc=>{const c=S.classes.find(x=>x.id===sc.id);if(!
 if(/^t:/.test(S.ai.opener||'')){const oc=S.classes.find(x=>x.id===S.ai.opener.slice(2));S.ai.opener='n:'+(oc?oc.teacher:'derek cordick')}
 if(!person(S.ai.opener))S.ai.opener='n:derek cordick';
 if(!S.v7){const c=S.classes.find(x=>x.id==='la'),w=c&&c.work.find(x=>x.id==='la27');if(w)w.att=[1,2,3].map(n=>['YouTube video','Refugee Read Outloud — Chapter '+n]);S.v7=1}
-if(!S.v8){const i=S.classes.findIndex(c=>c.id==='la'),j=S.classes.findIndex(c=>c.id==='ma');if(j>=0&&i>j){const [x]=S.classes.splice(i,1);S.classes.splice(j,0,x)}S.v8=1}
+if(!S.v9){const i=S.classes.findIndex(c=>c.id==='la'),j=S.classes.findIndex(c=>c.id==='ma');if(i>=0&&j>=0&&i<j){const [x]=S.classes.splice(i,1);S.classes.splice(S.classes.findIndex(c=>c.id==='ma')+1,0,x)}S.v9=1}
 if(!S.ai.model)S.ai.model='claude-haiku-5-5';if(!S.ai.effort)S.ai.effort='medium';
 const sub=id=>S.subs[id]||(S.subs[id]={files:[],done:false,when:null,pc:[]});
 const isDone=a=>!!(S.subs[a.id]&&S.subs[a.id].done);
