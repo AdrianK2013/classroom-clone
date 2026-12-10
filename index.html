@@ -812,7 +812,7 @@ const MODELS=[{id:'claude-haiku-5-5',n:'Haiku 5.5',d:'Fastest — great for quic
  {id:'claude-fable-5-2',n:'Fable 5.2',d:'Most capable, slower — not on every account',i:'diamond',tier:'complex'}];
 const EFFORTS=[['low','Low','Quick, short answers','signal_cellular_alt_1_bar'],['medium','Medium','Balanced — the default','signal_cellular_alt_2_bar'],['high','High','Thinks harder, takes longer','signal_cellular_alt']];
 function mdl(){return MODELS.find(m=>m.id===S.ai.model)||MODELS[0]}
-function mName(id){if(id==='free-backup')return 'Free backup AI';const m=MODELS.find(x=>x.id===id);if(m)return m.n;id=String(id||'');return /^claude-/.test(id)?id.replace(/^claude-/,'').replace(/-(\d+)-(\d+)$/,' $1.$2').replace(/^./,c=>c.toUpperCase()):'Claude'}
+function mName(id){if(id==='free-backup')return 'Free AI';const m=MODELS.find(x=>x.id===id);if(m)return m.n;id=String(id||'');return /^claude-/.test(id)?id.replace(/^claude-/,'').replace(/-(\d+)-(\d+)$/,' $1.$2').replace(/^./,c=>c.toUpperCase()):'Claude'}
 function effOf(k){return EFFORTS.find(e=>e[0]===k)||EFFORTS[1]}
 function getKey(){try{return localStorage.getItem('clone.key')||''}catch(e){return ''}}
 function setKey(k){try{k?localStorage.setItem('clone.key',k):localStorage.removeItem('clone.key');return true}catch(e){return false}}
@@ -1124,15 +1124,12 @@ const SETOPEN=new Set(['access']);
 function renderSettings(){setHeader(null,false,'Settings');
  main.innerHTML=`<div style="max-width:760px;margin:0 auto"><details class="sgrp" data-sec="access"${SETOPEN.has('access')?' open':''}><summary><span class="ms">lock</span><span><b>Access &amp; security</b><small>Who opens the AI, secret code</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Who opens the AI</h2><p>There's no AI button on screen. Pick a teacher or classmate — clicking their profile picture opens the AI assistant.</p>${pickHTML()}${whereHTML()}</div>
  <div class="bx setbx"><h2>Secret code</h2><p>${S.ai.pinHash?'The AI chat asks for your secret code every time it opens. It locks when you close it, or after 10 minutes of no activity.':'No code yet — you’ll create one the first time you open the AI chat.'}</p><p style="font-size:12px">The code is stored scrambled${SY.mode?' and synced with your account':' in this browser only'}. It keeps casual snoopers out, but it isn't bank-level security.</p>${S.ai.pinHash?'<button class="btn" id="chgCode">Change secret code</button>':''}</div>
- </div></details><details class="sgrp" data-sec="ai"${SETOPEN.has('ai')?' open':''}><summary><span class="ms">auto_awesome</span><span><b>AI assistant</b><small>Personality, personalize, free AI, model &amp; effort</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>`<button type="button" class="pick ${S.ai.style===q.id?'on':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}<small>${esc(q.role)}</small></span><span class="ms rad">${S.ai.style===q.id?'radio_button_checked':'radio_button_unchecked'}</span></button>`).join('')}</div></div>
+ </div></details><details class="sgrp" data-sec="ai"${SETOPEN.has('ai')?' open':''}><summary><span class="ms">auto_awesome</span><span><b>AI assistant</b><small>Personality, personalize, model &amp; effort</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>`<button type="button" class="pick ${S.ai.style===q.id?'on':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}<small>${esc(q.role)}</small></span><span class="ms rad">${S.ai.style===q.id?'radio_button_checked':'radio_button_unchecked'}</span></button>`).join('')}</div></div>
  <div class="bx setbx"><h2>Personalize the AI</h2><p>Tell the AI a bit about you so its answers fit. This is saved with your classes and synced to your account.</p>
  <label class="plab">What should the AI know about you?<textarea id="aiAbout" maxlength="600" rows="3" placeholder="Example: I love soccer and drawing. Fractions are tricky for me.">${esc(S.ai.about||'')}</textarea></label>
  <label class="plab">How should it answer?<textarea id="aiHow" maxlength="600" rows="3" placeholder="Example: Keep it short, use sports examples and quiz me at the end.">${esc(S.ai.how||'')}</textarea></label>
  <button class="btn" id="aiPSave" type="button">Save</button></div>
- ${hasClaude()?'':`<div class="bx setbx"><h2>Free AI (no key needed)</h2><p>Without an API key, the AI on this website is free. It uses <b>Puter</b> first (GPT, Claude, Gemini and more, with a free Puter account), then falls back to <b>Pollinations</b> (no account, one message every 30 seconds).</p>
- <p class="small" id="puterStat">${S.ai.puter?'Checking Puter…':'Puter isn’t connected — you’re using the free backup AI.'}</p>
- <button class="btn" id="puterGo" type="button">${S.ai.puter?'Reconnect Puter':'Connect Puter (free)'}</button>${S.ai.puter?' <button class="lnk" id="puterOff" type="button">Disconnect</button>':''}
- <p class="small" style="margin-top:8px">Puter and Pollinations are other companies, so your chat messages are sent to them. Don’t type anything private. Your Anthropic API key, if you add one, always comes first.</p></div>`}
+
  <div class="bx setbx"><h2>Model &amp; effort</h2><p>Pick which Claude model answers and how hard it thinks. Haiku 5.5 is the default.</p>
  <div class="mcards">${MODELS.map(m=>`<button type="button" class="mcard ${m.id===mdl().id?'on':''}" data-setmodel="${m.id}" aria-pressed="${m.id===mdl().id}"><span class="ms">${m.i}</span><span><b>${esc(m.n)}${m.id==='claude-haiku-5-5'?' <em class="dflt">Default</em>':''}</b><small>${esc(m.d)}</small></span></button>`).join('')}</div>
  <div class="glab" style="margin-top:16px">Effort</div><div class="seg wide" role="radiogroup" aria-label="Effort">${EFFORTS.map(e=>`<button type="button" role="radio" aria-checked="${e[0]===S.ai.effort}" class="${e[0]===S.ai.effort?'on':''}" data-seteffort="${e[0]}"><span class="ms">${e[3]}</span>${e[1]}</button>`).join('')}</div>
@@ -1151,11 +1148,6 @@ function renderSettings(){setHeader(null,false,'Settings');
  const eg=$('edGrp');if(eg)eg.onclick=()=>editGroups(null);
  const ps=$('aiPSave');if(ps)ps.onclick=()=>{S.ai.about=$('aiAbout').value.trim().slice(0,600);S.ai.how=$('aiHow').value.trim().slice(0,600);save();toast('Saved — the AI will use this from your next message')};
 
- const pg=$('puterGo');if(pg){loadPuter().catch(()=>{});
-  const stat=$('puterStat');if(S.ai.puter)loadPuter().then(async p=>{if(!stat.isConnected)return;if(p.auth.isSignedIn()){let u='';try{u=(await p.auth.getUser()).username||''}catch(_){}stat.textContent='Connected to Puter'+(u?' as '+u:'')+' — the AI uses your free Puter account.'}else stat.textContent='Puter isn’t signed in — click Reconnect Puter.'}).catch(()=>{if(stat.isConnected)stat.textContent='Couldn’t reach Puter right now — the free backup AI will answer.'});
-  pg.onclick=()=>{const p=window.puter;if(!p||!p.auth){toast('Puter is still loading — click again in a second');loadPuter().catch(()=>toast('Couldn’t reach Puter'));return}
-   Promise.resolve(p.auth.signIn()).then(()=>{if(p.auth.isSignedIn()){S.ai.puter=1;save();toast('Puter connected — free AI is ready')}else toast('Puter sign-in was cancelled');renderSettings()}).catch(()=>toast('Puter sign-in was cancelled'))}}
- const po=$('puterOff');if(po)po.onclick=()=>{try{window.puter&&window.puter.auth.signOut()}catch(_){}S.ai.puter=0;save();renderSettings();toast('Puter disconnected — the free backup AI will answer')};
  paintWeb();
  main.querySelectorAll('[data-setmodel]').forEach(b=>b.onclick=()=>{S.ai.model=b.dataset.setmodel;save();paintModel();renderSettings();toast(mdl().n+' will answer your questions')});
  main.querySelectorAll('[data-seteffort]').forEach(b=>b.onclick=()=>{S.ai.effort=b.dataset.seteffort;save();paintModel();renderSettings()});
@@ -1365,7 +1357,7 @@ $('tmode').onclick=e=>{e.stopPropagation();const mn=$('tmenu');if(!mn.classList.
 $('tmenu').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){setMode(b.dataset.mode);tq.focus()}};
 document.addEventListener('click',e=>{if(!e.target.closest('#tmenu,#tmode'))$('tmenu').classList.add('hide')});
 function paintModel(){const M=mdl(),E=effOf(S.ai.effort);$('tmodelLbl').textContent=M.n;$('tmodelIco').textContent=E[3];$('tmodel').title=M.n+' · '+E[1]+' effort'}
-function modelMenuHTML(){const M=mdl();const where=hasClaude()?'Runs on your Claude account — no API key needed here.':getKey()?'Uses your Anthropic API key from Settings.':(S.ai.puter?'Free AI through your Puter account (backup: Pollinations).':'Free backup AI (Pollinations) — connect Puter in Settings for better answers.');
+function modelMenuHTML(){const M=mdl();const where=hasClaude()?'Runs on your Claude account — no API key needed here.':getKey()?'Uses your Anthropic API key from Settings.':'Free AI (Pollinations) — add an API key in Settings for Claude.';
  return `<div class="mh">Model</div>${MODELS.map(m=>`<button type="button" role="menuitemradio" aria-checked="${m.id===M.id}" class="${m.id===M.id?'on':''}" data-model="${m.id}"><span class="ms">${m.i}</span><span>${esc(m.n)}${m.id==='claude-haiku-5-5'?' <em class="dflt">Default</em>':''}<small>${esc(m.d)}</small></span>${m.id===M.id?'<span class="ms ck">check</span>':''}</button>`).join('')}
  <div class="mh">Effort</div><div class="seg" role="radiogroup" aria-label="Effort">${EFFORTS.map(e=>`<button type="button" role="radio" aria-checked="${e[0]===S.ai.effort}" class="${e[0]===S.ai.effort?'on':''}" data-effort="${e[0]}" title="${esc(e[2])}"><span class="ms">${e[3]}</span>${e[1]}</button>`).join('')}</div>
  <div class="mnote">${esc(effOf(S.ai.effort)[2])}. ${where}</div>`}
@@ -1824,23 +1816,10 @@ function apiMsgs(turns){const out=[];
  const L=out[out.length-1];if(L)L.content[L.content.length-1].cache_control={type:'ephemeral'};
  return out}
 let LIM;async function sampleLimits(){if(LIM!==undefined)return LIM;try{LIM=await sample.limits()}catch(_){LIM=null}return LIM}
-/* ----- free AI without a key: Puter (signed in) first, Pollinations as the backup ----- */
-let puterP=null,lastPolli=0,freeTip=0;
-function loadPuter(){if(window.puter&&window.puter.ai)return Promise.resolve(window.puter);
- if(!puterP)puterP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://js.puter.com/v2/';sc.async=true;
-  const t=setTimeout(()=>{puterP=null;rej(new Error('puter timeout'))},15000);
-  sc.onload=()=>{clearTimeout(t);window.puter&&window.puter.ai?res(window.puter):(puterP=null,rej(new Error('puter')))};
-  sc.onerror=()=>{clearTimeout(t);puterP=null;rej(new Error('puter'))};document.head.append(sc)});
- return puterP}
-async function puterSignedIn(){if(!S.ai.puter)return false;try{const p=await loadPuter();return !!p.auth.isSignedIn()}catch(e){return false}}
-async function callPuter(sys,turns,o){const p=await loadPuter();
- const msgs=[{role:'system',content:sys},...turns.map(t=>({role:t.role,content:t.text||'(empty)'}))];
- const r=await p.ai.chat(msgs,{model:mdl().id,stream:true});let txt='';
- if(r&&typeof r[Symbol.asyncIterator]==='function'){for await(const part of r){if(o.signal&&o.signal.aborted)break;const t=part&&(part.text||part.content);if(t){txt+=t;o.onText(txt)}}}
- else{txt=String((r&&r.message&&(typeof r.message.content==='string'?r.message.content:(r.message.content||[]).map(b=>b.text||'').join('')))||r||'');o.onText(txt)}
- return txt}
+/* ----- free AI without a key: Pollinations ----- */
+let lastPolli=0;
 async function callPolli(sys,turns,o){
- const wait=async ms=>{const end=Date.now()+ms;while(Date.now()<end){if(o.signal&&o.signal.aborted)throw {code:'aborted'};o.onStatus('Free backup AI — your turn in '+Math.ceil((end-Date.now())/1000)+'s…');await new Promise(r=>setTimeout(r,500))}o.onStatus('')};
+ const wait=async ms=>{const end=Date.now()+ms;while(Date.now()<end){if(o.signal&&o.signal.aborted)throw {code:'aborted'};o.onStatus('Free AI — your turn in '+Math.ceil((end-Date.now())/1000)+'s…');await new Promise(r=>setTimeout(r,500))}o.onStatus('')};
  const gap=31000-(Date.now()-lastPolli);if(lastPolli&&gap>0)await wait(gap);
  const msgs=[{role:'system',content:sys},...turns.map(t=>({role:t.role,content:t.text||'(empty)'}))];
  const go=()=>fetch('https://text.pollinations.ai/openai',{method:'POST',signal:o.signal,headers:{'content-type':'application/json'},body:JSON.stringify({messages:msgs,stream:true,private:true})});
@@ -1905,8 +1884,8 @@ function errText(c,err){const T={
  overloaded:'Claude is very busy right now. Wait a few seconds and try again.',
  credit:'Your Anthropic account is out of credit. Add credit in the Anthropic Console, then try again.',
  upstream_error:'The connection dropped before I finished. Try again.',
- free_busy:'The free backup AI is busy — wait about 30 seconds and try again. Connecting Puter in **Settings › AI assistant** avoids the wait.',
- free_down:'The free AI couldn’t answer right now. Try again in a minute, or connect Puter in **Settings › AI assistant**.'};
+ free_busy:'The free AI is busy — wait about 30 seconds and try again.',
+ free_down:'The free AI couldn’t answer right now. Try again in a minute.'};
  return T[c]||'Something went wrong reaching the AI ('+(c||'unknown')+(err&&err.message?': '+err.message:'')+').'}
 function thinkLabel(m){const k=(m.att||[]).map(a=>a.kind);return k.includes('video')?'Watching your video…':k.some(x=>/^(pdf|doc|slides|sheet|book|zip|code|text|file)$/.test(x))?'Reading your files…':k.includes('image')?'Looking at your picture…':k.includes('audio')?'Checking your file…':'Thinking…'}
 async function run(um){
@@ -1940,10 +1919,8 @@ async function run(um){
    const res=await callAnthropic(sys,apiMsgs(C.turns),{signal:my.signal,onText:upd,onStatus:status,onSources:s=>{srcs=s},web});
    txt=res.text;via=res.via;cut=res.cut;srcs=res.sources||srcs;if(res.webOff)toast('Web search isn’t turned on for this API key, so I answered without it');
   }else{
-   const C=compose(false,0,sys);let done=false;
-   if(await puterSignedIn()){try{txt=await callPuter(sys,C.turns,{signal:my.signal,onText:upd});via={id:mdl().id,ef:'',want:mdl().id,free:'puter'};done=my.signal.aborted||!!cleanTxt(txt).trim()}catch(e){if(my.signal.aborted)throw e;txt='';status('Puter didn’t answer — switching to the free backup AI…')}}
-   if(!done){if(!S.ai.puter&&!freeTip){freeTip=1;toast('Using the free backup AI. Connect Puter in Settings › AI assistant for faster, smarter answers')}
-    txt=await callPolli(sys,C.turns,{signal:my.signal,onText:upd,onStatus:status});via={id:'free-backup',ef:'',free:'polli'}}
+   const C=compose(false,0,sys);
+   txt=await callPolli(sys,C.turns,{signal:my.signal,onText:upd,onStatus:status});via={id:'free-backup',ef:'',free:'polli'}
   }
   if(!cleanTxt(txt).trim())throw {code:'empty_completion'};
   ok=true;
