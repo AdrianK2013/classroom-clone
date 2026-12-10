@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Classroom Clone</title>
+<title>Classroom</title>
 <meta name="claude:search" content="Classroom Clone is a student-made replica of a popular online classroom app, built for a school coding contest. It has rounded home sections for Due soon and Classes, class cards with illustrated banners, a slide-out menu, Stream, Classwork and People tabs, expandable classwork, assignment pages with Your work and Turn in, a To-do list and a week calendar. A hidden AI tutor chat opens when you click a chosen teacher or classmate's profile picture.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -899,7 +899,8 @@ function renderSettings(){setHeader(null,false,'Settings');
   try{const r=await callAnthropic('Reply with the single word: OK',[{role:'user',content:'Test'}],[],undefined,()=>{});st.textContent='Works — '+mName(r.via.id)+' answered.'}catch(e){st.textContent=e.code==='bad_key'?'The key was turned down. Check it and save again.':e.code==='no_model'?mdl().n+' isn’t available with this key.':'Test failed ('+(e.code||'network')+(e.message?': '+e.message:'')+').'}};
  const ch=$('clrH');if(ch)ch.onclick=()=>modal(`<h2>Clear chat history?</h2><p style="margin:0;color:var(--mute)">This deletes all ${S.chats.length} saved AI chats from this browser. It can't be undone.</p>`,()=>{S.chats=[];cur=null;save();renderSettings();toast('Chat history cleared')},'Clear')}
 
-function go(v){if(v&&v.name==='set'&&!unlocked()){withCode(()=>go(v),'open settings');return}if(v&&v.name==='set')unlockedAt=Date.now();view=v;openItem=null;$('acct').classList.add('hide');drawer(false);renderRail();({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[v.name]();scrollTo(0,0)}
+function go(v){if(v&&v.name==='set'&&!unlocked()){withCode(()=>go(v),'open settings');return}if(v&&v.name==='set')unlockedAt=Date.now();view=v;openItem=null;$('acct').classList.add('hide');drawer(false);renderRail();({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[v.name]();scrollTo(0,0);setTitle()}
+function setTitle(){const c=view.cls&&S.classes.find(x=>x.id===view.cls),a=c&&view.asg&&c.work.find(x=>x.id===view.asg);let t='Home';if(view.name==='cls'&&c)t=view.tab==='work'?'Classwork for '+c.name:view.tab==='people'?'People for '+c.name:c.name;else if(view.name==='asg'&&a)t=a.title;else if(view.name==='todo')t='To-do';else if(view.name==='cal')t='Calendar';else if(view.name==='set')t='Settings';document.title=t+' - Classroom'}
 
 function modal(html,ok,okLabel){
  const L=$('layer');L.innerHTML=`<div class="modal"><form class="dlg">${html}<div class="row"><button type="button" id="mx">Cancel</button><button class="f">${esc(okLabel||'OK')}</button></div></form></div>`;
