@@ -530,6 +530,15 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .opn:hover,.opn:focus-visible{box-shadow:0 0 0 3px rgba(11,87,208,.3)}
 .setbx h2{margin:0 0 4px;font:400 22px var(--hd);color:var(--ink2)}
 .setbx>p{margin:0 0 8px;color:var(--mute)}
+.sgrp{border:1px solid var(--line,#dadce0);border-radius:12px;margin:0 0 12px;background:#fff;overflow:hidden}
+.sgrp>summary{list-style:none;display:flex;align-items:center;gap:16px;padding:16px 20px;cursor:pointer;user-select:none}
+.sgrp>summary::-webkit-details-marker{display:none}
+.sgrp>summary:hover{background:#f8f9fa}.sgrp>summary:focus-visible{outline:2px solid #0b57d0;outline-offset:-2px}
+.sgrp>summary>.ms:first-child{width:40px;height:40px;border-radius:50%;background:#e8f0fe;color:#0b57d0;display:grid;place-items:center;flex:none}
+.sgrp>summary b{display:block;font:400 20px var(--hd);color:var(--ink2)}.sgrp>summary small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.sgrp>summary>span:nth-child(2){flex:1;min-width:0}
+.sgrp .chev{color:var(--mute);transition:transform .2s}.sgrp[open] .chev{transform:rotate(180deg)}
+.sgbody{padding:0 12px 4px;border-top:1px solid var(--line,#dadce0)}.sgbody>.setbx{box-shadow:none;border:0;border-bottom:1px solid #f1f3f4;border-radius:0;margin:0}.sgbody>.setbx:last-child{border-bottom:0}
 </style>
 
 <style>
@@ -1083,27 +1092,28 @@ function squarePhoto(f){return new Promise((ok,no)=>{const u=URL.createObjectURL
 function meFace(){return S.myPhoto?`<img class="mei" src="${esc(S.myPhoto)}" alt="">`:esc(myIni())}
 function myIni(){const n=(S.myName||'').trim();return n?n[0].toUpperCase():'S'}
 function paintMe(){const f=meFace();$('acctBtn').innerHTML=f;const b=$('bigAv');if(b)b.innerHTML=f+`<span class="cam">${ms('photo_camera')}</span>`;document.querySelectorAll('.meav,.gme').forEach(e=>e.innerHTML=f)}
+const SETOPEN=new Set(['access']);
 function renderSettings(){setHeader(null,false,'Settings');
- main.innerHTML=`<div style="max-width:760px;margin:0 auto">
- <div class="bx setbx"><h2>Hidden AI chat</h2><p>There's no AI button on screen. Pick a teacher or classmate — clicking their profile picture opens the AI assistant.</p>${pickHTML()}${whereHTML()}</div>
+ main.innerHTML=`<div style="max-width:760px;margin:0 auto"><details class="sgrp" data-sec="access"${SETOPEN.has('access')?' open':''}><summary><span class="ms">lock</span><span><b>Access &amp; security</b><small>Who opens the AI, secret code</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Who opens the AI</h2><p>There's no AI button on screen. Pick a teacher or classmate — clicking their profile picture opens the AI assistant.</p>${pickHTML()}${whereHTML()}</div>
  <div class="bx setbx"><h2>Secret code</h2><p>${S.ai.pinHash?'The AI chat asks for your secret code every time it opens. It locks when you close it, or after 10 minutes of no activity.':'No code yet — you’ll create one the first time you open the AI chat.'}</p><p style="font-size:12px">The code is stored scrambled${SY.mode?' and synced with your account':' in this browser only'}. It keeps casual snoopers out, but it isn't bank-level security.</p>${S.ai.pinHash?'<button class="btn" id="chgCode">Change secret code</button>':''}</div>
- <div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>`<button type="button" class="pick ${S.ai.style===q.id?'on':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}<small>${esc(q.role)}</small></span><span class="ms rad">${S.ai.style===q.id?'radio_button_checked':'radio_button_unchecked'}</span></button>`).join('')}</div></div>
+ </div></details><details class="sgrp" data-sec="ai"${SETOPEN.has('ai')?' open':''}><summary><span class="ms">auto_awesome</span><span><b>AI assistant</b><small>Personality, personalize, model &amp; effort</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>`<button type="button" class="pick ${S.ai.style===q.id?'on':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}<small>${esc(q.role)}</small></span><span class="ms rad">${S.ai.style===q.id?'radio_button_checked':'radio_button_unchecked'}</span></button>`).join('')}</div></div>
  <div class="bx setbx"><h2>Personalize the AI</h2><p>Tell the AI a bit about you so its answers fit. This is saved with your classes and synced to your account.</p>
  <label class="plab">What should the AI know about you?<textarea id="aiAbout" maxlength="600" rows="3" placeholder="Example: I love soccer and drawing. Fractions are tricky for me.">${esc(S.ai.about||'')}</textarea></label>
  <label class="plab">How should it answer?<textarea id="aiHow" maxlength="600" rows="3" placeholder="Example: Keep it short, use sports examples and quiz me at the end.">${esc(S.ai.how||'')}</textarea></label>
  <button class="btn" id="aiPSave" type="button">Save</button></div>
- <div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), ${SY.mode?'synced to your account':'stored only in this browser'}.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
- <div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>
- <div class="bx setbx"><h2>AI model</h2><p>Pick which Claude model answers and how hard it thinks. Haiku 5.5 is the default.</p>
+ <div class="bx setbx"><h2>Model &amp; effort</h2><p>Pick which Claude model answers and how hard it thinks. Haiku 5.5 is the default.</p>
  <div class="mcards">${MODELS.map(m=>`<button type="button" class="mcard ${m.id===mdl().id?'on':''}" data-setmodel="${m.id}" aria-pressed="${m.id===mdl().id}"><span class="ms">${m.i}</span><span><b>${esc(m.n)}${m.id==='claude-haiku-5-5'?' <em class="dflt">Default</em>':''}</b><small>${esc(m.d)}</small></span></button>`).join('')}</div>
  <div class="glab" style="margin-top:16px">Effort</div><div class="seg wide" role="radiogroup" aria-label="Effort">${EFFORTS.map(e=>`<button type="button" role="radio" aria-checked="${e[0]===S.ai.effort}" class="${e[0]===S.ai.effort?'on':''}" data-seteffort="${e[0]}"><span class="ms">${e[3]}</span>${e[1]}</button>`).join('')}</div>
  <p class="small" style="margin-top:8px">${esc(effOf(S.ai.effort)[2])}.</p>
- <div class="glab" style="margin-top:16px">Anthropic API key</div>
+</div></div></details><details class="sgrp" data-sec="chats"${SETOPEN.has('chats')?' open':''}><summary><span class="ms">forum</span><span><b>Chats &amp; classmates</b><small>Chat history, classmate groups</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), ${SY.mode?'synced to your account':'stored only in this browser'}.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
+ <div class="bx setbx"><h2>Classmate groups</h2><p>${S.groups.map(g=>`<b>${esc(g.name)}</b> (${(g.kids||[]).length})`).join(' · ')}</p><button class="btn" id="edGrp">Edit groups</button></div>
+ </div></details><details class="sgrp" data-sec="acct"${SETOPEN.has('acct')?' open':''}><summary><span class="ms">account_circle</span><span><b>Account</b><small>Account &amp; sync, API key, profile</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>
+ <div class="bx setbx"><h2>Anthropic API key</h2>
  <p class="small">${hasClaude()?'Inside Claude, the AI runs on your Claude account, so no key is needed. Claude pages can’t connect to outside services, so a key only works when this site runs on its own (like your Vercel website).':'The key goes straight from this browser to Anthropic and is saved only in this browser. Get one at console.anthropic.com.'}</p>
  <div class="keyrow"><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="${getKey()?'Saved key ending in …'+esc(getKey().slice(-4)):'sk-ant-…'}" aria-label="Anthropic API key"><button class="btn" id="keySave" type="button">Save key</button>${getKey()?'<button class="lnk" id="keyDel" type="button">Remove</button>':''}</div>
  ${!hasClaude()&&getKey()?'<button class="lnk" id="keyTest" type="button" style="padding-left:0">Test key</button>':''}<p class="small" id="keyStat" aria-live="polite"></p></div>
- <div class="bx setbx"><h2>Classmates</h2><p>${S.groups.map(g=>`<b>${esc(g.name)}</b> (${(g.kids||[]).length})`).join(' · ')}</p><button class="btn" id="edGrp">Edit groups</button></div>
- <div class="bx setbx"><h2>Profile</h2><p style="margin:0">Your classes and work are ${SY.mode?'saved to your account and synced to all your devices':'saved only in this browser. Create an account under Account &amp; sync to use them on other devices'}.</p></div></div>`;
+ <div class="bx setbx"><h2>Profile</h2><p style="margin:0">Your classes and work are ${SY.mode?'saved to your account and synced to all your devices':'saved only in this browser. Create an account under Account &amp; sync to use them on other devices'}.</p></div></div></details></div>`;
+ main.querySelectorAll('details.sgrp').forEach(d=>d.addEventListener('toggle',()=>{d.open?SETOPEN.add(d.dataset.sec):SETOPEN.delete(d.dataset.sec)}));
  const cc=$('chgCode');if(cc)cc.onclick=()=>changeCode(renderSettings);
  paintSync();
  const eg=$('edGrp');if(eg)eg.onclick=()=>editGroups(null);
