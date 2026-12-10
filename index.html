@@ -1946,7 +1946,8 @@ applyPersona();paintMe();
 (()=>{const v0=viewOf(location.hash);go(v0&&v0.name!=='set'?v0:{name:'home'},{replace:1})})();initSync();
 function relock(){unlockedAt=0;if(tut.classList.contains('open'))closeTutor();if($('gwrap'))$('gwrap').remove();if(view&&view.name==='set')go({name:'home'},{replace:1});$('acct').classList.add('hide')}
 addEventListener('pagehide',relock);
-addEventListener('pageshow',e=>{if(e.persisted)relock()});document.addEventListener('visibilitychange',()=>{if(document.hidden)relock()});addEventListener('freeze',relock);
+addEventListener('pageshow',e=>{if(e.persisted)relock()});document.addEventListener('visibilitychange',()=>{if(document.hidden)relock()});let pickHold=0;{const P=HTMLInputElement.prototype,oc=P.click,op=P.showPicker;const mark=el=>{if(el&&/^(file|color)$/.test(el.type))pickHold=Date.now()};P.click=function(){mark(this);return oc.apply(this,arguments)};if(op)P.showPicker=function(){mark(this);return op.apply(this,arguments)};document.addEventListener('click',e=>{const t=e.target,l=t&&t.closest&&t.closest('label');mark(t&&t.tagName==='INPUT'?t:l&&l.control)},true)}
+addEventListener('blur',()=>{setTimeout(()=>{if(document.hasFocus())return;const a=document.activeElement;if(a&&a.tagName==='IFRAME')return;if(pickHold&&Date.now()-pickHold<600000)return;relock()},0)});addEventListener('focus',()=>{pickHold=0});addEventListener('freeze',relock);
 }
 </script>
 </body>
