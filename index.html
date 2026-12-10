@@ -83,11 +83,31 @@ a{cursor:pointer}
 .drawer.open{transform:none}
 .rl{display:flex;align-items:center;gap:16px;width:100%;height:48px;border:0;background:none;border-radius:9999px;padding:0 16px 0 14px;font:500 14px var(--hd);color:var(--mute);text-align:left}
 .rl:hover{background:var(--hover)}
+a.rl{text-decoration:none}
 .rl.on{background:var(--sel);color:#001d35}
 .rl .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rl .lt{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:500 16px var(--hd);flex:none}
 .rh{height:40px;display:flex;align-items:center;padding:0 16px;margin-top:12px;font:700 14px var(--hd);color:var(--mute)}
 .rgap{height:12px}
+.rdiv{height:1px;background:var(--line);margin:8px 0 8px 12px;opacity:.7}
+.renr{color:var(--mute)}.renr .chev{margin-left:auto;font-size:20px}
+.rcls.shut{display:none}
+@media(min-width:1000px){
+ .drawer{top:var(--hh,64px);width:72px;max-width:none;transform:none;border-radius:0;box-shadow:none;background:var(--pg);padding:0 12px 12px;overflow-x:hidden;overflow-y:auto;z-index:19;transition:width .24s cubic-bezier(.4,0,.2,1);scrollbar-width:none}
+ body.railx .drawer{width:300px;scrollbar-width:thin}
+ .drawer .rl{width:276px;min-width:276px}
+ .drawer .rdiv{width:48px;margin-left:0;transition:width .24s}
+ body.railx .drawer .rdiv{width:264px;margin-left:12px}
+ main{margin-left:72px;transition:margin-left .24s cubic-bezier(.4,0,.2,1)}
+ body.railx main{margin-left:300px}
+ .scrim{display:none!important}
+ body:not(.railx) .drawer .rcls{display:none}
+ body:not(.railx) .drawer .chev{visibility:hidden}
+ .drawer .lbl,.drawer .chev{transition:opacity .15s}
+ body:not(.railx) .drawer .lbl{opacity:0}
+ body:has(main.white),body:has(main.white) .drawer{background:#fff}
+}
+@media(min-width:1000px) and (prefers-reduced-motion:reduce){.drawer,main{transition:none}}
 main{min-height:calc(100vh - 64px);padding:8px 8px 120px}
 main.white{background:#fff;padding:24px 24px 120px}
 @media(max-width:700px){main.white{padding:16px 12px 120px}}
@@ -749,16 +769,20 @@ const icoFor=a=>a.type==='mat'?'book':'assignment';
 const isWork=a=>a.type!=='mat';
 const dueWord=s=>{const df=Math.round((pD(s)-pD(d(0)))/864e5);return df===0?'today':df===1?'tomorrow':pD(s).toLocaleDateString(undefined,{weekday:'long'})};
 const dueLabel=(s,tm)=>{const t=pD(d(0)),x=pD(s),df=Math.round((x-t)/864e5);return (df===0?'Today':df===1?'Tomorrow':df>1&&df<7?x.toLocaleDateString(undefined,{weekday:'long'}):fD(s))+', '+(tm||'11:59 PM')};
-function drawer(open){rail.classList.toggle('open',open);$('scrim').classList.toggle('hide',!open)}
+let enrOpen=true;
+const wideNav=()=>innerWidth>=1000;
+function drawer(open){if(wideNav()){rail.classList.remove('open');$('scrim').classList.add('hide');return}rail.classList.toggle('open',open);$('scrim').classList.toggle('hide',!open)}
 
 function renderRail(){
  const on=n=>view.name===n?'on':'';
  rail.innerHTML=`<button class="rl ${on('home')}" data-go="home">${ms('home')}<span class="lbl">Home</span></button>
  <button class="rl ${on('cal')}" data-go="cal">${ms('calendar_today')}<span class="lbl">Calendar</span></button>
- <div class="rh">Enrolled</div>
- <button class="rl ${on('todo')}" data-go="todo">${ms('checklist')}<span class="lbl">To-do</span></button>
- ${S.classes.map(c=>`<button class="rl ${view.cls===c.id&&(view.name==='cls'||view.name==='asg')?'on':''}" data-cls="${esc(c.id)}"><span class="lt" style="${c.lt?`background:${esc(c.lt[0])};color:${esc(c.lt[1])}`:`background:${esc(c.color)}1f;color:${esc(c.color)}`}">${esc(c.name[0].toUpperCase())}</span><span class="lbl">${esc(c.name)}</span></button>`).join('')}
- <div class="rgap"></div>
+ <a class="rl" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">${ms('auto_awesome')}<span class="lbl">Gemini</span></a>
+ <div class="rdiv"></div>
+ <button type="button" class="rl renr" data-enr aria-expanded="${enrOpen}">${ms('school')}<span class="lbl">Enrolled</span><span class="ms chev">${enrOpen?'expand_less':'expand_more'}</span></button>
+ <div class="rcls ${enrOpen?'':'shut'}"><button class="rl ${on('todo')}" data-go="todo">${ms('checklist')}<span class="lbl">To-do</span></button>
+ ${S.classes.map(c=>`<button class="rl ${view.cls===c.id&&(view.name==='cls'||view.name==='asg')?'on':''}" data-cls="${esc(c.id)}"><span class="lt" style="${c.lt?`background:${esc(c.lt[0])};color:${esc(c.lt[1])}`:`background:${esc(c.color)}1f;color:${esc(c.color)}`}">${esc(c.name[0].toUpperCase())}</span><span class="lbl">${esc(c.name)}</span></button>`).join('')}</div>
+ <div class="rdiv"></div>
  <button class="rl" data-toast="No archived classes">${ms('archive')}<span class="lbl">Archived classes</span></button>
  <button class="rl ${on('set')}" data-go="set">${ms('settings')}<span class="lbl">Settings</span></button>`;
 }
@@ -985,7 +1009,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('appsMenu').clas
 $('acctBtn').onclick=e=>{e.stopPropagation();const a=$('acct');$('appsMenu').classList.add('hide');if(a.classList.contains('hide')){withCode(()=>{renderAcct();a.classList.remove('hide');dodge(a)},'open your profile',true)}else a.classList.add('hide')};
 $('homeLogo').onclick=()=>go({name:'home'});
 $('plusBtn').onclick=()=>$('plusMenu').classList.toggle('hide');
-$('railBtn').onclick=()=>drawer(!rail.classList.contains('open'));
+$('railBtn').onclick=()=>{if(wideNav()){document.body.classList.toggle('railx');$('railBtn').setAttribute('aria-expanded',document.body.classList.contains('railx'))}else drawer(!rail.classList.contains('open'))};
+rail.addEventListener('click',e=>{const b=e.target.closest('[data-enr]');if(!b)return;e.stopPropagation();if(wideNav()&&!document.body.classList.contains('railx')){document.body.classList.add('railx');enrOpen=true}else enrOpen=!enrOpen;renderRail()},true);
+{const hdr=document.querySelector('.top');const setH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');setH();new ResizeObserver(setH).observe(hdr)}
+addEventListener('resize',()=>{if(wideNav()){rail.classList.remove('open');$('scrim').classList.add('hide')}});
 $('scrim').onclick=()=>drawer(false);
 
 /* ---------- AI assistant: hidden, opened from a chosen person's profile picture, behind a secret code ---------- */
