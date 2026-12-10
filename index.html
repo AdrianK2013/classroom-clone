@@ -226,7 +226,11 @@ main.white{background:#fff;padding:24px 24px 120px}
 .pbtn.o:hover{background:rgba(11,87,208,.08)}
 .pbtn.f{border:0;background:var(--blue);color:#fff}
 .pbtn.f:hover{box-shadow:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15)}
-.att{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:64px;margin-bottom:8px}
+.att{display:flex;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:72px;margin-bottom:8px}
+.att>.an,.att>div.an{display:flex;flex-direction:column;justify-content:center}
+.att .cov{position:relative;width:104px;flex:none;border-left:1px solid var(--line);overflow:hidden;background:#e8eaed}
+.cov svg,.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.att>.ib{align-self:center}
 .att .an{flex:1;min-width:0;padding:0 12px;color:inherit;text-decoration:none}
 a.att{color:inherit;text-decoration:none}
 a.att:hover,a.att:focus-visible{border-color:#747775;background:#f8fafd}
@@ -258,7 +262,7 @@ a.att:hover,a.att:focus-visible{border-color:#747775;background:#f8fafd}
 .ti .tt small{display:block;font:400 12px/16px var(--hd);color:var(--mute)}
 .ti>small{color:var(--mute);font-size:12px;white-space:nowrap}
 .calh{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.calh span{font:400 22px var(--hd);margin-left:8px}
+.calh>span{font:400 22px var(--hd);margin-left:8px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line);border-radius:12px;overflow:hidden}
 .cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:280px;padding:8px}
 .cal .dh{text-align:center;font:500 11px var(--hd);color:var(--mute);letter-spacing:.8px}
@@ -597,12 +601,28 @@ function itemUrl(id){const m=/^([a-z]+)(\d+)$/.exec(id||''),r=lkRow(id);return r
 function attUrl(id,i,mine){const r=lkRow(id);if(!r)return '';const c=(mine?r[2]:r[1])||[];return i<c.length?(lkUrl(c[i])||itemUrl(id)):''}
 const ATI={'Google Docs':['description','#4285f4'],'Google Slides':['slideshow','#f4b400'],'Google Sheets':['table_chart','#0f9d58'],'Google Forms':['list_alt','#7248b9'],'PDF':['picture_as_pdf','#ea4335'],'Microsoft Word':['article','#2b579a'],'Microsoft PowerPoint':['co_present','#d24726'],'YouTube video':['smart_display','#ff0000'],'Link':['link','#5f6368'],'Image':['image','#5f6368'],'Video':['movie','#5f6368']};
 const attIco=k=>ATI[k]||['draft','#5f6368'];
-const attCard=(x,url)=>{const [ic,col]=attIco(x[0]);const inner=`<div class="an"><b>${esc(x[1])}</b><small>${esc(x[0])}</small></div><span class="th" style="color:${col}">${ms(ic)}</span>`;
+const attCard=(x,url,code)=>{const inner=`<div class="an"><b>${esc(x[1])}</b><small>${esc(x[0])}</small></div>${cover(x[0],x[1],code)}`;
  return url?`<a class="att acard" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(x[1])}">${inner}</a>`:`<div class="att acard" role="button" tabindex="0" data-toast="This attachment isn't linked" title="${esc(x[1])}">${inner}</div>`};
-const attGrid=(L,id)=>L&&L.length?`<div class="atts">${L.map((x,i)=>attCard(x,attUrl(id,i))).join('')}</div>`:'';
+const attGrid=(L,id)=>L&&L.length?`<div class="atts">${L.map((x,i)=>attCard(x,attUrl(id,i),lkCode(id,i))).join('')}</div>`:'';
 const fileName=(f,id,i)=>{const u=!f.url&&attUrl(id,i,true);return u?`<a class="an" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><b>${esc(f.name)}</b><small>${esc(fileKind(f))}</small></a>`:`<div class="an"><b>${esc(f.name)}</b><small>${esc(fileKind(f))}</small></div>`};
 const fileKind=f=>f.kind||(f.url?'Image':'File');
-const fileThumb=f=>f.url?`<img alt="" src="${esc(f.url)}">`:`<span class="th" style="color:${attIco(f.kind)[1]}">${ms(attIco(f.kind)[0])}</span>`;
+function lkCode(id,i,mine){const r=lkRow(id);if(!r)return '';const c=(mine?r[2]:r[1])||[];return c[i]||''}
+function remoteThumb(code){if(!code||(window.claude&&window.claude.use))return '';const t=code[0],v=code.slice(1);if('DPSF'.includes(t))return `https://drive.google.com/thumbnail?id=${encodeURIComponent(v)}&sz=w320`;if(t==='Y')return `https://i.ytimg.com/vi/${encodeURIComponent(v)}/mqdefault.jpg`;return ''}
+function cover(kind,title,code){const k=String(kind||'');let s=7;for(const ch of String(title||k))s=(s*31+ch.charCodeAt(0))>>>0;const rnd=n=>{s=(s*1103515245+12345)>>>0;return (s>>>8)%n};
+ const lines=(x,y,w,n,gap,col)=>{let o='';for(let i=0;i<n;i++){const lw=i===n-1?Math.round(w*(.35+rnd(40)/100)):w-rnd(9);o+=`<rect x="${x}" y="${y+i*gap}" width="${lw}" height="2" rx="1" fill="${col||'#bdc1c6'}"/>`}return o};
+ let g;
+ if(/Slides|PowerPoint/.test(k)){const a=/Power/.test(k)?'#d24726':'#f4b400';g=`<rect width="96" height="76" fill="#dadce0"/><rect x="8" y="13" width="80" height="50" rx="2" fill="#fff"/><rect x="8" y="13" width="80" height="15" rx="2" fill="${a}"/><rect x="8" y="24" width="80" height="4" fill="${a}"/><rect x="14" y="18" width="${30+rnd(24)}" height="3" rx="1.5" fill="#fff" opacity=".9"/>${lines(14,35,40,4,6)}<rect x="62" y="34" width="20" height="22" rx="2" fill="${a}" opacity=".28"/>`}
+ else if(/Sheets/.test(k)){let c='';for(let r=0;r<7;r++)for(let q=0;q<4;q++)c+=`<rect x="${23+q*13}" y="${15+r*8}" width="12" height="7" fill="${r===0?'#b7e1cd':(rnd(5)?'#fff':'#e6f4ea')}"/>`;g=`<rect width="96" height="76" fill="#dadce0"/><rect x="20" y="8" width="56" height="68" fill="#fff"/><rect x="22" y="14" width="53" height="57" fill="#dadce0"/>${c}`}
+ else if(/Forms/.test(k)){g=`<rect width="96" height="76" fill="#ede7f6"/><rect x="18" y="8" width="60" height="68" rx="3" fill="#fff"/><rect x="18" y="8" width="60" height="6" rx="3" fill="#7248b9"/><rect x="18" y="11" width="60" height="3" fill="#7248b9"/><rect x="24" y="20" width="${26+rnd(16)}" height="3" rx="1.5" fill="#5f6368"/>${[0,1,2].map(i=>`<circle cx="27" cy="${33+i*10}" r="2.6" fill="none" stroke="#9aa0a6" stroke-width="1.2"/><rect x="33" y="${32+i*10}" width="${20+rnd(18)}" height="2" rx="1" fill="#bdc1c6"/>`).join('')}`}
+ else if(/YouTube|Video/.test(k)){g=`<defs><linearGradient id="yg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c4043"/><stop offset="1" stop-color="#202124"/></linearGradient></defs><rect width="96" height="76" fill="url(#yg)"/><circle cx="${18+rnd(60)}" cy="${12+rnd(20)}" r="${10+rnd(10)}" fill="#fff" opacity=".05"/><rect x="34" y="27" width="28" height="20" rx="6" fill="${/YouTube/.test(k)?'#ff0000':'#5f6368'}"/><path d="M45 32v10l8.5-5z" fill="#fff"/><rect x="6" y="66" width="84" height="2" rx="1" fill="#fff" opacity=".25"/><rect x="6" y="66" width="${10+rnd(40)}" height="2" rx="1" fill="#ff0000"/>`}
+ else if(k==='Link'){g=`<rect width="96" height="76" fill="#e8f0fe"/><rect x="10" y="10" width="76" height="56" rx="4" fill="#fff"/><rect x="10" y="10" width="76" height="9" rx="4" fill="#d2e3fc"/><rect x="10" y="15" width="76" height="4" fill="#d2e3fc"/><circle cx="15" cy="14.5" r="1.4" fill="#fff"/><circle cx="19.5" cy="14.5" r="1.4" fill="#fff"/><circle cx="48" cy="40" r="11" fill="none" stroke="#1a73e8" stroke-width="2"/><ellipse cx="48" cy="40" rx="4.5" ry="11" fill="none" stroke="#1a73e8" stroke-width="1.6"/><path d="M37 40h22M39 34h18M39 46h18" stroke="#1a73e8" stroke-width="1.4"/>`}
+ else if(k==='Image'){g=`<rect width="96" height="76" fill="#e8f0fe"/><circle cx="66" cy="24" r="7" fill="#fbbc04"/><path d="M0 76l30-32 18 18 14-12 34 26z" fill="#81c995"/><path d="M0 76l30-32 18 18-12 14z" fill="#34a853"/>`}
+ else {const a=k==='PDF'?'#ea4335':/Word/.test(k)?'#2b579a':'#4285f4';g=`<rect width="96" height="76" fill="#dadce0"/><rect x="20" y="8" width="56" height="68" fill="#fff"/><rect x="26" y="15" width="${22+rnd(18)}" height="3.5" rx="1.5" fill="#5f6368"/>${lines(26,24,44,7,6)}<rect x="20" y="8" width="56" height="2" fill="${a}" opacity="${k==='Google Docs'?0:.9}"/>`}
+ const img=remoteThumb(code);
+ return `<span class="cov" aria-hidden="true"><svg viewBox="0 0 96 76" preserveAspectRatio="xMidYMid slice">${g}</svg>${img?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(img)}">`:''}</span>`}
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('cov'))t.remove()},true);
+document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('cov')&&t.naturalWidth<8)t.remove()},true);
+const fileThumb=(f,id,i)=>f.url?`<span class="cov"><img alt="" src="${esc(f.url)}"></span>`:cover(f.kind,f.name,lkCode(id,i,true));
 const MODELS=[{id:'claude-haiku-5-5',n:'Haiku 5.5',d:'Fastest — great for quick questions',i:'bolt',tier:'quick'},
  {id:'claude-sonnet-5-5',n:'Sonnet 5.5',d:'Balanced speed and smarts',i:'balance',tier:'default'},
  {id:'claude-opus-5-5',n:'Opus 5.5',d:'Smartest for hard problems',i:'psychology',tier:'complex'},
@@ -772,7 +792,7 @@ function renderClass(){
   ${c.teacher==='You'?`<button class="pillf" id="newAsg">${ms('add')}Create</button>`:''}<button class="pillo" data-go="todo">${ms('assignment_ind')}View your work</button><button class="lnk" id="colAll">${ms(allC?'expand_all':'collapse_all')}${allC?'Expand all':'Collapse all'}</button></div>
   ${shown.map(tp=>{const k=c.id+'|'+tp,ws=c.work.filter(a=>(a.topic||'')===tp);return `<section><div class="tph"><h2>${esc(tp||'No topic')}</h2><button class="ib" data-col="${esc(k)}" aria-label="${collapsed[k]?'Expand':'Collapse'} topic">${ms(collapsed[k]?'expand_more':'expand_less')}</button>${tp?`<button class="ib" aria-label="Topic options" data-toast="No extra options in this demo">${ms('more_vert')}</button>`:''}</div>
    ${collapsed[k]?'':ws.length?ws.map(a=>{const o=openItem===a.id,[st,cl]=stat(a),s=S.subs[a.id];return `<div class="cwi ${o?'open':''}"><div class="cwr" data-open="${esc(a.id)}"><span class="ic ${a.type==='mat'?'mat':''}">${ms(icoFor(a))}</span><span class="tt">${esc(a.title)}</span><span class="rt">${a.type==='mat'?'Posted '+esc(fD(a.posted)):a.due?(a.due===d(0)?'Due Today':'Due '+esc(fD(a.due)))+(a.tm?', '+esc(a.tm):''):'No due date'}</span><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>
-    ${o?`<div class="cwd"><div class="pd"><span>${a.posted?'Posted '+esc(fD(a.posted)):''}</span>${a.type==='mat'?'':`<span class="st ${cl}">${st}</span>`}</div>${a.desc?`<p>${esc(a.desc)}</p>`:''}${attGrid(a.att,a.id)}${a.type==='mat'?'':`<h3>Your work</h3>${s&&s.files.length?`<div class="atts">${s.files.map((f,i)=>`<div class="att">${fileName(f,a.id,i)}${fileThumb(f)}</div>`).join('')}</div>`:'<p style="color:var(--mute);margin:0">Nothing attached yet.</p>'}`}</div><div class="cwfoot"><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${a.type==='mat'?'View material':'View instructions'}</a></div>`:''}</div>`}).join(''):'<p style="color:var(--mute);padding:12px 20px">Nothing here yet.</p>'}</section>`}).join('')}</div>`;
+    ${o?`<div class="cwd"><div class="pd"><span>${a.posted?'Posted '+esc(fD(a.posted)):''}</span>${a.type==='mat'?'':`<span class="st ${cl}">${st}</span>`}</div>${a.desc?`<p>${esc(a.desc)}</p>`:''}${attGrid(a.att,a.id)}${a.type==='mat'?'':`<h3>Your work</h3>${s&&s.files.length?`<div class="atts">${s.files.map((f,i)=>`<div class="att">${fileName(f,a.id,i)}${fileThumb(f,a.id,i)}</div>`).join('')}</div>`:'<p style="color:var(--mute);margin:0">Nothing attached yet.</p>'}`}</div><div class="cwfoot"><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${a.type==='mat'?'View material':'View instructions'}</a></div>`:''}</div>`}).join(''):'<p style="color:var(--mute);padding:12px 20px">Nothing here yet.</p>'}</section>`}).join('')}</div>`;
  }else{
   h=`<div class="cw ppl"><h2 style="margin-top:0">Teachers</h2>${(c.teachers||[c.teacher]).map(n=>`<div class="pr">${avP('n:'+n,32)}${esc(n)}</div>`).join('')}
   <h2>Classmates<span style="display:flex;align-items:center;gap:4px"><small>${c.n||kidsOf(c).length+1} students</small><button class="ib" id="editKids" title="Edit classmates and groups" aria-label="Edit classmates and groups">${ms('edit')}</button></span></h2>${(()=>{const gs=groupsOf(c),ks=kidsOf(c);return ks.length?ks.map(k=>`<div class="pr">${avP('k:'+k.name,32)}<span class="prn">${esc(k.name)}</span>${gs.length>1?`<span class="gtag">${esc(k.g.name)}</span>`:''}</div>`).join(''):`<p class="pempty">No classmate groups are in this class yet. Tap the pencil to add one.</p>`})()}<div class="pr"><div class="av meav" style="background:#7b1fa2">${meFace()}</div>You</div></div>`;
@@ -815,7 +835,7 @@ function renderAsg(){
   <div class="ins" ${mat?'style="border-top:1px solid var(--line);margin-top:16px"':''}>${esc(a.desc||'')}</div>${attGrid(a.att,a.id)}<div style="border-bottom:1px solid var(--line);margin:8px 0 0"></div>
   <div class="cc">${ms('group')}Class comments</div><a class="lnk" style="margin-left:-12px" data-toast="Class comments are off in this demo">${ms('comment')}Add comment</a></div></div></div>
   ${mat?'<aside></aside>':`<aside><div class="yw"><h3>Your work <span class="st ${cl}">${st}</span></h3>
-   ${s.files.map((f,i)=>`<div class="att">${fileName(f,a.id,i)}${fileThumb(f)}${s.done?'':`<button class="ib" data-rm="${i}" aria-label="Remove ${esc(f.name)}">${ms('close')}</button>`}</div>`).join('')}
+   ${s.files.map((f,i)=>`<div class="att">${fileName(f,a.id,i)}${fileThumb(f,a.id,i)}${s.done?'':`<button class="ib" data-rm="${i}" aria-label="Remove ${esc(f.name)}">${ms('close')}</button>`}</div>`).join('')}
    ${s.done?`<button class="pbtn o" id="unsub">Unsubmit</button>`:`<label class="pbtn o">${ms('add')}Add or create<input type="file" id="af" multiple hidden></label><button class="pbtn f" id="turnin">${s.files.length?'Turn in':'Mark as done'}</button>`}</div>
   <div class="pc"><h4>${ms('person')}Private comments</h4>${(s.pc||[]).map(t=>`<p>${esc(t)}</p>`).join('')}<a id="addpc">${ms('comment')}Add comment to ${esc(a.by||c.teacher)}</a></div></aside>`}</div>`;
  if(mat)return;
@@ -848,7 +868,7 @@ function renderCal(){
  const key=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
  main.innerHTML=`<section class="sec" style="padding-top:16px"><div class="calh"><select id="ccls" class="selx" style="margin:0" aria-label="Filter by class"><option value="all">All classes</option>${S.classes.map(c=>`<option value="${esc(c.id)}" ${todoCls===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select><div class="sp"></div><button class="ib" id="pw" aria-label="Previous week">${ms('chevron_left')}</button><span>${days[0].toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${days[6].toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span><button class="ib" id="nw" aria-label="Next week">${ms('chevron_right')}</button></div>
  <div style="overflow-x:auto"><div class="cal">${days.map(x=>{const it=S.classes.filter(c=>todoCls==='all'||c.id===todoCls).flatMap(c=>c.work.filter(a=>a.due===key(x)).map(a=>({c,a})));
- return `<div><div class="dh">${x.toLocaleDateString(undefined,{weekday:'short'}).toUpperCase()}</div><div class="dn ${key(x)===d(0)?'now':''}">${x.getDate()}</div>${it.map(({c,a})=>`<div class="ev" style="background:${esc(c.color)}" data-asg="${esc(a.id)}" data-c="${esc(c.id)}" title="${esc(a.title)}">${esc(a.title)}</div>`).join('')}</div>`}).join('')}</div></div></section>`;
+ return `<div><div class="dh">${x.toLocaleDateString(undefined,{weekday:'short'}).toUpperCase()}</div><div class="dn ${key(x)===d(0)?'now':''}">${x.getDate()}</div>${it.map(({c,a})=>`<div class="ev" style="background:${esc(c.color)};color:${c.light?'#1f1f1f':'#fff'}" data-asg="${esc(a.id)}" data-c="${esc(c.id)}" title="${esc(a.title)}">${esc(a.title)}</div>`).join('')}</div>`}).join('')}</div></div></section>`;
  $('pw').onclick=()=>{view.wk=(view.wk||0)-1;renderCal()};$('nw').onclick=()=>{view.wk=(view.wk||0)+1;renderCal()};
  $('ccls').onchange=e=>{todoCls=e.target.value;renderCal()};
 }
