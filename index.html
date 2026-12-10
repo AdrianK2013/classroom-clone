@@ -619,6 +619,13 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .jump{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);display:grid;place-items:center;color:var(--mute);z-index:4}
 .tin{padding:6px 12px 12px;flex:none}
 .tutor.big .tin{padding:6px max(12px,calc((100% - 744px)/2)) 14px}
+.tutor.big{top:0;right:0;bottom:0;left:0;width:100%;height:100%;border-radius:0;box-shadow:none;transform:translateY(18px) scale(.985);transform-origin:50% 100%;transition:transform .28s cubic-bezier(.2,0,0,1),opacity .2s,visibility 0s .28s}
+.tutor.big.open{transform:none;transition:transform .28s cubic-bezier(.2,0,0,1),opacity .2s,visibility 0s}
+#tbig{display:none!important}
+@media(min-width:901px){.tutor.big #sclose{display:none}}
+body.tfs{overflow:hidden}
+.tutor.big .thead{padding:12px 10px 12px 16px}
+@media(max-width:900px){.tutor.big .tside{display:none}.tutor.big.showlist .tside{display:flex;position:absolute;inset:0;width:auto;z-index:8;background:#fff;border:0;animation:fadein .15s}.tutor.big #tlist{display:inline-flex}}
 .box{position:relative;border:1px solid #c4c7c5;border-radius:24px;background:#fff;padding:4px 6px 6px;transition:border-color .15s,box-shadow .15s}
 .box:focus-within{border-color:#0b57d0;box-shadow:0 0 0 1px #0b57d0}
 .pend{display:flex;gap:6px;flex-wrap:wrap;padding:6px 6px 0}
@@ -669,7 +676,7 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 </style>
 
-<section class="tutor" id="tutor" aria-label="AI assistant chat" inert>
+<section class="tutor big" id="tutor" aria-label="AI assistant chat" inert>
  <aside class="tside" id="tside" aria-label="Saved chats">
   <div class="sh"><button class="newbtn" id="snew"><span class="ms">edit_square</span>New chat</button><button class="ib" id="sclose" aria-label="Close chat list" title="Close list"><span class="ms">close</span></button></div>
   <label class="ssearch"><span class="ms">search</span><input id="sq" type="search" placeholder="Search chats" aria-label="Search chats"></label>
@@ -1411,7 +1418,7 @@ function changeCode(done){gate(()=>{const old=S.ai.pinHash;gate(()=>{toast('Secr
 
 /* ----- open / close ----- */
 function openTutor(c){if(tut.classList.contains('open')){showTutor(c);return}gate(()=>{unlockedAt=Date.now();showTutor(c)})}
-function showTutor(c){const nc=c||ctxFromView()||{};const label=labelOf(nc);
+function showTutor(c){document.body.classList.add('tfs');const nc=c||ctxFromView()||{};const label=labelOf(nc);
  ctx=nc;
  if(!cur||(cur.msgs.length&&cur.ctx!==label&&label)){newChat();renderMsgs()}else if(!cur.msgs.length){cur.ctx=label;renderMsgs()}
  tut.inert=false;tut.classList.remove('away');tut.classList.add('open');$('acct').classList.add('hide');$('appsMenu').classList.add('hide');applyPersona();renderSide();syncSaveBtn();syncSend();resetIdle();paintWeb();tq.placeholder=ctx.asg?'Ask about “'+String(ctx.asg.title).slice(0,40)+'”':'Ask anything';setTimeout(()=>tq.focus(),320)}
@@ -1420,7 +1427,7 @@ function dodge(el){el.style.right='';if(!tut.classList.contains('open')||innerWi
 function undodge(){const a=$('acct'),m=$('appsMenu');if(a.classList.contains('hide')&&m.classList.contains('hide')){tut.classList.remove('away');a.style.right='';m.style.right=''}}
 new MutationObserver(undodge).observe($('acct'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(undodge).observe($('appsMenu'),{attributes:true,attributeFilter:['class']});
-function closeTutor(){tut.classList.remove('open','showlist');tut.inert=true;clearTimeout(idleT);$('tmenu').classList.add('hide');if(tts&&speaking>=0)tts.stop();if(dict&&$('tmic').classList.contains('rec'))dict.stop().catch(()=>{});stopWebRec()}
+function closeTutor(){document.body.classList.remove('tfs');tut.classList.remove('open','showlist');tut.inert=true;clearTimeout(idleT);$('tmenu').classList.add('hide');if(tts&&speaking>=0)tts.stop();if(dict&&$('tmic').classList.contains('rec'))dict.stop().catch(()=>{});stopWebRec()}
 function resetIdle(){clearTimeout(idleT);idleT=setTimeout(()=>{if(tut.classList.contains('open')&&!busy){closeTutor();unlockedAt=0;toast('AI chat locked after 10 minutes of no activity')}},600000)}
 ['pointerdown','keydown'].forEach(ev=>tut.addEventListener(ev,resetIdle,{passive:true}));
 
