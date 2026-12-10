@@ -95,7 +95,8 @@ a.rl{text-decoration:none}
 @media(min-width:1000px){
  .drawer{top:var(--hh,64px);width:72px;max-width:none;transform:none;border-radius:0;box-shadow:none;background:var(--pg);padding:0 12px 12px;overflow-x:hidden;overflow-y:auto;z-index:19;transition:width .24s cubic-bezier(.4,0,.2,1);scrollbar-width:none}
  body.railx .drawer{width:300px;scrollbar-width:thin}
- .drawer .rl{width:276px;min-width:276px}
+ .drawer .rl{width:276px;min-width:0;padding-left:12px;overflow:hidden;transition:width .24s cubic-bezier(.4,0,.2,1),background .15s}
+ body:not(.railx) .drawer .rl{width:48px}
  .drawer .rdiv{width:48px;margin-left:0;transition:width .24s}
  body.railx .drawer .rdiv{width:264px;margin-left:12px}
  main{margin-left:72px;transition:margin-left .24s cubic-bezier(.4,0,.2,1)}
@@ -777,7 +778,6 @@ function renderRail(){
  const on=n=>view.name===n?'on':'';
  rail.innerHTML=`<button class="rl ${on('home')}" data-go="home">${ms('home')}<span class="lbl">Home</span></button>
  <button class="rl ${on('cal')}" data-go="cal">${ms('calendar_today')}<span class="lbl">Calendar</span></button>
- <a class="rl" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">${ms('auto_awesome')}<span class="lbl">Gemini</span></a>
  <div class="rdiv"></div>
  <button type="button" class="rl renr" data-enr aria-expanded="${enrOpen}">${ms('school')}<span class="lbl">Enrolled</span><span class="ms chev">${enrOpen?'expand_less':'expand_more'}</span></button>
  <div class="rcls ${enrOpen?'':'shut'}"><button class="rl ${on('todo')}" data-go="todo">${ms('checklist')}<span class="lbl">To-do</span></button>
