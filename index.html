@@ -94,18 +94,19 @@ a.rl{text-decoration:none}
 .rcls.shut{display:none}
 @media(min-width:1000px){
  .drawer{top:var(--hh,64px);width:72px;max-width:none;transform:none;border-radius:0;box-shadow:none;background:var(--pg);padding:0 12px 12px;overflow-x:hidden;overflow-y:auto;z-index:19;transition:width .24s cubic-bezier(.4,0,.2,1);scrollbar-width:none}
- body.railx .drawer{width:300px;scrollbar-width:thin}
+ body.railx .drawer,body.hov .drawer{width:300px;scrollbar-width:thin}
+ body.hov:not(.railx) .drawer{box-shadow:0 4px 4px rgba(60,64,67,.3),0 8px 12px 6px rgba(60,64,67,.15);transition:width .2s cubic-bezier(0,0,.2,1)}
  .drawer .rl{width:276px;min-width:0;padding-left:12px;overflow:hidden;transition:width .24s cubic-bezier(.4,0,.2,1),background .15s}
- body:not(.railx) .drawer .rl{width:48px}
+ body:not(.railx):not(.hov) .drawer .rl{width:48px}
  .drawer .rdiv{width:48px;margin-left:0;transition:width .24s}
- body.railx .drawer .rdiv{width:264px;margin-left:12px}
+ body.railx .drawer .rdiv,body.hov .drawer .rdiv{width:264px;margin-left:12px}
  main{margin-left:72px;transition:margin-left .24s cubic-bezier(.4,0,.2,1)}
  body.railx main{margin-left:300px}
  .scrim{display:none!important}
- body:not(.railx) .drawer .rcls{display:none}
- body:not(.railx) .drawer .chev{visibility:hidden}
+ body:not(.railx):not(.hov) .drawer .rcls{display:none}
+ body:not(.railx):not(.hov) .drawer .chev{visibility:hidden}
  .drawer .lbl,.drawer .chev{transition:opacity .15s}
- body:not(.railx) .drawer .lbl{opacity:0}
+ body:not(.railx):not(.hov) .drawer .lbl{opacity:0}
  body:has(main.white),body:has(main.white) .drawer{background:#fff}
 }
 @media(min-width:1000px) and (prefers-reduced-motion:reduce){.drawer,main{transition:none}}
@@ -744,9 +745,10 @@ const stat=a=>isDone(a)?['Turned in','ok']:isLate(a)?['Missing','late']:['Assign
 
 const $=id=>document.getElementById(id);
 function tchClasses(n){return S.classes.filter(c=>(c.teachers||[c.teacher]).includes(n))}
-function tchColor(n){const m=S.classes.find(c=>c.teacher===n);if(m)return m.tav||m.color;let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return ['#78909c','#1a5fb4','#7b1fa2','#00897b','#c2185b','#ef6c00'][h%6]}
+function TCOL(){return {'sossy terzian':'#01579b',"john o'leary":'#78909c','kajal patel':'#01579b','heather cuttell':'#c2185b','jaclyn barankin':'#5d4037','sarah ho':'#78909c','derek cordick':'#01579b','jacky zhou':'#ab47bc','vicky talwar':'#ab47bc','nicole alessandrini':'#004d40','felicia rahman':'#8d6e63'}}
+function tchColor(n){const k=String(n||'').toLowerCase();const tc=TCOL()[k];if(tc)return tc;const m=S.classes.find(c=>c.teacher===n);if(m)return m.tav||m.color;let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return ['#78909c','#1a5fb4','#7b1fa2','#00897b','#c2185b','#ef6c00'][h%6]}
 function allTeachers(){const s=[];S.classes.forEach(c=>(c.teachers||[c.teacher]).forEach(n=>{if(n&&n!=='You'&&!s.includes(n))s.push(n)}));return s}
-function person(id){if(!id)return null;if(id.startsWith('n:')){const n=id.slice(2),cs=tchClasses(n);if(!cs.length)return null;return {id,name:n,ini:ini(n),color:tchColor(n),role:cs.length>1?'Teaches '+cs.length+' of your classes':cs[0].name,cls:cs[0],classes:cs}}if(id.startsWith('t:')){const c=S.classes.find(x=>x.id===id.slice(2));return c?{id,name:c.teacher,ini:ini(c.teacher),color:c.tav||c.color,role:c.name+' teacher',cls:c}:null}if(id.startsWith('k:')){const n=id.slice(2),k=allKids().find(x=>x.name===n);return k?{id,name:n,ini:ini(n),color:kidColor(n),role:'Classmate'+(S.groups.length>1?' · '+k.g.name:'')}:null}return null}
+function person(id){if(!id)return null;if(id.startsWith('n:')){const n=id.slice(2),cs=tchClasses(n);if(!cs.length)return null;return {id,name:n,ini:ini(n),color:tchColor(n),role:cs.length>1?'Teaches '+cs.length+' of your classes':cs[0].name,cls:cs[0],classes:cs}}if(id.startsWith('t:')){const c=S.classes.find(x=>x.id===id.slice(2));return c?{id,name:c.teacher,ini:ini(c.teacher),color:tchColor(c.teacher),role:c.name+' teacher',cls:c}:null}if(id.startsWith('k:')){const n=id.slice(2),k=allKids().find(x=>x.name===n);return k?{id,name:n,ini:ini(n),color:kidColor(n),role:'Classmate'+(S.groups.length>1?' · '+k.g.name:'')}:null}return null}
 function groupsOf(c){const ids=Array.isArray(c.groups)?c.groups:[S.groups[0]&&S.groups[0].id];return S.groups.filter(g=>ids.includes(g.id))}
 function kidsIn(gs){const seen=new Set(),out=[];gs.forEach(g=>(g.kids||[]).forEach(n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({name:n,g})}}));return out}
 function kidsOf(c){return kidsIn(groupsOf(c))}
@@ -800,7 +802,7 @@ function setHeader(c,showTabs,label){
 
 function card(c){const op=S.ai.opener==='n:'+c.teacher;
  return `<article class="card"><div class="ch ${c.light?'lightb':''}" data-cls="${esc(c.id)}">${banner(c)}<span class="t" title="${esc(c.name)}">${esc(c.name)}</span><span class="tn">${esc(c.teacher)}</span></div>
- <div class="cav ${op?'opn':''}" ${op?`data-prof="n:${esc(c.teacher)}" role="button" tabindex="0" aria-label="${esc(c.teacher)}"`:''} style="background:${esc(c.tav||c.color)}">${esc(ini(c.teacher))}</div>
+ <div class="cav ${op?'opn':''}" ${op?`data-prof="n:${esc(c.teacher)}" role="button" tabindex="0" aria-label="${esc(c.teacher)}"`:''} style="background:${esc(tchColor(c.teacher))}">${esc(ini(c.teacher))}</div>
  <div class="cb">${c.work.filter(a=>isWork(a)&&!isDone(a)&&a.due&&pD(a.due)>=pD(d(0))&&pD(a.due)<=pD(d(6))).sort((x,y)=>x.due.localeCompare(y.due)).slice(0,2).map(a=>`<div class="dl">Due ${esc(dueWord(a.due))}</div><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${esc(a.title)}</a>`).join('')}</div>
  <div class="cf"><button class="ib" title="Open your work for &quot;${esc(c.name)}&quot;" aria-label="Open your work" data-cls="${esc(c.id)}" data-tab="work">${ms('assignment_ind')}</button><button class="ib" title="Open folder for &quot;${esc(c.name)}&quot;" aria-label="Open class folder" data-toast="Class folders aren't part of this demo">${ms('folder_open')}</button><button class="ib" title="Class options" aria-label="Class options" data-toast="Unenroll is turned off in this demo">${ms('more_vert')}</button></div></article>`}
 
@@ -1009,10 +1011,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('appsMenu').clas
 $('acctBtn').onclick=e=>{e.stopPropagation();const a=$('acct');$('appsMenu').classList.add('hide');if(a.classList.contains('hide')){withCode(()=>{renderAcct();a.classList.remove('hide');dodge(a)},'open your profile',true)}else a.classList.add('hide')};
 $('homeLogo').onclick=()=>go({name:'home'});
 $('plusBtn').onclick=()=>$('plusMenu').classList.toggle('hide');
-$('railBtn').onclick=()=>{if(wideNav()){document.body.classList.toggle('railx');$('railBtn').setAttribute('aria-expanded',document.body.classList.contains('railx'))}else drawer(!rail.classList.contains('open'))};
+$('railBtn').onclick=()=>{if(wideNav()){document.body.classList.remove('hov');document.body.classList.toggle('railx');$('railBtn').setAttribute('aria-expanded',document.body.classList.contains('railx'))}else drawer(!rail.classList.contains('open'))};
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-enr]');if(!b)return;e.stopPropagation();if(wideNav()&&!document.body.classList.contains('railx')){document.body.classList.add('railx');enrOpen=true}else enrOpen=!enrOpen;renderRail()},true);
 {const hdr=document.querySelector('.top');const setH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');setH();new ResizeObserver(setH).observe(hdr)}
-addEventListener('resize',()=>{if(wideNav()){rail.classList.remove('open');$('scrim').classList.add('hide')}});
+addEventListener('resize',()=>{if(wideNav()){rail.classList.remove('open');$('scrim').classList.add('hide')}else document.body.classList.remove('hov')});
+{let ht=null;rail.addEventListener('mouseenter',()=>{if(!wideNav()||document.body.classList.contains('railx'))return;clearTimeout(ht);ht=setTimeout(()=>document.body.classList.add('hov'),250)});rail.addEventListener('mouseleave',()=>{clearTimeout(ht);document.body.classList.remove('hov')})}
 $('scrim').onclick=()=>drawer(false);
 
 /* ---------- AI assistant: hidden, opened from a chosen person's profile picture, behind a secret code ---------- */
