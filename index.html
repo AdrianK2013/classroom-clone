@@ -940,7 +940,7 @@ function renderSettings(){setHeader(null,false,'Settings');
   try{const r=await callAnthropic('Reply with the single word: OK',[{role:'user',content:'Test'}],[],undefined,()=>{});st.textContent='Works — '+mName(r.via.id)+' answered.'}catch(e){st.textContent=e.code==='bad_key'?'The key was turned down. Check it and save again.':e.code==='no_model'?mdl().n+' isn’t available with this key.':'Test failed ('+(e.code||'network')+(e.message?': '+e.message:'')+').'}};
  const ch=$('clrH');if(ch)ch.onclick=()=>modal(`<h2>Clear chat history?</h2><p style="margin:0;color:var(--mute)">This deletes all ${S.chats.length} saved AI chats from this browser. It can't be undone.</p>`,()=>{S.chats=[];cur=null;save();renderSettings();toast('Chat history cleared')},'Clear')}
 
-function go(v){if(v&&v.name==='set'&&!unlocked()){withCode(()=>go(v),'open settings');return}if(v&&v.name==='set')unlockedAt=Date.now();view=v;openItem=null;$('acct').classList.add('hide');drawer(false);renderRail();({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[v.name]();scrollTo(0,0);setTitle()}
+function go(v){if(v&&v.name==='set'&&!v.ok&&$('acct').classList.contains('hide')){withCode(()=>go(Object.assign({},v,{ok:1})),'open settings',true);return}view=v;openItem=null;$('acct').classList.add('hide');drawer(false);renderRail();({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[v.name]();scrollTo(0,0);setTitle()}
 function setTitle(){const c=view.cls&&S.classes.find(x=>x.id===view.cls),a=c&&view.asg&&c.work.find(x=>x.id===view.asg);let t='Home';if(view.name==='cls'&&c)t=view.tab==='work'?'Classwork for '+c.name:view.tab==='people'?'People for '+c.name:c.name;else if(view.name==='asg'&&a)t=a.title;else if(view.name==='todo')t='To-do';else if(view.name==='cal')t='Calendar';else if(view.name==='set')t='Settings';document.title=t+' - Classroom'}
 
 function modal(html,ok,okLabel){
@@ -979,7 +979,7 @@ $('appsMenu').addEventListener('click',e=>{e.stopPropagation();const t=e.target.
  setTimeout(()=>{$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false')},50)});
 document.addEventListener('click',e=>{if(!e.target.closest('#appsMenu,#appsBtn')){$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('appsMenu').classList.contains('hide')){$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false');$('appsBtn').focus()}});
-$('acctBtn').onclick=e=>{e.stopPropagation();const a=$('acct');$('appsMenu').classList.add('hide');if(a.classList.contains('hide')){withCode(()=>{renderAcct();a.classList.remove('hide');dodge(a)},'open your profile')}else a.classList.add('hide')};
+$('acctBtn').onclick=e=>{e.stopPropagation();const a=$('acct');$('appsMenu').classList.add('hide');if(a.classList.contains('hide')){withCode(()=>{renderAcct();a.classList.remove('hide');dodge(a)},'open your profile',true)}else a.classList.add('hide')};
 $('homeLogo').onclick=()=>go({name:'home'});
 $('plusBtn').onclick=()=>$('plusMenu').classList.toggle('hide');
 $('railBtn').onclick=()=>drawer(!rail.classList.contains('open'));
@@ -1128,7 +1128,7 @@ async function hashCode(code){if(!S.ai.salt){S.ai.salt=uid()+uid()+uid()}const t
 let gateTimer=null;
 let unlockedAt=0;
 function unlocked(){return Date.now()-unlockedAt<5*60e3}
-function withCode(fn,why){if(unlocked()){unlockedAt=Date.now();fn();return}gate(()=>{unlockedAt=Date.now();fn()},null,false,why)}
+function withCode(fn,why,always){if(!always&&unlocked()){unlockedAt=Date.now();fn();return}gate(()=>{unlockedAt=Date.now();fn()},null,false,why)}
 function gate(onOk,onCancel,forceCreate,why){
  const has=!!S.ai.pinHash&&!forceCreate,L=$('layer');
  L.innerHTML=`<div class="gate" id="gwrap"><form class="gbox" id="gform" autocomplete="off" novalidate><div class="lk">${ms(has?'lock':'lock_reset')}</div><h2>${has?'Enter your secret code':'Create a secret code'}</h2><p>${has?'Enter your code to '+(why||'open the AI chat')+'.':'You’ll need this code to open the AI chat, your profile and settings. Use 4–12 letters or numbers.'}</p>
