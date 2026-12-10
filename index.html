@@ -372,7 +372,7 @@ a.att:hover,a.att:focus-visible{border-color:#747775;background:#f8fafd}
 .dlg .row{display:flex;gap:8px;justify-content:flex-end}
 .dlg .row button{border:0;background:none;color:var(--blue);font:500 14px var(--hd);height:40px;padding:0 16px;border-radius:20px}
 .dlg .row button.f{background:var(--blue);color:#fff;padding:0 24px}
-.toast{position:fixed;left:24px;bottom:24px;background:#313033;color:#f4eff4;padding:14px 16px;border-radius:4px;z-index:80;font-size:14px;box-shadow:0 3px 5px -1px rgba(0,0,0,.2)}
+.toast{position:fixed;left:24px;bottom:24px;max-width:calc(100vw - 48px);pointer-events:none;background:#313033;color:#f4eff4;padding:14px 16px;border-radius:4px;z-index:80;font-size:14px;box-shadow:0 3px 5px -1px rgba(0,0,0,.2)}
 .btn{border:1px solid #747775;border-radius:20px;height:40px;padding:0 24px;background:none;color:var(--blue);font:500 14px var(--hd)}
 .btn:disabled{opacity:.4}
 .bx{background:#fff;border-radius:28px;padding:24px;margin-bottom:16px}
@@ -730,17 +730,19 @@ const attIco=k=>ATI[k]||['draft','#5f6368'];
 const attCard=(x,url,code)=>{const inner=`<div class="an"><b>${esc(x[1])}</b><small>${esc(x[0])}</small></div>${cover(x[0],x[1],code)}`;
  return url?`<a class="att acard" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(x[1])}">${inner}</a>`:`<div class="att acard" role="button" tabindex="0" data-toast="This attachment isn't linked" title="${esc(x[1])}">${inner}</div>`};
 const attGrid=(L,id)=>L&&L.length?`<div class="atts">${L.map((x,i)=>attCard(x,attUrl(id,i),lkCode(id,i))).join('')}</div>`:'';
-const fileName=(f,id,i)=>{const u=!f.url&&attUrl(id,i,true);return u?`<a class="an" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><b>${esc(f.name)}</b><small>${esc(fileKind(f))}</small></a>`:`<div class="an"><b>${esc(f.name)}</b><small>${esc(fileKind(f))}</small></div>`};
+const seedIx=(f,id)=>{const s=f&&f.kind&&SEED.subs&&SEED.subs[id];return s?s.files.findIndex(x=>x.name===f.name):-1};
+const fileName=(f,id,i)=>{const k=seedIx(f,id),u=!f.url&&k>=0&&attUrl(id,k,true);return u?`<a class="an" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><b>${esc(f.name)}</b><small>${esc(fileKind(f))}</small></a>`:`<div class="an"><b>${esc(f.name)}</b><small>${esc(fileKind(f))}</small></div>`};
 const fileKind=f=>f.kind||(f.url?'Image':'File');
 function lkCode(id,i,mine){const r=lkRow(id);if(!r)return '';const c=(mine?r[2]:r[1])||[];return c[i]||''}
 function remoteThumb(code){if(!code||(window.claude&&window.claude.use))return '';const t=code[0],v=code.slice(1);if('DPSF'.includes(t))return `https://drive.google.com/thumbnail?id=${encodeURIComponent(v)}&sz=w320`;if(t==='Y')return `https://i.ytimg.com/vi/${encodeURIComponent(v)}/mqdefault.jpg`;return ''}
+let covN=0;
 function cover(kind,title,code){const k=String(kind||'');let s=7;for(const ch of String(title||k))s=(s*31+ch.charCodeAt(0))>>>0;const rnd=n=>{s=(s*1103515245+12345)>>>0;return (s>>>8)%n};
  const lines=(x,y,w,n,gap,col)=>{let o='';for(let i=0;i<n;i++){const lw=i===n-1?Math.round(w*(.35+rnd(40)/100)):w-rnd(9);o+=`<rect x="${x}" y="${y+i*gap}" width="${lw}" height="2" rx="1" fill="${col||'#bdc1c6'}"/>`}return o};
  let g;
  if(/Slides|PowerPoint/.test(k)){const a=/Power/.test(k)?'#d24726':'#f4b400';g=`<rect width="96" height="76" fill="#dadce0"/><rect x="8" y="13" width="80" height="50" rx="2" fill="#fff"/><rect x="8" y="13" width="80" height="15" rx="2" fill="${a}"/><rect x="8" y="24" width="80" height="4" fill="${a}"/><rect x="14" y="18" width="${30+rnd(24)}" height="3" rx="1.5" fill="#fff" opacity=".9"/>${lines(14,35,40,4,6)}<rect x="62" y="34" width="20" height="22" rx="2" fill="${a}" opacity=".28"/>`}
  else if(/Sheets/.test(k)){let c='';for(let r=0;r<7;r++)for(let q=0;q<4;q++)c+=`<rect x="${23+q*13}" y="${15+r*8}" width="12" height="7" fill="${r===0?'#b7e1cd':(rnd(5)?'#fff':'#e6f4ea')}"/>`;g=`<rect width="96" height="76" fill="#dadce0"/><rect x="20" y="8" width="56" height="68" fill="#fff"/><rect x="22" y="14" width="53" height="57" fill="#dadce0"/>${c}`}
  else if(/Forms/.test(k)){g=`<rect width="96" height="76" fill="#ede7f6"/><rect x="18" y="8" width="60" height="68" rx="3" fill="#fff"/><rect x="18" y="8" width="60" height="6" rx="3" fill="#7248b9"/><rect x="18" y="11" width="60" height="3" fill="#7248b9"/><rect x="24" y="20" width="${26+rnd(16)}" height="3" rx="1.5" fill="#5f6368"/>${[0,1,2].map(i=>`<circle cx="27" cy="${33+i*10}" r="2.6" fill="none" stroke="#9aa0a6" stroke-width="1.2"/><rect x="33" y="${32+i*10}" width="${20+rnd(18)}" height="2" rx="1" fill="#bdc1c6"/>`).join('')}`}
- else if(/YouTube|Video/.test(k)){g=`<defs><linearGradient id="yg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c4043"/><stop offset="1" stop-color="#202124"/></linearGradient></defs><rect width="96" height="76" fill="url(#yg)"/><circle cx="${18+rnd(60)}" cy="${12+rnd(20)}" r="${10+rnd(10)}" fill="#fff" opacity=".05"/><rect x="34" y="27" width="28" height="20" rx="6" fill="${/YouTube/.test(k)?'#ff0000':'#5f6368'}"/><path d="M45 32v10l8.5-5z" fill="#fff"/><rect x="6" y="66" width="84" height="2" rx="1" fill="#fff" opacity=".25"/><rect x="6" y="66" width="${10+rnd(40)}" height="2" rx="1" fill="#ff0000"/>`}
+ else if(/YouTube|Video/.test(k)){const gid='yg'+(++covN);g=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c4043"/><stop offset="1" stop-color="#202124"/></linearGradient></defs><rect width="96" height="76" fill="url(#${gid})"/><circle cx="${18+rnd(60)}" cy="${12+rnd(20)}" r="${10+rnd(10)}" fill="#fff" opacity=".05"/><rect x="34" y="27" width="28" height="20" rx="6" fill="${/YouTube/.test(k)?'#ff0000':'#5f6368'}"/><path d="M45 32v10l8.5-5z" fill="#fff"/><rect x="6" y="66" width="84" height="2" rx="1" fill="#fff" opacity=".25"/><rect x="6" y="66" width="${10+rnd(40)}" height="2" rx="1" fill="#ff0000"/>`}
  else if(k==='Link'){g=`<rect width="96" height="76" fill="#e8f0fe"/><rect x="10" y="10" width="76" height="56" rx="4" fill="#fff"/><rect x="10" y="10" width="76" height="9" rx="4" fill="#d2e3fc"/><rect x="10" y="15" width="76" height="4" fill="#d2e3fc"/><circle cx="15" cy="14.5" r="1.4" fill="#fff"/><circle cx="19.5" cy="14.5" r="1.4" fill="#fff"/><circle cx="48" cy="40" r="11" fill="none" stroke="#1a73e8" stroke-width="2"/><ellipse cx="48" cy="40" rx="4.5" ry="11" fill="none" stroke="#1a73e8" stroke-width="1.6"/><path d="M37 40h22M39 34h18M39 46h18" stroke="#1a73e8" stroke-width="1.4"/>`}
  else if(k==='Image'){g=`<rect width="96" height="76" fill="#e8f0fe"/><circle cx="66" cy="24" r="7" fill="#fbbc04"/><path d="M0 76l30-32 18 18 14-12 34 26z" fill="#81c995"/><path d="M0 76l30-32 18 18-12 14z" fill="#34a853"/>`}
  else {const a=k==='PDF'?'#ea4335':/Word/.test(k)?'#2b579a':'#4285f4';g=`<rect width="96" height="76" fill="#dadce0"/><rect x="20" y="8" width="56" height="68" fill="#fff"/><rect x="26" y="15" width="${22+rnd(18)}" height="3.5" rx="1.5" fill="#5f6368"/>${lines(26,24,44,7,6)}<rect x="20" y="8" width="56" height="2" fill="${a}" opacity="${k==='Google Docs'?0:.9}"/>`}
@@ -748,7 +750,7 @@ function cover(kind,title,code){const k=String(kind||'');let s=7;for(const ch of
  return `<span class="cov" aria-hidden="true"><svg viewBox="0 0 96 76" preserveAspectRatio="xMidYMid slice">${g}</svg>${img?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(img)}">`:''}</span>`}
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('cov'))t.remove()},true);
 document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('cov')&&t.naturalWidth<8)t.remove()},true);
-const fileThumb=(f,id,i)=>f.url?`<span class="cov"><img alt="" src="${esc(f.url)}"></span>`:cover(f.kind,f.name,lkCode(id,i,true));
+const fileThumb=(f,id,i)=>{if(f.url)return `<span class="cov"><img alt="" src="${esc(f.url)}"></span>`;const k=seedIx(f,id);return cover(f.kind,f.name,k>=0?lkCode(id,k,true):'')};
 const MODELS=[{id:'claude-haiku-5-5',n:'Haiku 5.5',d:'Fastest — great for quick questions',i:'bolt',tier:'quick'},
  {id:'claude-sonnet-5-5',n:'Sonnet 5.5',d:'Balanced speed and smarts',i:'balance',tier:'default'},
  {id:'claude-opus-5-5',n:'Opus 5.5',d:'Smartest for hard problems',i:'psychology',tier:'complex'},
@@ -808,7 +810,7 @@ if(/^k:\d+$/.test(S.ai&&S.ai.opener||'')){const k=KIDS[+S.ai.opener.slice(2)];S.
 {const IM={la:'banners/la.jpg',ma:'banners/ma.jpg',hi:'banners/hi.jpg',dr:'banners/dr.jpg',sci:'banners/sci.jpg',pe:'banners/pe.jpg',fr:'banners/fr.jpg',gt:'banners/gt.mp4',va:'banners/va.jpg'};S.classes.forEach(c=>{if(IM[c.id])c.img=IM[c.id]})}
 if(!S.ai)S.ai={};
 if(!S.ai.style)S.ai.style=PERS.some(p=>p.id===S.ai.opener)?S.ai.opener:'pip';
-if(!S.ai.opener||!/^[tk]:/.test(S.ai.opener))S.ai.opener='t:c1';
+if(!S.ai.opener||!/^[tkn]:/.test(S.ai.opener))S.ai.opener='t:c1';
 if(!S.chats)S.chats=[];
 if(!S.v3){const add=(cid,m)=>{const c=S.classes.find(x=>x.id===cid);if(c&&!c.work.some(w=>w.id===m.id))c.work.unshift(m)};
  add('c1',{id:'m1',type:'mat',topic:'Unit 3: Linear equations',title:'Linear equations notes',posted:d(-4),due:'',pts:0,desc:'Class notes and worked examples for solving one- and two-step linear equations.'});
@@ -817,7 +819,7 @@ if(!S.v3){const add=(cid,m)=>{const c=S.classes.find(x=>x.id===cid);if(c&&!c.wor
  S.v3=1}
 {const p=S.classes[0]&&S.classes[0].posts.find(x=>x.id==='p1');if(p&&/AI tutor/.test(p.text))p.text=p.text.replace(/\n?Stuck on practice problems\?.*$/,'\nStuck on practice problems? Come see me at lunch or ask a classmate.')}
 const SY={mode:null,ready:false,busy:false,last:0,err:'',who:'',state:''};
-const save=()=>{if(SY.ready)S.t=Date.now();try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){};syncSoon()};
+const save=q=>{if(SY.ready)S.t=Date.now();let ok=true;try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){ok=false;if(q!==1&&!save.warned){save.warned=1;setTimeout(()=>toast('This browser’s storage is full — remove some pictures you attached so changes are kept'),0)}}syncSoon();return ok};
 if(!S.v6){SEED.classes.forEach(sc=>{const c=S.classes.find(x=>x.id===sc.id);if(!c)return;if(sc.teachers)c.teachers=sc.teachers;sc.work.forEach(sw=>{const w=c.work.find(x=>x.id===sw.id);if(w&&sw.att)w.att=sw.att})});Object.entries(SEED.subs).forEach(([id,s])=>{const u=S.subs[id];if(!u)S.subs[id]=structuredClone(s);else if(!u.files.length&&s.files.length)u.files=structuredClone(s.files)});S.v6=1}
 if(/^t:/.test(S.ai.opener||'')){const oc=S.classes.find(x=>x.id===S.ai.opener.slice(2));S.ai.opener='n:'+(oc?oc.teacher:'derek cordick')}
 if(!person(S.ai.opener))S.ai.opener='n:derek cordick';
@@ -846,7 +848,7 @@ const pav=(p,s)=>`<span class="pav" style="width:${s}px;height:${s}px;background
 const avP=(id,s)=>{const p=person(id);if(!p)return '';const on=S.ai.opener===id;return `<div class="av ${on?'opn':''}" ${on?`data-prof="${esc(id)}" role="button" tabindex="0" aria-label="${esc(p.name)}"`:''} style="width:${s}px;height:${s}px;background:${esc(p.color)};font-size:${Math.round(s*.44)}px">${esc(p.ini)}</div>`};
 function pickHTML(){const one=id=>{const p=person(id);if(!p)return '';const on=S.ai.opener===id;return `<button type="button" class="pp ${on?'on':''}" data-pick="${esc(id)}" aria-pressed="${on}" title="${esc(p.name+' · '+p.role)}"><span class="av" style="background:${esc(p.color)}">${esc(p.ini)}</span>${esc(id.startsWith('k:')?p.name.split(' ')[0]:p.name)}</button>`};return `<div class="glab">Teachers</div><div class="pgrid">${allTeachers().map(n=>one('n:'+n)).join('')}</div>${(()=>{const all=allKids();return S.groups.map(g=>{const ks=all.filter(k=>k.g===g);return ks.length?`<div class="glab">${S.groups.length>1?'Classmates · '+esc(g.name):'Classmates'}</div><div class="pgrid">${ks.map(k=>one('k:'+k.name)).join('')}</div>`:''}).join('')})()}`}
 function styleHTML(){return `<div class="chips">${PERS.map(p=>`<button type="button" class="chp ${S.ai.style===p.id?'on':''}" data-style="${p.id}" title="${esc(p.role)}"><span class="ms">${p.icon}</span>${esc(p.name)}</button>`).join('')}</div>`}
-function whereHTML(){const o=person(S.ai.opener);return `<div class="hintline"><span class="ms">info</span><span>${o?`Click <b>${esc(o.name)}</b>'s profile picture ${o.classes?(o.classes.length>1?`(on any of their ${o.classes.length} class cards, Stream posts or People lists)`:`(on the ${esc(o.cls.name)} card, Stream or People tab)`):'(in any class › People)'} to open the AI chat. You’ll need your secret code to get in.`:'Pick a person above.'}</span></div>`}
+function whereHTML(){const o=person(S.ai.opener);return `<div class="hintline"><span class="ms">info</span><span>${o?`Click <b>${esc(o.name)}</b>'s profile picture ${o.classes?(()=>{const cs=o.classes.filter(c=>c.teacher===o.name);return cs.length>1?`(on any of their ${cs.length} class cards, in Stream or in People)`:cs.length?`(on the ${esc(cs[0].name)} card, in Stream or in People)`:`(in Stream or People for ${esc(o.cls.name)})`})():'(in any class › People)'} to open the AI chat. You’ll need your secret code to get in.`:'Pick a person above.'}</span></div>`}
 function rerender(){({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[view.name]()}
 function setOpener(id){if(!person(id))return;S.ai.opener=id;save();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast(person(id).name+' now opens the AI chat')}
 function setStyle(id){S.ai.style=id;save();applyPersona();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast(persona().name+' will answer your questions')}
@@ -888,7 +890,7 @@ function setHeader(c,showTabs,label){
 }
 
 function card(c){const op=S.ai.opener==='n:'+c.teacher;
- return `<article class="card"><div class="ch ${c.light?'lightb':''}" data-cls="${esc(c.id)}">${banner(c)}<span class="t" title="${esc(c.name)}">${esc(c.name)}</span><span class="tn">${esc(c.teacher)}</span></div>
+ return `<article class="card"><div class="ch ${c.light?'lightb':''}" data-cls="${esc(c.id)}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<span class="t" title="${esc(c.name)}">${esc(c.name)}</span><span class="tn">${esc(c.teacher)}</span></div>
  <div class="cav ${op?'opn':''}" ${op?`data-prof="n:${esc(c.teacher)}" role="button" tabindex="0" aria-label="${esc(c.teacher)}"`:''} style="background:${esc(tchColor(c.teacher))}">${esc(ini(c.teacher))}</div>
  <div class="cb">${c.work.filter(a=>isWork(a)&&!isDone(a)&&a.due&&pD(a.due)>=pD(d(0))&&pD(a.due)<=pD(d(6))).sort((x,y)=>x.due.localeCompare(y.due)).slice(0,2).map(a=>`<div class="dl">Due ${esc(dueWord(a.due))}</div><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${esc(a.title)}</a>`).join('')}</div>
  <div class="cf"><button class="ib" title="Open your work for &quot;${esc(c.name)}&quot;" aria-label="Open your work" data-cls="${esc(c.id)}" data-tab="work">${ms('assignment_ind')}</button><button class="ib" title="Open folder for &quot;${esc(c.name)}&quot;" aria-label="Open class folder" data-toast="Class folders aren't part of this demo">${ms('folder_open')}</button><button class="ib" title="Class options" aria-label="Class options" data-toast="Unenroll is turned off in this demo">${ms('more_vert')}</button></div></article>`}
@@ -911,30 +913,31 @@ function renderClass(){
  if(t==='stream'){
   const feed=[...c.posts.map(p=>({...p,k:'p'})),...c.work.map(a=>({k:'a',a,when:a.posted||a.due||''}))].sort((x,y)=>(y.when||'').localeCompare(x.when||''));
   const up=c.work.filter(a=>isWork(a)&&!isDone(a)&&a.due&&pD(a.due)>=pD(d(0))).sort((x,y)=>x.due.localeCompare(y.due)).slice(0,3);
-  h=`<div class="cw"><div class="ban ${c.light?'lightb':''}">${banner(c)}<h1>${esc(c.name)}</h1>${c.section?`<p>${esc(c.section)}</p>`:''}</div>
+  h=`<div class="cw"><div class="ban ${c.light?'lightb':''}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<h1>${esc(c.name)}</h1>${c.section?`<p>${esc(c.section)}</p>`:''}</div>
   <div class="sg"><aside class="side"><div class="upb"><h2>Upcoming</h2>${up.length?up.map(a=>`<a class="ul" data-asg="${esc(a.id)}" data-c="${esc(c.id)}"><small>Due ${esc(dueLabel(a.due,a.tm))}</small>${esc(a.title)}</a>`).join(''):'<p>Woohoo, no work due soon!</p>'}<div class="va"><button class="lnk" data-cls="${esc(c.id)}" data-tab="work">View all</button></div></div></aside>
   <div>${c.teacher==='You'?`<div class="ann" id="ann"><div class="av meav">${meFace()}</div>Announce something to your class</div>`:''}
   ${feed.map(f=>f.k==='p'?`<div class="spost"><div class="ph">${(c.teachers||[c.teacher]).includes(f.who)?avP('n:'+f.who,40):`<div class="av" style="width:40px;height:40px;background:${f.who==='You'?'#7b1fa2':esc(c.color)}">${f.who==='You'?meFace():esc(ini(f.who))}</div>`}<div class="tx"><b>${esc(f.who)}</b><small>${esc(fD(f.when))}</small></div><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div><div class="ptx">${esc(f.text)}</div></div>`
    :`<div class="srow" data-asg="${esc(f.a.id)}" data-c="${esc(c.id)}"><span class="sic">${ms(icoFor(f.a))}</span><div class="tx"><b>${esc(f.a.by||c.teacher)} posted a new ${f.a.type==='mat'?'material':'assignment'}: ${esc(f.a.title)}</b><small>${f.a.posted?esc(fD(f.a.posted)):''}</small></div><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>`).join('')||'<p style="color:var(--mute)">Nothing posted yet.</p>'}</div></div></div>`;
  }else if(t==='work'){
   const tops=['',...c.topics.filter(x=>x)].filter((x,i,a)=>a.indexOf(x)===i).filter(x=>x?true:c.work.some(a=>!a.topic));
-  const shown=tops.filter(x=>cwFilter==='all'||cwFilter===x);
-  const allC=shown.length&&shown.every(x=>collapsed[c.id+'|'+x]);
+  if(cwFilter!=='all'&&!tops.includes(cwFilter))cwFilter='all';
+  const shown=tops.filter(x=>cwFilter==='all'||cwFilter===x),named=shown.filter(Boolean);
+  const allC=named.length&&named.every(x=>collapsed[c.id+'|'+x]);
   h=`<div class="cw"><div class="cwtop"><div class="tf"><label for="tfil">Topic filter</label><select id="tfil"><option value="all">All topics</option>${tops.filter(x=>x).map(x=>`<option value="${esc(x)}" ${cwFilter===x?'selected':''}>${esc(x)}</option>`).join('')}</select>${ms('arrow_drop_down')}</div><div class="sp"></div>
-  ${c.teacher==='You'?`<button class="pillf" id="newAsg">${ms('add')}Create</button>`:''}<button class="pillo" data-go="todo">${ms('assignment_ind')}View your work</button><button class="lnk" id="colAll">${ms(allC?'expand_all':'collapse_all')}${allC?'Expand all':'Collapse all'}</button></div>
-  ${shown.map(tp=>{const k=c.id+'|'+tp,ws=c.work.filter(a=>(a.topic||'')===tp);return `<section><div class="tph"><h2>${esc(tp||'No topic')}</h2><button class="ib" data-col="${esc(k)}" aria-label="${collapsed[k]?'Expand':'Collapse'} topic">${ms(collapsed[k]?'expand_more':'expand_less')}</button>${tp?`<button class="ib" aria-label="Topic options" data-toast="No extra options in this demo">${ms('more_vert')}</button>`:''}</div>
-   ${collapsed[k]?'':ws.length?ws.map(a=>{const o=openItem===a.id,[st,cl]=stat(a),s=S.subs[a.id];return `<div class="cwi ${o?'open':''}"><div class="cwr" data-open="${esc(a.id)}"><span class="ic ${a.type==='mat'?'mat':''}">${ms(icoFor(a))}</span><span class="tt">${esc(a.title)}</span><span class="rt">${a.type==='mat'?'Posted '+esc(fD(a.posted)):a.due?(a.due===d(0)?'Due Today':'Due '+esc(fD(a.due)))+(a.tm?', '+esc(a.tm):''):'No due date'}</span><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>
+  ${c.teacher==='You'?`<button class="pillf" id="newAsg">${ms('add')}Create</button>`:''}<button class="pillo" data-go="todo">${ms('assignment_ind')}View your work</button>${named.length?`<button class="lnk" id="colAll">${ms(allC?'expand_all':'collapse_all')}${allC?'Expand all':'Collapse all'}</button>`:''}</div>
+  ${shown.map(tp=>{const k=c.id+'|'+tp,ws=c.work.filter(a=>(a.topic||'')===tp),shut=tp&&collapsed[k];return `<section${tp?'':' class="notopic"'}>${tp?`<div class="tph"><h2>${esc(tp)}</h2><button class="ib" data-col="${esc(k)}" aria-label="${shut?'Expand':'Collapse'} topic">${ms(shut?'expand_more':'expand_less')}</button><button class="ib" aria-label="Topic options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>`:''}
+   ${shut?'':ws.length?ws.map(a=>{const o=openItem===a.id,[st,cl]=stat(a),s=S.subs[a.id];return `<div class="cwi ${o?'open':''}"><div class="cwr" data-open="${esc(a.id)}"><span class="ic ${a.type==='mat'?'mat':''}">${ms(icoFor(a))}</span><span class="tt">${esc(a.title)}</span><span class="rt">${a.type==='mat'?'Posted '+esc(fD(a.posted)):a.due?(a.due===d(0)?'Due Today':'Due '+esc(fD(a.due)))+(a.tm?', '+esc(a.tm):''):'No due date'}</span><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>
     ${o?`<div class="cwd"><div class="pd"><span>${a.posted?'Posted '+esc(fD(a.posted)):''}</span>${a.type==='mat'?'':`<span class="st ${cl}">${st}</span>`}</div>${a.desc?`<p>${esc(a.desc)}</p>`:''}${attGrid(a.att,a.id)}${a.type==='mat'?'':`<h3>Your work</h3>${s&&s.files.length?`<div class="atts">${s.files.map((f,i)=>`<div class="att">${fileName(f,a.id,i)}${fileThumb(f,a.id,i)}</div>`).join('')}</div>`:'<p style="color:var(--mute);margin:0">Nothing attached yet.</p>'}`}</div><div class="cwfoot"><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${a.type==='mat'?'View material':'View instructions'}</a></div>`:''}</div>`}).join(''):'<p style="color:var(--mute);padding:12px 20px">Nothing here yet.</p>'}</section>`}).join('')}</div>`;
  }else{
   h=`<div class="cw ppl"><h2 style="margin-top:0">Teachers</h2>${(c.teachers||[c.teacher]).map(n=>`<div class="pr">${avP('n:'+n,32)}${esc(n)}</div>`).join('')}
-  <h2>Classmates<span style="display:flex;align-items:center;gap:4px"><small>${c.n||kidsOf(c).length+1} students</small><button class="ib" id="editKids" title="Edit classmates and groups" aria-label="Edit classmates and groups">${ms('edit')}</button></span></h2>${(()=>{const gs=groupsOf(c),ks=kidsOf(c);return ks.length?ks.map(k=>`<div class="pr">${avP('k:'+k.name,32)}<span class="prn">${esc(k.name)}</span>${gs.length>1?`<span class="gtag">${esc(k.g.name)}</span>`:''}</div>`).join(''):`<p class="pempty">No classmate groups are in this class yet. Tap the pencil to add one.</p>`})()}<div class="pr"><div class="av meav" style="background:#7b1fa2">${meFace()}</div>You</div></div>`;
+  <h2>Classmates<span style="display:flex;align-items:center;gap:4px"><small>${(n=>n+' student'+(n===1?'':'s'))(Math.max(+c.n||0,kidsOf(c).length+1))}</small><button class="ib" id="editKids" title="Edit classmates and groups" aria-label="Edit classmates and groups">${ms('edit')}</button></span></h2>${(()=>{const gs=groupsOf(c),ks=kidsOf(c);return ks.length?ks.map(k=>`<div class="pr">${avP('k:'+k.name,32)}<span class="prn">${esc(k.name)}</span>${gs.length>1?`<span class="gtag">${esc(k.g.name)}</span>`:''}</div>`).join(''):`<p class="pempty">No classmate groups are in this class yet. Tap the pencil to add one.</p>`})()}<div class="pr"><div class="av meav" style="background:#7b1fa2">${meFace()}</div>You</div></div>`;
  }
  main.innerHTML=h;
  const an=$('ann');if(an)an.onclick=()=>composePost(c);
  const na=$('newAsg');if(na)na.onclick=()=>newAssignment(c);
  const ek=$('editKids');if(ek)ek.onclick=()=>editGroups(c.id);
  const tf=$('tfil');if(tf)tf.onchange=e=>{cwFilter=e.target.value;renderClass()};
- const ca=$('colAll');if(ca)ca.onclick=()=>{const tops=['',...c.topics];const all=tops.every(x=>collapsed[c.id+'|'+x]);tops.forEach(x=>collapsed[c.id+'|'+x]=!all);renderClass()};
+ const ca=$('colAll');if(ca)ca.onclick=()=>{const tops=c.topics.filter(Boolean);const all=tops.every(x=>collapsed[c.id+'|'+x]);tops.forEach(x=>collapsed[c.id+'|'+x]=!all);renderClass()};
 }
 
 function editKids(cid){editGroups(cid)}
@@ -943,7 +946,7 @@ function editGroups(cid){
   <textarea class="gkids" placeholder="One name per line" aria-label="Names in this group">${esc((g.kids||[]).join('\n'))}</textarea>
   <div class="glab2">Avatar colours · tap a name to match its colour in Classroom</div><div class="gcols"></div>
   <div class="glab2">In these classes</div><div class="gchips">${S.classes.map(c=>{const on=groupsOf(c).includes(g);return `<button type="button" class="gch ${on?'on':''} ${c.id===cid?'cur':''}" data-c="${esc(c.id)}" aria-pressed="${on}" title="${esc(c.name)}">${on?ms('check'):''}<span>${esc(c.name)}</span></button>`}).join('')}</div></div>`;
- modal(`<h2>Classmates</h2><p class="gnote">Make one group per homeroom (like <b>8 Cordick</b> and <b>8 Doss</b>), then tick the classes each group is in. A class with two groups shows everyone from both. Saved only in this browser.</p><div id="grps">${S.groups.map(card).join('')}</div><button type="button" class="lnk gadd" id="addGrp">${ms('add')}Add a group</button>`,()=>{
+ modal(`<h2>Classmates</h2><p class="gnote">Make one group per homeroom (like <b>8 Cordick</b> and <b>8 Doss</b>), then tick the classes each group is in. A class with two groups shows everyone from both. ${SY.mode?'Synced to your account.':'Saved only in this browser.'}</p><div id="grps">${S.groups.map(card).join('')}</div><button type="button" class="lnk gadd" id="addGrp">${ms('add')}Add a group</button>`,()=>{
   const cards=[...$('layer').querySelectorAll('.gcard')];const G=[],mem={},keep={};
   for(const el of cards){const id=el.dataset.g,name=el.querySelector('.gname').value.trim(),kids=el.querySelector('.gkids').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,80);
    if(!name&&!kids.length)continue;G.push({id,name:name||'Group '+(G.length+1),kids});kids.forEach(n=>{const k=n.toLowerCase();if(kc[k])keep[k]=kc[k]});el.querySelectorAll('.gch.on').forEach(b=>(mem[b.dataset.c]=mem[b.dataset.c]||[]).push(id))}
@@ -993,11 +996,12 @@ function renderAsg(){
    ${s.done?`<button class="pbtn o" id="unsub">Unsubmit</button>`:`<label class="pbtn o">${ms('add')}Add or create<input type="file" id="af" multiple hidden></label><button class="pbtn f" id="turnin">${s.files.length?'Turn in':'Mark as done'}</button>`}</div>
   <div class="pc"><h4>${ms('person')}Private comments</h4>${(s.pc||[]).map(t=>`<p>${esc(t)}</p>`).join('')}<a id="addpc">${ms('comment')}Add comment to ${esc(a.by||c.teacher)}</a></div></aside>`}</div>`;
  if(mat)return;
- const af=$('af');if(af)af.onchange=async()=>{for(const f of af.files){if(f.size>3e6){toast(f.name+' is over 3 MB');continue}s.files.push({name:f.name,type:f.type||'file',url:f.type.startsWith('image/')?await readURL(f):''})}save();renderAsg()};
+ const af=$('af');if(af)af.onchange=async()=>{const fs=[...af.files];af.value='';let n=0;for(const f of fs){let url='';if(/^image\//.test(f.type)){if(f.size>40e6){toast(f.name+' is too big (40 MB max)');continue}try{url=await shrinkImg(f,1600,.82)}catch(e){url=''}}s.files.push({name:f.name,type:f.type||'file',url});n++}
+  if(!n)return;if(!save(1)){s.files.splice(s.files.length-n,n);save(1);toast('Not enough storage space — remove a picture first')}renderAsg()};
  main.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{s.files.splice(+b.dataset.rm,1);save();renderAsg()});
  const ti=$('turnin');if(ti)ti.onclick=()=>modal(`<h2>Turn in your work?</h2><p style="margin:0;color:var(--mute)">${s.files.length?`${s.files.length} attachment${s.files.length>1?'s':''} will be submitted for “${esc(a.title)}”.`:`You'll mark “${esc(a.title)}” as done with no attachments.`}</p>`,()=>{s.done=true;s.when=Date.now();save();toast(s.files.length?'Turned in':'Marked as done');renderAsg()},'Turn in');
  const us=$('unsub');if(us)us.onclick=()=>{s.done=false;save();renderAsg()};
- $('addpc').onclick=()=>modal(`<h2>Private comment</h2><textarea name="t" required placeholder="Add private comment…"></textarea>`,fd=>{(s.pc||(s.pc=[])).push(fd.get('t'));save();renderAsg()},'Post');
+ $('addpc').onclick=()=>modal(`<h2>Private comment</h2><textarea name="t" required placeholder="Add private comment…"></textarea>`,fd=>{const t=String(fd.get('t')||'').trim();if(!t){toast('Write a comment first');return false}(s.pc||(s.pc=[])).push(t);save();renderAsg()},'Post');
 }
 
 function renderTodo(){
@@ -1038,7 +1042,7 @@ function renderAcct(){$('acct').innerHTML=`<button class="av big pfp" id="bigAv"
  pi.onchange=async()=>{const f=pi.files[0];pi.value='';if(!f)return;
   if(!/^image\//.test(f.type)&&!/\.(png|jpe?g|gif|webp|bmp|avif|heic)$/i.test(f.name)){toast('Pick an image file');return}
   try{const u=await squarePhoto(f);const old=S.myPhoto;S.myPhoto=u;
-   try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){S.myPhoto=old;toast('That photo is too big to save');return}
+   if(!save(1)){S.myPhoto=old;save(1);toast('That photo is too big to save');return}
    paintMe();renderAcct();rerender();toast('Profile photo updated')}catch(e){toast("Couldn't read that image — try a JPG or PNG")}};
  const rm=$('rmPfp');if(rm)rm.onclick=()=>{delete S.myPhoto;save();paintMe();renderAcct();rerender();toast('Profile photo removed')};}
 function squarePhoto(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();
@@ -1046,19 +1050,19 @@ function squarePhoto(f){return new Promise((ok,no)=>{const u=URL.createObjectURL
   const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,N,N);
   g.imageSmoothingQuality='high';g.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,N,N);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.86))};
  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
-function meFace(){return S.myPhoto?`<img class="mei" src="${S.myPhoto}" alt="">`:esc(myIni())}
+function meFace(){return S.myPhoto?`<img class="mei" src="${esc(S.myPhoto)}" alt="">`:esc(myIni())}
 function myIni(){const n=(S.myName||'').trim();return n?n[0].toUpperCase():'S'}
 function paintMe(){const f=meFace();$('acctBtn').innerHTML=f;const b=$('bigAv');if(b)b.innerHTML=f+`<span class="cam">${ms('photo_camera')}</span>`;document.querySelectorAll('.meav,.gme').forEach(e=>e.innerHTML=f)}
 function renderSettings(){setHeader(null,false,'Settings');
  main.innerHTML=`<div style="max-width:760px;margin:0 auto">
  <div class="bx setbx"><h2>Hidden AI chat</h2><p>There's no AI button on screen. Pick a teacher or classmate — clicking their profile picture opens the AI assistant.</p>${pickHTML()}${whereHTML()}</div>
- <div class="bx setbx"><h2>Secret code</h2><p>${S.ai.pinHash?'The AI chat asks for your secret code every time it opens. It locks when you close it, or after 10 minutes of no activity.':'No code yet — you’ll create one the first time you open the AI chat.'}</p><p style="font-size:12px">The code is stored scrambled in this browser only. It keeps casual snoopers out, but it isn't bank-level security.</p>${S.ai.pinHash?'<button class="btn" id="chgCode">Change secret code</button>':''}</div>
+ <div class="bx setbx"><h2>Secret code</h2><p>${S.ai.pinHash?'The AI chat asks for your secret code every time it opens. It locks when you close it, or after 10 minutes of no activity.':'No code yet — you’ll create one the first time you open the AI chat.'}</p><p style="font-size:12px">The code is stored scrambled${SY.mode?' and synced with your account':' in this browser only'}. It keeps casual snoopers out, but it isn't bank-level security.</p>${S.ai.pinHash?'<button class="btn" id="chgCode">Change secret code</button>':''}</div>
  <div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>`<button type="button" class="pick ${S.ai.style===q.id?'on':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}<small>${esc(q.role)}</small></span><span class="ms rad">${S.ai.style===q.id?'radio_button_checked':'radio_button_unchecked'}</span></button>`).join('')}</div></div>
  <div class="bx setbx"><h2>Personalize the AI</h2><p>Tell the AI a bit about you so its answers fit. This is saved with your classes and synced to your account.</p>
  <label class="plab">What should the AI know about you?<textarea id="aiAbout" maxlength="600" rows="3" placeholder="Example: I love soccer and drawing. Fractions are tricky for me.">${esc(S.ai.about||'')}</textarea></label>
  <label class="plab">How should it answer?<textarea id="aiHow" maxlength="600" rows="3" placeholder="Example: Keep it short, use sports examples and quiz me at the end.">${esc(S.ai.how||'')}</textarea></label>
  <button class="btn" id="aiPSave" type="button">Save</button></div>
- <div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), stored only in this browser.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
+ <div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), ${SY.mode?'synced to your account':'stored only in this browser'}.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
  <div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>
  <div class="bx setbx"><h2>AI model</h2><p>Pick which Claude model answers and how hard it thinks. Haiku 5.5 is the default.</p>
  <div class="mcards">${MODELS.map(m=>`<button type="button" class="mcard ${m.id===mdl().id?'on':''}" data-setmodel="${m.id}" aria-pressed="${m.id===mdl().id}"><span class="ms">${m.i}</span><span><b>${esc(m.n)}${m.id==='claude-haiku-5-5'?' <em class="dflt">Default</em>':''}</b><small>${esc(m.d)}</small></span></button>`).join('')}</div>
@@ -1069,7 +1073,7 @@ function renderSettings(){setHeader(null,false,'Settings');
  <div class="keyrow"><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="${getKey()?'Saved key ending in …'+esc(getKey().slice(-4)):'sk-ant-…'}" aria-label="Anthropic API key"><button class="btn" id="keySave" type="button">Save key</button>${getKey()?'<button class="lnk" id="keyDel" type="button">Remove</button>':''}</div>
  ${!hasClaude()&&getKey()?'<button class="lnk" id="keyTest" type="button" style="padding-left:0">Test key</button>':''}<p class="small" id="keyStat" aria-live="polite"></p></div>
  <div class="bx setbx"><h2>Classmates</h2><p>${S.groups.map(g=>`<b>${esc(g.name)}</b> (${(g.kids||[]).length})`).join(' · ')}</p><button class="btn" id="edGrp">Edit groups</button></div>
- <div class="bx setbx"><h2>Profile</h2><p style="margin:0">Your classes and work are saved only in this browser.</p></div></div>`;
+ <div class="bx setbx"><h2>Profile</h2><p style="margin:0">Your classes and work are ${SY.mode?'saved to your account and synced to all your devices':'saved only in this browser. Create an account under Account &amp; sync to use them on other devices'}.</p></div></div>`;
  const cc=$('chgCode');if(cc)cc.onclick=()=>changeCode(renderSettings);
  paintSync();
  const eg=$('edGrp');if(eg)eg.onclick=()=>editGroups(null);
@@ -1082,9 +1086,16 @@ function renderSettings(){setHeader(null,false,'Settings');
  const kd=$('keyDel');if(kd)kd.onclick=()=>{setKey('');renderSettings();toast('API key removed')};
  const kt=$('keyTest');if(kt)kt.onclick=async()=>{const st=$('keyStat');st.textContent='Testing '+mdl().n+'…';
   try{const r=await callAnthropic('Reply with the single word: OK',[{role:'user',content:[{type:'text',text:'Test'}]}],{});st.textContent='Works — '+mName(r.via.id)+' answered.'}catch(e){st.textContent=e.code==='bad_key'?'The key was turned down. Check it and save again.':e.code==='no_model'?mdl().n+' isn’t available with this key.':'Test failed ('+(e.code||'network')+(e.message?': '+e.message:'')+').'}};
- const ch=$('clrH');if(ch)ch.onclick=()=>modal(`<h2>Clear chat history?</h2><p style="margin:0;color:var(--mute)">This deletes all ${S.chats.length} saved AI chats from this browser. It can't be undone.</p>`,()=>{S.chats=[];cur=null;save();renderSettings();toast('Chat history cleared')},'Clear')}
+ const ch=$('clrH');if(ch)ch.onclick=()=>modal(`<h2>Clear chat history?</h2><p style="margin:0;color:var(--mute)">This deletes all ${S.chats.length} saved AI chats ${SY.mode?'from your account on all your devices':'from this browser'}. It can't be undone.</p>`,()=>{S.chats=[];cur=null;save();renderSettings();toast('Chat history cleared')},'Clear')}
 
-function go(v){if(v&&v.name==='set'&&!v.ok&&$('acct').classList.contains('hide')){withCode(()=>go(Object.assign({},v,{ok:1})),'open settings',true);return}view=v;openItem=null;$('acct').classList.add('hide');drawer(false);renderRail();({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[v.name]();scrollTo(0,0);setTitle()}
+function go(v,o){o=o||{};if(v&&v.name==='set'&&!v.ok&&$('acct').classList.contains('hide')){withCode(()=>go(Object.assign({},v,{ok:1}),o),'open settings',true);return}if(v.cls!==view.cls)cwFilter='all';view=v;openItem=null;$('acct').classList.add('hide');drawer(false);renderRail();({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[v.name]();scrollTo(0,0);setTitle();
+ if(!o.fromHash){const hh='#'+hashOf(view);if(hh!==(location.hash||'#home')){go.last=hh;try{o.replace?location.replace(hh):(location.hash=hh)}catch(e){}}}}
+function hashOf(v){return !v||v.name==='home'?'home':v.name==='todo'?'todo':v.name==='cal'?'calendar':v.name==='set'?'prefs':v.name==='cls'?'c-'+v.cls+(v.tab&&v.tab!=='stream'?'-'+v.tab:''):v.name==='asg'?'a-'+v.cls+'-'+v.asg:'home'}
+function viewOf(hs){const x=String(hs||'').replace(/^#/,'');let m;if(!x||x==='home')return {name:'home'};if(x==='todo')return {name:'todo'};if(x==='calendar')return {name:'cal'};if(x==='prefs')return {name:'set'};
+ if((m=/^c-([a-z0-9]+)(?:-(work|people))?$/i.exec(x))&&S.classes.some(c=>c.id===m[1]))return {name:'cls',cls:m[1],tab:m[2]||'stream'};
+ if((m=/^a-([a-z0-9]+)-([a-z0-9]+)$/i.exec(x))){const c=S.classes.find(y=>y.id===m[1]);if(c&&c.work.some(w=>w.id===m[2]))return {name:'asg',cls:m[1],asg:m[2]}}
+ return null}
+addEventListener('hashchange',()=>{if(go.last&&location.hash===go.last){go.last=null;return}go.last=null;const v=viewOf(location.hash);if(v)go(v,{fromHash:1})});
 function setTitle(){const c=view.cls&&S.classes.find(x=>x.id===view.cls),a=c&&view.asg&&c.work.find(x=>x.id===view.asg);let t='Home';if(view.name==='cls'&&c)t=view.tab==='work'?'Classwork for '+c.name:view.tab==='people'?'People for '+c.name:c.name;else if(view.name==='asg'&&a)t=a.title;else if(view.name==='todo')t='To-do';else if(view.name==='cal')t='Calendar';else if(view.name==='set')t='Settings';document.title=t+' - Classroom'}
 
 function modal(html,ok,okLabel){
@@ -1094,10 +1105,10 @@ function modal(html,ok,okLabel){
  L.querySelector('.modal').onclick=e=>{if(e.target.classList.contains('modal'))L.innerHTML=''};
  f.onsubmit=e=>{e.preventDefault();if(ok(new FormData(f))!==false)L.innerHTML=''};
 }
-const composePost=c=>modal(`<h2>Announcement</h2><textarea name="t" required placeholder="Announce something to your class"></textarea>`,fd=>{c.posts.push({id:uid(),who:'You',when:d(0),text:fd.get('t')});save();renderClass()},'Post');
-const newAssignment=c=>modal(`<h2>Assignment</h2><label>Title<input type="text" name="ti" required></label><label>Instructions (optional)<textarea name="de"></textarea></label><label>Topic<input type="text" name="to" list="tl" value="${esc(c.topics[0]||'')}"><datalist id="tl">${c.topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label><label>Due<input type="date" name="du" value="${d(7)}"></label><label>Points<input type="text" name="pt" value="100" inputmode="numeric"></label>`,fd=>{const to=fd.get('to')||'';if(to&&!c.topics.includes(to))c.topics.push(to);c.work.push({id:uid(),topic:to,title:fd.get('ti'),desc:fd.get('de'),due:fd.get('du'),pts:+fd.get('pt')||0,posted:d(0)});save();renderClass();toast('Assignment posted')},'Assign');
-const createClass=()=>modal(`<h2>Create class</h2><label>Class name (required)<input type="text" name="n" required></label><label>Section<input type="text" name="s"></label><label>Subject<input type="text" name="j"></label><label>Room<input type="text" name="r"></label>`,fd=>{const c={id:uid(),name:fd.get('n'),section:fd.get('s')||'',teacher:'You',code:uid().slice(0,7),color:COLS[S.classes.length%COLS.length],posts:[],topics:[],work:[]};S.classes.push(c);save();go({name:'cls',cls:c.id})},'Create');
-const joinClass=()=>modal(`<h2>Join class</h2><p style="margin:0;color:var(--mute)">Ask your teacher for the class code, then enter it here.</p><label>Class code<input type="text" name="k" required pattern="[A-Za-z0-9]{5,8}" title="5–8 letters or numbers"></label><p style="margin:0;font-size:12px;color:var(--mute)">Use a class code with 5–8 letters or numbers, and no spaces or symbols.</p>`,fd=>{const k=fd.get('k');const ex=S.classes.find(c=>c.code===k);if(ex){toast('You are already in '+ex.name);return}const c={id:uid(),name:'Class '+k.toUpperCase(),section:'',teacher:'Your teacher',code:k,color:COLS[S.classes.length%COLS.length],posts:[],topics:[],work:[]};S.classes.push(c);save();go({name:'cls',cls:c.id})},'Join');
+const composePost=c=>modal(`<h2>Announcement</h2><textarea name="t" required placeholder="Announce something to your class"></textarea>`,fd=>{const t=String(fd.get('t')||'').trim();if(!t){toast('Write something first');return false}c.posts.push({id:uid(),who:'You',when:d(0),text:t});save();renderClass()},'Post');
+const newAssignment=c=>modal(`<h2>Assignment</h2><label>Title<input type="text" name="ti" required></label><label>Instructions (optional)<textarea name="de"></textarea></label><label>Topic<input type="text" name="to" list="tl" value="${esc(c.topics[0]||'')}"><datalist id="tl">${c.topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label><label>Due<input type="date" name="du" value="${d(7)}"></label><label>Points<input type="text" name="pt" value="100" inputmode="numeric"></label>`,fd=>{const ti=String(fd.get('ti')||'').trim(),to=String(fd.get('to')||'').trim();if(!ti){toast('Add a title first');return false}if(to&&!c.topics.includes(to))c.topics.push(to);c.work.push({id:uid(),topic:to,title:ti,desc:String(fd.get('de')||'').trim(),due:fd.get('du'),pts:+fd.get('pt')||0,posted:d(0)});save();renderClass();toast('Assignment posted')},'Assign');
+const createClass=()=>modal(`<h2>Create class</h2><label>Class name (required)<input type="text" name="n" required></label><label>Section<input type="text" name="s"></label><label>Subject<input type="text" name="j"></label><label>Room<input type="text" name="r"></label>`,fd=>{const nm=String(fd.get('n')||'').trim();if(!nm){toast('Give your class a name');return false}const c={id:uid(),name:nm,section:String(fd.get('s')||'').trim(),teacher:'You',code:uid().slice(0,7),color:COLS[S.classes.length%COLS.length],posts:[],topics:[],work:[]};S.classes.push(c);save();go({name:'cls',cls:c.id})},'Create');
+const joinClass=()=>modal(`<h2>Join class</h2><p style="margin:0;color:var(--mute)">Ask your teacher for the class code, then enter it here.</p><label>Class code<input type="text" name="k" required pattern="[A-Za-z0-9]{5,8}" title="5–8 letters or numbers"></label><p style="margin:0;font-size:12px;color:var(--mute)">Use a class code with 5–8 letters or numbers, and no spaces or symbols.</p>`,fd=>{const k=String(fd.get('k')||'').trim();const ex=S.classes.find(c=>String(c.code||'').toLowerCase()===k.toLowerCase());if(ex){toast('You are already in '+ex.name);return}const c={id:uid(),name:'Class '+k.toUpperCase(),section:'',teacher:'Your teacher',code:k,color:COLS[S.classes.length%COLS.length],posts:[],topics:[],work:[]};S.classes.push(c);save();go({name:'cls',cls:c.id})},'Join');
 
 document.addEventListener('click',e=>{
  if(!e.target.closest('#plusBtn,#plusMenu'))$('plusMenu').classList.add('hide');
@@ -1122,7 +1133,7 @@ $('appsMenu').addEventListener('click',e=>{e.stopPropagation();const t=e.target.
  if(appsEdit){e.preventDefault();const n=t.dataset.app;let F=favs().slice();if(F.includes(n))F=F.filter(x=>x!==n);else{if(F.length>=12){toast('You can have up to 12 favorites');return}F.push(n)}S.favApps=F;save();const st=$('appsMenu').scrollTop;renderApps();$('appsMenu').scrollTop=st;return}
  setTimeout(()=>{$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false')},50)});
 document.addEventListener('click',e=>{if(!e.target.closest('#appsMenu,#appsBtn')){$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false')}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('appsMenu').classList.contains('hide')){$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false');$('appsBtn').focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('appsMenu').classList.contains('hide')){e.stopImmediatePropagation();$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false');$('appsBtn').focus()}});
 $('acctBtn').onclick=e=>{e.stopPropagation();const a=$('acct');$('appsMenu').classList.add('hide');if(a.classList.contains('hide')){withCode(()=>{renderAcct();a.classList.remove('hide');dodge(a)},'open your profile',true)}else a.classList.add('hide')};
 $('homeLogo').onclick=()=>go({name:'home'});
 $('plusBtn').onclick=()=>$('plusMenu').classList.toggle('hide');
@@ -1132,6 +1143,9 @@ rail.addEventListener('click',e=>{const b=e.target.closest('[data-enr]');if(!b)r
 addEventListener('resize',()=>{if(wideNav()){rail.classList.remove('open');$('scrim').classList.add('hide')}else document.body.classList.remove('hov')});
 {let ht=null;rail.addEventListener('mouseenter',()=>{if(!wideNav()||document.body.classList.contains('railx'))return;clearTimeout(ht);ht=setTimeout(()=>document.body.classList.add('hov'),250)});rail.addEventListener('mouseleave',()=>{clearTimeout(ht);document.body.classList.remove('hov')})}
 $('scrim').onclick=()=>drawer(false);
+const KBSEL='[data-asg]:not(button):not(a[href]),[data-cls]:not(button):not(a[href]),[data-open]:not(button),[data-go]:not(button):not(a[href]),[data-col]:not(button),[data-tt]:not(button),[data-toast]:not(button):not(a[href])';
+function kbFix(root){root.querySelectorAll(KBSEL).forEach(el=>{if(!el.hasAttribute('tabindex'))el.tabIndex=0;if(!el.hasAttribute('role'))el.setAttribute('role',el.dataset.open||el.dataset.toast!==undefined||el.dataset.col!==undefined?'button':'link')})}
+[main,$('crumb')].forEach(r=>{kbFix(r);new MutationObserver(()=>kbFix(r)).observe(r,{childList:true,subtree:true})});
 
 /* ---------- AI assistant: hidden, opened from a chosen person's profile picture, behind a secret code ---------- */
 const readURL=f=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(f)});
@@ -1255,7 +1269,7 @@ function openChat(id){const c=S.chats.find(x=>x.id===id);if(!c)return;if(busy)ct
 $('slist').addEventListener('click',e=>{const b=e.target.closest('button');const r=e.target.closest('[data-cid]');
  if(b&&b.dataset.pin){const c=S.chats.find(x=>x.id===b.dataset.pin);if(c){c.pinned=!c.pinned;if(cur&&cur.id===c.id)cur.pinned=c.pinned;save();renderSide();syncSaveBtn();toast(c.pinned?'Chat saved':'Removed from saved')}return}
  if(b&&b.dataset.ren){const c=S.chats.find(x=>x.id===b.dataset.ren);if(c)modal(`<h2>Rename chat</h2><label>Name<input type="text" name="n" maxlength="60" required value="${esc(c.title||'')}"></label>`,fd=>{c.title=String(fd.get('n')).trim().slice(0,60)||c.title;c.named=true;if(cur&&cur.id===c.id){cur.title=c.title;cur.named=true}save();renderSide()},'Rename');return}
- if(b&&b.dataset.del){const id=b.dataset.del,c=S.chats.find(x=>x.id===id);if(!c)return;modal(`<h2>Delete chat?</h2><p style="margin:0;color:var(--mute)">“${esc(c.title||'New chat')}” will be deleted from this browser. This can't be undone.</p>`,()=>{S.chats=S.chats.filter(x=>x.id!==id);save();if(cur&&cur.id===id){newChat();renderMsgs();syncSaveBtn()}renderSide();toast('Chat deleted')},'Delete');return}
+ if(b&&b.dataset.del){const id=b.dataset.del,c=S.chats.find(x=>x.id===id);if(!c)return;modal(`<h2>Delete chat?</h2><p style="margin:0;color:var(--mute)">“${esc(c.title||'New chat')}” will be deleted${SY.mode?' from all your devices':' from this browser'}. This can't be undone.</p>`,()=>{S.chats=S.chats.filter(x=>x.id!==id);save();if(cur&&cur.id===id){newChat();renderMsgs();syncSaveBtn()}renderSide();toast('Chat deleted')},'Delete');return}
  if(r)openChat(r.dataset.cid)});
 $('slist').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.cid){e.preventDefault();openChat(e.target.dataset.cid)}});
 $('sq').addEventListener('input',e=>{chatQ=e.target.value;renderSide()});
@@ -1368,7 +1382,7 @@ function gate(onOk,onCancel,forceCreate,why){
  $('gwrap').addEventListener('click',e=>{if(e.target.id==='gwrap'){shut();onCancel&&onCancel()}});
  $('gwrap').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut();onCancel&&onCancel()}});
  const gs=$('gsync');if(gs)gs.onclick=()=>{shut();keySignIn(()=>gate(onOk,onCancel,false,why))};
- const fg=$('gforgot');if(fg)fg.onclick=()=>{const n=S.chats.length;box.innerHTML=`<div class="lk" style="background:#fce8e6;color:#b3261e">${ms('warning')}</div><h2>Reset secret code?</h2><p>To keep your chats private, resetting also deletes ${n?`all ${n} saved chat${n>1?'s':''}`:'your chat history'} from this browser. This can't be undone.</p><div class="grow"><button type="button" id="gback">Cancel</button><button type="button" class="gp" id="greset" style="background:#b3261e">Reset & delete</button></div>`;
+ const fg=$('gforgot');if(fg)fg.onclick=()=>{const n=S.chats.length;box.innerHTML=`<div class="lk" style="background:#fce8e6;color:#b3261e">${ms('warning')}</div><h2>Reset secret code?</h2><p>To keep your chats private, resetting also deletes ${n?`all ${n} saved chat${n>1?'s':''}`:'your chat history'} ${SY.mode?'from your account':'from this browser'}. This can't be undone.</p><div class="grow"><button type="button" id="gback">Cancel</button><button type="button" class="gp" id="greset" style="background:#b3261e">Reset & delete</button></div>`;
   $('gback').onclick=()=>gate(onOk,onCancel,false,why);
   $('greset').onclick=()=>{S.ai.pinHash=null;S.ai.fails=0;S.ai.lockUntil=0;S.chats=[];cur=null;save();toast('Code reset — create a new one');gate(onOk,onCancel,true,why)}};
  box.onsubmit=async e=>{e.preventDefault();const v=g1.value.trim();
@@ -1791,8 +1805,14 @@ async function run(um){
  if(stopped){cur.msgs.pop();row.remove();renderMsgs();if(!tq.value.trim()&&!pend.length){tq.value=userText(um);pend=(um.att||[]).slice();renderPend();autosize()}return}
  out.innerHTML=md(errText(err&&err.code,err))+`<div class="acts2" style="opacity:1"><button type="button" class="fu" data-retry>${ms('refresh')}<span>Try again</span></button></div>`;scrollEnd(true)}
 document.addEventListener('keydown',e=>{
- if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-prof]')){e.preventDefault();e.target.click()}
- if(e.key==='Escape'){if($('gwrap'))return;if(!$('acct').classList.contains('hide'))$('acct').classList.add('hide');else if(!$('tmenu').classList.contains('hide'))$('tmenu').classList.add('hide');else if(tut.classList.contains('showlist'))tut.classList.remove('showlist');else if(tut.classList.contains('open'))closeTutor();else drawer(false)}});
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-prof],'+KBSEL)&&!e.target.closest('#layer')){e.preventDefault();e.target.click()}
+ if(e.key==='Escape'){if($('gwrap'))return;const L=$('layer');
+  if(L.querySelector('.modal')){L.innerHTML='';return}
+  if(!$('tmdl').classList.contains('hide')){$('tmdl').classList.add('hide');$('tmodel').setAttribute('aria-expanded','false');$('tmodel').focus();return}
+  if(!$('tmenu').classList.contains('hide')){$('tmenu').classList.add('hide');$('tmode').setAttribute('aria-expanded','false');$('tmode').focus();return}
+  if(!$('plusMenu').classList.contains('hide')){$('plusMenu').classList.add('hide');$('plusBtn').focus();return}
+  if(!$('acct').classList.contains('hide')){$('acct').classList.add('hide');$('acctBtn').focus();return}
+  if(tut.classList.contains('showlist'))tut.classList.remove('showlist');else if(tut.classList.contains('open'))closeTutor();else drawer(false)}});
 
 /* ----- accounts & sync across devices ----- */
 let syncTimer=null,syncDoc=null,syncMat=null;
@@ -1802,7 +1822,7 @@ const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=0
 const unb64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 async function gz(str){return new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()}
 async function gunz(buf){return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
-function payload(){const c=JSON.parse(JSON.stringify(S));c.chats=(c.chats||[]).map(ch=>({...ch,msgs:(ch.msgs||[]).map(m=>m.imgs&&m.imgs.length?Object.assign({},m,{imgs:undefined,ni:m.imgs.length}):m)}));return JSON.stringify(c)}
+function payload(lean){const c=JSON.parse(JSON.stringify(S));if(lean){const ch=c.chats||[];c.chats=[...ch.filter(x=>x.pinned),...ch.filter(x=>!x.pinned).slice(0,10)].map(x=>({...x,msgs:(x.msgs||[]).map(m=>({...m,content:String(m.content||'').slice(0,3000)}))}))}c.chats=(c.chats||[]).map(ch=>({...ch,msgs:(ch.msgs||[]).map(m=>m.imgs&&m.imgs.length?Object.assign({},m,{imgs:undefined,ni:m.imgs.length}):m)}));return JSON.stringify(c)}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
 const KEYCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newKey(){const r=crypto.getRandomValues(new Uint8Array(20));let s='';r.forEach((x,i)=>{s+=KEYCH[x%32];if(i%5===4&&i<19)s+='-'});return s}
@@ -1810,13 +1830,14 @@ const normKey=k=>String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(
 async function keyMat(k){const enc=new TextEncoder();const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('cc-sync-id:'+k)))].map(x=>x.toString(16).padStart(2,'0')).join('');
  const base=await crypto.subtle.importKey('raw',enc.encode(k),'PBKDF2',false,['deriveKey']);
  const ak=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('classroom-clone-sync-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);return {id,ak}}
-async function seal(ak){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ak,await gz(payload()));return {d:b64(ct),iv:b64(iv),t:S.t||Date.now()}}
+async function seal(ak,z){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ak,z||await gz(payload()));return {d:b64(ct),iv:b64(iv),t:S.t||Date.now()}}
 async function unseal(ak,o){return JSON.parse(await gunz(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},ak,unb64(o.d))))}
 function syncSoon(){if(!SY.mode||!SY.ready)return;clearTimeout(syncTimer);syncTimer=setTimeout(pushNow,1500)}
 async function pushNow(){if(!SY.mode||!SY.ready)return;if(SY.busy){syncSoon();return}SY.busy=true;paintSync();
- try{if(SY.mode==='claude'){await syncDoc.set({d:b64(await gz(payload())),t:S.t||Date.now()})}
-  else{const r=await fetch('/api/sync?id='+syncMat.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(syncMat.ak))});if(!r.ok)throw new Error('http '+r.status)}
-  SY.last=Date.now();SY.err=''}catch(e){SY.err='Couldn’t sync just now — trying again soon';setTimeout(syncSoon,20000)}
+ try{let z=await gz(payload());if(z.byteLength>2.2e6)z=await gz(payload(true));if(z.byteLength>2.2e6)throw {big:1};
+  if(SY.mode==='claude'){await syncDoc.set({d:b64(z),t:S.t||Date.now()})}
+  else{const r=await fetch('/api/sync?id='+syncMat.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(syncMat.ak,z))});if(r.status===413)throw {big:1};if(!r.ok)throw new Error('http '+r.status)}
+  SY.last=Date.now();SY.err='';SY.fails=0}catch(e){if(e&&e.big)SY.err='Too much to sync — remove some pictures you attached to your work';else{SY.fails=(SY.fails||0)+1;SY.err='Couldn’t sync just now — trying again soon';setTimeout(syncSoon,Math.min(600000,20000*2**Math.min(5,SY.fails-1)))}}
  SY.busy=false;paintSync()}
 function applyState(st){if(!st||!Array.isArray(st.classes))return;if(tut.classList.contains('open'))closeTutor();S=st;try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){}
  if(Array.isArray(S.kids)&&S.kids.length)KIDS=S.kids;cur=null;paintMe();applyPersona();paintModel();
@@ -1869,7 +1890,7 @@ function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work o
 function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work stays saved in your account. This device keeps its current copy but stops syncing. You’ll need your account key to sign back in.</p>`,()=>{try{localStorage.removeItem('clone.sync')}catch(e){}SY.mode=null;SY.ready=false;syncMat=null;SY.last=0;SY.err='';paintSync();toast('Signed out on this device')},'Sign out')}
 setInterval(()=>{if(SY.mode&&!SY.busy)paintSync()},30000);
 applyPersona();paintMe();
-go({name:'home'});initSync();
+go(viewOf(location.hash)||{name:'home'},{replace:1});initSync();
 }
 </script>
 </body>
