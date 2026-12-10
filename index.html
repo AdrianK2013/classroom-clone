@@ -753,7 +753,7 @@ function groupsOf(c){const ids=Array.isArray(c.groups)?c.groups:[S.groups[0]&&S.
 function kidsIn(gs){const seen=new Set(),out=[];gs.forEach(g=>(g.kids||[]).forEach(n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({name:n,g})}}));return out}
 function kidsOf(c){return kidsIn(groupsOf(c))}
 function allKids(){return kidsIn(S.groups)}
-function kidColor(n){let h=7;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return COLS[h%COLS.length]}
+function kidColor(n){const MONO=['#01579b','#c2185b','#78909c','#5d4037','#ab47bc','#004d40','#8d6e63','#e65100','#33691e','#1a237e','#880e4f','#4a148c','#006064','#bf360c','#455a64','#827717','#ec407a','#5c6bc0','#00897b','#7e57c2'];let h=7;for(const ch of String(n).toLowerCase())h=(h*31+ch.charCodeAt(0))>>>0;return MONO[h%MONO.length]}
 const persona=()=>PERS.find(p=>p.id===S.ai.style)||PERS[0];
 const pav=(p,s)=>`<span class="pav" style="width:${s}px;height:${s}px;background:${esc(p.bg)};color:${esc(p.fg)}"><span class="ms" style="font-size:${Math.round(s*.58)}px">${p.icon}</span></span>`;
 const avP=(id,s)=>{const p=person(id);if(!p)return '';const on=S.ai.opener===id;return `<div class="av ${on?'opn':''}" ${on?`data-prof="${esc(id)}" role="button" tabindex="0" aria-label="${esc(p.name)}"`:''} style="width:${s}px;height:${s}px;background:${esc(p.color)};font-size:${Math.round(s*.44)}px">${esc(p.ini)}</div>`};
