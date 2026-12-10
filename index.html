@@ -1946,7 +1946,7 @@ applyPersona();paintMe();
 (()=>{const v0=viewOf(location.hash);go(v0&&v0.name!=='set'?v0:{name:'home'},{replace:1})})();initSync();
 function relock(){unlockedAt=0;if(tut.classList.contains('open'))closeTutor();if($('gwrap'))$('gwrap').remove();if(view&&view.name==='set')go({name:'home'},{replace:1});$('acct').classList.add('hide')}
 addEventListener('pagehide',relock);
-addEventListener('pageshow',e=>{if(e.persisted)relock()});
+addEventListener('pageshow',e=>{if(e.persisted)relock()});document.addEventListener('visibilitychange',()=>{if(document.hidden)relock()});addEventListener('freeze',relock);
 }
 </script>
 </body>
