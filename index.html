@@ -1370,7 +1370,7 @@ function gate(onOk,onCancel,forceCreate,why){
  <div class="gin"><input id="gc1" type="password" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Secret code" placeholder="${has?'Secret code':'New code'}"><button type="button" class="ib eye" id="geye" aria-label="Show code" title="Show code">${ms('visibility')}</button></div>
  ${has?'':`<div class="gin"><input id="gc2" type="password" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Confirm secret code" placeholder="Confirm code"></div>`}
  <div class="gerr" id="gerr" role="alert"></div><div class="grow"><button type="button" id="gcancel">Cancel</button><button class="gp" id="gok">${has?'Unlock':'Create code'}</button></div>
- ${has?'<button type="button" class="gforgot" id="gforgot">Forgot code?</button>':(!inClaude()&&!syncKey()?'<button type="button" class="gforgot" id="gsync">Have an account? Sign in</button>':'')}</form></div>`;
+ ${has?'<button type="button" class="gforgot" id="gforgot">Forgot code?</button>':(!inClaude()&&!loadSession()?'<button type="button" class="gforgot" id="gsync">Have an account? Sign in</button>':'')}</form></div>`;
  const g1=$('gc1'),g2=$('gc2'),err=$('gerr'),box=$('gform');
  const shut=()=>{clearInterval(gateTimer);L.innerHTML=''};
  const fail=t=>{err.textContent=t;box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')};
@@ -1817,16 +1817,21 @@ document.addEventListener('keydown',e=>{
 /* ----- accounts & sync across devices ----- */
 let syncTimer=null,syncDoc=null,syncMat=null;
 const inClaude=()=>!!(window.claude&&window.claude.use);
-function syncKey(){try{return localStorage.getItem('clone.sync')||''}catch(e){return ''}}
 const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
 const unb64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 async function gz(str){return new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()}
 async function gunz(buf){return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 function payload(lean){const c=JSON.parse(JSON.stringify(S));if(lean){const ch=c.chats||[];c.chats=[...ch.filter(x=>x.pinned),...ch.filter(x=>!x.pinned).slice(0,10)].map(x=>({...x,msgs:(x.msgs||[]).map(m=>({...m,content:String(m.content||'').slice(0,3000)}))}))}c.chats=(c.chats||[]).map(ch=>({...ch,msgs:(ch.msgs||[]).map(m=>m.imgs&&m.imgs.length?Object.assign({},m,{imgs:undefined,ni:m.imgs.length}):m)}));return JSON.stringify(c)}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
-const KEYCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function newKey(){const r=crypto.getRandomValues(new Uint8Array(20));let s='';r.forEach((x,i)=>{s+=KEYCH[x%32];if(i%5===4&&i<19)s+='-'});return s}
 const normKey=k=>String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(.{5})(?=.)/g,'$1-');
+const normEmail=e=>String(e||'').trim().toLowerCase();
+const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+function loadSession(){try{const raw=localStorage.getItem('clone.sync')||'';if(!raw)return null;if(raw[0]==='{'){const o=JSON.parse(raw);return o&&o.v===2&&o.id&&o.k?o:null}return {v:1,key:raw}}catch(e){return null}}
+function saveSession(o){try{localStorage.setItem('clone.sync',JSON.stringify(o))}catch(e){}}
+async function emailMat(email,pw){const enc=new TextEncoder(),ne=normEmail(email);
+ const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('cc-sync-id:v2:'+ne)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+ const ak=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('cc-pw-v2:'+ne),iterations:210000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['encrypt','decrypt']);return {id,ak,email:ne}}
 async function keyMat(k){const enc=new TextEncoder();const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('cc-sync-id:'+k)))].map(x=>x.toString(16).padStart(2,'0')).join('');
  const base=await crypto.subtle.importKey('raw',enc.encode(k),'PBKDF2',false,['deriveKey']);
  const ak=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('classroom-clone-sync-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);return {id,ak}}
@@ -1855,7 +1860,12 @@ async function initSync(){
    else reconcile(null,0)}
   catch(e){SY.state='';SY.err='Couldn’t reach your account right now';SY.ready=false;paintSync()}
   return}
- const k=syncKey();if(k){try{await keyLogin(k,false)}catch(e){SY.err=e==='nf'?'That account no longer exists':'Couldn’t reach your account right now';paintSync()}}else paintSync()}
+ const s=loadSession();if(!s){paintSync();return}
+ try{
+  if(s.v===2){const ak=await crypto.subtle.importKey('raw',unb64(s.k),{name:'AES-GCM'},true,['encrypt','decrypt']);syncMat={id:s.id,ak,email:s.email};SY.mode='key';SY.who=s.email||'';
+   const r=await fetch('/api/sync?id='+s.id,{cache:'no-store'});if(r.status===404)throw 'nf';if(!r.ok)throw 'net';const o=await r.json();let st;try{st=await unseal(ak,o)}catch(e){throw 'bad'}reconcile(st,o.t||0)}
+  else{await keyLogin(s.key,false)}
+ }catch(e){if(e==='nf'||e==='bad'){SY.mode=null;SY.ready=false;syncMat=null;SY.who='';try{localStorage.removeItem('clone.sync')}catch(_){}SY.err=e==='bad'?'Your saved sign-in is out of date — please sign in again':'That account no longer exists — sign in or create one'}else SY.err='Couldn’t reach your account right now';paintSync()}}
 async function keyLogin(k,create){k=normKey(k);if(!/^[A-Z2-9]{5}(-[A-Z2-9]{5}){3}$/.test(k))throw 'bad';
  if(location.protocol==='file:')throw 'web';
  const m=await keyMat(k);const r=await fetch('/api/sync?id='+m.id,{cache:'no-store'});
@@ -1865,29 +1875,44 @@ async function keyLogin(k,create){k=normKey(k);if(!/^[A-Z2-9]{5}(-[A-Z2-9]{5}){3
  if(!r.ok)throw 'net';if(create)throw 'exists';
  const o=await r.json();let st;try{st=await unseal(m.ak,o)}catch(e){throw 'bad'}
  syncMat=m;SY.mode='key';SY.err='';try{localStorage.setItem('clone.sync',k)}catch(e){}reconcile(st,o.t||0)}
+async function emailLogin(email,pw,create){
+ if(location.protocol==='file:')throw 'web';
+ const mat=await emailMat(email,pw),sess={v:2,email:mat.email,id:mat.id,k:b64(await crypto.subtle.exportKey('raw',mat.ak))};
+ const r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'});
+ if(r.status===404){if(!create)throw 'nf';syncMat=mat;SY.mode='key';SY.who=mat.email;if(!S.t)S.t=Date.now();
+  const c=await fetch('/api/sync?id='+mat.id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(mat.ak))});if(!c.ok)throw (c.status===409?'exists':'net');
+  saveSession(sess);SY.ready=true;SY.last=Date.now();SY.err='';paintSync();return}
+ if(!r.ok)throw 'net';if(create)throw 'exists';
+ const o=await r.json();let st;try{st=await unseal(mat.ak,o)}catch(e){throw 'bad'}
+ syncMat=mat;SY.mode='key';SY.who=mat.email;SY.err='';saveSession(sess);reconcile(st,o.t||0)}
 function syncAgo(){if(!SY.last)return '';const s=Math.round((Date.now()-SY.last)/1000);return s<45?'just now':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'}
 function syncHTML(){
  if(SY.mode==='claude')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in with your Claude account'}</b><small>${esc(SY.state||SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · works on all your devices':'Your work follows your Claude account'))}</small></span></div>`;
- if(SY.mode==='key')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>Signed in · syncing across devices</b><small>${esc(SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo():'Connected'))}</small></span></div><div class="syb"><button type="button" class="pill" data-sy="show">${ms('key')}Account key</button><button type="button" class="pill" data-sy="out">${ms('logout')}Sign out</button></div>`;
+ if(SY.mode==='key')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in · syncing across devices'}</b><small>${esc(SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · on all your devices':'Connected'))}</small></span></div><div class="syb"><button type="button" class="pill" data-sy="pw">${ms('password')}Change password</button><button type="button" class="pill" data-sy="out">${ms('logout')}Sign out</button></div>`;
  if(inClaude())return '';
- return `<div class="syl">${ms('devices')}<span><b>Use Classroom on all your devices</b><small>${esc(SY.err||'Sign in to keep your classes, work, chats and settings in sync.')}</small></span></div><div class="syb"><button type="button" class="pill pri" data-sy="new">Create account</button><button type="button" class="pill" data-sy="in">Sign in</button></div><p class="synote">Not affiliated with Google. This uses a private account key — never your Google or school password.</p>`}
+ return `<div class="syl">${ms('devices')}<span><b>Use Classroom on all your devices</b><small>${esc(SY.err||'Sign in with an email and password to keep your classes, work, chats and settings in sync.')}</small></span></div><div class="syb"><button type="button" class="pill pri" data-sy="new">Create account</button><button type="button" class="pill" data-sy="in">Sign in</button></div><p class="synote">Not affiliated with Google. Make up a password just for this app — never your Google or school password.</p>`}
 function paintSync(){document.querySelectorAll('.syncbox').forEach(b=>{b.innerHTML=syncHTML();b.classList.toggle('hide',!b.innerHTML)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sy]');if(!b)return;e.stopPropagation();const a=b.dataset.sy;
- if(a==='new')keyCreate();else if(a==='in')keySignIn();else if(a==='show')keyShow();else if(a==='out')keySignOut()},true);
-function keyShow(){const k=syncKey();modal(`<h2>Your account key</h2><p class="gnote">Use this key to sign in on another phone, tablet or computer. Keep it private — anyone with it can open your account.</p><div class="keybox" id="kbx">${esc(k)}</div><button type="button" class="pill" id="kcp">${ms('content_copy')}Copy key</button>`,()=>{},'Done');
- $('kcp').onclick=()=>{navigator.clipboard.writeText(k).then(()=>toast('Key copied'),()=>toast('Select the key and copy it'))}}
-async function keyCreate(){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
- const k=newKey();modal(`<h2>Create your account</h2><p class="gnote">This is your <b>account key</b>. Save it somewhere safe (a note or a photo) — you’ll type it to sign in on other devices, and it can’t be recovered if you lose it.</p><div class="keybox">${esc(k)}</div><button type="button" class="pill" id="kcp">${ms('content_copy')}Copy key</button><label class="kchk"><input type="checkbox" id="ksaved"> I saved my key</label><p class="synote" style="margin:0">Not affiliated with Google. Don’t use your Google or school password anywhere here.</p>`,
-  ()=>{if(!$('ksaved').checked){toast('Tick “I saved my key” first');return false}const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Creating…';
-   keyLogin(k,true).then(()=>{$('layer').innerHTML='';toast('Account created — you’re signed in');if(!$('acct').classList.contains('hide'))renderAcct()}).catch(err=>{btn.disabled=false;btn.textContent='Create account';toast(err==='exists'?'Try again':'Couldn’t create the account — check your connection')});return false},'Create account');
- $('kcp').onclick=()=>{navigator.clipboard.writeText(k).then(()=>toast('Key copied'),()=>toast('Select the key and copy it'))}}
+ if(a==='new')keyCreate();else if(a==='in')keySignIn();else if(a==='pw')keyChangePw();else if(a==='out')keySignOut()},true);
+function keyChangePw(){if(!syncMat||!SY.who)return;modal(`<h2>Change password</h2><p class="gnote">Set a new password for <b>${esc(SY.who)}</b>. If you forget it, it can’t be recovered — your work still stays saved in this browser.</p><label>New password<input type="password" name="p" autocomplete="new-password" placeholder="At least 8 characters" required></label><label>Confirm new password<input type="password" name="p2" autocomplete="new-password" required></label>`,
+  fd=>{const pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
+   const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Saving…';
+   (async()=>{const mat=await emailMat(SY.who,pw),rk=b64(await crypto.subtle.exportKey('raw',mat.ak));
+    const r=await fetch('/api/sync?id='+mat.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(mat.ak))});if(!r.ok)throw 0;
+    syncMat=mat;saveSession({v:2,email:SY.who,id:mat.id,k:rk})})().then(()=>{$('layer').innerHTML='';toast('Password changed')}).catch(()=>{btn.disabled=false;btn.textContent='Change password';toast('Couldn’t change the password — try again')});return false},'Change password')}
+function keyCreate(){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
+ modal(`<h2>Create your account</h2><p class="gnote">Pick an email and a password just for this app. If you forget the password it can’t be recovered — your work stays saved in this browser either way.</p><label>Email<input type="email" name="e" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label><label>Password<input type="password" name="p" autocomplete="new-password" placeholder="At least 8 characters" required></label><label>Confirm password<input type="password" name="p2" autocomplete="new-password" required></label><p class="synote" style="margin:0">Not affiliated with Google. Don’t use your Google or school password here.</p>`,
+  fd=>{const em=normEmail(fd.get('e')),pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');
+   if(!emailOk(em))return (toast('Enter a valid email'),false);if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
+   const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Creating…';
+   emailLogin(em,pw,true).then(()=>{$('layer').innerHTML='';toast('Account created — you’re signed in');if(!$('acct').classList.contains('hide'))renderAcct()}).catch(err=>{btn.disabled=false;btn.textContent='Create account';toast(err==='exists'?'That email already has an account — sign in instead':err==='web'?'Accounts work on the website version':'Couldn’t create the account — check your connection')});return false},'Create account')}
 function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
- modal(`<h2>Sign in</h2><p class="gnote">Type the account key you saved when you made your account. Your classes, work, chats and settings will load on this device.</p><label>Account key<input type="text" name="k" id="kin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" required></label><p class="synote" style="margin:0">Not affiliated with Google. Never type your Google or school password here.</p>`,
-  fd=>{const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Signing in…';
-   keyLogin(fd.get('k'),false).then(()=>{$('layer').innerHTML='';toast('Signed in — your work is synced');if(after)after();else if(!$('acct').classList.contains('hide'))renderAcct()})
-    .catch(err=>{btn.disabled=false;btn.textContent='Sign in';toast(err==='bad'?'That key doesn’t look right — check it and try again':err==='nf'?'No account found for that key':err==='web'?'Accounts work on the website version':'Couldn’t sign in — check your connection')});return false},'Sign in');
- const ki=$('kin');ki.addEventListener('input',()=>{const p=ki.selectionStart===ki.value.length;ki.value=normKey(ki.value).slice(0,23);if(p)ki.selectionStart=ki.selectionEnd=ki.value.length})}
-function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work stays saved in your account. This device keeps its current copy but stops syncing. You’ll need your account key to sign back in.</p>`,()=>{try{localStorage.removeItem('clone.sync')}catch(e){}SY.mode=null;SY.ready=false;syncMat=null;SY.last=0;SY.err='';paintSync();toast('Signed out on this device')},'Sign out')}
+ modal(`<h2>Sign in</h2><p class="gnote">Sign in with the email and password you made for this app. Your classes, work, chats and settings will load on this device.</p><label>Email<input type="email" name="e" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label><label>Password<input type="password" name="p" autocomplete="off" required></label><p class="synote" style="margin:0">Not affiliated with Google. Never type your Google or school password here.</p>`,
+  fd=>{const em=normEmail(fd.get('e')),pw=String(fd.get('p')||'');if(!em||!pw)return (toast('Enter your email and password'),false);
+   const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Signing in…';
+   emailLogin(em,pw,false).then(()=>{$('layer').innerHTML='';toast('Signed in — your work is synced');if(after)after();else if(!$('acct').classList.contains('hide'))renderAcct()})
+    .catch(err=>{btn.disabled=false;btn.textContent='Sign in';toast(err==='bad'?'Wrong email or password':err==='nf'?'No account found for that email':err==='web'?'Accounts work on the website version':'Couldn’t sign in — check your connection')});return false},'Sign in')}
+function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work stays saved in your account. This device keeps its current copy but stops syncing. You’ll sign back in with your email and password.</p>`,()=>{try{localStorage.removeItem('clone.sync')}catch(e){}SY.mode=null;SY.ready=false;syncMat=null;SY.last=0;SY.err='';SY.who='';paintSync();toast('Signed out on this device')},'Sign out')}
 setInterval(()=>{if(SY.mode&&!SY.busy)paintSync()},30000);
 applyPersona();paintMe();
 go(viewOf(location.hash)||{name:'home'},{replace:1});initSync();
