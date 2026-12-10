@@ -898,8 +898,10 @@ function kidsOf(c){return kidsIn(groupsOf(c))}
 function allKids(){return kidsIn(S.groups)}
 /* Real Classroom monograms per class: first letter + avatar colour only (no names). Filled from the real People pages. */
 const RM={};
+/* real Classroom circles (first letter + colour only, no names), same students in every class */
+const RM_ALL=[{i:'L',c:'#455a64'},{i:'M',c:'#689f38'},{i:'L',c:'#ab47bc'},{i:'E',c:'#7b1fa2'},{i:'N',c:'#455a64'},{i:'A',c:'#0288d1'},{i:'J',c:'#ec407a'},{i:'W',c:'#0097a7'},{i:'M',c:'#01579b'},{i:'E',c:'#7b1fa2'},{i:'I',c:'#455a64'},{i:'E',c:'#455a64'},{i:'A',c:'#7e57c2'},{i:'M',c:'#f4511e'},{i:'V',c:'#512da8'},{i:'T',c:'#455a64'},{i:'A',c:'#512da8'},{i:'S',c:'#f4511e'},{i:'S',c:'#ab47bc'},{i:'C',c:'#ab47bc'},{i:'I',c:'#512da8'},{i:'T',c:'#512da8'},{i:'H',c:'#ab47bc'},{i:'E',c:'#0288d1'},{i:'K',c:'#0288d1'},{i:'M',c:'#5c6bc0'},{i:'V',c:'#01579b'}];
 function assignRealColors(G,mem,keep){const used={};
- for(const c of S.classes){const list=RM[c.id];if(!list||!list.length)continue;const ids=mem[c.id]||[];used[c.id]=used[c.id]||new Set();
+ for(const c of S.classes){const list=RM[c.id]||RM_ALL;if(!list||!list.length)continue;const ids=mem[c.id]||[];used[c.id]=used[c.id]||new Set();
   // entries already claimed by a kept colour in this class
   const kids=[];G.forEach(g=>{if(ids.includes(g.id))g.kids.forEach(n=>{if(!kids.includes(n))kids.push(n)})});
   kids.forEach(n=>{const k=n.toLowerCase(),col=keep[k];if(!col)return;const ix=list.findIndex((e,i)=>!used[c.id].has(i)&&e.c===col&&e.i===k[0].toUpperCase());if(ix>=0)used[c.id].add(ix)});
