@@ -674,6 +674,7 @@ body.tfs{overflow:hidden}
 .honest{font-size:11px;color:var(--mute);text-align:center;margin-top:6px}
 .drop{position:absolute;inset:0;background:rgba(194,231,255,.92);display:grid;place-items:center;font:500 16px var(--hd);color:#001d35;z-index:10;border:3px dashed #0b57d0;border-radius:24px}
 .gate{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.42);display:grid;place-items:center;padding:16px;animation:fadein .15s}
+.gate.lockgate{background:rgba(241,243,244,.86);-webkit-backdrop-filter:blur(28px) saturate(.6);backdrop-filter:blur(28px) saturate(.6);z-index:200}
 .gbox{background:#fff;border-radius:28px;padding:28px 24px 18px;width:min(360px,100%);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:rise .2s ease both}
 .gbox .lk{width:56px;height:56px;border-radius:50%;background:#e8f0fe;color:#0b57d0;display:grid;place-items:center;margin:0 auto 12px}
 .gbox .lk .ms{font-size:28px}
@@ -2053,13 +2054,20 @@ function fixCounts(){const g=S&&S.classes&&S.classes.find(c=>c.id==='gt');if(g&&
 if(fixCounts())save(1);
 function spotHash(){let h='';try{h=sessionStorage.getItem('clone.spot')||''}catch(e){}return h&&viewOf(h)?h:'#home'}
 function spotView(){return viewOf(spotHash())||{name:'home'}}
-(()=>{const v0=viewOf(location.hash);go(v0&&v0.name!=='set'?v0:spotView(),{replace:1})})();initSync();
-function relock(){unlockedAt=0;if(tut.classList.contains('open'))closeTutor();if($('gwrap'))$('gwrap').remove();if(view&&view.name==='set')go(spotView(),{replace:1});$('acct').classList.add('hide')}
+(()=>{const h=location.hash,v0=viewOf(h);if(h==='#ai'){go(spotView(),{replace:1});setTimeout(()=>{showTutor();relock()},0)}else if(v0&&v0.name==='set'){go({name:'set',ok:1},{replace:1});setTimeout(relock,0)}else go(v0||spotView(),{replace:1})})();initSync();
+function relock(){unlockedAt=0;$('acct').classList.add('hide');
+ const ai=tut.classList.contains('open'),st=!ai&&view&&view.name==='set';
+ if(!ai&&!st){const g=$('gwrap');if(g&&!g.dataset.relock)$('layer').innerHTML='';return}
+ const g0=$('gwrap');if(g0&&g0.dataset.relock)return;
+ if(ai)tut.inert=true;
+ gate(()=>{unlockedAt=Date.now();if(ai&&tut.classList.contains('open')){tut.inert=false;setTimeout(()=>tq.focus(),30)}},
+  ()=>{if(ai)closeTutor();else if(view&&view.name==='set')go(spotView(),{replace:1})},false,ai?'keep using the AI chat':'stay in Settings');
+ const g=$('gwrap');if(g){g.dataset.relock='1';g.classList.add('lockgate')}}
 /* AI has its own address (#ai): opening it navigates there, closing goes back, and nothing can open it from the address bar */
 let aiBack=null;{const _show=showTutor,_close=closeTutor;
 showTutor=function(c){_show(c);if(location.hash!=='#ai'){aiBack=location.hash||'#home';go.last='#ai';try{location.hash='#ai'}catch(e){}}document.title='Classroom'};
 closeTutor=function(){_close();if(location.hash==='#ai'){const b=aiBack||spotHash();aiBack=null;go.last=b;try{history.back()}catch(e){location.replace(b)}setTimeout(()=>{if(location.hash==='#ai'){go.last=b;location.replace(b)}setTitle()},150)}}}
-addEventListener('hashchange',()=>{if(location.hash==='#ai'){if(!tut.classList.contains('open')){const b=aiBack||spotHash();go.last=b;location.replace(b)}}else if(tut.classList.contains('open')){aiBack=null;relock()}},true);
+addEventListener('hashchange',()=>{if(location.hash==='#ai'){if(!tut.classList.contains('open')){const b=aiBack||spotHash();go.last=b;location.replace(b)}}else if(tut.classList.contains('open')){aiBack=null;unlockedAt=0;const g=$('gwrap');if(g&&g.dataset.relock)$('layer').innerHTML='';closeTutor()}},true);
 addEventListener('pagehide',relock);
 addEventListener('pageshow',e=>{if(e.persisted)relock()});let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now()}else{if(hiddenAt&&Date.now()-hiddenAt>45000)relock();hiddenAt=0}});let pickHold=0;{const P=HTMLInputElement.prototype,oc=P.click,op=P.showPicker;const mark=el=>{if(el&&/^(file|color)$/.test(el.type))pickHold=Date.now()};P.click=function(){mark(this);return oc.apply(this,arguments)};if(op)P.showPicker=function(){mark(this);return op.apply(this,arguments)};document.addEventListener('click',e=>{const t=e.target,l=t&&t.closest&&t.closest('label');mark(t&&t.tagName==='INPUT'?t:l&&l.control)},true)}
 addEventListener('focus',()=>{pickHold=0});if(window.navigation)navigation.addEventListener('navigate',e=>{let h='';try{h=new URL(e.destination.url).hash}catch(_){}if(go.last&&h===go.last&&e.navigationType!=='reload')return;setTimeout(relock,0)});addEventListener('freeze',relock);
