@@ -530,6 +530,20 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .opn:hover,.opn:focus-visible{box-shadow:0 0 0 3px rgba(11,87,208,.3)}
 .setbx h2{margin:0 0 4px;font:400 22px var(--hd);color:var(--ink2)}
 .setbx>p{margin:0 0 8px;color:var(--mute)}
+.crow .ci{display:none}#ssbtn{display:none}
+.tside{transition:width .2s ease}
+@media(min-width:901px){
+.tutor.big.mini .tside{width:72px}
+.tutor.big.mini .sh{flex-direction:column;padding:12px 0 8px;gap:8px}
+.tutor.big.mini .newbtn{flex:none;width:48px;height:48px;padding:0;justify-content:center;border-radius:16px;gap:0}
+.tutor.big.mini .newbtn .nt,.tutor.big.mini .ssearch,.tutor.big.mini .crow .tt,.tutor.big.mini .crow .ra,.tutor.big.mini .sempty{display:none}
+.tutor.big.mini #ssbtn{display:inline-flex;margin:0 auto 4px}
+.tutor.big.mini .slist{padding:0 12px 12px;scrollbar-width:none}
+.tutor.big.mini .slab{height:1px;padding:0;margin:8px 4px;background:#dadce0}.tutor.big.mini .slab>*{display:none}.tutor.big.mini .slab{font-size:0}
+.tutor.big.mini .crow{padding:0;justify-content:center;min-height:48px;border-radius:24px;margin:2px 0}
+.tutor.big.mini .crow .ci{display:grid;width:32px;height:32px;border-radius:50%;place-items:center;color:#fff;font:500 14px var(--hd)}
+.tutor.big.mini .crow.on .ci{box-shadow:0 0 0 2px #d3e3fd,0 0 0 4px #0b57d0}}
+@media(max-width:900px){#smini{display:none}}
 .camwrap{position:fixed;inset:0;z-index:9999;background:rgba(32,33,36,.6);display:grid;place-items:center;padding:16px}
 .cambox{background:#fff;border-radius:24px;width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .camtop{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 24px;font:400 18px var(--hd)}
@@ -698,8 +712,8 @@ body.tfs{overflow:hidden}
 
 <section class="tutor big" id="tutor" aria-label="AI assistant chat" inert>
  <aside class="tside" id="tside" aria-label="Saved chats">
-  <div class="sh"><button class="newbtn" id="snew"><span class="ms">edit_square</span>New chat</button><button class="ib" id="sclose" aria-label="Close chat list" title="Close list"><span class="ms">close</span></button></div>
-  <label class="ssearch"><span class="ms">search</span><input id="sq" type="search" placeholder="Search chats" aria-label="Search chats"></label>
+  <div class="sh"><button class="ib" id="smini" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true"><span class="ms">left_panel_close</span></button><button class="newbtn" id="snew" title="New chat"><span class="ms">edit_square</span><span class="nt">New chat</span></button><button class="ib" id="sclose" aria-label="Close chat list" title="Close list"><span class="ms">close</span></button></div>
+  <button class="ib" id="ssbtn" title="Search chats" aria-label="Search chats"><span class="ms">search</span></button><label class="ssearch"><span class="ms">search</span><input id="sq" type="search" placeholder="Search chats" aria-label="Search chats"></label>
   <div class="slist" id="slist"></div>
  </aside>
  <div class="tmain">
@@ -1323,7 +1337,8 @@ function saveChat(){if(!cur||!cur.msgs.length)return;cur.when=Date.now();if(!cur
 function syncSaveBtn(){const on=!!(cur&&cur.pinned);const b=$('tsave');b.classList.toggle('on',on);b.innerHTML=ms(on?'bookmark_added':'bookmark');b.title=on?'Saved — click to unsave':'Save chat';b.setAttribute('aria-pressed',on)}
 function renderSide(){const q=chatQ.trim().toLowerCase();
  const L=S.chats.filter(c=>!q||(c.title||'').toLowerCase().includes(q)||c.msgs.some(m=>String(m.shown||m.content).toLowerCase().includes(q)));
- const row=c=>`<div class="crow ${cur&&cur.id===c.id?'on':''}" data-cid="${esc(c.id)}" role="button" tabindex="0" title="${esc(c.title||'New chat')}"><span class="tt">${esc(c.title||'New chat')}</span><span class="ra"><button type="button" class="ib" data-pin="${esc(c.id)}" title="${c.pinned?'Unsave':'Save'}" aria-label="${c.pinned?'Unsave':'Save'} chat">${ms(c.pinned?'bookmark_added':'bookmark')}</button><button type="button" class="ib" data-ren="${esc(c.id)}" title="Rename" aria-label="Rename chat">${ms('edit')}</button><button type="button" class="ib" data-del="${esc(c.id)}" title="Delete" aria-label="Delete chat">${ms('delete')}</button></span></div>`;
+ const CIC=['#1967d2','#c5221f','#137333','#b06000','#8430ce','#007b83','#d01884','#5f6368'],cic=c=>{let h=0;for(const ch of String(c.id))h=(h*31+ch.charCodeAt(0))>>>0;return CIC[h%CIC.length]};
+ const row=c=>`<div class="crow ${cur&&cur.id===c.id?'on':''}" data-cid="${esc(c.id)}" role="button" tabindex="0" title="${esc(c.title||'New chat')}"><span class="ci" aria-hidden="true" style="background:${cic(c)}">${esc(((c.title||'N').trim()[0]||'N').toUpperCase())}</span><span class="tt">${esc(c.title||'New chat')}</span><span class="ra"><button type="button" class="ib" data-pin="${esc(c.id)}" title="${c.pinned?'Unsave':'Save'}" aria-label="${c.pinned?'Unsave':'Save'} chat">${ms(c.pinned?'bookmark_added':'bookmark')}</button><button type="button" class="ib" data-ren="${esc(c.id)}" title="Rename" aria-label="Rename chat">${ms('edit')}</button><button type="button" class="ib" data-del="${esc(c.id)}" title="Delete" aria-label="Delete chat">${ms('delete')}</button></span></div>`;
  const now=Date.now(),day=864e5,grp=[['Saved',L.filter(c=>c.pinned),'bookmark'],['Today',L.filter(c=>!c.pinned&&now-c.when<day)],['Previous 7 days',L.filter(c=>!c.pinned&&now-c.when>=day&&now-c.when<7*day)],['Older',L.filter(c=>!c.pinned&&now-c.when>=7*day)]];
  $('slist').innerHTML=L.length?grp.filter(g=>g[1].length).map(([n,a,ic])=>`<div class="slab">${ic?ms(ic):''}${n}</div>${a.map(row).join('')}`).join(''):`<div class="sempty">${q?'No chats match your search.':'Your chats will appear here. Use the bookmark to keep the important ones at the top.'}</div>`}
 function openChat(id){const c=S.chats.find(x=>x.id===id);if(!c)return;if(busy)ctrl?.abort();cur=JSON.parse(JSON.stringify(c));ctx={};renderMsgs();applyPersona();renderSide();syncSaveBtn();tut.classList.remove('showlist');tq.focus()}
@@ -1724,6 +1739,12 @@ function openCamera(){if($('camwrap'))return;
   close();addFiles([f]);toast('Picture attached')};
  start()}
 $('tcam').onclick=openCamera;
+/* ----- collapsible chat sidebar (thin strip like Classroom's rail) ----- */
+function setMini(on){tut.classList.toggle('mini',on);const b=$('smini');b.innerHTML=ms(on?'left_panel_open':'left_panel_close');b.title=on?'Expand sidebar':'Collapse sidebar';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(!on));try{on?localStorage.setItem('clone.tmini','1'):localStorage.removeItem('clone.tmini')}catch(e){}}
+$('smini').onclick=()=>setMini(!tut.classList.contains('mini'));
+$('ssbtn').onclick=()=>{setMini(false);setTimeout(()=>$('sq').focus(),220)};
+try{if(localStorage.getItem('clone.tmini'))setMini(true)}catch(e){}
+
 
 tq.addEventListener('paste',e=>{const fs=[...((e.clipboardData&&e.clipboardData.files)||[])];if(fs.length){e.preventDefault();addFiles(fs)}});
 tut.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();$('tdrop').classList.remove('hide')}});
