@@ -1935,7 +1935,10 @@ function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work o
 function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work stays saved in your account. This device keeps its current copy but stops syncing. You’ll sign back in with your email and password.</p>`,()=>{try{localStorage.removeItem('clone.sync')}catch(e){}SY.mode=null;SY.ready=false;syncMat=null;SY.last=0;SY.err='';SY.who='';paintSync();toast('Signed out on this device')},'Sign out')}
 setInterval(()=>{if(SY.mode&&!SY.busy)paintSync()},30000);
 applyPersona();paintMe();
-go(viewOf(location.hash)||{name:'home'},{replace:1});initSync();
+(()=>{const v0=viewOf(location.hash);go(v0&&v0.name!=='set'?v0:{name:'home'},{replace:1})})();initSync();
+function relock(){unlockedAt=0;if(tut.classList.contains('open'))closeTutor();if($('gwrap'))$('gwrap').remove();if(view&&view.name==='set')go({name:'home'},{replace:1});$('acct').classList.add('hide')}
+addEventListener('pagehide',relock);
+addEventListener('pageshow',e=>{if(e.persisted)relock()});
 }
 </script>
 </body>
