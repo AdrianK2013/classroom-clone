@@ -749,6 +749,55 @@ body.tfs{overflow:hidden}
 .shake{animation:shake .35s}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 </style>
+<style id="motion">
+/* ===== Motion: one smooth, consistent feel for every animation (Material 3 easing) ===== */
+:root{--e-std:cubic-bezier(.2,0,0,1);--e-dec:cubic-bezier(.05,.7,.1,1);--e-acc:cubic-bezier(.3,0,.8,.15);interpolate-size:allow-keywords}
+@keyframes mo-fade{from{opacity:0}}
+@keyframes mo-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes mo-pop{from{opacity:0;transform:scale(.92)}}
+@keyframes mo-drop{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+@keyframes mo-toast{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes mo-out{to{opacity:0}}
+@keyframes mo-popout{to{opacity:0;transform:scale(.95)}}
+@keyframes mo-tab{from{transform:scaleX(0)}}
+@keyframes mo-slide{from{opacity:0;transform:translateY(-6px)}}
+@keyframes mo-pill{from{background-color:transparent}}
+/* hover, focus and press states glide instead of snapping */
+:where(button,a,summary,label,[role=button],input,textarea,select,.card,.acard,.att,.crow,.rl,.chp,.pick,.gch,.cwr,.tab,.mcard,.chip,.fcard,.cwi,.gcard){transition:background-color .22s var(--e-std),color .22s var(--e-std),border-color .22s var(--e-std),box-shadow .3s var(--e-std),opacity .22s var(--e-std),transform .25s var(--e-std)}
+.ib:active,.lnk:active,.btn:active,.pillf:active,.agbtn:active,.annbtn:active,.newbtn:active,.dlg .row button:active,.pbtn:active,.gch:active,.chp:active{transform:scale(.95)}
+.card{transition:box-shadow .35s var(--e-std),transform .35s var(--e-std)}
+/* pages: content rises in gently when you open a page or tab */
+main.enter>*{animation:mo-up .45s var(--e-dec) both}
+main.enter>*:nth-child(2){animation-delay:.05s}main.enter>*:nth-child(3){animation-delay:.1s}main.enter>*:nth-child(n+4){animation-delay:.14s}
+main.enter .cards>.card{animation:mo-up .5s var(--e-dec) both}
+main.enter .cards>.card:nth-child(1){animation-delay:.08s}main.enter .cards>.card:nth-child(2){animation-delay:.12s}main.enter .cards>.card:nth-child(3){animation-delay:.16s}main.enter .cards>.card:nth-child(4){animation-delay:.2s}main.enter .cards>.card:nth-child(5){animation-delay:.24s}main.enter .cards>.card:nth-child(6){animation-delay:.28s}main.enter .cards>.card:nth-child(n+7){animation-delay:.32s}
+.tab.on::after{animation:mo-tab .4s var(--e-dec) both}
+.rl.on{animation:mo-pill .35s var(--e-std)}
+.cwd{animation:mo-slide .32s var(--e-dec) both}
+/* side menu */
+@media(max-width:999px){.drawer{transition:transform .26s var(--e-acc)}.drawer.open{transition:transform .42s var(--e-dec)}.scrim:not(.hide){animation:mo-fade .3s var(--e-std)}}
+@media(min-width:1000px){.drawer{transition:width .34s var(--e-std)}.drawer .rl{transition:width .34s var(--e-std),background-color .22s var(--e-std),color .22s var(--e-std)}.drawer .rdiv{transition:width .34s var(--e-std),margin .34s var(--e-std)}main{transition:margin-left .34s var(--e-std)}.tabs{transition:padding-left .34s var(--e-std)}.drawer .lbl,.drawer .chev{transition:opacity .25s var(--e-std)}}
+/* menus and pop-ups */
+.pm:not(.hide),.apps:not(.hide),.acct:not(.hide),.mmenu,.cpop{animation:mo-drop .28s var(--e-dec) both;transform-origin:top right}
+.modal{animation:mo-fade .24s var(--e-std)}.modal .dlg{animation:mo-pop .36s var(--e-dec) both}
+.modal.closing{animation:mo-out .2s var(--e-acc) forwards;pointer-events:none}.modal.closing .dlg{animation:mo-popout .2s var(--e-acc) forwards}
+.gate{animation:mo-fade .24s var(--e-std)}.gbox{animation:mo-pop .36s var(--e-dec) both}
+.camwrap{animation:mo-fade .24s var(--e-std)}.cambox{animation:mo-pop .36s var(--e-dec) both}
+#authgate .agcard{animation:mo-up .5s var(--e-dec) both}
+.toast{animation:mo-toast .34s var(--e-dec) both}.toast.out{animation:mo-out .22s var(--e-acc) forwards}
+/* settings sections open and close smoothly */
+.sgrp::details-content{block-size:0;overflow-y:clip;transition:block-size .4s var(--e-std),content-visibility .4s var(--e-std) allow-discrete}
+.sgrp[open]::details-content{block-size:auto}
+.sgrp .chev{transition:transform .4s var(--e-std)}
+/* AI chat */
+.tutor{transition:transform .28s var(--e-acc),opacity .2s var(--e-std) .04s,visibility 0s .28s,left .34s var(--e-std),width .34s var(--e-std)}
+.tutor.open{transition:transform .45s var(--e-dec),opacity .26s var(--e-std),visibility 0s,left .34s var(--e-std),width .34s var(--e-std)}
+.tutor.big{transition:transform .26s var(--e-acc),opacity .2s var(--e-std) .03s,visibility 0s .26s}
+.tutor.big.open{transition:transform .5s var(--e-dec),opacity .3s var(--e-std),visibility 0s}
+.mr{animation:mo-up .38s var(--e-dec) both}.hero{animation:mo-up .55s var(--e-dec) both}
+.tside{transition:width .36s var(--e-std)}
+.tutor.big.showlist .tside,.tutor:not(.big).showlist .tside{animation:mo-fade .25s var(--e-std)}
+</style>
 <script>
 /* ----- dark mode: builds dark versions of every colour rule on the page, plus a sun/moon toggle ----- */
 (function(){
@@ -1047,7 +1096,7 @@ function setStyle(id){S.ai.style=id;save();applyPersona();if(!$('acct').classLis
 function profCtx(id){const v=ctxFromView();if(v)return v;const p=person(id);return p&&p.cls?{cls:p.cls}:null}
 const main=$('main'),rail=$('rail'),tabsEl=$('tabs'),tabList=$('tabList');
 let view={name:'home'},openItem=null,todoTab='assigned',todoCls='all',cwFilter='all',collapsed={},dueOpen=true;
-const toast=t=>{document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2800)};
+const toast=t=>{document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),240)},2800)};
 const ms=n=>`<span class="ms">${n}</span>`;
 const icoFor=a=>a.type==='mat'?'book':'assignment';
 const isWork=a=>a.type!=='mat';
@@ -1285,7 +1334,9 @@ function renderSettings(){setHeader(null,false,'Settings');
   try{const r=await callAnthropic('Reply with the single word: OK',[{role:'user',content:[{type:'text',text:'Test'}]}],{});st.textContent='Works — '+mName(r.via.id)+' answered.'}catch(e){st.textContent=e.code==='bad_key'?'The key was turned down. Check it and save again.':e.code==='no_model'?mdl().n+' isn’t available with this key.':'Test failed ('+(e.code||'network')+(e.message?': '+e.message:'')+').'}};
  const ch=$('clrH');if(ch)ch.onclick=()=>modal(`<h2>Clear chat history?</h2><p style="margin:0;color:var(--mute)">This deletes all ${S.chats.length} saved AI chats ${SY.mode?'from your account on all your devices':'from this browser'}. It can't be undone.</p>`,()=>{S.chats=[];cur=null;save();renderSettings();toast('Chat history cleared')},'Clear')}
 
-function go(v,o){o=o||{};if(v&&v.name==='set'&&!v.ok&&$('acct').classList.contains('hide')){withCode(()=>go(Object.assign({},v,{ok:1}),o),'open settings',true);return}if(v.cls!==view.cls)cwFilter='all';view=v;openItem=null;$('acct').classList.add('hide');drawer(false);renderRail();({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[v.name]();scrollTo(0,0);setTitle();
+let lastPageKey='';
+function pageIn(v){const k=hashOf(v),m=$('main');if(!m||k===lastPageKey)return;lastPageKey=k;m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');clearTimeout(pageIn.t);pageIn.t=setTimeout(()=>m.classList.remove('enter'),1000)}
+function go(v,o){o=o||{};if(v&&v.name==='set'&&!v.ok&&$('acct').classList.contains('hide')){withCode(()=>go(Object.assign({},v,{ok:1}),o),'open settings',true);return}if(v.cls!==view.cls)cwFilter='all';view=v;openItem=null;$('acct').classList.add('hide');drawer(false);renderRail();({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[v.name]();scrollTo(0,0);setTitle();pageIn(v);
  if(v.name!=='set')try{sessionStorage.setItem('clone.spot','#'+hashOf(v))}catch(e){}
  if(!o.fromHash){const hh='#'+hashOf(view);if(hh!==(location.hash||'#home')){go.last=hh;try{o.replace?location.replace(hh):(location.hash=hh)}catch(e){}}}}
 function hashOf(v){return !v||v.name==='home'?'home':v.name==='todo'?'todo':v.name==='cal'?'calendar':v.name==='set'?'prefs':v.name==='cls'?'c-'+v.cls+(v.tab&&v.tab!=='stream'?'-'+v.tab:''):v.name==='asg'?'a-'+v.cls+'-'+v.asg:'home'}
@@ -1298,10 +1349,11 @@ function setTitle(){const c=view.cls&&S.classes.find(x=>x.id===view.cls),a=c&&vi
 
 function modal(html,ok,okLabel){
  const L=$('layer');L.innerHTML=`<div class="modal"><form class="dlg">${html}<div class="row"><button type="button" id="mx">Cancel</button><button class="f">${esc(okLabel||'OK')}</button></div></form></div>`;
- const f=L.querySelector('form');(f.querySelector('input,textarea')||f.querySelector('.f')).focus();
- $('mx').onclick=()=>L.innerHTML='';
- L.querySelector('.modal').onclick=e=>{if(e.target.classList.contains('modal'))L.innerHTML=''};
- f.onsubmit=e=>{e.preventDefault();if(ok(new FormData(f))!==false)L.innerHTML=''};
+ const f=L.querySelector('form'),md=L.querySelector('.modal');(f.querySelector('input,textarea')||f.querySelector('.f')).focus();
+ const close=()=>{if(!md.isConnected)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){md.remove();return}md.classList.add('closing');setTimeout(()=>md.remove(),210)};
+ $('mx').onclick=close;
+ md.onclick=e=>{if(e.target===md)close()};
+ f.onsubmit=e=>{e.preventDefault();if(ok(new FormData(f))!==false)close()};
 }
 const composePost=c=>modal(`<h2>Announcement</h2><textarea name="t" required placeholder="Announce something to your class"></textarea>`,fd=>{const t=String(fd.get('t')||'').trim();if(!t){toast('Write something first');return false}c.posts.push({id:uid(),who:'You',when:d(0),text:t});save();renderClass()},'Post');
 const newAssignment=c=>modal(`<h2>Assignment</h2><label>Title<input type="text" name="ti" required></label><label>Instructions (optional)<textarea name="de"></textarea></label><label>Topic<input type="text" name="to" list="tl" value="${esc(c.topics[0]||'')}"><datalist id="tl">${c.topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label><label>Due<input type="date" name="du" value="${d(7)}"></label><label>Points<input type="text" name="pt" value="100" inputmode="numeric"></label>`,fd=>{const ti=String(fd.get('ti')||'').trim(),to=String(fd.get('to')||'').trim();if(!ti){toast('Add a title first');return false}if(to&&!c.topics.includes(to))c.topics.push(to);c.work.push({id:uid(),topic:to,title:ti,desc:String(fd.get('de')||'').trim(),due:fd.get('du'),pts:+fd.get('pt')||0,posted:d(0)});save();renderClass();toast('Assignment posted')},'Assign');
