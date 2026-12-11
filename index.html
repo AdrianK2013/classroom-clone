@@ -2522,7 +2522,7 @@ async function dlBlob(blob,name){if(hasClaude()){if(!DLS){try{DLS=await window.c
   catch(e){const c=e&&e.code;toast(c==='declined'?'Download cancelled':c==='rate_limited'?'One moment, then try again':c==='host_unavailable'?'This app can’t save files — open it in a browser':c==='rejected_extension'||c==='extension_not_enabled'?'That file type can’t be saved here':'Couldn’t save the file here')}
   return}
  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Downloading '+name)}catch(e){toast('Downloads are blocked here — try the website version')}}
-function safeBase(t,fb){return String(t||'').replace(/[\\/:*?"<>|#%&{}$!'@+`=~^]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||fb||'File'}
+function safeBase(t,fb){return String(t||'').replace(/\s*[:|]\s+/g,' - ').replace(/[\\/:*?"<>|#%&{}$!'@+`=~^]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||fb||'File'}
 var FT={docx:'docx',word:'docx',pdf:'pdf',pptx:'pptx',slides:'pptx',powerpoint:'pptx',xlsx:'xlsx',excel:'xlsx',spreadsheet:'xlsx'};
 var FTI={docx:['description','Word document','#185abd'],pdf:['picture_as_pdf','PDF','#c5221f'],pptx:['slideshow','PowerPoint','#c43e1c'],xlsx:['table_chart','Excel spreadsheet','#107c41']};
 function safeName(t,ft){return safeBase(t,{docx:'Document',pdf:'Document',pptx:'Presentation',xlsx:'Spreadsheet'}[ft])+'.'+ft}
@@ -2972,6 +2972,10 @@ function acvHTML(m){return capOn('canvas')&&m&&String(m.content||'').length>400?
 cvInit();projInit();moreInit();quoteInit();applyLook();
 {const _rs=renderSide;renderSide=function(){_rs();renderProj()};const _oc=openChat;openChat=function(id){cvHide();QT=null;paintQuote();_oc(id)};const _sn=startNew;startNew=function(){cvHide();QT=null;paintQuote();_sn()}}
 renderProj();
+
+/* only one composer menu open at a time */
+$('tmode').addEventListener('click',()=>{$('tmdl').classList.add('hide');$('tmodel').setAttribute('aria-expanded','false')},true);
+$('tmodel').addEventListener('click',()=>{$('tmenu').classList.add('hide');$('tmode').setAttribute('aria-expanded','false')},true);
 
 {const r=document.createElement('div');r.className='railx';r.setAttribute('role','group');r.setAttribute('aria-label','Sidebar shortcuts');
  r.innerHTML=`<button type="button" class="ib" id="rChats" title="Chats" aria-label="Show your chats">${ms('forum')}</button><button type="button" class="ib" id="rProj" title="Projects" aria-label="Show your projects">${ms('folder')}</button>`;
