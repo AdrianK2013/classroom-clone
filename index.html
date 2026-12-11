@@ -83,6 +83,7 @@ a{cursor:pointer}
 .m li>ul,.m li>ol{margin:2px 0 4px}
 .m .tk .ms{font-size:18px;vertical-align:-4px;margin-right:4px;color:var(--mute)}.m .tk.on .ms{color:#0b57d0}
 .code .hljs{background:none;padding:0;color:inherit}
+.code code:focus-visible,.vizsrc:focus-visible,.robody:focus-visible{outline:2px solid #a8c7fa;outline-offset:-2px;border-radius:6px}
 .cutnote{font-size:12.5px;color:var(--mute);margin-top:8px!important}
 .srcs{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .srcs .sl{font:500 12px var(--hd);color:var(--mute);margin-right:2px;display:inline-flex;align-items:center;gap:4px}
@@ -527,6 +528,110 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .opn:hover,.opn:focus-visible{box-shadow:0 0 0 3px rgba(11,87,208,.3)}
 .setbx h2{margin:0 0 4px;font:400 22px var(--hd);color:var(--ink2)}
 .setbx>p{margin:0 0 8px;color:var(--mute)}
+/* AI: diagrams and charts */
+.viz{border:1px solid var(--line);border-radius:12px;margin:10px 0 12px;overflow:hidden;background:#fff;animation:mo-up .4s var(--e-dec,ease) both}
+.viz.loading{display:flex;align-items:center;gap:8px;padding:16px;color:var(--mute);font:500 13px var(--hd);border-style:dashed}
+.vizv{padding:16px;display:grid;place-items:center;min-height:110px;overflow:auto}
+.vizv svg{max-width:100%;height:auto}
+.vizl{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font:500 13px var(--hd)}
+.chartbox{position:relative;width:100%;height:320px}
+.vizbar{display:flex;gap:2px;justify-content:flex-end;padding:4px 6px;border-top:1px solid var(--line)}
+.vizbar button{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--mute);font:500 12px var(--hd);padding:5px 10px;border-radius:8px;cursor:pointer}
+.vizbar button .ms{font-size:16px}.vizbar button:hover{background:var(--hover);color:var(--ink)}
+.vizsrc{display:none;margin:0;padding:12px 14px;font:12.5px/18px ui-monospace,SFMono-Regular,Menlo,monospace;overflow:auto;max-height:280px;background:#1e1f22;color:#e8eaed;white-space:pre}
+.vizsrc .hljs{background:none;padding:0;color:inherit}
+.viz.showsrc .vizsrc{display:block}
+.viz.bad .vizv{min-height:0}
+.vizerr{display:flex;align-items:center;gap:8px;color:#b3261e;font:500 13px var(--hd)}
+/* AI: code Preview / Run */
+.codeh .cbtns{display:flex;gap:2px}
+.codeh .pvb{color:#a8c7fa}.codeh .pvb:hover{color:#d3e3fd}
+.runout{margin:-8px 0 12px;border-radius:0 0 12px 12px;background:#111318;color:#e3e3e3;font:12.5px/18px ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;animation:mo-slide .3s var(--e-dec,ease) both}
+.rohead{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border-bottom:1px solid #2b2d31;font:500 12px var(--hd);color:#bdc1c6}
+.rohead .ms{font-size:16px}.rohead .ib{width:28px;height:28px;color:#bdc1c6}.rohead .ib .ms{font-size:16px}.rohead .ib:hover{background:#2b2d31}
+.rostat{font-weight:400;color:#9aa0a6;margin-right:4px}
+.robody{padding:8px 12px 10px;max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.rol.err{color:#f28b82}.rol.warn{color:#fdd663}.rol.dim{color:#9aa0a6;font-style:italic}
+.rofr{position:absolute;width:0;height:0;border:0;visibility:hidden}
+.pvwrap{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.42);display:grid;padding:16px;animation:mo-fade .22s var(--e-std,ease)}
+.pvwrap.closing{animation:mo-out .2s var(--e-acc,ease) forwards}
+.pvbox{display:flex;flex-direction:column;min-height:0;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 8px 3px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.3);animation:mo-pop .36s var(--e-dec,ease) both}
+.pvbar{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);flex:none}
+.pvbar b{font:500 16px var(--hd)}.pvic{color:#0b57d0}
+.pvsz{display:inline-flex;margin-left:12px;background:#f0f4f9;border-radius:999px;padding:3px}
+.pvsz button{width:36px;height:30px;border:0;border-radius:999px;background:none;display:grid;place-items:center;color:var(--mute);padding:0}
+.pvsz button .ms{font-size:18px}.pvsz button.on{background:#fff;color:#0b57d0;box-shadow:0 1px 2px rgba(60,64,67,.3)}
+.pvstage{flex:1;min-height:0;display:flex;background:#f0f4f9}
+.pvframe{flex:1;width:100%;height:100%;border:0;background:#fff}
+.pvstage.dev{justify-content:center;padding:16px;overflow:auto}
+.pvstage.dev .pvframe{flex:none;max-width:100%;border-radius:16px;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);transition:width .35s var(--e-std,ease)}
+.pverr{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fce8e6;color:#b3261e;font:500 13px/18px var(--hd);flex:none;flex-wrap:wrap}
+.pverr .pvemsg{flex:1;min-width:0;overflow-wrap:anywhere}
+.pverr .fu{background:#fff}
+/* AI: voice mode */
+.voice{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 35%,#eef3ff 0%,#f8fafd 55%,#fff 100%);animation:mo-fade .3s var(--e-std,ease)}
+.voice.closing{animation:mo-out .2s var(--e-acc,ease) forwards}
+.vtop{display:flex;align-items:center;padding:12px 12px 0 20px}
+.vbadge{display:inline-flex;align-items:center;gap:6px;font:500 14px var(--hd);color:var(--mute)}.vbadge .ms{font-size:20px;color:#0b57d0}
+.vmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;min-height:0}
+.vorb{position:relative;width:240px;height:240px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;border-radius:50%}
+.vorb:focus-visible{outline:3px solid #0b57d0;outline-offset:6px}
+.vcore{position:relative;z-index:2;border-radius:50%;transition:transform .4s var(--e-std,ease)}
+.vring{position:absolute;inset:40px;border-radius:50%;background:radial-gradient(circle,rgba(79,140,255,.35),rgba(139,92,246,.18) 60%,transparent 72%);opacity:.0}
+.voice[data-st="listening"] .vring{animation:vpulse 2.4s ease-in-out infinite}
+.voice[data-st="listening"] .r2{animation-delay:.8s}.voice[data-st="listening"] .r3{animation-delay:1.6s}
+.voice[data-st="speaking"] .vring{animation:vpulse 1.1s ease-out infinite;background:radial-gradient(circle,rgba(16,185,129,.38),rgba(6,182,212,.18) 60%,transparent 72%)}
+.voice[data-st="speaking"] .r2{animation-delay:.35s}.voice[data-st="speaking"] .r3{animation-delay:.7s}
+.voice[data-st="speaking"] .vcore{animation:vbob 1.1s ease-in-out infinite}
+.voice[data-st="thinking"] .r1{opacity:1;inset:28px;background:conic-gradient(from 0deg,#4f8cff,#8b5cf6,#ec4899,#f97316,#4f8cff);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%);animation:vspin 1.4s linear infinite}
+.voice[data-st="paused"] .vcore{opacity:.55;transform:scale(.92)}
+@keyframes vpulse{0%{transform:scale(.8);opacity:.85}100%{transform:scale(1.55);opacity:0}}
+@keyframes vspin{to{transform:rotate(360deg)}}
+@keyframes vbob{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.vname{font:400 24px/32px var(--hd);color:var(--ink);margin-top:6px}
+.vstate{font:500 14px/20px var(--hd);color:#0b57d0;min-height:20px}
+.vtext{max-width:640px;min-height:48px;font:400 18px/26px var(--hd);color:var(--ink);opacity:.9;overflow-wrap:anywhere}
+.vctl{display:flex;justify-content:center;gap:24px;padding:16px 16px 32px}
+.vbtn{width:64px;height:64px;border-radius:50%;border:0;display:grid;place-items:center;background:#e9eef6;color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(60,64,67,.3)}
+.vbtn .ms{font-size:28px}.vbtn:hover{background:#dde3ea}
+.vbtn[aria-pressed="true"]{background:#fce8e6;color:#b3261e}
+.vbtn.end{background:#d93025;color:#fff}.vbtn.end:hover{background:#b3261e}
+.tutor.voiceon .tin{visibility:hidden}
+/* AI: thinking, memory, versions */
+.thlive{display:none;margin:6px 0 0 2px;font:400 13px/18px var(--hd);color:var(--mute);font-style:italic;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:mo-fade .3s var(--e-std,ease)}
+.thlive.on{display:block}
+.thk{margin:0 0 10px;font:500 13px/18px var(--hd);color:var(--mute)}
+.thk>summary,.thk.none{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;list-style:none;cursor:pointer;user-select:none}
+.thk.none{cursor:default;padding-left:2px}
+.thk>summary::-webkit-details-marker{display:none}
+.thk>summary:hover{background:var(--hover);color:var(--ink)}
+.thk .ms{font-size:18px}
+.thk>summary .ms:last-child{transition:transform .25s var(--e-std,ease)}
+.thk[open]>summary .ms:last-child{transform:rotate(180deg)}
+.thkb{margin:6px 0 4px 10px;padding:2px 0 2px 14px;border-left:2px solid var(--line);font:400 13px/20px var(--hd);color:var(--mute);animation:mo-slide .3s var(--e-dec,ease) both}
+.thkb p{margin:0 0 6px}.thkb h3,.thkb h4{font-size:13px;margin:8px 0 4px;color:var(--ink)}
+.memchip{display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;padding:4px 6px 4px 10px;border-radius:999px;background:var(--fill2);font:500 12px/16px var(--hd);color:var(--mute);animation:mo-pop .35s var(--e-dec,ease) both}
+.memchip .ms{font-size:16px;color:#c2185b}
+.memchip button{border:0;background:none;color:var(--blue);font:500 12px var(--hd);padding:2px 6px;border-radius:999px;cursor:pointer}
+.memchip button:hover{background:var(--hover)}
+.memlist{display:grid;gap:6px;margin:10px 0}
+.memrow{display:flex;align-items:center;gap:10px;padding:6px 4px 6px 12px;border:1px solid var(--line);border-radius:12px;font:400 14px/20px var(--hd);animation:mo-up .3s var(--e-dec,ease) both}
+.memrow>.ms{color:#c2185b;font-size:18px}.memrow .mt{flex:1;min-width:0;overflow-wrap:anywhere}
+.memrow .ib{width:32px;height:32px}.memrow .ib .ms{font-size:18px}
+.memempty{margin:4px 0;color:var(--mute);font-size:14px}
+.memadd{display:flex;gap:8px;margin:6px 0 8px}
+.memadd input{flex:1;min-width:0;height:40px;border:1px solid #747775;border-radius:8px;padding:0 12px;background:none;font:14px var(--hd);color:var(--ink)}
+.memadd input:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:transparent}
+.swrow{display:flex;align-items:center;gap:12px;cursor:pointer;font:400 14px/20px var(--hd);margin:6px 0}
+.swrow input{position:absolute;opacity:0;width:1px;height:1px}
+.swrow .sw{position:relative;width:52px;height:32px;border-radius:16px;background:#e3e3e3;border:2px solid #747775;flex:none;transition:background-color .25s var(--e-std,ease),border-color .25s var(--e-std,ease)}
+.swrow .sw::after{content:"";position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:#747775;transition:all .3s var(--e-std,ease)}
+.swrow input:checked+.sw{background:#0b57d0;border-color:#0b57d0}
+.swrow input:checked+.sw::after{left:24px;top:2px;width:24px;height:24px;background:#fff}
+.swrow input:focus-visible+.sw{outline:2px solid var(--blue);outline-offset:2px}
+.vnav{display:inline-flex;align-items:center;gap:0;margin-right:4px;color:var(--mute);font:500 12px/16px var(--hd)}
+.vnav .ib{width:28px;height:28px}.vnav .ib .ms{font-size:18px}.vnav .ib:disabled{opacity:.35;cursor:default;background:none}
+.vnum{min-width:34px;text-align:center}
 /* Help and Feedback (?) button, bottom-right like Classroom */
 .helpfab{position:fixed;right:14px;bottom:14px;z-index:30}
 .hbtn{width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#444746;display:grid;place-items:center;padding:0;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15)}
@@ -943,7 +1048,12 @@ html.dark .sec,html.dark .bx{box-shadow:inset 0 0 0 1px #454746}
 html.dark .tutor.big,html.dark #authgate{background:#131313}
 html.dark [style*="background:#fce8e6"]{background:#601410!important;color:#f2b8b5!important}
 html.dark [style*="background-color:#e8eaed"]{background-color:#3c4043!important;color:#e3e3e3!important}
-html.dark .katex{color:inherit}`;
+html.dark .katex{color:inherit}
+html.dark .code,html.dark .vizsrc{background:#1e1f22;color:#e8eaed}
+html.dark .codeh{background:#2b2d31;color:#bdc1c6}
+html.dark .codeh button{color:#bdc1c6}html.dark .codeh button:hover{background:#3c4043}html.dark .codeh .pvb{color:#a8c7fa}
+html.dark .runout{background:#111318;color:#e3e3e3}html.dark .rohead{border-color:#2b2d31;color:#bdc1c6}html.dark .rohead .ib{color:#bdc1c6}html.dark .rohead .ib:hover{background:#2b2d31}html.dark .rostat{color:#9aa0a6}
+html.dark .rol.err{color:#f28b82}html.dark .rol.warn{color:#fdd663}html.dark .rol.dim{color:#9aa0a6}`;
  window.themeIsDark=()=>H.classList.contains('dark');
  window.paintThemeBtn=function(){const d=themeIsDark();document.querySelectorAll('.thm').forEach(b=>{b.setAttribute('aria-pressed',String(d));b.title=d?'Light mode':'Dark mode';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')})};
  window.setTheme=function(dark,from){if(dark===themeIsDark())return;buildDarkCSS();
@@ -993,12 +1103,19 @@ html.dark .katex{color:inherit}`;
      <button type="button" class="modebtn mdlbtn" id="tmodel" aria-haspopup="menu" aria-expanded="false" title="Model and effort"><span class="ms" id="tmodelIco">signal_cellular_alt_2_bar</span><span class="lbl" id="tmodelLbl">Haiku 5.5</span><span class="ms" style="color:var(--mute)">expand_more</span></button>
      <div class="mmenu mdlmenu hide" id="tmdl" role="menu"></div>
      <span class="sp"></span>
+     <button type="button" class="ib vbtnm hide" id="tvoice" title="Voice mode — talk with the AI out loud" aria-label="Start voice mode"><span class="ms">graphic_eq</span></button>
      <button type="button" class="ib mic hide" id="tmic" title="Speak" aria-label="Speak your message"><span class="ms">mic</span></button>
      <button class="send" id="tsend" aria-label="Send" disabled><span class="ms">arrow_upward</span></button>
     </div>
    </form>
    <div class="honest">AI can make mistakes — double-check important info.</div>
   </div>
+ </div>
+ <div class="voice hide" id="voice" role="dialog" aria-modal="true" aria-label="Voice mode" data-st="idle">
+  <div class="vtop"><span class="vbadge"><span class="ms">graphic_eq</span>Voice mode</span><span class="sp"></span><button type="button" class="ib" id="vX" title="Close voice mode" aria-label="Close voice mode"><span class="ms">close</span></button></div>
+  <div class="vmid"><button type="button" class="vorb" id="vorb" aria-label="Tap to interrupt or send"><span class="vring r1"></span><span class="vring r2"></span><span class="vring r3"></span><span class="vcore" id="vcore"></span></button>
+  <div class="vname" id="vname"></div><div class="vstate" id="vstate" aria-live="polite"></div><div class="vtext" id="vtext"></div></div>
+  <div class="vctl"><button type="button" class="vbtn" id="vMute" title="Pause microphone" aria-label="Pause microphone" aria-pressed="false"><span class="ms">mic</span></button><button type="button" class="vbtn end" id="vEnd" title="End voice mode" aria-label="End voice mode"><span class="ms">call_end</span></button></div>
  </div>
  <div class="drop hide" id="tdrop"><span class="ms" style="font-size:36px">attach_file</span>Drop any file here</div>
 </section>
@@ -1059,12 +1176,12 @@ function cover(kind,title,code){const k=String(kind||'');let s=7;for(const ch of
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('cov'))t.remove()},true);
 document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('cov')&&t.naturalWidth<8)t.remove()},true);
 const fileThumb=(f,id,i)=>{if(f.url)return `<span class="cov"><img alt="" src="${esc(f.url)}"></span>`;const k=seedIx(f,id);return cover(f.kind,f.name,k>=0?lkCode(id,k,true):'')};
-const MODELS=[{id:'claude-haiku-5-5',n:'Haiku 5.5',d:'Fastest — great for quick questions',i:'bolt',tier:'quick'},
- {id:'claude-sonnet-5-5',n:'Sonnet 5.5',d:'Balanced speed and smarts',i:'balance',tier:'default'},
+const MODELS=[{id:'claude-haiku-5-5',n:'Haiku 5.5',d:'Fastest — for quick, simple questions',i:'bolt',tier:'quick'},
+ {id:'claude-sonnet-5-5',n:'Sonnet 5.5',d:'Smart and fast — the best all-rounder',i:'balance',tier:'default'},
  {id:'claude-opus-5-5',n:'Opus 5.5',d:'Smartest for hard problems',i:'psychology',tier:'complex'},
  {id:'claude-fable-5-2',n:'Fable 5.2',d:'Most capable, slower — not on every account',i:'diamond',tier:'complex'}];
 const EFFORTS=[['low','Low','Quick, short answers','signal_cellular_alt_1_bar'],['medium','Medium','Balanced — the default','signal_cellular_alt_2_bar'],['high','High','Thinks harder, takes longer','signal_cellular_alt']];
-function mdl(){return MODELS.find(m=>m.id===S.ai.model)||MODELS[0]}
+function mdl(){return MODELS.find(m=>m.id===S.ai.model)||MODELS[1]}
 function mName(id){const m=MODELS.find(x=>x.id===id);if(m)return m.n;id=String(id||'');return /^claude-/.test(id)?id.replace(/^claude-/,'').replace(/-(\d+)-(\d+)$/,' $1.$2').replace(/^./,c=>c.toUpperCase()):'Claude'}
 function effOf(k){return EFFORTS.find(e=>e[0]===k)||EFFORTS[1]}
 function getKey(){try{return localStorage.getItem('clone.key')||''}catch(e){return ''}}
@@ -1133,7 +1250,7 @@ if(/^t:/.test(S.ai.opener||'')){const oc=S.classes.find(x=>x.id===S.ai.opener.sl
 if(!person(S.ai.opener))S.ai.opener='n:derek cordick';
 if(!S.v7){const c=S.classes.find(x=>x.id==='la'),w=c&&c.work.find(x=>x.id==='la27');if(w)w.att=[1,2,3].map(n=>['YouTube video','Refugee Read Outloud — Chapter '+n]);S.v7=1}
 if(!S.v9){const i=S.classes.findIndex(c=>c.id==='la'),j=S.classes.findIndex(c=>c.id==='ma');if(i>=0&&j>=0&&i<j){const [x]=S.classes.splice(i,1);S.classes.splice(S.classes.findIndex(c=>c.id==='ma')+1,0,x)}S.v9=1}
-if(!S.ai.model)S.ai.model='claude-haiku-5-5';if(!S.ai.effort)S.ai.effort='medium';
+if(!S.ai.model)S.ai.model='claude-sonnet-5-5';if(!S.ai.mv2){if(S.ai.model==='claude-haiku-5-5')S.ai.model='claude-sonnet-5-5';S.ai.mv2=1}if(!S.ai.effort)S.ai.effort='medium';
 const sub=id=>S.subs[id]||(S.subs[id]={files:[],done:false,when:null,pc:[]});
 const isDone=a=>!!(S.subs[a.id]&&S.subs[a.id].done);
 const isLate=a=>!isDone(a)&&a.due&&pD(a.due)<pD(d(0));
@@ -1379,14 +1496,20 @@ const SETOPEN=new Set(['access']);
 function renderSettings(){setHeader(null,false,'Settings');
  main.innerHTML=`<div style="max-width:760px;margin:0 auto"><details class="sgrp" data-sec="access"${SETOPEN.has('access')?' open':''}><summary><span class="ms">lock</span><span><b>Access &amp; security</b><small>Who opens the AI, secret code</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Who opens the AI</h2><p>There's no AI button on screen. Pick a teacher or classmate — clicking their profile picture opens the AI assistant.</p>${pickHTML()}${whereHTML()}</div>
  <div class="bx setbx"><h2>Secret code</h2><p>${S.ai.pinHash?'The AI chat asks for your secret code every time it opens. It locks when you close it, or after 10 minutes of no activity.':'No code yet — you’ll create one the first time you open the AI chat.'}</p><p style="font-size:12px">The code is stored scrambled${SY.mode?' and synced with your account':' in this browser only'}. It keeps casual snoopers out, but it isn't bank-level security.</p>${S.ai.pinHash?'<button class="btn" id="chgCode">Change secret code</button>':''}</div>
- </div></details><details class="sgrp" data-sec="ai"${SETOPEN.has('ai')?' open':''}><summary><span class="ms">auto_awesome</span><span><b>AI assistant</b><small>Personality, personalize, model &amp; effort</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>`<button type="button" class="pick ${S.ai.style===q.id?'on':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}<small>${esc(q.role)}</small></span><span class="ms rad">${S.ai.style===q.id?'radio_button_checked':'radio_button_unchecked'}</span></button>`).join('')}</div></div>
+ </div></details><details class="sgrp" data-sec="ai"${SETOPEN.has('ai')?' open':''}><summary><span class="ms">auto_awesome</span><span><b>AI assistant</b><small>Personality, personalize, memory, model &amp; effort</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>`<button type="button" class="pick ${S.ai.style===q.id?'on':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}<small>${esc(q.role)}</small></span><span class="ms rad">${S.ai.style===q.id?'radio_button_checked':'radio_button_unchecked'}</span></button>`).join('')}</div></div>
  <div class="bx setbx"><h2>Personalize the AI</h2><p>Tell the AI a bit about you so its answers fit. This is saved with your classes and synced to your account.</p>
  <label class="plab">What should the AI know about you?<textarea id="aiAbout" maxlength="600" rows="3" placeholder="Example: I love soccer and drawing. Fractions are tricky for me.">${esc(S.ai.about||'')}</textarea></label>
  <label class="plab">How should it answer?<textarea id="aiHow" maxlength="600" rows="3" placeholder="Example: Keep it short, use sports examples and quiz me at the end.">${esc(S.ai.how||'')}</textarea></label>
  <button class="btn" id="aiPSave" type="button">Save</button></div>
 
- <div class="bx setbx"><h2>Model &amp; effort</h2><p>Pick which Claude model answers and how hard it thinks. Haiku 5.5 is the default.</p>
- <div class="mcards">${MODELS.map(m=>`<button type="button" class="mcard ${m.id===mdl().id?'on':''}" data-setmodel="${m.id}" aria-pressed="${m.id===mdl().id}"><span class="ms">${m.i}</span><span><b>${esc(m.n)}${m.id==='claude-haiku-5-5'?' <em class="dflt">Default</em>':''}</b><small>${esc(m.d)}</small></span></button>`).join('')}</div>
+ <div class="bx setbx"><h2>Memory</h2><p>The AI can remember things you tell it — like your interests, goals or what you find tricky — and use them in every chat, like ChatGPT’s memory. It saves things by itself, or say “remember that…”.</p>
+ <label class="swrow"><input type="checkbox" id="memOn" ${S.ai.memOn!==false?'checked':''}><span class="sw" aria-hidden="true"></span><span>Let the AI remember things across chats</span></label>
+ <div class="memlist" id="memSet">${memRows()}</div>
+ <div class="memadd"><input id="memIn" type="text" maxlength="200" placeholder="Add something for the AI to remember" aria-label="Add a memory"><button class="btn" id="memAddBtn" type="button">Add</button></div>
+ ${memList().length?'<button class="lnk" id="memClear" type="button">'+ms('delete_sweep')+'Forget everything</button>':''}</div>
+
+ <div class="bx setbx"><h2>Model &amp; effort</h2><p>Pick which Claude model answers and how hard it thinks. Sonnet 5.5 is the default.</p>
+ <div class="mcards">${MODELS.map(m=>`<button type="button" class="mcard ${m.id===mdl().id?'on':''}" data-setmodel="${m.id}" aria-pressed="${m.id===mdl().id}"><span class="ms">${m.i}</span><span><b>${esc(m.n)}${m.id==='claude-sonnet-5-5'?' <em class="dflt">Default</em>':''}</b><small>${esc(m.d)}</small></span></button>`).join('')}</div>
  <div class="glab" style="margin-top:16px">Effort</div><div class="seg wide" role="radiogroup" aria-label="Effort">${EFFORTS.map(e=>`<button type="button" role="radio" aria-checked="${e[0]===S.ai.effort}" class="${e[0]===S.ai.effort?'on':''}" data-seteffort="${e[0]}"><span class="ms">${e[3]}</span>${e[1]}</button>`).join('')}</div>
  <p class="small" style="margin-top:8px">${esc(effOf(S.ai.effort)[2])}.</p>
 </div></div></details><details class="sgrp" data-sec="chats"${SETOPEN.has('chats')?' open':''}><summary><span class="ms">forum</span><span><b>Chats &amp; classmates</b><small>Chat history, classmate groups</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), ${SY.mode?'synced to your account':'stored only in this browser'}.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
@@ -1402,6 +1525,11 @@ function renderSettings(){setHeader(null,false,'Settings');
  paintSync();
  const eg=$('edGrp');if(eg)eg.onclick=()=>editGroups(null);
  const ps=$('aiPSave');if(ps)ps.onclick=()=>{S.ai.about=$('aiAbout').value.trim().slice(0,600);S.ai.how=$('aiHow').value.trim().slice(0,600);save();toast('Saved — the AI will use this from your next message')};
+ const mo=$('memOn');if(mo)mo.onchange=()=>{S.ai.memOn=mo.checked;save();toast(mo.checked?'Memory on — the AI can remember things across chats':'Memory off — the AI won’t use or save memories')};
+ const msb=$('memSet');if(msb)msb.onclick=e=>{const b=e.target.closest('[data-mdel]');if(!b)return;S.ai.mem=memList().filter(x=>x.id!==b.dataset.mdel);save();renderSettings();toast('Forgotten')};
+ const mi=$('memIn'),ma=$('memAddBtn'),addM=()=>{const v=mi.value.trim();if(!v)return;const a=memAdd([v]);if(a.length){save();renderSettings();toast('Saved to memory')}else toast(MEM_BAD.test(v)?'Private details like passwords, addresses and phone numbers can’t be saved':'That’s already in memory')};
+ if(ma){ma.onclick=addM;mi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addM()}}}
+ const mc=$('memClear');if(mc)mc.onclick=()=>modal(`<h2>Forget everything?</h2><p style="margin:0;color:var(--mute)">The AI will forget all ${memList().length} things it remembers about you. This can’t be undone.</p>`,()=>{S.ai.mem=[];save();renderSettings();toast('Memory cleared')},'Forget all');
 
  paintWeb();
  main.querySelectorAll('[data-setmodel]').forEach(b=>b.onclick=()=>{S.ai.model=b.dataset.setmodel;save();paintModel();renderSettings();toast(mdl().n+' will answer your questions')});
@@ -1540,8 +1668,8 @@ const hasClaude=()=>!!(window.claude&&window.claude.use);
 let sample=null,dict=null,tts=null,pend=[],mode='general',ctx={},busy=false,ctrl=null,cur=null,speaking=-1,sugs=[],idleT=null,chatQ='',stick=true,rq=0;
 if(hasClaude()){
  window.claude.use('sample').then(s=>{sample=s}).catch(()=>{});
- window.claude.use('dictation').then(x=>{dict=x;if(x)setupDict()}).catch(()=>{});
- window.claude.use('tts').then(x=>{tts=x;if(x){x.onState(({state})=>{if(state==='idle'){speaking=-1;document.querySelectorAll('[data-say].on').forEach(b=>b.classList.remove('on'))}});if(cur&&cur.msgs.length)renderMsgs()}}).catch(()=>{});
+ window.claude.use('dictation').then(x=>{dict=x;if(x)setupDict();paintVoiceBtn()}).catch(()=>{});
+ window.claude.use('tts').then(x=>{tts=x;if(x){x.onState(({state})=>{if(typeof vTTSState==='function')vTTSState(state);if(state==='idle'){speaking=-1;document.querySelectorAll('[data-say].on').forEach(b=>b.classList.remove('on'))}});if(cur&&cur.msgs.length)renderMsgs()}paintVoiceBtn()}).catch(()=>{});
 }
 const MODES={
  general:{l:'General',i:'auto_awesome',d:'Anything at all',p:''},
@@ -1557,7 +1685,9 @@ const msgs=$('msgs'),pendEl=$('pend'),tq=$('tq'),tut=$('tutor');
 
 const HLJS='https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/';
 function codeHTML(lang,code,open){const l=String(lang||'').trim().split(/\s+/)[0].toLowerCase().replace(/[^\w+#.-]/g,'');
- return `<div class="code"><div class="codeh"><span>${esc(l||'code')}</span>${open?'':`<button type="button" data-copy><span class="ms" style="font-size:16px">content_copy</span>Copy</button>`}</div><pre><code${l?` class="language-${esc(l)}"`:''}>${esc(String(code).replace(/\n$/,''))}</code></pre></div>`}
+ if(/^(mermaid|chart|chartjs)$/.test(l)){const mm=l==='mermaid';if(open)return `<div class="viz loading"><span class="ms spk">${mm?'account_tree':'bar_chart'}</span>Drawing the ${mm?'diagram':'chart'}…</div>`;return vizHTML(mm?'mermaid':'chart',code)}
+ const pv=/^(html|htm|xhtml|svg)$/.test(l),rn=/^(js|javascript)$/.test(l),I=n=>`<span class="ms" style="font-size:16px">${n}</span>`;
+ return `<div class="code"><div class="codeh"><span>${esc(l||'code')}</span>${open?'':`<span class="cbtns">${pv?`<button type="button" class="pvb" data-prev>${I('play_circle')}Preview</button>`:''}${rn?`<button type="button" class="pvb" data-run>${I('play_arrow')}Run</button>`:''}<button type="button" data-copy>${I('content_copy')}Copy</button></span>`}</div><pre><code tabindex="0"${l?` class="language-${esc(l)}"`:''}>${esc(String(code).replace(/\n$/,''))}</code></pre></div>`}
 function md(src,fast){
  const store=[];const keep=x=>{store.push(x);return '\u0000'+(store.length-1)+'\u0000'};
  let s=String(src||'').replace(/\r\n?/g,'\n');
@@ -1580,7 +1710,7 @@ function md(src,fast){
  for(let i=0;i<L.length;i++){const l=L[i];
   if(!l.trim()){flushP();flushQ();if(stack.length){let j=i+1;while(j<L.length&&!L[j].trim())j++;if(j<L.length&&(ITEM.test(L[j])||/^\s{2,}\S/.test(L[j])))continue;closeAll()}continue}
   const rm=l.trim().match(RAW);
-  if(rm&&/^<div class="code"/.test(store[+rm[1]])){flushP();flushQ();if(!(stack.length&&/^\s/.test(l)))closeAll();out.push(l.trim());continue}
+  if(rm&&/^<div class="(code|viz)/.test(store[+rm[1]])){flushP();flushQ();if(!(stack.length&&/^\s/.test(l)))closeAll();out.push(l.trim());continue}
   if(l.includes('|')&&i+1<L.length&&SEP.test(L[i+1])&&L[i+1].includes('-')){flushP();flushQ();closeAll();const head=cells(l),rows=[];i+=2;
    while(i<L.length&&L[i].includes('|')&&L[i].trim()){rows.push(cells(L[i]));i++}i--;
    out.push(`<div class="tbl"><table><thead><tr>${head.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${head.map((_,k)=>`<td>${r[k]===undefined?'':r[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);continue}
@@ -1609,35 +1739,68 @@ function hiCode(root){const els=[...root.querySelectorAll('pre code:not([data-hl
  if(window.hljs){go();return}
  if(!document.getElementById('hlcss')){const k=document.createElement('link');k.id='hlcss';k.rel='stylesheet';k.href=HLJS+'styles/github-dark.min.css';document.head.append(k)}
  loadLib(HLJS+'highlight.min.js').then(go).catch(()=>{})}
-function cleanTxt(t,live){t=String(t||'').replace(/`?<<\s*(next|title)\s*:[^>]*>>`?/gi,'');if(live)t=t.replace(/<<[^>]*$/,'').replace(/<$/,'');return t.replace(/\s+$/,'')}
-function parseMarks(t){let next=[],title='';t=String(t||'');
+function cleanTxt(t,live){t=String(t||'').replace(/`?<<\s*(next|title|remember|forget)\s*:[^>]*>>`?/gi,'');if(live)t=t.replace(/<<[^>]*$/,'').replace(/<$/,'');return t.replace(/\s+$/,'')}
+function parseMarks(t){let next=[],title='';const rem=[],fgt=[];t=String(t||'');
+ t=t.replace(/`?<<\s*remember\s*:([^>]*)>>`?/gi,(_,x)=>{rem.push(x.trim());return ''});
+ t=t.replace(/`?<<\s*forget\s*:([^>]*)>>`?/gi,(_,x)=>{fgt.push(x.trim());return ''});
  t=t.replace(/`?<<\s*next\s*:([^>]*)>>`?/gi,(_,x)=>{next=x.split('|').map(s=>s.replace(/^[\s"'“”‘’•*-]+|[\s"'“”‘’]+$/g,'')).filter(s=>s&&s.length<=90).slice(0,3);return ''});
  t=t.replace(/`?<<\s*title\s*:([^>]*)>>`?/gi,(_,x)=>{title=x.trim().replace(/^["'“‘]+|["'”’.]+$/g,'').slice(0,60);return ''});
- return {text:t.replace(/\s+$/,''),next,title}}
+ return {text:t.replace(/\s+$/,''),next,title,rem,fgt}}
 const plain=s=>cleanTxt(s).replace(/```[\s\S]*?```/g,' (see the code on screen) ').replace(/\$\$?([^$]+)\$\$?/g,'$1').replace(/\\[()[\]]/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[*#`>|_~]/g,'').replace(/\n{2,}/g,'\n').slice(0,4000);
 
 function ctxFromView(){const c=S.classes.find(x=>x.id===view.cls);if(view.name==='asg'&&c)return {cls:c,asg:c.work.find(a=>a.id===view.asg)};if(view.name==='cls'&&c)return {cls:c};return null}
 const labelOf=x=>x&&x.asg?x.cls.name+' · '+x.asg.title:x&&x.cls?x.cls.name:'';
 function workSummary(){const out=[];S.classes.forEach(c=>c.work.forEach(a=>{if(isDone(a)||a.type==='mat')return;out.push(`- ${c.name}: "${a.title}" — ${isLate(a)?'MISSING (was due '+fD(a.due)+')':a.due?'due '+fDw(a.due):'no due date'}`)}));return out.slice(0,30).join('\n')||'- Nothing outstanding'}
-function sysPrompt(o){o=o||{};const P=persona(),me=(S.myName||'').trim(),A=S.ai||{},L=[];
- L.push(`You are ${P.name}, an all-in-one AI assistant built into ${me?me+'’s':'a student’s'} Classroom app — a student-made, Google Classroom–style website (not made by or affiliated with Google). You are a general assistant like Claude or ChatGPT: you can help with anything, not just school. You are an AI; say so if asked.${me?` The person you’re talking to is ${me}.`:''}`);
- L.push(`WHO YOU’RE TALKING TO: a Grade 8 student in Ontario, Canada. Use Canadian spelling and metric units. Talk to them like a smart, capable person — friendly and direct, never condescending or preachy.`);
+function sysPrompt(o){o=o||{};const P=persona(),me=(S.myName||'').trim(),A=S.ai||{},L=[],voice=!!(typeof V!=='undefined'&&V&&V.on);
+ L.push(`You are ${P.name}, an all-in-one AI assistant inside ${me?me+'’s':'a student’s'} Classroom app — a student-made, Google Classroom–style website (not made by or affiliated with Google). You are a general-purpose assistant as capable as the best AI assistants: you can help with anything, not just school. You are an AI; say so if asked.${me?` The person you’re talking to is ${me}.`:''}`);
+ L.push(`AUDIENCE: a Grade 8 student in Ontario, Canada. Use Canadian spelling and metric units. Treat them as smart and capable — friendly and direct, never condescending or preachy.`);
  L.push(`PERSONALITY: ${P.style}.`);
- L.push(`WHAT YOU DO: anything they ask — answer questions on any topic, explain things, write and edit (stories, emails, essays, scripts, lyrics, jokes), code and debug, do math, plan and organize, brainstorm ideas, recommend things, role-play characters, play games, translate, summarize files, and just chat. Give the real answer directly and completely; don’t hold back or turn things into a lesson unless they ask to learn it. Make a sensible assumption when something is unclear and say what you assumed; ask a question only when you truly can’t continue.`);
- L.push(`ACCURACY: be correct and specific. Do math step by step and double-check calculations. Never make up facts, quotes, sources, links or page numbers; say when you’re not sure. ${o.web?'You can search the web: use it for anything recent, local or changing (news, sports, prices, schedules, current events) and whenever a fact needs checking, then say what you found.':'You can’t browse the internet and your knowledge stops at a cutoff date, so for very recent news or live information, say it may be out of date.'}`);
+ L.push(`HOW TO ANSWER WELL:
+- Lead with the answer or the result, then explain. Answer every part of the question.
+- Work hard problems out carefully before you write. For maths, science, logic and code, check your result a second way (estimate, substitute back, trace the code) before giving it.
+- Be specific: real numbers, names, examples and steps beat vague advice. When there are several good options, compare them and recommend one.
+- Match the length to the request: a quick question gets a short, complete answer; a big task gets a thorough, well-organized one. Never pad or repeat yourself.
+- Do the whole task: the full essay, the full story, the complete working program — not an outline or a partial version — unless they ask for less.
+- If something is ambiguous, make the most sensible assumption, say it in one short line, and carry on. Ask a question only when you truly can’t continue.
+- Be honest: never invent facts, quotes, sources, links, statistics or page numbers. If you’re not sure, say so and how they could check.
+- Use the whole conversation: remember what was said and build on it.`);
+ L.push(`KNOWLEDGE: today is ${pD(d(0)).toDateString()}. ${o.web?'You can search the web. Use it for anything recent, local or changing (news, sports, prices, schedules, current events, new releases) and to double-check facts, then say what you found.':'You can’t browse the internet and your knowledge has a cutoff date, so for very recent or live information, say it may be out of date.'}`);
  L.push(`SAFETY: keep everything age-appropriate and kind. For medical, legal, money or very personal topics, give safe general guidance and suggest talking to a trusted adult (a parent, teacher or school counsellor). If they seem upset or unsafe, or mention self-harm, respond with care and share Kids Help Phone (call 1-800-668-6868 or text CONNECT to 686868, any time) and 9-8-8 (call or text). Don’t help with anything dangerous or meant to hurt someone.`);
- L.push(`FORMAT (Markdown is displayed nicely): short paragraphs; **bold** for key terms; numbered steps or bullet points; ## headings only for long answers; tables for comparisons; math in LaTeX ($…$ inline, $$…$$ on its own line); code in fenced blocks with the language name. Match the length to the question — a simple question gets a few clear sentences, a big task gets structure. No filler openers like “Great question!”.`);
+ if(voice)L.push(`VOICE MODE: they are talking to you out loud and your reply will be read aloud. Answer in natural spoken sentences — usually 1 to 4 short sentences, longer only if they ask for detail. No Markdown, headings, lists, tables, code, emojis or links. Say numbers and symbols the way a person would say them out loud.`);
+ else L.push(`FORMATTING (Markdown is displayed nicely): short paragraphs; **bold** for key terms; numbered steps for processes; bullet points for options; ## headings only in long answers; tables for comparisons; maths in LaTeX ($…$ inline, $$…$$ on its own line); code in fenced blocks with the language name. No filler openers like “Great question!”.
+VISUALS — the app draws these, so use them whenever a picture explains better than words, and whenever they ask for one:
+- Diagrams (flowcharts, mind maps, timelines, cycles, sequences, family trees, org charts): a \`\`\`mermaid code block with valid Mermaid syntax (flowchart TD, mindmap, timeline, sequenceDiagram, stateDiagram-v2…). Keep labels short and wrap any label containing spaces or punctuation in double quotes.
+- Charts of numbers: a \`\`\`chart code block containing only JSON, like {"type":"bar","title":"…","labels":["A","B"],"datasets":[{"label":"…","data":[3,5]}],"xLabel":"…","yLabel":"…"}. type can be bar, line, pie, doughnut, radar, polarArea or scatter (scatter data looks like [{"x":1,"y":2}]). Use real numbers, or clearly say they are examples.
+- Websites, games, animations, quizzes and interactive demos: ONE complete \`\`\`html file with all of its CSS and JavaScript inside (no separate files or local images; libraries only from cdn.jsdelivr.net or cdnjs.cloudflare.com). The app has a Preview button that runs it, so it must work straight away, look polished and fit any screen size.
+- JavaScript that just prints results: a \`\`\`javascript block that uses console.log — the app has a Run button.`);
  L.push(`ATTACHMENTS: files arrive as text between [Attached file: …] and [End of …] markers, as images (photos, PDF pages, pictures from documents, video frames), as PDF documents, or as a note when a file couldn’t be opened. Read them closely and refer to specific details. Videos come as still frames with no sound, and audio can’t be heard. If something couldn’t be opened, say so briefly and help with what you have.`);
+ if(A.memOn!==false){const M=memList();
+  L.push(`MEMORY (shared across all of their chats): ${M.length?`what you remember about the student —\n${M.slice(0,40).map(x=>'- '+x.t).join('\n')}\nUse these naturally when they are relevant; don’t list them back or bring them up for no reason.`:'you don’t remember anything about the student yet.'}
+To remember something new that will help in future chats — their interests, goals, favourite things, subjects they find hard, how they like answers, projects they’re working on, or anything they ask you to remember — add a hidden line at the very end of your reply: <<remember: one short fact written in third person>>. Save only lasting, useful facts, not one-off questions or things already listed. Never save passwords, addresses, phone numbers, emails, or private health or family details. If they ask you to forget something, add <<forget: that fact>>. If they ask what you remember, tell them.`)}
  if(A.about)L.push(`ABOUT THE STUDENT (written by them): ${String(A.about).slice(0,600)}`);
  if(A.how)L.push(`HOW THEY LIKE ANSWERS (written by them): ${String(A.how).slice(0,600)}`);
- if(mode!=='general')L.push(`CURRENT MODE — ${MODES[mode].l}: ${MODES[mode].p}`);
- L.push(`BACKGROUND (use only when they ask about school, classes or due dates — don’t steer conversations toward schoolwork) — today is ${pD(d(0)).toDateString()}. Their classes: ${S.classes.map(c=>c.name+' ('+c.teacher+')').join(', ')}.\nOutstanding classwork:\n${workSummary()}${ctx.cls?`\nThey opened this chat from ${ctx.cls.name}.`:''}${ctx.asg?`\nThey are looking at “${ctx.asg.title}”${ctx.asg.due?', due '+fDw(ctx.asg.due):''}.${ctx.asg.att&&ctx.asg.att.length?' Its attachments (titles only — you can’t open them): '+ctx.asg.att.map(x=>x[1]+' ('+x[0]+')').join('; ')+'.':''}`:''}`);
- L.push(`ENDING: ${mode==='quiz'?'In quiz mode, do not add follow-up suggestions.':'Finish every reply with this hidden line, which the app turns into tap-to-ask buttons: <<next: idea 1 | idea 2 | idea 3>> — 2 or 3 short follow-ups they might want next, written the way they would type them (8 words max each).'}${o.first?' Because this is your first reply in the chat, also add one more hidden line at the very end: <<title: a 2–5 word title for this chat>>':''}`);
+ if(mode!=='general'&&!voice)L.push(`CURRENT MODE — ${MODES[mode].l}: ${MODES[mode].p}`);
+ L.push(`BACKGROUND (use only when they ask about school, classes or due dates — don’t steer conversations toward schoolwork) — their classes: ${S.classes.map(c=>c.name+' ('+c.teacher+')').join(', ')}.\nOutstanding classwork:\n${workSummary()}${ctx.cls?`\nThey opened this chat from ${ctx.cls.name}.`:''}${ctx.asg?`\nThey are looking at “${ctx.asg.title}”${ctx.asg.due?', due '+fDw(ctx.asg.due):''}.${ctx.asg.att&&ctx.asg.att.length?' Its attachments (titles only — you can’t open them): '+ctx.asg.att.map(x=>x[1]+' ('+x[0]+')').join('; ')+'.':''}`:''}`);
+ L.push(`HIDDEN LINES: the app removes these from what the student sees. ${voice||mode==='quiz'?'Do not add follow-up suggestions.':'Finish every reply with <<next: idea 1 | idea 2 | idea 3>> — 2 or 3 short follow-ups they might want next, written the way they would type them (8 words max each).'}${o.first?' Because this is your first reply in the chat, also add <<title: a 2–5 word title for this chat>> as the very last line.':''}`);
  return L.join('\n\n')}
+
+/* ----- memory: facts the AI keeps across chats ----- */
+function memList(){if(!Array.isArray(S.ai.mem))S.ai.mem=[];return S.ai.mem}
+const memNorm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9à-ÿ ]+/g,' ').replace(/\s+/g,' ').trim();
+const MEM_BAD=/password|passcode|\bpin\b|phone number|home address|lives at|\b\d{3}[-. ]?\d{3}[-. ]?\d{4}\b|@[\w-]+\.\w|credit card|bank|social insurance/i;
+function memAdd(list){const M=memList(),added=[];for(let t of list||[]){t=String(t||'').replace(/\s+/g,' ').replace(/^[-•*\s]+/,'').trim().slice(0,200);if(t.length<3||MEM_BAD.test(t))continue;const n=memNorm(t);if(!n||M.some(x=>memNorm(x.t)===n))continue;M.unshift({id:uid(),t,when:Date.now()});added.push(t)}if(M.length>60)M.length=60;return added}
+function memForget(list){const M=memList(),gone=[];for(const t of list||[]){const n=memNorm(t);if(n.length<3)continue;for(let i=M.length-1;i>=0;i--){const m=memNorm(M[i].t);if(m===n||m.includes(n)||n.includes(m)){gone.push(M[i].t);M.splice(i,1)}}}return gone}
+function memRows(){const M=memList();return M.length?M.map(x=>`<div class="memrow"><span class="ms">bookmark_heart</span><span class="mt">${esc(x.t)}</span><button type="button" class="ib" data-mdel="${esc(x.id)}" title="Forget this" aria-label="Forget: ${esc(x.t)}">${ms('delete')}</button></div>`).join(''):`<p class="memempty">Nothing saved yet. Tell the AI about yourself, or say “remember that…”.</p>`}
+function openMemMgr(){modal(`<h2>Memory</h2><p class="gnote">${esc(persona().name)} remembers these things in all of your chats${S.ai.memOn===false?' — memory is turned off right now (Settings › AI assistant)':''}.</p><div class="memlist" id="memMgr">${memRows()}</div>`,()=>{},'Done');
+ const box=$('memMgr');if(box)box.onclick=e=>{const b=e.target.closest('[data-mdel]');if(!b)return;S.ai.mem=memList().filter(x=>x.id!==b.dataset.mdel);save();box.innerHTML=memRows();toast('Forgotten')}}
+function memHTML(m){if(!m.mem)return '';const a=m.mem.a||[],f=m.mem.f||[];const tip=[...a.map(x=>'Remembered: '+x),...f.map(x=>'Forgot: '+x)].join('\n');
+ return `<div class="memchip" title="${esc(tip)}">${ms('bookmark_heart')}<span>${a.length?'Memory updated':'Memory: forgot '+f.length+' thing'+(f.length>1?'s':'')}</span><button type="button" data-memmgr>Manage</button></div>`}
+function thinkHTML(th){if(!th)return '';const s=Math.max(1,Math.round(th.s||0)),lbl='Thought for '+(s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s');
+ return th.t?`<details class="thk"><summary>${ms('psychology')}<span>${lbl}</span>${ms('expand_more')}</summary><div class="thkb">${md(th.t)}</div></details>`:`<div class="thk none">${ms('psychology')}<span>${lbl}</span></div>`}
 
 /* ----- saved chats ----- */
 function newChat(){cur={id:uid(),title:'',when:Date.now(),ctx:labelOf(ctx),pinned:false,msgs:[]}}
-function slim(c){return {id:c.id,title:c.title,named:!!c.named,aiTitle:c.aiTitle||'',when:c.when,ctx:c.ctx,pinned:!!c.pinned,msgs:c.msgs.map(m=>{const o={role:m.role,content:String(m.content||'').slice(0,12000)};if(m.shown!=null)o.shown=m.shown;if(m.via)o.via=m.via;if(m.fu&&m.fu.length)o.fu=m.fu;if(m.src&&m.src.length)o.src=m.src.slice(0,8);if(m.cut)o.cut=1;if(m.md)o.md=m.md;
+function slim(c){return {id:c.id,title:c.title,named:!!c.named,aiTitle:c.aiTitle||'',when:c.when,ctx:c.ctx,pinned:!!c.pinned,msgs:c.msgs.map(m=>{const o={role:m.role,content:String(m.content||'').slice(0,12000)};if(m.shown!=null)o.shown=m.shown;if(m.via)o.via=m.via;if(m.fu&&m.fu.length)o.fu=m.fu;if(m.src&&m.src.length)o.src=m.src.slice(0,8);if(m.cut)o.cut=1;if(m.md)o.md=m.md;if(m.th)o.th={s:m.th.s,t:String(m.th.t||'').slice(0,6000)};if(m.mem)o.mem=m.mem;if(m.vers&&m.vers.length>1){o.vers=m.vers.slice(-5).map(v=>Object.assign({},v,{content:String(v.content||'').slice(0,12000),th:v.th?{s:v.th.s,t:String(v.th.t||'').slice(0,3000)}:undefined}));o.vi=Math.min(m.vi==null?o.vers.length-1:m.vi,o.vers.length-1)}
  const f=m.att?m.att.map(a=>({n:a.name,k:a.kind,s:a.size,mt:a.meta||''})):m.files;if(f&&f.length)o.files=f;const ni=(m.imgs||[]).length||m.ni;if(ni)o.ni=ni;return o})}}
 function saveChat(){if(!cur||!cur.msgs.length)return;cur.when=Date.now();if(!cur.named){const f=cur.msgs.find(m=>m.role==='user');const first=f?(userText(f).trim()||(f.att&&f.att[0]&&f.att[0].name)||(f.files&&f.files[0]&&f.files[0].n)||''):'';cur.title=(cur.aiTitle||first||'New chat').split('\n')[0].slice(0,60)}
  const others=S.chats.filter(c=>c.id!==cur.id);const pinned=others.filter(c=>c.pinned),rest=others.filter(c=>!c.pinned);
@@ -1672,7 +1835,7 @@ $('tmenu').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){setMode(b.d
 document.addEventListener('click',e=>{if(!e.target.closest('#tmenu,#tmode'))$('tmenu').classList.add('hide')});
 function paintModel(){const M=mdl(),E=effOf(S.ai.effort);$('tmodelLbl').textContent=M.n;$('tmodelIco').textContent=E[3];$('tmodel').title=M.n+' · '+E[1]+' effort'}
 function modelMenuHTML(){const M=mdl();const where=hasClaude()?'Runs on your Claude account — no API key needed here.':getKey()?'Uses your Anthropic API key from Settings.':'No AI connection yet — add an API key in Settings.';
- return `<div class="mh">Model</div>${MODELS.map(m=>`<button type="button" role="menuitemradio" aria-checked="${m.id===M.id}" class="${m.id===M.id?'on':''}" data-model="${m.id}"><span class="ms">${m.i}</span><span>${esc(m.n)}${m.id==='claude-haiku-5-5'?' <em class="dflt">Default</em>':''}<small>${esc(m.d)}</small></span>${m.id===M.id?'<span class="ms ck">check</span>':''}</button>`).join('')}
+ return `<div class="mh">Model</div>${MODELS.map(m=>`<button type="button" role="menuitemradio" aria-checked="${m.id===M.id}" class="${m.id===M.id?'on':''}" data-model="${m.id}"><span class="ms">${m.i}</span><span>${esc(m.n)}${m.id==='claude-sonnet-5-5'?' <em class="dflt">Default</em>':''}<small>${esc(m.d)}</small></span>${m.id===M.id?'<span class="ms ck">check</span>':''}</button>`).join('')}
  <div class="mh">Effort</div><div class="seg" role="radiogroup" aria-label="Effort">${EFFORTS.map(e=>`<button type="button" role="radio" aria-checked="${e[0]===S.ai.effort}" class="${e[0]===S.ai.effort?'on':''}" data-effort="${e[0]}" title="${esc(e[2])}"><span class="ms">${e[3]}</span>${e[1]}</button>`).join('')}</div>
  <div class="mnote">${esc(effOf(S.ai.effort)[2])}. ${where}</div>`}
 $('tmodel').onclick=e=>{e.stopPropagation();const mn=$('tmdl');$('tmenu').classList.add('hide');if(!mn.classList.contains('hide')){mn.classList.add('hide');$('tmodel').setAttribute('aria-expanded','false');return}
@@ -1702,7 +1865,7 @@ function webTTS(){if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtter
  return {speak(t){const my=++job;speechSynthesis.cancel();const parts=String(t).replace(/\s+/g,' ').match(/[^.!?]+[.!?]*\s*/g)||[String(t)],chunks=[];let c='';for(const x of parts){if(c&&(c+x).length>220){chunks.push(c);c=x}else c+=x}if(c.trim())chunks.push(c);
    return new Promise(ok=>{if(!chunks.length){ok();return}fire('speaking');const v=voice();chunks.forEach((x,k)=>{const u=new SpeechSynthesisUtterance(x);u.rate=1.02;if(v)u.voice=v;if(k===chunks.length-1)u.onend=u.onerror=()=>{if(my===job)fire('idle');ok()};speechSynthesis.speak(u)})})},
   stop(){job++;speechSynthesis.cancel();fire('idle')},onState(f){subs.push(f)}}}
-if(!hasClaude()){tts=webTTS();if(tts)tts.onState(({state})=>{if(state==='idle'){speaking=-1;document.querySelectorAll('[data-say].on').forEach(b=>b.classList.remove('on'))}});setupWebSpeech()}
+if(!hasClaude()){tts=webTTS();if(tts)tts.onState(({state})=>{if(typeof vTTSState==='function')vTTSState(state);if(state==='idle'){speaking=-1;document.querySelectorAll('[data-say].on').forEach(b=>b.classList.remove('on'))}});setupWebSpeech()}
 $('tbig').onclick=()=>{const b=tut.classList.toggle('big');tut.classList.remove('showlist');$('tbig').innerHTML=ms(b?'close_fullscreen':'open_in_full');$('tbig').title=b?'Shrink':'Expand';renderSide()};
 $('tclose').onclick=()=>closeTutor();
 $('tlock').onclick=()=>{closeTutor();unlockedAt=0;toast('AI chat locked')};
@@ -1719,7 +1882,8 @@ function hero(){const P=persona();
  <div class="sugg">${sugs.map((s,i)=>`<button type="button" data-sg="${i}"><span class="ms">${s[0]}</span><span>${esc(s[1])}</span></button>`).join('')}</div></div>`;
  $('tjump').classList.add('hide')}
 function viaHTML(v){if(!v)return '';const n=mName(v.id),e=v.ef?effOf(v.ef)[1]:'';const miss=v.want&&v.id!==v.want&&/^claude-/.test(v.id);return `<span class="via" title="${esc('Answered by '+n+(e?' at '+e.toLowerCase()+' effort':'')+(miss?' — '+mName(v.want)+' was not available':''))}">${esc(n)}${e?' · '+esc(e):''}</span>`}
-function actsHTML(last,m){return `<div class="acts2"><button type="button" class="ib" data-cp title="Copy" aria-label="Copy answer">${ms('content_copy')}</button>${tts?`<button type="button" class="ib" data-say title="Read aloud" aria-label="Read aloud">${ms('volume_up')}</button>`:''}${last?`<button type="button" class="ib" data-retry title="Regenerate" aria-label="Regenerate answer">${ms('refresh')}</button>`:''}${viaHTML(m&&m.via)}</div>`}
+function vnavHTML(m){if(!m||!m.vers||m.vers.length<2)return '';const n=m.vers.length,k=m.vi==null?n-1:m.vi;return `<span class="vnav"><button type="button" class="ib" data-vprev ${k>0?'':'disabled'} title="Previous version" aria-label="Previous version">${ms('chevron_left')}</button><span class="vnum" aria-live="polite">${k+1} / ${n}</span><button type="button" class="ib" data-vnext ${k<n-1?'':'disabled'} title="Next version" aria-label="Next version">${ms('chevron_right')}</button></span>`}
+function actsHTML(last,m){return `<div class="acts2">${vnavHTML(m)}<button type="button" class="ib" data-cp title="Copy" aria-label="Copy answer">${ms('content_copy')}</button>${tts?`<button type="button" class="ib" data-say title="Read aloud" aria-label="Read aloud">${ms('volume_up')}</button>`:''}${last?`<button type="button" class="ib" data-retry title="Regenerate" aria-label="Regenerate answer">${ms('refresh')}</button>`:''}${viaHTML(m&&m.via)}</div>`}
 function fusHTML(m){const ai=(m.fu||[]).slice(0,3),L=[];if(m.cut)L.push(['Continue','Please continue from exactly where you stopped.',0]);ai.forEach(t=>L.push([t,t,1]));
  if(!ai.length&&m.md!=='quiz')L.push(['Simpler','Explain that more simply.',0],['More detail','Go deeper with more detail.',0],['Another example','Give me another example.',0]);
  return L.length?`<div class="fus">${L.map(([l,p,isai])=>`<button type="button" class="fu${isai?' ai':''}" data-fu="${esc(p)}">${isai?ms('subdirectory_arrow_right'):''}<span>${esc(l)}</span></button>`).join('')}</div>`:''}
@@ -1733,11 +1897,11 @@ function userHTML(m,i){const att=m.att||[],pics=att.filter(a=>a.kind==='image'&&
  const media=pics.map(a=>`<img alt="${esc(a.name)}" src="${esc(a.thumb)}">`).join('')+old.map(u=>`<img alt="Attached image" src="${esc(u)}">`).join('');
  const gone=!att.length&&!(m.files||[]).length&&!old.length&&m.ni?`<div class="fcard"><span class="fi k-image">${ms('image')}</span><span class="fn"><b>${m.ni} photo${m.ni>1?'s':''}</b><small>Not kept after reloading</small></span></div>`:'';
  return `<div class="mr u" data-i="${i}"><div class="ub">${media?`<div class="umedia${pics.length+old.length>1?' many':''}">${media}</div>`:''}${rest.length?`<div class="ufiles">${rest.map(fcard).join('')}</div>`:''}${gone}${shown.trim()?`<div class="m u">${esc(shown)}</div>`:''}<div class="uacts">${edit.trim()?`<button type="button" class="ib" data-ucp title="Copy" aria-label="Copy message">${ms('content_copy')}</button>`:''}<button type="button" class="ib" data-edit title="Edit and resend" aria-label="Edit message">${ms('edit')}</button></div></div></div>`}
-function asstHTML(m,i,last){return `<div class="mr a${last?' last':''}" data-i="${i}">${pav(persona(),28)}<div class="m">${md(m.content)}${m.cut?'<p class="cutnote">This answer hit the length limit.</p>':''}${srcHTML(m.src)}${actsHTML(last,m)}${last?fusHTML(m):''}</div></div>`}
+function asstHTML(m,i,last){return `<div class="mr a${last?' last':''}" data-i="${i}">${pav(persona(),28)}<div class="m">${thinkHTML(m.th)}${md(m.content)}${m.cut?'<p class="cutnote">This answer hit the length limit.</p>':''}${memHTML(m)}${srcHTML(m.src)}${actsHTML(last,m)}${last?fusHTML(m):''}</div></div>`}
 function renderMsgs(){if(!cur||!cur.msgs.length){hero();return}
  const n=cur.msgs.length,lastA=cur.msgs.map(m=>m.role).lastIndexOf('assistant');
  msgs.innerHTML=cur.msgs.map((m,i)=>m.role==='user'?userHTML(m,i):asstHTML(m,i,i===lastA&&i===n-1)).join('');
- hiCode(msgs);msgs.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>scrollEnd(),{once:true})});
+ hiCode(msgs);renderViz(msgs);msgs.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>scrollEnd(),{once:true})});
  stick=true;scrollEnd(true);$('tjump').classList.add('hide')}
 
 /* ----- secret code gate ----- */
@@ -1789,7 +1953,7 @@ function dodge(el){el.style.right='';if(!tut.classList.contains('open')||innerWi
 function undodge(){const a=$('acct'),m=$('appsMenu');if(a.classList.contains('hide')&&m.classList.contains('hide')){tut.classList.remove('away');a.style.right='';m.style.right=''}}
 new MutationObserver(undodge).observe($('acct'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(undodge).observe($('appsMenu'),{attributes:true,attributeFilter:['class']});
-function closeTutor(){document.body.classList.remove('tfs');tut.classList.remove('open','showlist');tut.inert=true;clearTimeout(idleT);$('tmenu').classList.add('hide');if(tts&&speaking>=0)tts.stop();if(dict&&$('tmic').classList.contains('rec'))dict.stop().catch(()=>{});stopWebRec()}
+function closeTutor(){if(typeof V!=='undefined'&&V&&V.on)voiceStop();if(typeof closePreview==='function')closePreview();document.body.classList.remove('tfs');tut.classList.remove('open','showlist');tut.inert=true;clearTimeout(idleT);$('tmenu').classList.add('hide');if(tts&&speaking>=0)tts.stop();if(dict&&$('tmic').classList.contains('rec'))dict.stop().catch(()=>{});stopWebRec()}
 function resetIdle(){clearTimeout(idleT);idleT=setTimeout(()=>{if(tut.classList.contains('open')&&!busy){closeTutor();unlockedAt=0;toast('AI chat locked after 10 minutes of no activity')}},600000)}
 ['pointerdown','keydown'].forEach(ev=>tut.addEventListener(ev,resetIdle,{passive:true}));
 
@@ -1797,10 +1961,17 @@ function resetIdle(){clearTimeout(idleT);idleT=setTimeout(()=>{if(tut.classList.
 function copyTxt(t){navigator.clipboard.writeText(t).then(()=>toast('Copied')).catch(()=>toast('Copy blocked — select the text instead'))}
 msgs.onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-copy')){copyTxt(b.closest('.code').querySelector('code').textContent);return}
+ if(b.hasAttribute('data-prev')){openPreview(b.closest('.code'));return}
+ if(b.hasAttribute('data-run')){runJs(b.closest('.code'));return}
+ if(b.hasAttribute('data-roclose')){const o=b.closest('.runout');if(o)o.remove();return}
+ if(b.hasAttribute('data-vizcode')){const v=b.closest('.viz');const on=v.classList.toggle('showsrc');b.setAttribute('aria-expanded',String(on));b.querySelector('span:last-child').textContent=on?'Hide code':'Code';return}
+ if(b.hasAttribute('data-vizcopy')){copyTxt(b.closest('.viz').querySelector('.vizsrc code').textContent);return}
  if(b.dataset.sg!==undefined){const s=sugs[+b.dataset.sg];setMode(s[2]);if(s[3]){tq.value='Here is my work: ';tq.focus();autosize()}else{tq.value=s[1];send()}return}
  if(b.dataset.fu){if(!busy){tq.value=b.dataset.fu;send()}return}
  if(b.hasAttribute('data-retry')){retry();return}
+ if(b.hasAttribute('data-memmgr')){openMemMgr();return}
  const row=b.closest('.mr');const i=row?+row.dataset.i:-1;const m=cur&&cur.msgs[i];if(!m)return;
+ if(b.hasAttribute('data-vprev')||b.hasAttribute('data-vnext')){if(busy||!m.vers)return;const k=(m.vi==null?m.vers.length-1:m.vi)+(b.hasAttribute('data-vnext')?1:-1);if(k<0||k>=m.vers.length)return;const top=msgs.scrollTop;vset(m,k);renderMsgs();msgs.scrollTop=top;stick=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<90;saveChat();return}
  if(b.hasAttribute('data-cp')){copyTxt(m.content);return}
  if(b.hasAttribute('data-ucp')){copyTxt(userText(m));return}
  if(b.hasAttribute('data-edit')){editMsg(i);return}
@@ -2047,6 +2218,136 @@ function openCamera(){if($('camwrap'))return;
   close();addFiles([f]);toast('Picture attached')};
  start()}
 $('tcam').onclick=openCamera;
+/* ----- visuals: Mermaid diagrams and charts drawn inside answers ----- */
+const MERMAIDJS='https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js',CHARTJS='https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js';
+let mmN=0;const CHARTS=new Map();
+const vizDark=()=>document.documentElement.classList.contains('dark');
+function vizHTML(kind,code){const nm=kind==='mermaid'?'diagram':'chart';return `<div class="viz" data-viz="${kind}"><div class="vizv"><span class="vizl"><span class="ms spk">${kind==='mermaid'?'account_tree':'bar_chart'}</span>Drawing the ${nm}…</span></div><div class="vizbar"><button type="button" data-vizcode aria-expanded="false"><span class="ms">code</span><span>Code</span></button><button type="button" data-vizcopy><span class="ms">content_copy</span><span>Copy</span></button></div><pre class="vizsrc" tabindex="0" aria-label="${kind==='mermaid'?'Diagram':'Chart'} code"><code class="language-${kind==='mermaid'?'plaintext':'json'}">${esc(String(code).replace(/\n$/,''))}</code></pre></div>`}
+async function renderViz(root,force){if(!root)return;const els=[...root.querySelectorAll(force?'.viz[data-viz]':'.viz[data-viz]:not([data-done])')];
+ for(const el of els){el.dataset.done='1';const v=el.querySelector('.vizv'),kind=el.dataset.viz;
+  try{if(kind==='mermaid')await drawMermaid(el,v);else await drawChart(el,v);el.classList.remove('bad')}
+  catch(e){if(!el.isConnected)continue;v.innerHTML=`<div class="vizerr"><span class="ms">error</span><span>Couldn’t draw this ${kind==='mermaid'?'diagram':'chart'} — the code is below.</span></div>`;el.classList.add('bad','showsrc');const cb=el.querySelector('[data-vizcode]');if(cb){cb.setAttribute('aria-expanded','true');cb.querySelector('span:last-child').textContent='Hide code'}}}}
+async function drawMermaid(el,v){await loadLib(MERMAIDJS);const M=window.mermaid;if(!M)throw new Error('mermaid');
+ M.initialize({startOnLoad:false,securityLevel:'strict',theme:vizDark()?'dark':'default',fontFamily:'"Google Sans",Roboto,Arial,sans-serif'});
+ const id='mmd'+(++mmN),src=el.querySelector('.vizsrc code').textContent;
+ try{const r=await M.render(id,src);v.innerHTML=r.svg;const sv=v.querySelector('svg');if(sv){sv.setAttribute('role','img');sv.setAttribute('aria-label','Diagram')}}
+ finally{['d'+id,id].forEach(x=>{const n=document.getElementById(x);if(n&&!v.contains(n))n.remove()})}}
+const CHC=['#4f8cff','#f97316','#10b981','#ec4899','#8b5cf6','#eab308','#06b6d4','#ef4444','#84cc16','#a855f7'];
+function chartSpec(raw){let t=String(raw||'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('json');return JSON.parse(t.slice(a,b+1).replace(/,\s*([}\]])/g,'$1'))}
+async function drawChart(el,v){const spec=chartSpec(el.querySelector('.vizsrc code').textContent);await loadLib(CHARTJS);const CJ=window.Chart;if(!CJ)throw new Error('chart');
+ const tl=String(spec.type||'bar').trim().toLowerCase();let type=tl==='donut'?'doughnut':tl==='polararea'?'polarArea':tl==='horizontalbar'?'bar':tl;
+ if(!/^(bar|line|pie|doughnut|radar|polarArea|scatter|bubble)$/.test(type))type='bar';
+ const round=/^(pie|doughnut|polarArea)$/.test(type),dark=vizDark(),ink=dark?'#e3e3e3':'#1f1f1f',grid=dark?'rgba(255,255,255,.12)':'rgba(0,0,0,.08)';
+ const data=spec.data&&Array.isArray(spec.data.datasets)?{labels:spec.data.labels||[],datasets:spec.data.datasets.map(d=>({label:String(d.label||''),data:Array.isArray(d.data)?d.data:[]}))}:{labels:Array.isArray(spec.labels)?spec.labels.map(String):[],datasets:(Array.isArray(spec.datasets)?spec.datasets:[]).map(d=>({label:String(d.label||''),data:Array.isArray(d.data)?d.data:[]}))};
+ if(!data.datasets.length||!data.datasets.some(d=>d.data.length))throw new Error('empty');
+ data.datasets.forEach((d,i)=>{const c=CHC[i%CHC.length];
+  if(round){d.backgroundColor=data.labels.map((_,k)=>CHC[k%CHC.length]+(type==='polarArea'?'bb':''));d.borderColor=dark?'#1f1f1f':'#fff';d.borderWidth=2}
+  else{d.borderColor=c;d.backgroundColor=type==='line'||type==='radar'?c+'33':c+'d9';d.borderWidth=2;if(type==='bar')d.borderRadius=6;if(type==='line'){d.tension=.3;d.pointRadius=3;d.fill=false}if(type==='scatter'||type==='bubble')d.pointRadius=5}});
+ const ax=t=>({ticks:{color:ink},grid:{color:grid},title:{display:!!t,text:String(t||''),color:ink}});
+ const options={responsive:true,maintainAspectRatio:false,animation:{duration:800},indexAxis:tl==='horizontalbar'||spec.horizontal?'y':'x',
+  plugins:{title:{display:!!spec.title,text:String(spec.title||''),color:ink,font:{size:15,weight:'500'}},legend:{display:round||data.datasets.length>1,labels:{color:ink}}}};
+ if(type==='radar'||type==='polarArea')options.scales={r:{ticks:{color:ink,backdropColor:'transparent'},grid:{color:grid},angleLines:{color:grid},pointLabels:{color:ink}}};
+ else if(!round)options.scales={x:ax(spec.xLabel),y:Object.assign(ax(spec.yLabel),{beginAtZero:true})};
+ v.innerHTML='<div class="chartbox"><canvas role="img" aria-label="'+esc(String(spec.title||'Chart'))+'"></canvas></div>';
+ const old=CHARTS.get(el);if(old)try{old.destroy()}catch(_){}
+ CHARTS.set(el,new CJ(v.querySelector('canvas'),{type,data,options}))}
+renderViz.dk=vizDark();
+new MutationObserver(()=>{const dk=vizDark();if(dk===renderViz.dk)return;renderViz.dk=dk;for(const [el,c] of CHARTS)if(!el.isConnected){try{c.destroy()}catch(_){}CHARTS.delete(el)}renderViz(msgs,true)}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+
+/* ----- code: Preview websites and games, Run JavaScript ----- */
+const PVG=`<script>(function(){function mk(){var d={};return {getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}['localStorage','sessionStorage'].forEach(function(n){try{window[n].length}catch(e){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch(_){}}});try{document.cookie}catch(e){try{var c='';Object.defineProperty(document,'cookie',{get:function(){return c},set:function(v){c=String(v).split(';')[0]},configurable:true})}catch(_){}}})();(function(){var P=function(t,m){try{parent.postMessage({__pv:1,t:t,m:String(m).slice(0,600)},'*')}catch(e){}};var f=function(a){try{return typeof a==='object'&&a!==null?JSON.stringify(a):String(a)}catch(e){return String(a)}};window.addEventListener('error',function(e){P('err',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':''))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;P('err',r&&r.message?r.message:r)});['log','info','warn','error','table'].forEach(function(k){var o=console[k];console[k]=function(){P(k==='error'?'err':k==='warn'?'warn':'log',[].map.call(arguments,f).join(' '));try{return o&&o.apply(console,arguments)}catch(e){}}})})();<\/script>`;
+const codeOf=box=>box.querySelector('code').textContent;
+const langOf=box=>((box.querySelector('code').className.match(/language-([\w+#.-]+)/)||[])[1]||'').toLowerCase();
+function pvBuild(code,extra){let h=String(code||'');extra=extra||{};
+ if(!/<html[\s>]|<body[\s>]|<head[\s>]|<!doctype/i.test(h)){const svg=/^\s*<svg[\s>]/i.test(h);h=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${svg?'<style>html,body{margin:0;height:100%}body{display:grid;place-items:center;background:#fff}svg{max-width:100%;max-height:100vh}</style>':''}</head><body>${h}</body></html>`}
+ if(extra.css){const st='<style>'+extra.css+'</style>';h=/<\/head>/i.test(h)?h.replace(/<\/head>/i,()=>st+'</head>'):st+h}
+ if(extra.js){const tag='<script>'+extra.js.replace(/<\/script/gi,'<\\/script')+'<\/script>';const k=h.search(/<\/body>(?![\s\S]*<\/body>)/i);h=k>=0?h.slice(0,k)+tag+h.slice(k):h+tag}
+ return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+PVG):PVG+h}
+function pvExtras(box){const m=box.closest('.m');if(!m)return {};const html=codeOf(box),css=[],js=[];
+ m.querySelectorAll('.code').forEach(b=>{if(b===box)return;const l=langOf(b);if(l==='css')css.push(codeOf(b));else if(/^(js|javascript)$/.test(l))js.push(codeOf(b))});
+ return {css:/<style[\s>]/i.test(html)?'':css.join('\n'),js:/<script[\s>]/i.test(html)?'':js.join('\n;\n')}}
+var PV=null;
+function tutInert(){const on=!!PV||(typeof V!=='undefined'&&!!V&&V.on);$('tside').inert=on;tut.querySelector('.tmain').inert=on}
+function closePreview(){if(!PV)return;const p=PV;PV=null;p.off();tutInert();p.w.classList.add('closing');setTimeout(()=>p.w.remove(),200)}
+function openPreview(box){closePreview();const doc=pvBuild(codeOf(box),pvExtras(box)),w=document.createElement('div');
+ w.className='pvwrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Preview');
+ w.innerHTML=`<div class="pvbox"><div class="pvbar"><span class="ms pvic">play_circle</span><b>Preview</b><span class="pvsz" role="group" aria-label="Screen size"><button type="button" class="on" data-pvsz="" title="Full width" aria-pressed="true">${ms('computer')}</button><button type="button" data-pvsz="768" title="Tablet" aria-pressed="false">${ms('tablet')}</button><button type="button" data-pvsz="390" title="Phone" aria-pressed="false">${ms('smartphone')}</button></span><span class="sp"></span><button type="button" class="ib" data-pvre title="Restart" aria-label="Restart the preview">${ms('refresh')}</button><button type="button" class="ib" data-pvfs title="Full screen" aria-label="Full screen">${ms('fullscreen')}</button><button type="button" class="ib" data-pvx title="Close (Esc)" aria-label="Close the preview">${ms('close')}</button></div>
+ <div class="pvstage"><iframe class="pvframe" title="Preview of the code" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock" allow="fullscreen; autoplay"></iframe></div>
+ <div class="pverr hide" role="alert"><span class="ms">error</span><span class="pvemsg"></span><button type="button" class="fu" data-pvfix>${ms('auto_fix_high')}<span>Ask ${esc(persona().name)} to fix it</span></button></div></div>`;
+ tut.append(w);const fr=w.querySelector('iframe'),stage=w.querySelector('.pvstage'),eb=w.querySelector('.pverr');let errs=[];
+ const load=()=>{errs=[];eb.classList.add('hide');fr.srcdoc=doc};
+ const onMsg=e=>{if(e.source!==fr.contentWindow||!e.data||!e.data.__pv)return;if(e.data.t==='err'){errs.push(String(e.data.m));eb.querySelector('.pvemsg').textContent=(errs.length>1?errs.length+' errors — latest: ':'')+errs[errs.length-1];eb.classList.remove('hide')}};
+ const onKey=e=>{if(e.key==='Escape'&&PV&&PV.w===w&&!document.fullscreenElement){e.preventDefault();e.stopImmediatePropagation();closePreview()}};
+ window.addEventListener('message',onMsg);document.addEventListener('keydown',onKey,true);
+ PV={w,off:()=>{window.removeEventListener('message',onMsg);document.removeEventListener('keydown',onKey,true)}};tutInert();
+ w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-pvx'))closePreview();
+  else if(b.hasAttribute('data-pvre'))load();
+  else if(b.hasAttribute('data-pvfs')){let p=null;try{p=stage.requestFullscreen&&stage.requestFullscreen()}catch(_){}if(!p)toast('Full screen isn’t available here');else if(p.catch)p.catch(()=>toast('Full screen isn’t available here'))}
+  else if(b.dataset.pvsz!==undefined){w.querySelectorAll('[data-pvsz]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});fr.style.width=b.dataset.pvsz?b.dataset.pvsz+'px':'';stage.classList.toggle('dev',!!b.dataset.pvsz)}
+  else if(b.hasAttribute('data-pvfix')){const m=errs.slice(-3).join('\n');closePreview();if(busy)return;tq.value=`The preview shows ${errs.length>1?'these errors':'this error'}:\n${m}\nPlease fix the code and send the complete updated file.`;autosize();send()}});
+ load();setTimeout(()=>{const x=w.querySelector('[data-pvx]');if(x)x.focus()},60)}
+function runJs(box){let out=box.nextElementSibling;if(!out||!out.classList.contains('runout')){out=document.createElement('div');out.className='runout';box.after(out)}
+ out.innerHTML=`<div class="rohead"><span class="ms">terminal</span><span>Output</span><span class="sp"></span><span class="rostat">Running…</span><button type="button" class="ib" data-roclose title="Close output" aria-label="Close output">${ms('close')}</button></div><div class="robody" role="log" aria-live="polite" tabindex="0"></div>`;
+ const body=out.querySelector('.robody'),stat=out.querySelector('.rostat'),code=codeOf(box);let n=0,finished=false;
+ const line=(t,m)=>{if(finished||n>300)return;n++;const d=document.createElement('div');d.className='rol '+(t==='err'?'err':t==='warn'?'warn':'log');d.textContent=n>300?'… output cut off after 300 lines':String(m);body.append(d);body.scrollTop=body.scrollHeight};
+ const end=msg=>{if(finished)return;finished=true;stat.textContent=msg||'Done';if(!n){const d=document.createElement('div');d.className='rol dim';d.textContent='(No output — use console.log to print something.)';body.append(d)}};
+ const viaFrame=()=>{const fr=document.createElement('iframe');fr.className='rofr';fr.setAttribute('sandbox','allow-scripts');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;
+  const fin=()=>{window.removeEventListener('message',onMsg);fr.remove();end('Done')};
+  const onMsg=e=>{if(e.source!==fr.contentWindow||!e.data||!e.data.__pv)return;if(e.data.t==='done'){setTimeout(fin,1500);return}line(e.data.t,e.data.m)};
+  window.addEventListener('message',onMsg);
+  fr.srcdoc='<!DOCTYPE html><html><head>'+PVG+'</head><body><script>'+code.replace(/<\/script/gi,'<\\/script')+'\n<\/script><script>parent.postMessage({__pv:1,t:"done"},"*")<\/script></body></html>';
+  out.append(fr);setTimeout(()=>{if(!finished)fin()},6000)};
+ let wk=null,url='';
+ try{const src="const __f=a=>{try{return typeof a==='object'&&a!==null?JSON.stringify(a):String(a)}catch(e){return String(a)}};const __p=(t,a)=>postMessage({t,m:[].map.call(a,__f).join(' ')});self.console={log:(...a)=>__p('log',a),info:(...a)=>__p('log',a),debug:(...a)=>__p('log',a),warn:(...a)=>__p('warn',a),error:(...a)=>__p('err',a),table:(...a)=>__p('log',a)};self.alert=m=>__p('log',['[alert] '+m]);self.onunhandledrejection=e=>__p('err',[e.reason&&e.reason.message||e.reason]);postMessage({t:'hi'});try{\n"+code+"\n}catch(e){__p('err',[(e&&e.name?e.name+': ':'')+(e&&e.message||e)])}postMessage({t:'sync'})";
+  url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));wk=new Worker(url)}catch(_){wk=null}
+ if(!wk){viaFrame();return}
+ let got=false;const kill=()=>{try{wk.terminate()}catch(_){}try{URL.revokeObjectURL(url)}catch(_){}};
+ const stopT=setTimeout(()=>{kill();end('Stopped after 6 seconds — is there an endless loop?')},6000);
+ const helloT=setTimeout(()=>{if(!got){clearTimeout(stopT);kill();viaFrame()}},1500);
+ wk.onmessage=e=>{const d=e.data||{};if(d.t==='hi'){got=true;clearTimeout(helloT);return}got=true;if(d.t==='sync'){setTimeout(()=>{clearTimeout(stopT);kill();end('Done')},1500);return}
+  if(!n&&/\b(document|window|localStorage|prompt) is not defined/.test(d.m||'')){clearTimeout(stopT);kill();viaFrame();return}line(d.t,d.m)};
+ wk.onerror=e=>{if(e&&e.preventDefault)e.preventDefault();if(!got){clearTimeout(stopT);clearTimeout(helloT);kill();viaFrame();return}line('err',(e&&e.message)||'Error')}}
+
+/* ----- voice mode: talk with the AI hands-free ----- */
+var V={on:false,state:'idle',rec:null,silT:0,heard:'',base:'',muted:false,dict:false,spk:0,ttsBusy:false};
+const vSR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+function voiceOK(){return !!tts&&!!(hasClaude()?dict:vSR())}
+function vTTSState(state){if(!V)return;if(state==='idle'){V.ttsBusy=false;if(V.on&&V.state==='speaking'){const id=V.spk;setTimeout(()=>{if(V.on&&V.state==='speaking'&&V.spk===id&&!V.ttsBusy)vListen()},250)}}else V.ttsBusy=true}
+function paintVoiceBtn(){const b=$('tvoice');if(b)b.classList.toggle('hide',!voiceOK())}
+function vMuteBtn(){const b=$('vMute');b.innerHTML=ms(V.muted?'mic_off':'mic');b.setAttribute('aria-pressed',String(V.muted));b.title=V.muted?'Turn the microphone back on':'Pause microphone';b.setAttribute('aria-label',b.title)}
+function vSet(st,txt){V.state=st;const w=$('voice');w.dataset.st=st;$('vorb').setAttribute('aria-label',{listening:'Send what I said',thinking:'Cancel this answer',speaking:'Interrupt and talk',paused:'Turn the microphone back on'}[st]||'Voice');$('vstate').textContent={listening:'Listening…',thinking:'Thinking… tap the circle to cancel',speaking:'Speaking — tap the circle to interrupt',paused:'Microphone paused',idle:''}[st]||'';if(txt!=null)$('vtext').textContent=txt}
+function voiceStart(){if(!voiceOK()){toast('Voice mode needs a microphone and speech support — try Chrome');return}if(busy)ctrl?.abort();closePreview();
+ V.on=true;V.muted=false;const w=$('voice');w.classList.remove('hide','closing');$('vcore').innerHTML=pav(persona(),112);$('vname').textContent=persona().name;vMuteBtn();tut.classList.add('voiceon');tutInert();try{tts.stop()}catch(_){}const mic=$('tmic');if(mic&&mic.classList.contains('rec')){try{mic.click()}catch(_){}mic.classList.remove('rec');mic.innerHTML=ms('mic');mic.title='Speak';setTimeout(vListen,450)}else vListen();setTimeout(()=>{const e=$('vEnd');if(e)e.focus()},60)}
+function voiceStop(){if(!V.on)return;V.on=false;V.spk++;clearTimeout(V.silT);vStopRec();try{tts&&tts.stop()}catch(_){}const w=$('voice');w.classList.add('closing');setTimeout(()=>{w.classList.add('hide');w.classList.remove('closing')},200);tut.classList.remove('voiceon');tutInert();vSet('idle','');if(tut.classList.contains('open'))tq.focus()}
+function vStopRec(){const r=V.rec;V.rec=null;if(r){try{r.onend=null;r.onresult=null;r.onerror=null;r.abort?r.abort():r.stop()}catch(_){}}if(V.dict){V.dict=false;try{const p=dict.stop();if(p&&p.catch)p.catch(()=>{})}catch(_){}}}
+function vArm(){clearTimeout(V.silT);V.silT=setTimeout(()=>{if(V.on&&V.state==='listening'&&V.heard.trim())vSubmit(V.heard.trim())},1500)}
+function vListen(){if(!V.on||V.muted)return;clearTimeout(V.silT);vStopRec();V.heard='';V.base='';vSet('listening','');
+ if(hasClaude()){if(!dict){toast('Voice isn’t available here');voiceStop();return}V.dict=true;dict.start().catch(err=>{V.dict=false;if(!V.on)return;if(err&&err.code==='not_granted'){toast('The microphone is off for this page');voiceStop()}else if(err&&err.code==='busy')setTimeout(vListen,600);else{toast('Couldn’t start the microphone');voiceStop()}});return}
+ const SR=vSR();let r;try{r=new SR()}catch(_){toast('Voice isn’t available in this browser');voiceStop();return}
+ r.lang=navigator.language||'en-CA';r.interimResults=true;r.continuous=true;let fin='';
+ r.onresult=e=>{let mid='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else mid+=x[0].transcript}V.heard=(fin+mid).replace(/\s+/g,' ').trim();vSet('listening',V.heard);vArm()};
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('The microphone is blocked for this site');voiceStop()}};
+ r.onend=()=>{if(V.rec!==r)return;V.rec=null;if(!V.on||V.state!=='listening'||V.muted)return;if(V.heard.trim())vSubmit(V.heard.trim());else setTimeout(vListen,250)};
+ try{r.start();V.rec=r}catch(_){setTimeout(vListen,600)}}
+function vDictPartial(t){if(!V.on||V.state!=='listening')return;V.heard=(V.base+' '+t).replace(/\s+/g,' ').trim();vSet('listening',V.heard);vArm()}
+function vDictFinal(t){if(!V.on||V.state!=='listening')return;V.base=(V.base+' '+t).replace(/\s+/g,' ').trim();V.heard=V.base;vSet('listening',V.heard);vArm()}
+function vDictState(st){if(st==='listening'||!V.on||V.state!=='listening'||!V.dict)return;V.dict=false;if(V.heard.trim())vSubmit(V.heard.trim());else setTimeout(vListen,300)}
+async function vSubmit(text){if(!V.on||V.state!=='listening'||busy)return;clearTimeout(V.silT);vStopRec();vSet('thinking',text);
+ const n0=cur?cur.msgs.length:0;tq.value=text;autosize();await send();if(!V.on)return;
+ const n1=cur?cur.msgs.length:0,m=cur&&cur.msgs[n1-1];
+ if(!m||n1<=n0){if(tq.value.trim()===text){tq.value='';autosize()}vListen();return}
+ if(m.role!=='assistant'){V.muted=true;vMuteBtn();vSet('paused','Something went wrong — the details are in the chat. Tap the circle to try talking again.');try{tts.speak('Sorry, something went wrong.')}catch(_){}return}
+ const say=plain(m.content).replace(/\(see the code on screen\)/g,' ').replace(/\*?\((stopped|cut off[^)]*)\)\*?/g,'').replace(/\s+/g,' ').trim();if(!say){vListen();return}
+ vSet('speaking',say.length>280?say.slice(0,280)+'…':say);const id=++V.spk;V.ttsBusy=true;
+ try{await tts.speak(say)}catch(_){V.ttsBusy=false}
+ if(V.on&&V.state==='speaking'&&V.spk===id&&!V.ttsBusy)vListen()}
+$('tvoice').onclick=voiceStart;$('vX').onclick=voiceStop;$('vEnd').onclick=voiceStop;
+$('vMute').onclick=()=>{if(!V.on)return;V.muted=!V.muted;vMuteBtn();if(V.muted){clearTimeout(V.silT);vStopRec();if(V.state==='listening')vSet('paused','')}else if(V.state==='paused')vListen()};
+$('vorb').onclick=()=>{if(!V.on)return;if(V.state==='thinking'){if(busy)ctrl?.abort();return}if(V.state==='speaking'){V.spk++;try{tts.stop()}catch(_){}vListen()}else if(V.state==='listening'&&V.heard.trim())vSubmit(V.heard.trim());else if(V.state==='paused'){V.muted=false;vMuteBtn();vListen()}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.on){e.preventDefault();e.stopImmediatePropagation();voiceStop()}},true);
+paintVoiceBtn();
+
 /* hover the collapsed sidebar to peek at it */
 (()=>{const sd=$('tside');let t=0;const wide=()=>matchMedia('(min-width:901px)').matches;
  const on=()=>{clearTimeout(t);t=setTimeout(()=>{if(tut.classList.contains('mini')&&wide())tut.classList.add('shov')},120)};
@@ -2081,9 +2382,9 @@ tq.addEventListener('input',autosize);
 $('tform').onsubmit=e=>{e.preventDefault();busy?ctrl?.abort():send()};
 function setSend(){const b=$('tsend');b.classList.toggle('stop',busy);b.innerHTML=ms(busy?'stop':'arrow_upward');b.setAttribute('aria-label',busy?'Stop answering':'Send');b.title=busy?'Stop':'Send';syncSend()}
 function setupDict(){const b=$('tmic');b.classList.remove('hide');let base='';
- dict.onPartial(({text})=>{tq.value=base+text;autosize()});
- dict.onFinal(({text})=>{base=base+text+' ';tq.value=base;autosize()});
- dict.onState(({state})=>{const on=state==='listening';b.classList.toggle('rec',on);b.innerHTML=ms(on?'mic_off':'mic');b.title=on?'Stop listening':'Speak'});
+ dict.onPartial(({text})=>{if(V.on){vDictPartial(text);return}tq.value=base+text;autosize()});
+ dict.onFinal(({text})=>{if(V.on){vDictFinal(text);return}base=base+text+' ';tq.value=base;autosize()});
+ dict.onState(({state})=>{if(V.on){vDictState(state);return}const on=state==='listening';b.classList.toggle('rec',on);b.innerHTML=ms(on?'mic_off':'mic');b.title=on?'Stop listening':'Speak'});
  b.onclick=()=>{if(b.classList.contains('rec')){dict.stop().catch(()=>{});return}base=tq.value?tq.value.replace(/\s*$/,' '):'';dict.start().catch(err=>{if(err&&err.code==='not_granted'){b.classList.add('hide');toast('Microphone is off for this page')}})}}
 
 /* ----- sending ----- */
@@ -2094,7 +2395,7 @@ async function send(){
  if(!q&&!pend.length)return;
  const att=pend.slice();pend=[];renderPend();tq.value='';autosize();$('tmenu').classList.add('hide');
  await run({role:'user',content:q,att,files:att.map(a=>({n:a.name,k:a.kind,s:a.size,mt:a.meta||''}))})}
-function retry(){if(busy||!cur)return;if(cur.msgs.length&&cur.msgs[cur.msgs.length-1].role==='assistant')cur.msgs.pop();const u=cur.msgs.pop();if(u&&u.role==='user')run(u);else renderMsgs()}
+function retry(){if(busy||!cur)return;let vers=null;const last=cur.msgs[cur.msgs.length-1];if(last&&last.role==='assistant'){cur.msgs.pop();vers=(last.vers&&last.vers.length?last.vers:[vsnap(last)]).slice(-4)}const u=cur.msgs.pop();if(u&&u.role==='user')run(u,{vers});else{if(u)cur.msgs.push(u);if(vers){const b={role:'assistant',vers};vset(b,vers.length-1);cur.msgs.push(b)}renderMsgs()}}
 function editMsg(i){const m=cur&&cur.msgs[i];if(!m||m.role!=='user')return;if(busy)ctrl?.abort();
  tq.value=userText(m);pend=(m.att||[]).map(a=>Object.assign({},a,{busy:false}));cur.msgs=cur.msgs.slice(0,i);renderPend();renderMsgs();autosize();tq.focus();
  try{tq.setSelectionRange(tq.value.length,tq.value.length)}catch(_){}toast('Edit your message, then send it again')}
@@ -2148,12 +2449,13 @@ function apiMsgs(turns){const out=[];
  const L=out[out.length-1];if(L)L.content[L.content.length-1].cache_control={type:'ephemeral'};
  return out}
 let LIM;async function sampleLimits(){if(LIM!==undefined)return LIM;try{LIM=await sample.limits()}catch(_){LIM=null}return LIM}
-async function callAnthropic(sys,messages,o){o=o||{};const key=getKey(),M=mdl(),ef=effOf(S.ai.effort)[0],maxT=ef==='high'?16000:ef==='low'?4096:8192;
- const body=(eff,web)=>{const b={model:M.id,max_tokens:maxT,system:[{type:'text',text:sys,cache_control:{type:'ephemeral'}}],messages,stream:true};if(eff)b.output_config={effort:ef};if(web)b.tools=[{type:'web_search_20250305',name:'web_search',max_uses:4}];return JSON.stringify(b)};
- const ask=(eff,web)=>fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:o.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:body(eff,web)});
- let eff=true,web=!!o.web,webOff=false,r;
- for(let k=0;k<3;k++){try{r=await ask(eff,web)}catch(e){if(o.signal&&o.signal.aborted)throw e;throw {code:'offline'}}
+async function callAnthropic(sys,messages,o){o=o||{};const key=getKey(),M=mdl(),ef=effOf(S.ai.effort)[0],maxT=ef==='high'?32000:ef==='low'?8192:16000;
+ const body=(eff,web,thk)=>{const b={model:M.id,max_tokens:maxT,system:[{type:'text',text:sys,cache_control:{type:'ephemeral'}}],messages,stream:true};if(thk)b.thinking={type:'adaptive',display:'summarized'};if(eff)b.output_config={effort:ef};if(web)b.tools=[{type:'web_search_20250305',name:'web_search',max_uses:4}];return JSON.stringify(b)};
+ const ask=(eff,web,thk)=>fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:o.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:body(eff,web,thk)});
+ let eff=true,web=!!o.web,webOff=false,thk=true,r;
+ for(let k=0;k<4;k++){try{r=await ask(eff,web,thk)}catch(e){if(o.signal&&o.signal.aborted)throw e;throw {code:'offline'}}
   if(r.status!==400)break;let t='';try{t=await r.clone().text()}catch(_){}
+  if(thk&&/thinking|display/i.test(t)){thk=false;continue}
   if(eff&&/effort|output_config/i.test(t)){eff=false;continue}
   if(web&&/web_search|web search|tool/i.test(t)){web=false;webOff=true;continue}
   break}
@@ -2168,9 +2470,11 @@ async function callAnthropic(sys,messages,o){o=o||{};const key=getKey(),M=mdl(),
    else if(j.type==='content_block_start'){const b=j.content_block||{};blk[j.index]={type:b.type,json:''};
     if(b.type==='server_tool_use')o.onStatus&&o.onStatus('Searching the web…');
     else if(b.type==='web_search_tool_result'){if(Array.isArray(b.content))b.content.forEach(x=>x&&x.url&&addSrc('r',x.url,x.title));o.onStatus&&o.onStatus('Reading what I found…')}
+    else if(b.type==='thinking'&&b.thinking){o.onThinking&&o.onThinking(b.thinking)}
     else if(b.type==='text'&&b.text){acc+=b.text;(o.onText&&o.onText(acc))}}
    else if(j.type==='content_block_delta'&&j.delta){const dl=j.delta;
     if(dl.type==='text_delta'){acc+=dl.text;(o.onText&&o.onText(acc))}
+    else if(dl.type==='thinking_delta'){if(dl.thinking)o.onThinking&&o.onThinking(dl.thinking)}
     else if(dl.type==='input_json_delta'){const B=blk[j.index];if(B)B.json+=dl.partial_json||''}
     else if(dl.type==='citations_delta'&&dl.citation)addSrc('c',dl.citation.url,dl.citation.title)}
    else if(j.type==='content_block_stop'){const B=blk[j.index];if(B&&B.type==='server_tool_use'){try{const q=JSON.parse(B.json||'{}').query;if(q)o.onStatus&&o.onStatus('Searching for “'+String(q).slice(0,60)+'”…')}catch(_){}}}
@@ -2200,17 +2504,25 @@ function errText(c,err){const T={
  upstream_error:'The connection dropped before I finished. Try again.'};
  return T[c]||'Something went wrong reaching the AI ('+(c||'unknown')+(err&&err.message?': '+err.message:'')+').'}
 function thinkLabel(m){const k=(m.att||[]).map(a=>a.kind);return k.includes('video')?'Watching your video…':k.some(x=>/^(pdf|doc|slides|sheet|book|zip|code|text|file)$/.test(x))?'Reading your files…':k.includes('image')?'Looking at your picture…':k.includes('audio')?'Checking your file…':'Thinking…'}
-async function run(um){
+const VKEYS=['content','via','fu','src','cut','th','mem','md'];
+function vsnap(m){const o={};VKEYS.forEach(k=>{if(m[k]!=null)o[k]=JSON.parse(JSON.stringify(m[k]))});return o}
+function vset(m,k){const v=m.vers&&m.vers[k];if(!v)return;VKEYS.forEach(x=>{delete m[x]});Object.assign(m,JSON.parse(JSON.stringify(v)));m.vi=k}
+async function run(um,opt){opt=opt||{};
  if(!cur)newChat();
  cur.msgs.push(um);renderMsgs();applyPersona();
  busy=true;setSend();ctrl=new AbortController();const my=ctrl,chat=cur,first=!chat.msgs.some(m=>m.role==='assistant'),md0=mode;
- const row=document.createElement('div');row.className='mr a';row.innerHTML=pav(persona(),28)+`<div class="m"><div class="think"><span class="ms spk">auto_awesome</span><span class="tl">${esc(thinkLabel(um))}</span><span class="tsec"></span></div></div>`;msgs.append(row);scrollEnd(true);
- const out=row.querySelector('.m'),t0=Date.now();let txt='',shownKey='',live='',srcs=[],cut=false;
- const tick=setInterval(()=>{const el=row.querySelector('.tsec');const s=Math.round((Date.now()-t0)/1000);if(el&&s>=4)el.textContent=s+'s'},1000);
- const paint=()=>{rq=0;const vis=cleanTxt(txt,true),key=vis+'\u0001'+live;if(key===shownKey)return;shownKey=key;
-  if(!vis.trim()){const el=row.querySelector('.think .tl');if(el&&live)el.textContent=live;return}
-  out.innerHTML=md(vis,true)+(live?`<div class="think sm"><span class="ms spk">travel_explore</span><span class="tl">${esc(live)}</span></div>`:'');scrollEnd()};
- const upd=t=>{if(live&&t.length>txt.length)live='';txt=t;if(!rq)rq=requestAnimationFrame(paint)};
+ const row=document.createElement('div');row.className='mr a';row.innerHTML=pav(persona(),28)+`<div class="m"><div class="think"><span class="ms spk">auto_awesome</span><span class="tl">${esc(thinkLabel(um))}</span><span class="tsec"></span></div><div class="thlive"></div></div>`;msgs.append(row);scrollEnd(true);
+ const out=row.querySelector('.m'),t0=Date.now();let txt='',shownKey='',live='',srcs=[],cut=false,th='',tFirst=0;
+ const tick=setInterval(()=>{const el=row.querySelector('.tsec');const s=Math.round((Date.now()-t0)/1000);if(el&&s>=2)el.textContent=s+'s'},1000);
+ const secs=()=>Math.max(1,Math.round(((tFirst||Date.now())-t0)/1000)),showTh=()=>!!th.trim()||secs()>=2;
+ const paint=()=>{rq=0;const vis=cleanTxt(txt,true),key=vis+'\u0001'+live+'\u0001'+th.length;if(key===shownKey)return;shownKey=key;
+  if(!vis.trim()){const el=row.querySelector('.think .tl');if(el&&live)el.textContent=live;const tl=row.querySelector('.thlive');if(tl&&th.trim()){const ln=th.trim().split(/\n+/).filter(x=>x.trim());tl.textContent=String(ln[ln.length-1]||'').replace(/[*#_`>]/g,'').trim().slice(-240);tl.classList.add('on')}return}
+  const od=out.querySelector('details.thk'),wasOpen=!!(od&&od.open);
+  out.innerHTML=(showTh()?thinkHTML({s:secs(),t:th}):'')+md(vis,true)+(live?`<div class="think sm"><span class="ms spk">travel_explore</span><span class="tl">${esc(live)}</span></div>`:'');
+  if(wasOpen){const d2=out.querySelector('details.thk');if(d2)d2.open=true}scrollEnd()};
+ const isPh=t=>/^\s*thinking\s*(\.{3}|…)?\s*$/i.test(String(t||''));
+ const upd=t=>{if(isPh(t))return;if(!tFirst&&cleanTxt(t,true).trim())tFirst=Date.now();if(live&&t.length>txt.length)live='';txt=t;if(!rq)rq=requestAnimationFrame(paint)};
+ const onTh=x=>{th+=x;if(!rq)rq=requestAnimationFrame(paint)};
  const status=s=>{live=s;if(!rq)rq=requestAnimationFrame(paint)};
  const web=!hasClaude()&&!!getKey()&&!!S.ai.web,sys=sysPrompt({web,first});
  let ok=false,err=null,via={id:mdl().id,ef:S.ai.effort,want:mdl().id};
@@ -2225,28 +2537,33 @@ async function run(um){
    if(C.dropped)L.content+=`\n\n(${C.dropped} picture${C.dropped>1?'s':''} couldn’t be sent because of the limit per message.)`;
    const M=mdl(),opts={signal:my.signal,cache:false,onText:({text})=>upd(text),model:M.id,modelTier:M.tier,effort:effOf(S.ai.effort)[0]};
    if(C.imgs.length)opts.images=C.imgs.map(toBlob);
-   const res=await sample(conv,opts);txt=res.text;via=viaFrom(res.modelApplied);cut=!!res.truncated;
+   const res=await sample(conv,opts);txt=isPh(res.text)?'':res.text;via=viaFrom(res.modelApplied);cut=!!res.truncated;
   }else if(getKey()){
    const C=compose(true,20,sys);
-   const res=await callAnthropic(sys,apiMsgs(C.turns),{signal:my.signal,onText:upd,onStatus:status,onSources:s=>{srcs=s},web});
+   const res=await callAnthropic(sys,apiMsgs(C.turns),{signal:my.signal,onText:upd,onStatus:status,onSources:s=>{srcs=s},onThinking:onTh,web});
    txt=res.text;via=res.via;cut=res.cut;srcs=res.sources||srcs;if(res.webOff)toast('Web search isn’t turned on for this API key, so I answered without it');
   }else throw {code:'no_key'};
   if(!cleanTxt(txt).trim())throw {code:'empty_completion'};
   ok=true;
- }catch(e){err=e;if(e&&e.text&&!txt)txt=e.text;if(e&&e.code==='refused')txt=''}
+ }catch(e){err=e;if(e&&e.text&&!txt&&!isPh(e.text))txt=e.text;if(e&&e.code==='refused')txt=''}
  clearInterval(tick);if(rq){cancelAnimationFrame(rq);rq=0}
  busy=false;setSend();
  if(!chat.msgs.includes(um)){row.remove();return}
  const P=parseMarks(txt),stopped=my.signal.aborted;
+ const restore=()=>{if(!(opt.vers&&opt.vers.length))return false;const back={role:'assistant'};back.vers=opt.vers;vset(back,opt.vers.length-1);chat.msgs.push(back);row.remove();if(cur===chat)renderMsgs();const k=cur;cur=chat;saveChat();cur=k;return true};
  if(ok||(P.text.trim()&&(stopped||(err&&err.code!=='refused')))){
   const am={role:'assistant',content:P.text+(ok?'':stopped?'\n\n*(stopped)*':'\n\n*(cut off — tap Try again)*'),via,md:md0};
   if(ok&&P.next.length)am.fu=P.next;if(srcs.length)am.src=srcs.slice(0,8);if(cut)am.cut=1;
+  if(showTh())am.th={s:secs(),t:th.trim().slice(0,8000)};
+  if(ok&&S.ai.memOn!==false&&(P.rem.length||P.fgt.length)){const a=memAdd(P.rem),f=memForget(P.fgt);if(a.length||f.length)am.mem={a,f}}
   if(first&&P.title&&!chat.named)chat.aiTitle=P.title;
+  if(opt.vers&&opt.vers.length){am.vers=[...opt.vers,vsnap(am)];am.vi=am.vers.length-1}
   chat.msgs.push(am);
   if(cur!==chat){const k=cur;cur=chat;saveChat();cur=k;renderSide();row.remove();return}
   renderMsgs();saveChat();if(!ok&&!stopped)toast(errText(err&&err.code,err).replace(/\*\*/g,''));return}
- if(cur!==chat){row.remove();return}
- if(stopped){cur.msgs.pop();row.remove();renderMsgs();if(!tq.value.trim()&&!pend.length){tq.value=userText(um);pend=(um.att||[]).slice();renderPend();autosize()}return}
+ if(cur!==chat){if(!restore())row.remove();return}
+ if(stopped){if(restore())return;cur.msgs.pop();row.remove();renderMsgs();if(!tq.value.trim()&&!pend.length){tq.value=userText(um);pend=(um.att||[]).slice();renderPend();autosize()}return}
+ if(restore()){toast(errText(err&&err.code,err).replace(/\*\*/g,''));return}
  out.innerHTML=md(errText(err&&err.code,err))+`<div class="acts2" style="opacity:1"><button type="button" class="fu" data-retry>${ms('refresh')}<span>Try again</span></button></div>`;scrollEnd(true)}
 document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-prof],'+KBSEL)&&!e.target.closest('#layer')){e.preventDefault();e.target.click()}
@@ -2397,7 +2714,7 @@ function relock(){unlockedAt=0;$('acct').classList.add('hide');
  const ai=tut.classList.contains('open'),st=!ai&&view&&view.name==='set';
  if(!ai&&!st){const g=$('gwrap');if(g&&!g.dataset.relock)$('layer').innerHTML='';return}
  const g0=$('gwrap');if(g0&&g0.dataset.relock)return;
- if(ai)tut.inert=true;
+ if(ai){tut.inert=true;if(typeof V!=='undefined'&&V&&V.on)voiceStop();if(typeof closePreview==='function')closePreview()}
  gate(()=>{unlockedAt=Date.now();if(ai&&tut.classList.contains('open')){tut.inert=false;setTimeout(()=>tq.focus(),30)}},
   ()=>{if(ai)closeTutor();else if(view&&view.name==='set')go(spotView(),{replace:1})},false,ai?'keep using the AI chat':'stay in Settings');
  const g=$('gwrap');if(g){g.dataset.relock='1';g.classList.add('lockgate')}}
