@@ -2500,7 +2500,15 @@ var CAPS=[['viz','Diagrams & charts','account_tree','Draws flowcharts, mind maps
 function capOn(k){return !(S.ai&&S.ai.cap&&S.ai.cap[k]===false)}
 function jparse(raw){const t=String(raw||'').trim();const tries=[t];const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)tries.push(t.slice(a,b+1));const c=t.indexOf('['),d=t.lastIndexOf(']');if(c>=0&&d>c)tries.push(t.slice(c,d+1));
  for(const x of tries){try{return JSON.parse(x.replace(/,\s*([}\]])/g,'$1'))}catch(_){}}throw new Error('json')}
-function dlBlob(blob,name){try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Downloading '+name)}catch(e){toast('Downloads are blocked here — try the website version')}}
+var DLS=null,DLOK=/^(gif|png|jpg|jpeg|webp|mp4|webm|txt|json|md|docx|pptx|epub|csv|svg|pdf|xlsx|zip|html)$/i;
+if(hasClaude())try{window.claude.use('downloads').then(x=>{DLS=x}).catch(()=>{})}catch(_){}
+async function dlBlob(blob,name){if(hasClaude()){if(!DLS){try{DLS=await window.claude.use('downloads')}catch(_){}}
+  if(!DLS){toast('Saving files isn’t available here — try the website version');return}
+  let fn=name;const ext=(fn.match(/\.([a-z0-9]+)$/i)||[])[1]||'';if(!DLOK.test(ext))fn=fn.replace(/\.[a-z0-9]+$/i,'')+'.txt';
+  try{const r=await DLS.save({filename:fn,data:blob});if(r&&r.status==='saved')toast('Saved '+fn)}
+  catch(e){const c=e&&e.code;toast(c==='declined'?'Download cancelled':c==='rate_limited'?'One moment, then try again':c==='host_unavailable'?'This app can’t save files — open it in a browser':c==='rejected_extension'||c==='extension_not_enabled'?'That file type can’t be saved here':'Couldn’t save the file here')}
+  return}
+ try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Downloading '+name)}catch(e){toast('Downloads are blocked here — try the website version')}}
 function safeBase(t,fb){return String(t||'').replace(/[\\/:*?"<>|#%&{}$!'@+`=~^]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||fb||'File'}
 var FT={docx:'docx',word:'docx',pdf:'pdf',pptx:'pptx',slides:'pptx',powerpoint:'pptx',xlsx:'xlsx',excel:'xlsx',spreadsheet:'xlsx'};
 var FTI={docx:['description','Word document','#185abd'],pdf:['picture_as_pdf','PDF','#c5221f'],pptx:['slideshow','PowerPoint','#c43e1c'],xlsx:['table_chart','Excel spreadsheet','#107c41']};
