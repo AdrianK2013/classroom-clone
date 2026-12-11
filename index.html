@@ -597,6 +597,16 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .vbtn[aria-pressed="true"]{background:#fce8e6;color:#b3261e}
 .vbtn.end{background:#d93025;color:#fff}.vbtn.end:hover{background:#b3261e}
 .tutor.voiceon .tin{visibility:hidden}
+/* collapsed AI sidebar: a clean icon rail instead of one bubble per chat */
+.railx{display:none}
+.tutor.big.mini:not(.shov) .railx{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:2px}
+.tutor.big.mini:not(.shov) .slist,.tutor.big.mini:not(.shov) .projs{display:none}
+.tutor.big.mini:not(.shov) #ssbtn{margin:0 auto}
+.railx .ib,.tutor.big.mini:not(.shov) #ssbtn{width:48px;height:40px;border-radius:20px;color:var(--mute);transition:background .15s,color .15s}
+.railx .ib:hover,.tutor.big.mini:not(.shov) #ssbtn:hover{background:var(--hover);color:var(--ink)}
+.railx .ib .ms{font-size:22px}
+.railx .ib.on{color:#0b57d0}
+
 /* AI upgrade 2: widgets */
 .wid{border:1px solid var(--line);border-radius:16px;margin:10px 0 12px;overflow:hidden;background:#fff;animation:mo-up .4s var(--e-dec,ease) both}
 .wid.wload{display:flex;align-items:center;gap:8px;padding:14px 16px;color:var(--mute);font:500 13px var(--hd);border-style:dashed}
@@ -2960,13 +2970,21 @@ cvInit();projInit();moreInit();quoteInit();applyLook();
 {const _rs=renderSide;renderSide=function(){_rs();renderProj()};const _oc=openChat;openChat=function(id){cvHide();QT=null;paintQuote();_oc(id)};const _sn=startNew;startNew=function(){cvHide();QT=null;paintQuote();_sn()}}
 renderProj();
 
+{const r=document.createElement('div');r.className='railx';r.setAttribute('role','group');r.setAttribute('aria-label','Sidebar shortcuts');
+ r.innerHTML=`<button type="button" class="ib" id="rChats" title="Chats" aria-label="Show your chats">${ms('forum')}</button><button type="button" class="ib" id="rProj" title="Projects" aria-label="Show your projects">${ms('folder')}</button>`;
+ $('ssbtn').after(r);
+ const open=sel=>{tut.classList.remove('shov');setMini(false);setTimeout(()=>{const t=document.querySelector(sel);if(t){t.scrollIntoView({block:'nearest'});t.focus()}},380)};
+ $('rChats').onclick=()=>open('#slist .crow.on,#slist .crow');
+ $('rProj').onclick=()=>open('#projs [data-pj],#projs [data-pjnew],#projs [data-pjedit]')}
+
 
 /* hover the collapsed sidebar to peek at it */
 (()=>{const sd=$('tside');let t=0;const wide=()=>matchMedia('(min-width:901px)').matches;
- const on=()=>{clearTimeout(t);t=setTimeout(()=>{if(tut.classList.contains('mini')&&wide())tut.classList.add('shov')},120)};
+ const on=()=>{clearTimeout(t);t=setTimeout(()=>{if(tut.classList.contains('mini')&&wide()&&!tut.classList.contains('shov')){tut.classList.add('shov');tut._peekAt=Date.now()}},120)};
  const off=()=>{clearTimeout(t);t=setTimeout(()=>{if(!sd.contains(document.activeElement)||!sd.matches(':focus-within'))tut.classList.remove('shov')},160)};
  sd.addEventListener('mouseenter',on);sd.addEventListener('mouseleave',()=>{clearTimeout(t);t=setTimeout(()=>tut.classList.remove('shov'),160)});
- sd.addEventListener('focusin',()=>{if(tut.classList.contains('mini')&&wide())tut.classList.add('shov')});
+ sd.addEventListener('click',e=>{if(tut._peekAt&&Date.now()-tut._peekAt<450&&!e.target.closest('#smini')){e.preventDefault();e.stopPropagation()}},true);
+ sd.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('.railx,#ssbtn'))return;if(tut.classList.contains('mini')&&wide())tut.classList.add('shov')});
  sd.addEventListener('focusout',e=>{if(!sd.contains(e.relatedTarget)&&!sd.matches(':hover'))tut.classList.remove('shov')});
  const sm=$('smini');sm.addEventListener('click',()=>tut.classList.remove('shov'))})();
 
