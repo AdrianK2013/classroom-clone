@@ -609,6 +609,7 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 
 /* AI upgrade 2: widgets */
 .wid{border:1px solid var(--line);border-radius:16px;margin:10px 0 12px;overflow:hidden;background:#fff;animation:mo-up .4s var(--e-dec,ease) both}
+.mr.live .wid,.mr.live .viz,.mr.live .wid .spk,.mr.live .viz .spk,.mr.live .code{animation:none!important}
 .wid.wload{display:flex;align-items:center;gap:8px;padding:14px 16px;color:var(--mute);font:500 13px var(--hd);border-style:dashed}
 .widv>.vizl{display:flex;justify-content:center;padding:28px}
 .widv>.vizerr{padding:14px 16px}
@@ -1181,7 +1182,8 @@ main.enter .cards>.card:nth-child(1){animation-delay:.08s}main.enter .cards>.car
   const keep=decls.filter(([p])=>P_TXT.test(p)||P_BG.test(p)||P_LN.test(p));if(!keep.length)return '';
   const white=decls.some(([p,v])=>p==='color'&&/^(#fff(fff)?|white|rgb\(255,\s*255,\s*255\))\b/i.test(v)),
    elev=decls.some(([p,v])=>p==='box-shadow'&&!/^(none|inset)/.test(v));
-  return pref(sel)+'{'+keep.map(([p,v])=>p+':'+mapVal(p,v,{white,elev})).join(';')+'}'}
+  const bgx=keep.some(([p])=>p==='background')?decls.filter(([p])=>/^(-webkit-)?background-(clip|size|position|repeat|origin|attachment)$/.test(p)).map(([p,v])=>p+':'+v):[];
+  return pref(sel)+'{'+keep.map(([p,v])=>p+':'+mapVal(p,v,{white,elev})).concat(bgx).join(';')+'}'}
  function walk(css){let o='',i=0;const n=css.length;
   while(i<n){let j=i,d=0,q='';for(;j<n;j++){const c=css[j];if(q){if(c==='\\'){j++;continue}if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;continue}if(c==='('){d++;continue}if(c===')'){d--;continue}if(!d&&(c==='{'||c===';'||c==='}'))break}
    if(j>=n)break;if(css[j]!=='{'){i=j+1;continue}
@@ -1207,6 +1209,7 @@ html.dark .codeh button{color:#bdc1c6}html.dark .codeh button:hover{background:#
 html.dark .runout{background:#111318;color:#e3e3e3}html.dark .rohead{border-color:#2b2d31;color:#bdc1c6}html.dark .rohead .ib{color:#bdc1c6}html.dark .rohead .ib:hover{background:#2b2d31}html.dark .rostat{color:#9aa0a6}
 html.dark .rol.err{color:#f28b82}html.dark .rol.warn{color:#fdd663}html.dark .rol.dim{color:#9aa0a6}
 html.dark .rrun pre,html.dark .wsrc,html.dark .cvta.code{background:#1e1f22;color:#e8eaed}
+html.dark .leaflet-bar a{background:#2d2f31;color:#e3e3e3;border-bottom-color:#454746}html.dark .leaflet-bar a:hover{background:#3c4043}html.dark .leaflet-bar{border-color:#454746}html.dark .leaflet-control-attribution{background:rgba(31,31,31,.85);color:#c5c7c6}html.dark .leaflet-control-attribution a{color:#a8c7fa}html.dark .leaflet-popup-content-wrapper,html.dark .leaflet-popup-tip{background:#2d2f31;color:#e3e3e3}html.dark .jvm-zoom-btn{background:#3c4043;color:#e3e3e3}html.dark .jvm-tooltip{background:#e3e3e3;color:#1f1f1f}
 html.dark .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.85)}html.dark .leaflet-container{background:#262626}
 html.dark .selask{background:#e3e3e3;color:#1f1f1f}
 html.dark .wimgb{background:repeating-conic-gradient(#2a2a2a 0 25%,#222 0 50%) 50%/20px 20px}`;
@@ -3146,7 +3149,7 @@ async function run(um,opt){opt=opt||{};
  if(!cur)newChat();
  brAttach(um);cur.msgs.push(um);renderMsgs();applyPersona();
  busy=true;setSend();ctrl=new AbortController();const my=ctrl,chat=cur,first=!chat.msgs.some(m=>m.role==='assistant'),md0=mode;
- const row=document.createElement('div');row.className='mr a';row.innerHTML=pav(persona(),28)+`<div class="m"><div class="think"><span class="ms spk">auto_awesome</span><span class="tl">${esc(thinkLabel(um))}</span><span class="tsec"></span></div><div class="thlive"></div></div>`;msgs.append(row);scrollEnd(true);
+ const row=document.createElement('div');row.className='mr a live';row.innerHTML=pav(persona(),28)+`<div class="m"><div class="think"><span class="ms spk">auto_awesome</span><span class="tl">${esc(thinkLabel(um))}</span><span class="tsec"></span></div><div class="thlive"></div></div>`;msgs.append(row);scrollEnd(true);
  const out=row.querySelector('.m'),t0=Date.now();let txt='',shownKey='',live='',srcs=[],cut=false,th='',tFirst=0,runs=[];
  const tick=setInterval(()=>{const el=row.querySelector('.tsec');const s=Math.round((Date.now()-t0)/1000);if(el&&s>=2)el.textContent=s+'s'},1000);
  const secs=()=>Math.max(1,Math.round(((tFirst||Date.now())-t0)/1000)),showTh=()=>!!th.trim()||secs()>=2;
