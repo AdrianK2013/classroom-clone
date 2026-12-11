@@ -597,6 +597,9 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .vbtn[aria-pressed="true"]{background:#fce8e6;color:#b3261e}
 .vbtn.end{background:#d93025;color:#fff}.vbtn.end:hover{background:#b3261e}
 .tutor.voiceon .tin{visibility:hidden}
+.gguest{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin-top:12px;padding:10px 12px;border:1px dashed #c4c7c5;border-radius:12px;background:transparent;color:#1f1f1f;font:inherit;font-weight:500;cursor:pointer}.gguest .ms{font-size:20px;color:#5f6368}.gguest small{font-weight:400;color:#5f6368;font-size:12px}.gguest:hover{background:#f1f3f4}.gguest:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
+.gpill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 10px 0 7px;border-radius:13px;background:#fef7e0;color:#7a4f01;font-size:12px;font-weight:500;white-space:nowrap}.gpill .ms{font-size:16px}.gpill.hide{display:none}
+@media(max-width:480px){.gpill #gpillt{display:none}.gpill{padding:0 5px}}
 .ib{justify-content:center;align-items:center}
 /* every screen size: logo and AI emblem never squash; small phones get a tighter header; short screens cap tall widgets; big screens and TVs scale up */
 .brand{flex:none;padding:0 6px!important}.brand>*:first-child{flex:none}
@@ -1252,6 +1255,7 @@ html.dark .wimgb{background:repeating-conic-gradient(#2a2a2a 0 25%,#222 0 50%) 5
   <div class="thead">
    <button class="ib" id="tlist" title="Saved chats" aria-label="Saved chats"><span class="ms">menu</span></button>
    <div class="who"><span id="thAv"></span><div><b id="thName">AI</b><small id="tctx"></small></div></div>
+   <span class="gpill hide" id="gpill" title="Guest mode: limited AI, chats aren’t saved"><span class="ms">person</span><span id="gpillt">Guest</span></span>
    <button class="ib" id="tsave" title="Save chat" aria-label="Save this chat"><span class="ms">bookmark</span></button>
    <button class="ib" id="tbig" title="Expand" aria-label="Expand chat"><span class="ms">open_in_full</span></button>
    <button class="ib thm" id="themeBtn2" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode"><svg class="thmi" viewBox="0 0 24 24" aria-hidden="true"><mask id="thmMask2"><rect x="-2" y="-2" width="28" height="28" fill="#fff"/><circle class="thmcut" cx="31" cy="-2" r="7.5" fill="#000"/></mask><circle class="thmcore" cx="12" cy="12" r="5" fill="currentColor" mask="url(#thmMask2)"/><g class="thmrays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/><line x1="4.6" y1="4.6" x2="6" y2="6"/><line x1="18" y1="18" x2="19.4" y2="19.4"/><line x1="4.6" y1="19.4" x2="6" y2="18"/><line x1="18" y1="6" x2="19.4" y2="4.6"/></g></svg></button>
@@ -1684,11 +1688,11 @@ function renderSettings(){setHeader(null,false,'Settings');
  <p class="small" style="margin-top:8px">${esc(effOf(S.ai.effort)[2])}.</p>
 </div></div></details>${featSecHTML()}<details class="sgrp" data-sec="chats"${SETOPEN.has('chats')?' open':''}><summary><span class="ms">forum</span><span><b>Chats &amp; classmates</b><small>Chat history, classmate groups</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), ${SY.mode?'synced to your account':'stored only in this browser'}.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
  <div class="bx setbx"><h2>Classmate groups</h2><p>${S.groups.map(g=>`<b>${esc(g.name)}</b> (${(g.kids||[]).length})`).join(' · ')}</p><button class="btn" id="edGrp">Edit groups</button></div>
- </div></details><details class="sgrp" data-sec="acct"${SETOPEN.has('acct')?' open':''}><summary><span class="ms">account_circle</span><span><b>Account</b><small>Account &amp; sync, API key, profile</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>
- <div class="bx setbx"><h2>Anthropic API key</h2>${PROXY?'<p class="small" style="color:#137333"><b>Server lock is on.</b> This website’s AI runs through your own Vercel server, so no key is needed or stored in this browser.</p>':''}
+ </div></details><details class="sgrp" data-sec="acct"${SETOPEN.has('acct')?' open':''}><summary><span class="ms">account_circle</span><span><b>Account</b><small>Account &amp; sync, ${PROXY?'AI access':'API key'}, profile</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>
+ ${PROXY?`<div class="bx setbx"><h2>AI access</h2><p class="small" style="color:#137333;margin-top:0"><b>Server lock is on.</b> The AI key is kept safely on your Vercel server — nothing to paste here. Your secret code unlocks the full AI.</p><p class="small">${GUESTOK?`<b>Guest mode is on.</b> Visitors without the code can try a limited AI (small model, short answers, no web or files, ${GPER} messages a day each, with a daily total for all guests). To turn it off, add <code>AI_GUEST</code> = <code>off</code> in Vercel and redeploy.`:'<b>Guest mode is off.</b> Only people with the secret code can use the AI.'}</p></div>`:`<div class="bx setbx"><h2>Anthropic API key</h2>
  <p class="small">${hasClaude()?'Inside Claude, the AI runs on your Claude account, so no key is needed. Claude pages can’t connect to outside services, so a key only works when this site runs on its own (like your Vercel website).':'The key goes straight from this browser to Anthropic and is saved only in this browser. Get one at console.anthropic.com.'}</p>
  <div class="keyrow"><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="${getKey()?'Saved key ending in …'+esc(getKey().slice(-4)):'sk-ant-…'}" aria-label="Anthropic API key"><button class="btn" id="keySave" type="button">Save key</button>${getKey()?'<button class="lnk" id="keyDel" type="button">Remove</button>':''}</div>
- ${!hasClaude()&&getKey()?'<button class="lnk" id="keyTest" type="button" style="padding-left:0">Test key</button>':''}<p class="small" id="keyStat" aria-live="polite"></p></div>
+ ${!hasClaude()&&getKey()?'<button class="lnk" id="keyTest" type="button" style="padding-left:0">Test key</button>':''}<p class="small" id="keyStat" aria-live="polite"></p></div>`}
  <div class="bx setbx"><h2>Profile</h2><p style="margin:0">Your classes and work are ${SY.mode?'saved to your account and synced to all your devices':'saved only in this browser. Create an account under Account &amp; sync to use them on other devices'}.</p></div></div></details></div>`;
  main.querySelectorAll('details.sgrp').forEach(d=>d.addEventListener('toggle',()=>{d.open?SETOPEN.add(d.dataset.sec):SETOPEN.delete(d.dataset.sec)}));
  const cc=$('chgCode');if(cc)cc.onclick=()=>changeCode(renderSettings);
@@ -1704,7 +1708,7 @@ function renderSettings(){setHeader(null,false,'Settings');
  paintWeb();wireFeatSec();
  main.querySelectorAll('[data-setmodel]').forEach(b=>b.onclick=()=>{S.ai.model=b.dataset.setmodel;save();paintModel();renderSettings();toast(mdl().n+' will answer your questions')});
  main.querySelectorAll('[data-seteffort]').forEach(b=>b.onclick=()=>{S.ai.effort=b.dataset.seteffort;save();paintModel();renderSettings()});
- $('keySave').onclick=()=>{const v=$('apiKey').value.trim();if(!v){$('keyStat').textContent='Paste your key first.';return}if(!/^sk-ant-/.test(v)){$('keyStat').textContent='That doesn’t look like an Anthropic key (they start with sk-ant-).';return}
+ if($('keySave'))$('keySave').onclick=()=>{const v=$('apiKey').value.trim();if(!v){$('keyStat').textContent='Paste your key first.';return}if(!/^sk-ant-/.test(v)){$('keyStat').textContent='That doesn’t look like an Anthropic key (they start with sk-ant-).';return}
   if(!setKey(v)){$('keyStat').textContent='This browser blocked saving the key.';return}renderSettings();toast('API key saved in this browser')};
  const kd=$('keyDel');if(kd)kd.onclick=()=>{setKey('');renderSettings();toast('API key removed')};
  const kt=$('keyTest');if(kt)kt.onclick=async()=>{const st=$('keyStat');st.textContent='Testing '+mdl().n+'…';
@@ -2001,8 +2005,8 @@ $('tmode').onclick=e=>{e.stopPropagation();const mn=$('tmenu');if(!mn.classList.
  mn.innerHTML=Object.entries(MODES).map(([k,v])=>`<button type="button" role="menuitemradio" aria-checked="${k===mode}" class="${k===mode?'on':''}" data-mode="${k}"><span class="ms">${v.i}</span><span>${esc(v.l)}<small>${esc(v.d)}</small></span></button>`).join('');mn.classList.remove('hide');$('tmode').setAttribute('aria-expanded','true')};
 $('tmenu').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){setMode(b.dataset.mode);tq.focus()}};
 document.addEventListener('click',e=>{if(!e.target.closest('#tmenu,#tmode'))$('tmenu').classList.add('hide')});
-function paintModel(){const M=mdl(),E=effOf(S.ai.effort);$('tmodelLbl').textContent=M.n;$('tmodelIco').textContent=E[3];$('tmodel').title=M.n+' · '+E[1]+' effort'}
-function modelMenuHTML(){const M=mdl();const where=hasClaude()?'Runs on your Claude account — no API key needed here.':getKey()?'Uses your Anthropic API key from Settings.':'No AI connection yet — add an API key in Settings.';
+function paintModel(){const M=mdl(),E=effOf(S.ai.effort);if(typeof GUEST!=='undefined'&&GUEST){$('tmodelLbl').textContent='Haiku 5.5';$('tmodelIco').textContent=E[3];$('tmodel').title='Guest mode always uses Haiku 5.5';return}$('tmodelLbl').textContent=M.n;$('tmodelIco').textContent=E[3];$('tmodel').title=M.n+' · '+E[1]+' effort'}
+function modelMenuHTML(){const M=mdl();const where=hasClaude()?'Runs on your Claude account — no API key needed here.':GUEST?'Guest mode always uses a small, fast model with short answers.':PROXY?'Runs through this site’s private AI server.':getKey()?'Uses your Anthropic API key from Settings.':'No AI connection yet — add an API key in Settings.';
  return `<div class="mh">Model</div>${MODELS.map(m=>`<button type="button" role="menuitemradio" aria-checked="${m.id===M.id}" class="${m.id===M.id?'on':''}" data-model="${m.id}"><span class="ms">${m.i}</span><span>${esc(m.n)}${m.id==='claude-sonnet-5-5'?' <em class="dflt">Default</em>':''}<small>${esc(m.d)}</small></span>${m.id===M.id?'<span class="ms ck">check</span>':''}</button>`).join('')}
  <div class="mh">Effort</div><div class="seg" role="radiogroup" aria-label="Effort">${EFFORTS.map(e=>`<button type="button" role="radio" aria-checked="${e[0]===S.ai.effort}" class="${e[0]===S.ai.effort?'on':''}" data-effort="${e[0]}" title="${esc(e[2])}"><span class="ms">${e[3]}</span>${e[1]}</button>`).join('')}</div>
  <div class="mnote">${esc(effOf(S.ai.effort)[2])}. ${where}</div>`}
@@ -2013,7 +2017,7 @@ $('tmdl').onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-model]
  else{S.ai.effort=b.dataset.effort;save();paintModel();$('tmdl').innerHTML=modelMenuHTML()}};
 document.addEventListener('click',e=>{if(!e.target.closest('#tmdl,#tmodel')){$('tmdl').classList.add('hide');$('tmodel').setAttribute('aria-expanded','false')}});
 paintModel();
-function paintWeb(){const b=$('tweb');if(!b)return;const show=apiOn();b.classList.toggle('hide',!show);const on=show&&!!S.ai.web;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=on?'Web search is on — click to turn it off':'Search the web (uses your API key, about 1¢ per search)'}
+function paintWeb(){const b=$('tweb');if(!b)return;const show=apiOn()&&!GUEST;b.classList.toggle('hide',!show);const on=show&&!!S.ai.web;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=on?'Web search is on — click to turn it off':'Search the web (uses your API key, about 1¢ per search)'}
 $('tweb').onclick=()=>{S.ai.web=!S.ai.web;save();paintWeb();toast(S.ai.web?'Web search on — I can look things up online':'Web search off');tq.focus()};
 paintWeb();
 var webRec=null;
@@ -2081,11 +2085,11 @@ let unlockedAt=0;
 function unlocked(){return Date.now()-unlockedAt<5*60e3}
 function withCode(fn,why,always){if(!always&&unlocked()&&VK){unlockedAt=Date.now();fn();return}gate(()=>{unlockedAt=Date.now();fn()},null,false,why)}
 function gate(onOk,onCancel,forceCreate,why){
- const has=!!S.ai.pinHash&&!forceCreate,L=$('layer');
- L.innerHTML=`<div class="gate" id="gwrap"><form class="gbox" id="gform" autocomplete="off" novalidate><div class="lk">${ms(has?'lock':'lock_reset')}</div><h2>${has?'Enter your secret code':'Create a secret code'}</h2><p>${has?'Enter your code to '+(why||'open the AI chat')+'.':'You’ll need this code to open the AI chat, your profile and settings. Use 4–12 letters or numbers.'}</p>
- <div class="gin"><input id="gc1" type="password" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Secret code" placeholder="${has?'Secret code':'New code'}"><button type="button" class="ib eye" id="geye" aria-label="Show code" title="Show code">${ms('visibility')}</button></div>
- ${has?'':`<div class="gin"><input id="gc2" type="password" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Confirm secret code" placeholder="Confirm code"></div>`}
- <div class="gerr" id="gerr" role="alert"></div><div class="grow"><button type="button" id="gcancel">Cancel</button><button class="gp" id="gok">${has?'Unlock':'Create code'}</button></div>
+ const has=!!S.ai.pinHash&&!forceCreate,L=$('layer'),site=PROXY&&!has,gok=PROXY&&GUESTOK&&!why&&!forceCreate;
+ L.innerHTML=`<div class="gate" id="gwrap"><form class="gbox" id="gform" autocomplete="off" novalidate><div class="lk">${ms(has||site?'lock':'lock_reset')}</div><h2>${has?'Enter your secret code':site?'Enter the secret code':'Create a secret code'}</h2><p>${has?'Enter your code to '+(why||'open the AI chat')+'.':site?'This AI is private. Enter the site’s secret code'+(gok?', or try it as a guest.':'.'):'You’ll need this code to open the AI chat, your profile and settings. Use 4–64 characters, no spaces.'}</p>
+ <div class="gin"><input id="gc1" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Secret code" placeholder="${has||site?'Secret code':'New code'}"><button type="button" class="ib eye" id="geye" aria-label="Show code" title="Show code">${ms('visibility')}</button></div>
+ ${has||site?'':`<div class="gin"><input id="gc2" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Confirm secret code" placeholder="Confirm code"></div>`}
+ <div class="gerr" id="gerr" role="alert"></div><div class="grow"><button type="button" id="gcancel">Cancel</button><button class="gp" id="gok">${has||site?'Unlock':'Create code'}</button></div>${gok?'<button type="button" class="gguest" id="gguest"><span class="ms">person</span>Try as a guest<small>Limited: short answers, no web or files, chats aren’t saved</small></button>':''}
  ${has?'<button type="button" class="gforgot" id="gforgot">Forgot code?</button>':(!inClaude()&&!loadSession()?'<button type="button" class="gforgot" id="gsync">Have an account? Sign in</button>':'')}</form></div>`;
  const g1=$('gc1'),g2=$('gc2'),err=$('gerr'),box=$('gform');
  const shut=()=>{clearInterval(gateTimer);L.innerHTML=''};
@@ -2097,15 +2101,19 @@ function gate(onOk,onCancel,forceCreate,why){
  $('gcancel').onclick=()=>{shut();onCancel&&onCancel()};
  $('gwrap').addEventListener('click',e=>{if(e.target.id==='gwrap'){shut();onCancel&&onCancel()}});
  $('gwrap').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut();onCancel&&onCancel()}});
+ const gg=$('gguest');if(gg)gg.onclick=()=>{shut();if(VK)vaultLock();GUEST=true;GLEFT=null;S.chats=[];S.ai.mem=[];S.ai.projects=[];cur=null;curProj=null;paintGuest();paintWeb();paintModel();onOk()};
  const gs=$('gsync');if(gs)gs.onclick=()=>{shut();keySignIn(()=>gate(onOk,onCancel,false,why))};
  const fg=$('gforgot');if(fg)fg.onclick=()=>{const n=S.chats.length;box.innerHTML=`<div class="lk" style="background:#fce8e6;color:#b3261e">${ms('warning')}</div><h2>Reset secret code?</h2><p>To keep your chats private, resetting also deletes ${n?`all ${n} saved chat${n>1?'s':''}`:'your chat history'} ${SY.mode?'from your account':'from this browser'}. Your memories and projects are deleted too. This can't be undone.</p><div class="grow"><button type="button" id="gback">Cancel</button><button type="button" class="gp" id="greset" style="background:#b3261e">Reset & delete</button></div>`;
   $('gback').onclick=()=>gate(onOk,onCancel,false,why);
   $('greset').onclick=()=>{S.ai.pinHash=null;S.ai.pinV=null;S.ai.vsalt=null;S.vault=null;VK=null;AICODE='';S.ai.mem=[];S.ai.projects=[];S.ai.fails=0;S.ai.lockUntil=0;S.chats=[];cur=null;save();toast('Code reset — create a new one');gate(onOk,onCancel,true,why)}};
  box.onsubmit=async e=>{e.preventDefault();const v=g1.value.trim();
-  if(!has){if(!/^[A-Za-z0-9]{4,12}$/.test(v))return fail('Use 4–12 letters or numbers, no spaces.');if(v!==(g2.value||'').trim()){g2.value='';g2.focus();return fail("The codes don't match.")}
+  if(!has){if(!/^\S{4,64}$/.test(v))return fail('Use 4–64 characters, no spaces.');if(!site&&v!==(g2.value||'').trim()){g2.value='';g2.focus();return fail("The codes don't match.")}
+   if(site){$('gok').disabled=true;let r=null;try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json','x-ai-code':v},body:'{"verify":true}'})}catch(_){}$('gok').disabled=false;
+    if(!r){return fail('Couldn’t reach the server. Check your internet.')}if(r.status===429){g1.value='';return fail('Too many wrong codes. Try again later.')}if(!r.ok){g1.value='';g1.focus();return fail('That isn’t this site’s secret code.')}}
+   GUEST=false;paintGuest();
    await vInit(v);AICODE=v;await vLoad();S.ai.fails=0;S.ai.lockUntil=0;save();shut();toast('Secret code saved');onOk();return}
   if(lockCheck())return;if(!v)return fail('Enter your code.');
-  if(await vaultUnlock(v)){S.ai.fails=0;S.ai.lockUntil=0;save();shut();onOk()}
+  if(await vaultUnlock(v)){GUEST=false;paintGuest();S.ai.fails=0;S.ai.lockUntil=0;save();shut();onOk()}
   else{S.ai.fails=(S.ai.fails||0)+1;g1.value='';const left=5-(S.ai.fails%5);if(S.ai.fails%5===0){S.ai.lockUntil=Date.now()+30000*Math.min(8,S.ai.fails/5);save();fail('Wrong code.');lockCheck()}else{save();fail(`Wrong code. ${left} ${left===1?'try':'tries'} left before a short lockout.`);g1.focus()}}};
 }
 function changeCode(done){gate(()=>{const old=S.ai.pinHash;gate(()=>{toast('Secret code changed');done&&done()},()=>{S.ai.pinHash=old;save()},true)})}
@@ -2857,7 +2865,7 @@ function fmtPrompt(){const L=[`FORMATTING (Markdown is displayed nicely): short 
  L.push(`- Websites, games and interactive demos: ONE complete \`\`\`html file with all of its CSS and JavaScript inside (no separate files or local images; libraries only from cdn.jsdelivr.net or cdnjs.cloudflare.com). The app has a Preview button, so it must work straight away, look polished and fit any screen.
 - JavaScript that prints results: a \`\`\`javascript block using console.log — the app has a Run button.`);
  return L.join('\n')}
-function toolsPrompt(){const api=apiOn(),L=[];
+function toolsPrompt(){if(GUEST)return 'GUEST MODE: you can’t search the web, open links, run code or see attached files and images in this session. Keep answers short.';const api=apiOn(),L=[];
  if(capOn('calc'))L.push(api?'You can run Python with the code execution tool. Use it only when exact numbers matter and the maths is long or error-prone (many steps, big numbers, statistics, data, checking an answer) — never for simple arithmetic. Give the result in words; don’t paste the code unless they ask.':'You have a calculate tool that runs JavaScript (print with console.log). Use it only when exact numbers matter and the maths is long or error-prone (many steps, big numbers, statistics, dates, checking an answer) — never for simple arithmetic. Give the result in words; don’t paste the code unless they ask.');
  if(capOn('links'))L.push(api?'You can open web pages and PDFs from links they paste (web fetch). When they share a link, read it before you answer and say what it says.':'You can’t open links in this version of the app. If they paste a link, say so in one line and ask them to paste the text (the website version with an API key can open links).');
  return L.length?'TOOLS: '+L.join(' '):''}
@@ -2985,7 +2993,7 @@ cvInit();projInit();moreInit();quoteInit();applyLook();
 renderProj();
 
 /* ===== privacy: chats, memories and projects are encrypted with the secret code; on the website the AI key can live on the server ===== */
-var VK=null,AICODE='',VSEAL=0,VSEALT=0,VLAST=null,PROXY=false;
+var VK=null,AICODE='',VSEAL=0,VSEALT=0,VLAST=null,PROXY=false,GUEST=false,GUESTOK=false,GLEFT=null,GPER=0;
 const vb64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 const vunb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function vDerive(code,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:vunb64(salt),iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -2995,7 +3003,7 @@ async function vEnc(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12))
 async function vDec(key,v){let d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:vunb64(v.iv)},key,vunb64(v.ct)));
  if(v.z)d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return JSON.parse(new TextDecoder().decode(d))}
 const vPlain=()=>({chats:S.chats||[],mem:(S.ai&&S.ai.mem)||[],projects:(S.ai&&S.ai.projects)||[]});
-function vStrip(o){return VK?Object.assign({},o,{chats:[],ai:Object.assign({},o.ai,{mem:[],projects:[]})}):o}
+function vStrip(o){return (VK||GUEST)?Object.assign({},o,{chats:[],ai:Object.assign({},o.ai,{mem:[],projects:[]})}):o}
 function vPersist(){try{localStorage.setItem('clone.v5',JSON.stringify(vStrip(S)))}catch(e){}syncSoon()}
 async function vSeal(){if(!VK)return;const k=VK,my=++VSEAL;const v=await vEnc(k,vPlain());if(my!==VSEAL||k!==VK)return;S.vault=v;vPersist()}
 function vSealSoon(){clearTimeout(VSEALT);VSEALT=setTimeout(()=>{vSeal().catch(()=>{})},350)}
@@ -3010,14 +3018,15 @@ async function vLoad(){let d={chats:[],mem:[],projects:[]};
  S.chats=merge(d.chats,S.chats);S.ai.mem=merge(d.mem,S.ai.mem);S.ai.projects=merge(d.projects,S.ai.projects);
  await vSeal();
  if(tut.classList.contains('open')){const id=VLAST;VLAST=null;if(id&&S.chats.find(c=>c.id===id))openChat(id);else if(!cur){newChat();renderMsgs()}renderSide()}}
-function vaultLock(){if(!VK)return;const k=VK,data=vPlain();VSEAL++;clearTimeout(VSEALT);
+function vaultLock(){if(GUEST){GUEST=false;S.chats=[];S.ai.mem=[];S.ai.projects=[];cur=null;curProj=null;paintGuest();try{msgs.innerHTML='';renderSide()}catch(_){}return}if(!VK)return;const k=VK,data=vPlain();VSEAL++;clearTimeout(VSEALT);
  vEnc(k,data).then(v=>{S.vault=v;try{localStorage.setItem('clone.v5',JSON.stringify(Object.assign({},S,{chats:[],ai:Object.assign({},S.ai,{mem:[],projects:[]})})))}catch(e){}syncSoon()}).catch(()=>{});
  VLAST=cur&&cur.msgs&&cur.msgs.length?cur.id:null;VK=null;AICODE='';S.chats=[];S.ai.mem=[];S.ai.projects=[];cur=null;curProj=null;
  try{msgs.innerHTML='';renderSide()}catch(_){}}
 {const _go=go;go=function(v,o){const r=_go(v,o);if(VK&&view&&view.name!=='set'&&!tut.classList.contains('open'))vaultLock();return r}}
-if(!hasClaude()&&/^https?:/.test(location.protocol))fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.proxy){PROXY=true;paintWeb()}}).catch(()=>{});
+if(!hasClaude()&&/^https?:/.test(location.protocol))fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.proxy){PROXY=true;GUESTOK=!!j.guest;GPER=j.perIp||0;paintWeb();paintModel();if(view&&view.name==='set')renderSettings()}}).catch(()=>{});
 function apiOn(){return !hasClaude()&&(PROXY||!!getKey())}
-{const _et=errText;errText=function(c,e){if(c==='proxy')return 'The AI server said: '+((e&&e.message)||'no')+'. Make sure AI_PASSCODE in Vercel is the same as your secret code.';return _et(c,e)}}
+function paintGuest(){const p=$('gpill');if(!p)return;p.classList.toggle('hide',!GUEST);$('gpillt').textContent=GUEST&&GLEFT!=null?`Guest · ${GLEFT} left today`:'Guest';try{paintWeb();paintModel()}catch(_){}}
+{const _et=errText;errText=function(c,e){if(c==='proxy'&&GUEST)return (e&&e.message)||'Guest mode isn’t available right now.';if(c==='proxy')return 'The AI server said: '+((e&&e.message)||'no')+'. Make sure AI_PASSCODE in Vercel is the same as your secret code.';return _et(c,e)}}
 $('tsave').before($('themeBtn2'));
 
 /* only one composer menu open at a time */
@@ -3136,7 +3145,7 @@ function apiMsgs(turns){const out=[];
 let LIM;async function sampleLimits(){if(LIM!==undefined)return LIM;try{LIM=await sample.limits()}catch(_){LIM=null}return LIM}
 async function callAnthropic(sys,messages,o){o=o||{};const key=getKey(),M=mdl(),ef=effOf(S.ai.effort)[0],maxT=ef==='high'?32000:ef==='low'?8192:16000;
  const body=(eff,web,thk)=>{const b={model:M.id,max_tokens:maxT,system:[{type:'text',text:sys,cache_control:{type:'ephemeral'}}],messages,stream:true};if(thk)b.thinking={type:'adaptive',display:'summarized'};if(eff)b.output_config={effort:ef};const tl=[];if(web)tl.push({type:'web_search_20250305',name:'web_search',max_uses:4});if(fv)tl.push({type:fv==='new'?'web_fetch_20260209':'web_fetch_20250910',name:'web_fetch',max_uses:5,max_content_tokens:60000});if(cx)tl.push({type:cx==='new'?'code_execution_20260120':'code_execution_20250825',name:'code_execution'});if(tl.length)b.tools=tl;return JSON.stringify(b)};
- const ask=(eff,web,thk)=>fetch(PROXY?'/api/ai':'https://api.anthropic.com/v1/messages',{method:'POST',signal:o.signal,headers:PROXY?{'content-type':'application/json','x-ai-code':AICODE}:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:body(eff,web,thk)});
+ const ask=(eff,web,thk)=>fetch(PROXY?'/api/ai':'https://api.anthropic.com/v1/messages',{method:'POST',signal:o.signal,headers:PROXY?(GUEST?{'content-type':'application/json','x-ai-guest':'1'}:{'content-type':'application/json','x-ai-code':AICODE}):{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:body(eff,web,thk)});
  let eff=true,web=!!o.web,webOff=false,thk=true,r,fv=o.links?'new':'',cx=o.calc?'new':'';
  for(let k=0;k<10;k++){try{r=await ask(eff,web,thk)}catch(e){if(o.signal&&o.signal.aborted)throw e;throw {code:'offline'}}
   if(r.status!==400)break;let t='';try{t=await r.clone().text()}catch(_){}
@@ -3146,9 +3155,9 @@ async function callAnthropic(sys,messages,o){o=o||{};const key=getKey(),M=mdl(),
   if(eff&&/effort|output_config/i.test(t)){eff=false;continue}
   if(web&&/web_search|web search|tool/i.test(t)){web=false;webOff=true;continue}
   break}
- if(!r.ok){let e={};try{e=await r.json()}catch(_){}const msg=(e.error&&e.error.message)||'';if(PROXY&&(r.status===401||r.status===429||r.status===503))throw {code:'proxy',message:msg};
+ if(!r.ok){let e={};try{e=await r.json()}catch(_){}const msg=(e.error&&e.error.message)||'';if(PROXY&&(r.status===401||r.status===403||r.status===429||r.status===503))throw {code:'proxy',message:msg};
   throw {code:r.status===401||r.status===403?'bad_key':r.status===429?'rate_limited':r.status===404?'no_model':r.status===529?'overloaded':r.status===413?'prompt_too_large':/credit balance/i.test(msg)?'credit':'api_'+r.status,message:msg}}
- const rd=r.body.getReader(),dc=new TextDecoder();let buf='',acc='',model=M.id,stop='';const blk={},res=[],cited=[],seen=new Set(),runs=[];
+ if(GUEST){const gl=r.headers.get('x-guest-left');if(gl!=null){GLEFT=+gl;paintGuest()}}const rd=r.body.getReader(),dc=new TextDecoder();let buf='',acc='',model=M.id,stop='';const blk={},res=[],cited=[],seen=new Set(),runs=[];
  const addSrc=(arr,u,t)=>{if(!u||seen.has(arr+u))return;seen.add(arr+u);(arr==='c'?cited:res).push({u,t:t||''});o.onSources&&o.onSources(srcList())};
  const srcList=()=>{const L=[],had=new Set();[...cited,...res].forEach(s=>{if(!had.has(s.u)){had.add(s.u);L.push(s)}});return L.slice(0,8)};
  for(;;){const {value,done}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let k;
