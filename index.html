@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Classroom</title>
+<script>try{if(location.protocol!=='file:'&&!localStorage.getItem('clone.sync'))document.documentElement.classList.add('preauth')}catch(e){}</script>
 <link rel="icon" href="Google_Classroom_Logo.png">
 <link rel="apple-touch-icon" href="Google_Classroom_Logo.png">
 <meta name="claude:search" content="Classroom Clone is a student-made replica of a popular online classroom app, built for a school coding contest. It has rounded home sections for Due soon and Classes, class cards with illustrated banners, a slide-out menu, Stream, Classwork and People tabs, expandable classwork, assignment pages with Your work and Turn in, a To-do list and a week calendar. A hidden all-purpose AI chat opens when you click a chosen teacher or classmate's profile picture.">
@@ -530,6 +531,20 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .opn:hover,.opn:focus-visible{box-shadow:0 0 0 3px rgba(11,87,208,.3)}
 .setbx h2{margin:0 0 4px;font:400 22px var(--hd);color:var(--ink2)}
 .setbx>p{margin:0 0 8px;color:var(--mute)}
+html.preauth body>*{visibility:hidden}
+html.needauth body>*:not(#authgate){display:none!important}
+#authgate{position:fixed;inset:0;z-index:10000;background:#f0f4f9;display:grid;place-items:center;padding:24px;overflow:auto}
+.agcard{background:#fff;border-radius:28px;padding:36px 40px 32px;width:min(448px,100%);box-shadow:0 1px 3px rgba(60,64,67,.15)}
+.agbrand{display:flex;align-items:center;gap:10px;font:400 20px var(--hd);color:#444746;margin-bottom:20px}.agbrand svg{width:36px;height:36px}
+.agcard h1{font:400 32px/1.2 var(--hd);margin:0 0 8px;color:#1f1f1f}.agcard .agsub{margin:0 0 24px;color:#444746}
+.agcard label{display:block;margin:0 0 14px;font-size:14px;color:#444746}
+.agcard input{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:52px;padding:0 14px;border:1px solid #747775;border-radius:8px;font:16px var(--bd,inherit);color:#1f1f1f;background:#fff}
+.agcard input:focus{outline:none;border:2px solid #0b57d0;padding:0 13px}
+.agerr{min-height:20px;margin:0 0 8px;color:#b3261e;font-size:14px}
+.agrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.agrow .lnk{padding:8px 0}
+.agbtn{background:#0b57d0;color:#fff;border:0;border-radius:20px;height:40px;padding:0 24px;font:500 14px var(--hd);cursor:pointer}.agbtn:hover{background:#0842a0}.agbtn:disabled{opacity:.6;cursor:default}
+.agnote{margin:20px 0 0;font-size:12px;color:#5f6368}
 .crow .ci{display:none}#ssbtn{display:none}
 .tside{transition:width .2s ease}
 @media(min-width:901px){
@@ -2024,9 +2039,36 @@ function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work o
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Signing in…';
    emailLogin(em,pw,false).then(()=>{$('layer').innerHTML='';toast('Signed in — your work is synced');if(after)after();else if(!$('acct').classList.contains('hide'))renderAcct()})
     .catch(err=>{btn.disabled=false;btn.textContent='Sign in';toast(err==='bad'?'Wrong email or password':err==='nf'?'No account found for that email':err==='web'?'Accounts work on the website version':'Couldn’t sign in — check your connection')});return false},'Sign in')}
-function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work stays saved in your account. This device keeps its current copy but stops syncing. You’ll sign back in with your email and password.</p>`,()=>{try{localStorage.removeItem('clone.sync')}catch(e){}SY.mode=null;SY.ready=false;syncMat=null;SY.last=0;SY.err='';SY.who='';paintSync();toast('Signed out on this device')},'Sign out')}
+function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work is saved to your account first, then removed from this device. You’ll need to sign in again with your email and password to use the classroom.</p>`,()=>{
+ (async()=>{toast('Saving your work…');if(SY.mode==='key'&&SY.ready){for(let i=0;SY.busy&&i<60;i++)await new Promise(r=>setTimeout(r,250));await pushNow();if(SY.err){toast('Couldn’t save your latest changes, so you’re still signed in. Check your internet and try again.');return}}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('clone.')).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(e){}
+  location.replace(location.pathname)})()},'Sign out')}
 setInterval(()=>{if(SY.mode&&!SY.busy)paintSync()},30000);
 applyPersona();paintMe();
+/* ----- strict sign-in: the website can't be used until you sign in or create an account ----- */
+function needAuth(){return location.protocol!=='file:'&&!inClaude()&&!loadSession()}
+function authGate(mode){const H=document.documentElement;H.classList.add('needauth');let g=$('authgate');if(!g){g=document.createElement('div');g.id='authgate';document.body.append(g)}
+ const create=mode==='new';
+ g.innerHTML=`<div class="agcard"><div class="agbrand"><span>Classroom Clone</span></div>
+  <h1>${create?'Create your account':'Sign in'}</h1><p class="agsub">${create?'Make an account to use the classroom.':'Sign in to continue to the classroom.'}</p>
+  <form id="agf" novalidate><label>Email<input type="email" name="e" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label>
+  <label>Password<input type="password" name="p" autocomplete="${create?'new-password':'off'}" ${create?'placeholder="At least 8 characters"':''} required></label>
+  ${create?'<label>Confirm password<input type="password" name="p2" autocomplete="new-password" required></label>':''}
+  <p class="agerr" id="agerr" role="alert" aria-live="polite"></p>
+  <div class="agrow"><button type="button" class="lnk" id="agsw">${create?'Have an account? Sign in':'Create account'}</button><button class="agbtn" id="agok">${create?'Create account':'Sign in'}</button></div></form>
+  <p class="agnote">Not affiliated with Google. Never use your Google or school password here. If you forget your password it can’t be recovered.</p></div>`;
+ const f=$('agf'),er=$('agerr'),ok=$('agok');setTimeout(()=>f.querySelector('input').focus(),30);
+ $('agsw').onclick=()=>authGate(create?'in':'new');
+ f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),em=normEmail(fd.get('e')),pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');er.textContent='';
+  if(!emailOk(em)){er.textContent='Enter a valid email';return}
+  if(create&&pw.length<8){er.textContent='Use at least 8 characters';return}
+  if(!pw){er.textContent='Enter your password';return}
+  if(create&&pw!==p2){er.textContent='The passwords don’t match';return}
+  ok.disabled=true;ok.textContent=create?'Creating…':'Signing in…';
+  emailLogin(em,pw,create).then(()=>{g.remove();H.classList.remove('needauth');paintSync();paintMe();try{go(view&&view.name?view:spotView(),{replace:1})}catch(_){}toast(create?'Account created — you’re signed in':'Signed in')})
+   .catch(err=>{ok.disabled=false;ok.textContent=create?'Create account':'Sign in';
+    er.textContent=err==='nf'?'No account with that email — create one instead':err==='bad'?'Wrong password — try again':err==='exists'?'That email already has an account — sign in instead':'Couldn’t connect — check your internet and try again'})}}
+if(needAuth())authGate('in');document.documentElement.classList.remove('preauth');
 function fixCounts(){const g=S&&S.classes&&S.classes.find(c=>c.id==='gt');if(g&&+g.n===230){delete g.n;return true}return false}
 if(fixCounts())save(1);
 function spotHash(){let h='';try{h=sessionStorage.getItem('clone.spot')||''}catch(e){}return h&&viewOf(h)?h:'#home'}
