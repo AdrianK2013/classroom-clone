@@ -597,6 +597,17 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .vbtn[aria-pressed="true"]{background:#fce8e6;color:#b3261e}
 .vbtn.end{background:#d93025;color:#fff}.vbtn.end:hover{background:#b3261e}
 .tutor.voiceon .tin{visibility:hidden}
+.ib{justify-content:center;align-items:center}
+/* every screen size: logo and AI emblem never squash; small phones get a tighter header; short screens cap tall widgets; big screens and TVs scale up */
+.brand{flex:none;padding:0 6px!important}.brand>*:first-child{flex:none}
+.who>span:first-child{flex:none}
+#thName,#tctx{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:400px){.thead{gap:0!important;padding:8px 4px 8px 8px!important}.thead .ib{width:34px;height:34px}.who{gap:8px}}
+@media(max-width:380px){.modebtn .lbl{display:none}.modebtn{padding:0 8px;gap:2px}}
+@media(max-height:500px){.mapbox{height:min(340px,62vh)}.wimg{max-height:58vh}.fcard3{height:min(230px,48vh)}.chartbox{height:min(320px,60vh)}.vizv{max-height:70vh}}
+@media(min-width:2200px){html{zoom:1.3;--z:1.3}}
+@media(min-width:2900px){html{zoom:1.75;--z:1.75}}
+
 /* collapsed AI sidebar: a clean icon rail instead of one bubble per chat */
 .railx{display:none}
 .tutor.big.mini:not(.shov) .railx{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:2px}
@@ -969,7 +980,7 @@ html.needauth body>*:not(#authgate){display:none!important}
 .thead .ib.on{color:#0b57d0}
 .tutor.big #tlist{display:none}
 .msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px 12px;display:flex;flex-direction:column;gap:20px}
-.tutor.big .tmain{--cw:min(744px,100% - 24px);--cl:clamp(12px,100% - 50vw - var(--cw)/2,100% - 12px - var(--cw))}
+.tutor.big .tmain{--cw:min(744px,100% - 24px);--cl:clamp(12px,100% - 50vw / var(--z,1) - var(--cw)/2,100% - 12px - var(--cw))}
 .tutor.big .msgs{padding:28px calc(100% - var(--cl) - var(--cw) + 12px) 12px calc(var(--cl) + 12px)}
 .mr{display:flex;gap:10px;align-items:flex-start;animation:rise .22s ease both;min-width:0}
 .mr.u{justify-content:flex-end}
