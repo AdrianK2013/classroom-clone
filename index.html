@@ -824,7 +824,8 @@ html.needauth body>*:not(#authgate){display:none!important}
 .thead .ib.on{color:#0b57d0}
 .tutor.big #tlist{display:none}
 .msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px 12px;display:flex;flex-direction:column;gap:20px}
-.tutor.big .msgs{padding:28px max(20px,calc((100% - 720px)/2)) 12px}
+.tutor.big .tmain{--cw:min(744px,100% - 24px);--cl:clamp(12px,100% - 50vw - var(--cw)/2,100% - 12px - var(--cw))}
+.tutor.big .msgs{padding:28px calc(100% - var(--cl) - var(--cw) + 12px) 12px calc(var(--cl) + 12px)}
 .mr{display:flex;gap:10px;align-items:flex-start;animation:rise .22s ease both;min-width:0}
 .mr.u{justify-content:flex-end}
 .m{min-width:0;font:14.5px/1.62 var(--hd);color:var(--ink);overflow-wrap:anywhere}
@@ -856,10 +857,16 @@ html.needauth body>*:not(#authgate){display:none!important}
 .acts2 .ib.on{color:#0b57d0;background:#e8f0fe}
 .fu{border:1px solid var(--line);background:#fff;border-radius:16px;height:30px;padding:0 12px;font:500 12.5px var(--hd);color:#444746;white-space:nowrap}
 .fu:hover{background:var(--hover)}
-.hero{margin:auto 0;padding:8px 0;animation:rise .25s ease both}
+.hero{margin:auto 0;padding:8px 0;animation:rise .25s ease both;text-align:center;container-type:inline-size}
+.hero>.pav{margin:0 auto}
+.hero h3{width:fit-content;margin-left:auto!important;margin-right:auto!important}
+.hero p{max-width:600px;margin-left:auto!important;margin-right:auto!important}
 .hero h3{margin:14px 0 4px;font:400 26px/32px var(--hd);background:linear-gradient(90deg,#4285f4,#9b72cb,#d96570);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{margin:0 0 18px;color:var(--mute);font-size:14px}
-.sugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px}
+.sugg{display:grid;grid-template-columns:repeat(var(--sc,3),minmax(0,1fr));gap:8px}
+.sugg[data-n="4"]{--sc:4}
+@container (max-width:560px){.sugg[data-n]{--sc:2}}
+@container (max-width:300px){.sugg[data-n]{--sc:1}}
 .sugg button{border:0;background:#f0f4f9;border-radius:16px;padding:12px 14px;font:13.5px/1.4 var(--hd);color:var(--ink);display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-height:84px;text-align:left;transition:background .15s}
 .sugg button:hover{background:#dde3ea}
 .sugg .ms{font-size:20px;color:#0b57d0}
@@ -870,7 +877,8 @@ html.needauth body>*:not(#authgate){display:none!important}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .jump{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);display:grid;place-items:center;color:var(--mute);z-index:4}
 .tin{padding:6px 12px 12px;flex:none}
-.tutor.big .tin{padding:6px max(12px,calc((100% - 744px)/2)) 14px}
+.tutor.big .tin{padding:6px calc(100% - var(--cl) - var(--cw)) 14px var(--cl)}
+.tutor.big .jump{left:calc(var(--cl) + var(--cw)/2)}
 .tutor.big{top:0;right:0;bottom:0;left:0;width:100%;height:100%;border-radius:0;box-shadow:none;transform:translateY(18px) scale(.985);transform-origin:50% 100%;transition:transform .28s cubic-bezier(.2,0,0,1),opacity .2s,visibility 0s .28s}
 .tutor.big.open{transform:none;transition:transform .28s cubic-bezier(.2,0,0,1),opacity .2s,visibility 0s}
 #tbig{display:none!important}
@@ -1879,7 +1887,7 @@ function hero(){const P=persona();
  sugs=ctx.asg?[['checklist','Help me with this assignment','homework'],['menu_book','Explain the main idea first','explain'],['edit_note','Help me write my answer','write'],['fact_check',"Check my work — I'll attach it",'homework',1]]
   :[['public','Explain how black holes form, simply','explain'],['edit_note','Write a funny short story about my cat','write'],['code','Build me a Python number-guessing game','code'],['emoji_objects','Ideas for a fun weekend project','ideas'],['event_note','Plan a 3-day trip to Montréal','plan'],['celebration','Play 20 questions with me','fun']];
  msgs.innerHTML=`<div class="hero">${pav(P,48)}<h3>Hi, I'm ${esc(P.name)}</h3><p>${ctx.asg?`We're looking at “${esc(ctx.asg.title)}”. `:''}Your all-in-one AI — ask anything, write, code, plan, brainstorm, play, or just chat. Tap ${ms('attach_file')} to add any file — photos, videos, PDFs, docs, slides, spreadsheets, code and more.</p>
- <div class="sugg">${sugs.map((s,i)=>`<button type="button" data-sg="${i}"><span class="ms">${s[0]}</span><span>${esc(s[1])}</span></button>`).join('')}</div></div>`;
+ <div class="sugg" data-n="${sugs.length}">${sugs.map((s,i)=>`<button type="button" data-sg="${i}"><span class="ms">${s[0]}</span><span>${esc(s[1])}</span></button>`).join('')}</div></div>`;
  $('tjump').classList.add('hide')}
 function viaHTML(v){if(!v)return '';const n=mName(v.id),e=v.ef?effOf(v.ef)[1]:'';const miss=v.want&&v.id!==v.want&&/^claude-/.test(v.id);return `<span class="via" title="${esc('Answered by '+n+(e?' at '+e.toLowerCase()+' effort':'')+(miss?' — '+mName(v.want)+' was not available':''))}">${esc(n)}${e?' · '+esc(e):''}</span>`}
 function vnavHTML(m){if(!m||!m.vers||m.vers.length<2)return '';const n=m.vers.length,k=m.vi==null?n-1:m.vi;return `<span class="vnav"><button type="button" class="ib" data-vprev ${k>0?'':'disabled'} title="Previous version" aria-label="Previous version">${ms('chevron_left')}</button><span class="vnum" aria-live="polite">${k+1} / ${n}</span><button type="button" class="ib" data-vnext ${k<n-1?'':'disabled'} title="Next version" aria-label="Next version">${ms('chevron_right')}</button></span>`}
