@@ -527,55 +527,62 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .opn:hover,.opn:focus-visible{box-shadow:0 0 0 3px rgba(11,87,208,.3)}
 .setbx h2{margin:0 0 4px;font:400 22px var(--hd);color:var(--ink2)}
 .setbx>p{margin:0 0 8px;color:var(--mute)}
-/* class information drops down from the banner, like the real one */
-.banwrap{border-radius:12px}
-.banwrap .ban{transition:border-radius .4s var(--e-std,ease)}
-.banwrap.iopen .ban{border-radius:12px 12px 0 0}
-.cinfo{display:grid;grid-template-rows:0fr;margin:0;padding:0;background:#fff;border:1px solid transparent;border-top:0;border-radius:0 0 12px 12px;gap:0;transition:grid-template-rows .4s var(--e-std,ease),border-color .3s var(--e-std,ease)}
-.banwrap.iopen .cinfo{grid-template-rows:1fr;border-color:var(--line)}
+/* class information: grey panel under the banner, exactly like Classroom */
+.banwrap{border-radius:12px;overflow:hidden;isolation:isolate}
+.banwrap .ban{border-radius:0}
+.ban .binfo{right:8px;bottom:8px;color:#fff}
+.ban.lightb .binfo{background:rgba(255,255,255,.7);color:#444746}.ban.lightb .binfo:hover{background:rgba(255,255,255,.85)}
+.ban .binfo .ms{font-variation-settings:'FILL' 0;transition:font-variation-settings .2s var(--e-std,ease)}
+.ban .binfo[aria-pressed="true"] .ms{font-variation-settings:'FILL' 1}
+.cinfo{display:grid;grid-template-rows:0fr;background:#f0f4f9;transition:grid-template-rows .26s var(--e-std,ease)}
+.banwrap.iopen .cinfo{grid-template-rows:1fr}
 .cin{overflow:hidden;min-height:0}
-.cig{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px 24px;padding:20px 24px;opacity:0;transform:translateY(-8px);transition:opacity .25s var(--e-std,ease),transform .4s var(--e-std,ease)}
-.banwrap.iopen .cig{opacity:1;transform:none;transition-delay:.08s}
-.ci small{display:block;font:500 12px/16px var(--hd);color:var(--mute);margin-bottom:4px}
-.ci>div{display:flex;align-items:center;gap:4px;font:400 16px/24px var(--hd);color:var(--ink);overflow-wrap:anywhere}
-.ci.wide{grid-column:1/-1}.ci.wide>div{white-space:pre-wrap;font-size:14px;line-height:20px}
-.ci .ccode{font:500 20px/28px var(--hd);letter-spacing:.5px;color:var(--blue)}
-.ci .cpy{width:32px;height:32px}.ci .cpy .ms{font-size:18px}
-.ban .binfo.on{background:rgba(255,255,255,.26)}.ban.lightb .binfo.on{background:rgba(0,0,0,.12)}
-/* new announcement opens into an inline composer */
-.annbox{margin:0 0 16px}
-.annbox.open .annbtn{display:none}
-.anned{background:#fff;border-radius:16px;padding:16px 20px 16px;box-shadow:0 1px 2px rgba(60,64,67,.3),0 2px 6px 2px rgba(60,64,67,.15);animation:mo-up .4s var(--e-dec,ease) both}
-.anned.closing{animation:mo-out .2s var(--e-acc,ease) forwards}
-.anfor{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;font:500 14px/20px var(--hd);color:var(--mute)}
-.anch{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.anch .ms{font-size:18px;color:var(--mute)}
-.anf{background:#f0f4f9;border-radius:8px 8px 0 0;border-bottom:1px solid #747775;transition:border-color .2s var(--e-std,ease),box-shadow .2s var(--e-std,ease)}
-.anf:focus-within{border-bottom-color:var(--blue);box-shadow:inset 0 -1px 0 var(--blue)}
-.aned{min-height:88px;max-height:50vh;overflow:auto;padding:16px 16px 8px;outline:none;font:400 14px/20px var(--hd);color:var(--ink);word-break:break-word}
-.aned:empty::before{content:attr(data-ph);color:var(--mute);pointer-events:none}
-.aned ul,.ptx.rich ul{margin:4px 0;padding-left:24px}
-.antb{display:flex;gap:2px;padding:4px 8px 6px}
-.antb button{width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--mute);display:grid;place-items:center;padding:0}
-.antb button .ms{font-size:20px}
-.antb button:hover{background:var(--hover)}
-.antb button.on{background:var(--sel);color:#001d35}
-.anlink{display:flex;align-items:center;gap:8px;margin-top:12px;animation:mo-slide .3s var(--e-dec,ease) both}
-.anlink input{flex:1;min-width:0;height:40px;border:1px solid #747775;border-radius:8px;padding:0 12px;background:none;font:14px var(--hd);color:var(--ink)}
-.anlink input:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:transparent}
-.anat{display:grid;gap:8px;margin-top:12px}.anat:empty{display:none}.anat .att{margin:0;animation:mo-up .3s var(--e-dec,ease) both}
-.anbar{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
-.anadd{display:flex;gap:8px}
-.anib{width:40px;height:40px;border-radius:50%;border:1px solid #747775;background:none;display:grid;place-items:center;color:var(--blue);padding:0}
-.anib:hover{background:rgba(11,87,208,.08)}.anib.yt{color:#c5221f}.anib.yt:hover{background:rgba(197,34,31,.08)}
-.anpost{height:40px;padding:0 24px;border-radius:20px;border:0;background:#0b57d0;color:#fff;font:500 14px var(--hd)}
+.cil{padding:24px;font:400 14px/20px var(--hd);color:var(--ink);overflow-wrap:anywhere}
+.cil b{font-weight:500}
+/* New announcement opens the "Post" dialog, like Classroom */
+.annrow{margin:0 0 16px}
+.pdlg{width:min(665px,100%);max-width:665px;border-radius:8px;padding:0;gap:0;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15)}
+.pdlg .pdh{margin:0;padding:24px 24px 20px;font:400 24px/32px var(--hd);border-bottom:1px solid #dadce0}
+.pdb{padding:24px}
+.pfld{position:relative;background:#f8f9fa;border-radius:4px 4px 0 0;padding:22px 16px 6px;box-shadow:inset 0 -1px 0 #5f6368;transition:box-shadow .2s var(--e-std,ease)}
+.pfld.foc{box-shadow:inset 0 -2px 0 #1967d2}
+.pfl{position:absolute;left:16px;top:22px;font:400 16px/20px var(--hd);color:#5f6368;pointer-events:none;transform-origin:0 0;transition:transform .2s var(--e-std,ease),color .2s var(--e-std,ease)}
+.pfld.foc .pfl,.pfld.has .pfl{transform:translateY(-14px) scale(.75)}
+.pfld.foc .pfl{color:#1967d2}
+.pfld .aned{min-height:100px;max-height:45vh;overflow:auto;outline:none;font:400 16px/24px var(--hd);color:var(--ink);word-break:break-word;padding:0}
+.pfld .aned ul,.ptx.rich ul{margin:4px 0;padding-left:24px}
+.antb{display:flex;gap:0;margin:8px 0 0 -8px}
+.antb button{width:36px;height:34px;border-radius:4px;border:0;background:none;color:#5f6368;display:grid;place-items:center;padding:0}
+.antb button .ms{font-size:22px}
+.antb button:hover{background:rgba(95,99,104,.1)}
+.antb button.on{background:rgba(95,99,104,.16);color:#202124}
+.anat{display:grid;gap:8px;margin-top:16px}.anat:empty{display:none}.anat .att{margin:0;animation:mo-up .3s var(--e-dec,ease) both}
+.anbar{display:flex;align-items:center;gap:8px;margin-top:24px;flex-wrap:wrap}
+.anadd{display:flex;gap:12px;flex-wrap:wrap}
+.anib{width:40px;height:40px;border-radius:50%;border:1px solid #747775;background:none;display:grid;place-items:center;color:#444746;padding:0}
+.anib:hover{background:rgba(68,71,70,.08)}
+.anib.fill .ms{font-variation-settings:'FILL' 1}
+.ptxt{height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:#0b57d0;font:500 14px var(--hd)}
+.ptxt:hover{background:rgba(11,87,208,.08)}
+.ptxt:disabled{color:rgba(31,31,31,.38);background:none;cursor:default}
+.anpost{min-width:112px;height:40px;padding:0 24px;border-radius:20px;border:0;background:#0b57d0;color:#fff;font:500 14px var(--hd)}
 .anpost:hover:not(:disabled){box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
 .anpost:disabled{background:rgba(31,31,31,.12);color:rgba(31,31,31,.38);cursor:default}
+.smodal{z-index:62}
+.sdlg{width:min(322px,100%);border-radius:8px;padding:24px 24px 8px;gap:0;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15)}
+.sdlg h3{margin:0 0 16px;font:400 18px/24px var(--hd);color:var(--ink)}
+.sfld{position:relative;background:#e8eaed;border-radius:4px 4px 0 0;padding:20px 16px 6px;box-shadow:inset 0 -1px 0 #5f6368}
+.sfld.foc{box-shadow:inset 0 -2px 0 #1967d2}.sfld.err{box-shadow:inset 0 -2px 0 #c5221f}
+.sfld label{display:block;font:400 12px/16px var(--hd);color:#5f6368;position:absolute;left:16px;top:6px}
+.sfld.foc label{color:#1967d2}.sfld.err label{color:#c5221f}
+.sfld input{width:100%;border:0;background:none;outline:none;font:400 16px/24px var(--hd);color:var(--ink);padding:0}
+.shelp{min-height:20px;margin:4px 16px 0;font:400 12px/16px var(--hd);color:#c5221f}
+.sdrow{display:flex;justify-content:flex-end;gap:8px;margin:16px -8px 0}
 .ptx.rich{white-space:normal}
 .spost .ptx b{display:inline;font:inherit;font-weight:700}
 .ptx a{color:var(--blue);text-decoration:underline;overflow-wrap:anywhere}
 .patts{margin:12px 16px 4px 0}
-@media(max-width:600px){.anned{padding:12px}.cig{padding:16px}}
+@media(max-width:600px){.pdb{padding:16px}.pdlg .pdh{padding:20px 16px 16px}}
 /* phone: class cards like the Classroom app — just the banner, title, teacher and a ⋮ */
 @media(max-width:660px){
 .cards{gap:12px}
@@ -1198,17 +1205,11 @@ function renderClass(){
  if(t==='stream'){
   const feed=[...c.posts.map(p=>({...p,k:'p'})),...c.work.map(a=>({k:'a',a,when:a.posted||a.due||''}))].sort((x,y)=>(y.when||'').localeCompare(x.when||'')||((y.ts||0)-(x.ts||0)));
   const up=c.work.filter(a=>isWork(a)&&!isDone(a)&&a.due&&pD(a.due)>=pD(d(0))).sort((x,y)=>x.due.localeCompare(y.due)).slice(0,3);
-  const tch=c.teachers||[c.teacher],inf=[c.section&&['Section',esc(c.section)],c.subject&&['Subject',esc(c.subject)],c.room&&['Room',esc(c.room)],[tch.length>1?'Teachers':'Teacher',tch.map(esc).join(', ')],c.code&&['Class code',`<span class="ccode">${esc(c.code)}</span><button type="button" class="ib cpy" id="cpyCode" title="Copy class code" aria-label="Copy class code">${ms('content_copy')}</button>`]].filter(Boolean);
-  h=`<div class="cw"><div class="banwrap ${view.info?'iopen':''}" id="banwrap"><div class="ban ${c.light?'lightb':''}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<h1>${esc(c.name)}</h1>${c.section?`<p>${esc(c.section)}</p>`:''}<button type="button" class="ib binfo ${view.info?'on':''}" id="binfo" aria-expanded="${view.info?'true':'false'}" aria-controls="cinfo" title="Class information" aria-label="Class information">${ms('info')}</button></div>
-  <div class="cinfo" id="cinfo" role="region" aria-label="Class information" ${view.info?'':'inert'}><div class="cin"><div class="cig">${inf.map(([k,v])=>`<div class="ci"><small>${k}</small><div>${v}</div></div>`).join('')}${c.desc?`<div class="ci wide"><small>Description</small><div>${esc(c.desc)}</div></div>`:''}</div></div></div></div>
+  const inf=[c.section?esc(c.section):'',c.desc?esc(c.desc):'',c.subject?`<b>Subject</b> ${esc(c.subject)}`:'',c.room?`<b>Room</b> ${esc(c.room)}`:''].filter(Boolean);
+  h=`<div class="cw"><div class="banwrap ${view.info&&inf.length?'iopen':''}" id="banwrap"><div class="ban ${c.light?'lightb':''}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<h1>${esc(c.name)}</h1>${inf.length?`<button type="button" class="ib binfo" id="binfo" aria-pressed="${view.info?'true':'false'}" aria-controls="cinfo" title="${view.info?'Hide':'View'} class information" aria-label="${view.info?'Hide':'View'} class information">${ms('info')}</button>`:''}</div>
+  ${inf.length?`<div class="cinfo" id="cinfo" role="region" aria-label="Class information" ${view.info?'':'inert'}><div class="cin"><div class="cil">${inf.map(x=>`<div>${x}</div>`).join('')}</div></div></div>`:''}</div>
   <div class="sg"><aside class="side"><div class="upb"><h2>Upcoming</h2>${up.length?up.map(a=>`<a class="ul" data-asg="${esc(a.id)}" data-c="${esc(c.id)}"><small>Due ${esc(dueLabel(a.due,a.tm))}</small>${esc(a.title)}</a>`).join(''):'<p>Woohoo, no work due soon!</p>'}<div class="va"><button class="lnk" data-cls="${esc(c.id)}" data-tab="work">View all</button></div></div></aside>
-  <div><div class="annbox" id="annbox"><button type="button" class="annbtn" id="ann" aria-expanded="false" aria-controls="anned">${ms('edit')}New announcement</button>
-  <form class="anned" id="anned" hidden><div class="anfor"><span>For</span><span class="anch">${esc(c.name)}</span><span class="anch">${ms('group')}All students</span></div>
-  <div class="anf"><div class="aned" id="aned" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Announce something to your class" data-ph="Announce something to your class"></div>
-  <div class="antb" role="toolbar" aria-label="Text formatting"><button type="button" data-fmt="bold" title="Bold (Ctrl+B)" aria-label="Bold" aria-pressed="false">${ms('format_bold')}</button><button type="button" data-fmt="italic" title="Italic (Ctrl+I)" aria-label="Italic" aria-pressed="false">${ms('format_italic')}</button><button type="button" data-fmt="underline" title="Underline (Ctrl+U)" aria-label="Underline" aria-pressed="false">${ms('format_underlined')}</button><button type="button" data-fmt="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list" aria-pressed="false">${ms('format_list_bulleted')}</button><button type="button" data-fmt="removeFormat" title="Clear formatting" aria-label="Clear formatting">${ms('format_clear')}</button></div></div>
-  <div class="anlink hide" id="anlink"><input type="url" id="anurl" autocomplete="off" spellcheck="false"><button type="button" class="lnk" id="anurlok">Add</button><button type="button" class="ib" id="anurlx" title="Close" aria-label="Close">${ms('close')}</button></div>
-  <div class="anat" id="anat"></div>
-  <div class="anbar"><div class="anadd"><button type="button" class="anib" data-add="drive" title="Google Drive" aria-label="Add from Google Drive">${ms('add_to_drive')}</button><button type="button" class="anib yt" data-add="yt" title="YouTube" aria-label="Add a YouTube video">${ms('smart_display')}</button><button type="button" class="anib" data-add="up" title="Upload" aria-label="Upload files">${ms('upload')}</button><button type="button" class="anib" data-add="link" title="Link" aria-label="Add a link">${ms('link')}</button><input type="file" id="anfile" multiple hidden></div><span class="sp"></span><button type="button" class="lnk" id="ancancel">Cancel</button><button class="anpost" id="anpost" disabled>Post</button></div></form></div>
+  <div>${c.noPost?'':`<div class="annrow"><button type="button" class="annbtn" id="ann" aria-haspopup="dialog">${ms('edit')}New announcement</button></div>`}
   ${feed.map(f=>f.k==='p'?`<div class="spost"><div class="ph">${(c.teachers||[c.teacher]).includes(f.who)?avP('n:'+f.who,40):`<div class="av" style="width:40px;height:40px;background:${f.who==='You'?'#7b1fa2':esc(c.color)}">${f.who==='You'?meFace():esc(ini(f.who))}</div>`}<div class="tx"><b>${esc(f.who)}</b><small>${esc(fD(f.when))}</small></div><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>${f.html?`<div class="ptx rich">${cleanHTML(f.html)}</div>`:`<div class="ptx">${linkify(esc(f.text))}</div>`}${postAtts(f.att)}</div>`
    :`<div class="srow" data-asg="${esc(f.a.id)}" data-c="${esc(c.id)}"><span class="sic">${ms(icoFor(f.a))}</span><div class="tx"><b>${esc(f.a.by||c.teacher)} posted a new ${f.a.type==='mat'?'material':'assignment'}: ${esc(f.a.title)}</b><small>${f.a.posted?esc(fD(f.a.posted)):''}</small></div><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>`).join('')||'<p style="color:var(--mute)">Nothing posted yet.</p>'}</div></div></div>`;
  }else if(t==='work'){
@@ -1227,8 +1228,7 @@ function renderClass(){
  }
  main.innerHTML=h;
  if($('ann'))annWire(c);
- const bi=$('binfo');if(bi)bi.onclick=()=>{view.info=!view.info;const w=$('banwrap'),ci=$('cinfo');w.classList.toggle('iopen',view.info);bi.classList.toggle('on',view.info);bi.setAttribute('aria-expanded',String(view.info));if(view.info)ci.removeAttribute('inert');else ci.setAttribute('inert','')};
- const cc=$('cpyCode');if(cc)cc.onclick=()=>{try{navigator.clipboard.writeText(c.code).then(()=>toast('Class code copied'),()=>toast('Class code: '+c.code))}catch(e){toast('Class code: '+c.code)}};
+ const bi=$('binfo');if(bi)bi.onclick=()=>{view.info=!view.info;const w=$('banwrap'),ci=$('cinfo'),t=(view.info?'Hide':'View')+' class information';w.classList.toggle('iopen',view.info);bi.setAttribute('aria-pressed',String(view.info));bi.title=t;bi.setAttribute('aria-label',t);if(view.info)ci.removeAttribute('inert');else ci.setAttribute('inert','')};
  const na=$('newAsg');if(na)na.onclick=()=>newAssignment(c);
  const ek=$('editKids');if(ek)ek.onclick=()=>editGroups(c.id);
  const tf=$('tfil');if(tf)tf.onchange=e=>{cwFilter=e.target.value;renderClass()};
@@ -1421,30 +1421,48 @@ function postAtts(L){if(!L||!L.length)return '';
   if(a.href)return `<a class="att acard" href="${esc(a.href)}" target="_blank" rel="noopener noreferrer" title="${esc(a.name)}">${inner}<span class="cov">${cover(kind,a.name,'')}</span></a>`;
   if(a.url)return `<div class="att" title="${esc(a.name)}">${inner}<span class="cov"><img alt="" src="${esc(a.url)}"></span></div>`;
   return `<div class="att" title="${esc(a.name)}">${inner}<span class="cov">${cover(kind,a.name,'')}</span></div>`}).join('')}</div>`}
-function annWire(c){const box=$('annbox'),btn=$('ann'),f=$('anned'),ed=$('aned'),post=$('anpost'),at=$('anat'),lk=$('anlink'),url=$('anurl'),fi=$('anfile');let atts=[],lmode='';
- const ok=()=>{post.disabled=!ed.innerText.trim()};
- const paintAtt=()=>{at.innerHTML=atts.map((a,i)=>{const kind=a.kind||(a.url?'Image':'File');return `<div class="att"><div class="an"><b>${esc(a.name)}</b><small>${esc(kind)}</small></div><span class="cov">${a.url?`<img alt="" src="${esc(a.url)}">`:cover(kind,a.name,'')}</span><button type="button" class="ib" data-rm="${i}" title="Remove" aria-label="Remove ${esc(a.name)}">${ms('close')}</button></div>`}).join('');
+function annWire(c){$('ann').onclick=()=>openPostDlg(c)}
+function subDlg(title,label,check,onAdd){const L=$('layer'),w=document.createElement('div');w.className='modal smodal';
+ w.innerHTML=`<form class="dlg sdlg" role="dialog" aria-modal="true" aria-label="${esc(title)}" novalidate><h3>${esc(title)}</h3><div class="sfld err"><label for="sdin">${esc(label)}*</label><input id="sdin" type="url" autocomplete="off" spellcheck="false"></div><p class="shelp" id="sdhelp">*Required</p><div class="sdrow"><button type="button" class="ptxt" id="sdx">Cancel</button><button class="ptxt" id="sdok" disabled>${esc(title)}</button></div></form>`;
+ L.append(w);const f=w.querySelector('form'),fl=w.querySelector('.sfld'),inp=w.querySelector('input'),ok=w.querySelector('#sdok'),help=w.querySelector('#sdhelp');
+ const close=()=>{if(!w.isConnected)return;w.classList.add('closing');setTimeout(()=>w.remove(),200);const e=$('aned');if(e)e.focus()};
+ const upd=()=>{const v=inp.value.trim();fl.classList.toggle('err',!v);help.textContent=v?'':'*Required';ok.disabled=!v};
+ inp.oninput=upd;inp.onfocus=()=>fl.classList.add('foc');inp.onblur=()=>fl.classList.remove('foc');
+ w.querySelector('#sdx').onclick=close;w.onclick=e=>{if(e.target===w)close()};
+ w.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}});
+ f.onsubmit=e=>{e.preventDefault();const r=check(inp.value.trim());if(typeof r==='string'){fl.classList.add('err');help.textContent=r;return}onAdd(r);close()};
+ setTimeout(()=>inp.focus(),30)}
+function openPostDlg(c){const L=$('layer');L.innerHTML=`<div class="modal pmodal"><form class="dlg pdlg" role="dialog" aria-modal="true" aria-labelledby="pdh" novalidate><h2 class="pdh" id="pdh">Post</h2><div class="pdb">
+  <div class="pfld" id="pfld"><span class="pfl" id="pfl">Announce something to your class</span><div class="aned" id="aned" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="pfl"></div>
+  <div class="antb" role="toolbar" aria-label="Text formatting"><button type="button" data-fmt="bold" title="Bold" aria-label="Bold" aria-pressed="false">${ms('format_bold')}</button><button type="button" data-fmt="italic" title="Italic" aria-label="Italic" aria-pressed="false">${ms('format_italic')}</button><button type="button" data-fmt="underline" title="Underline" aria-label="Underline" aria-pressed="false">${ms('format_underlined')}</button><button type="button" data-fmt="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list" aria-pressed="false">${ms('format_list_bulleted')}</button><button type="button" data-fmt="removeFormat" title="Remove formatting" aria-label="Remove formatting">${ms('format_clear')}</button></div></div>
+  <div class="anat" id="anat"></div>
+  <div class="anbar"><div class="anadd"><button type="button" class="anib" data-add="drive" title="Add Google Drive file" aria-label="Add Google Drive file">${ms('add_to_drive')}</button><button type="button" class="anib fill" data-add="yt" title="Add YouTube video" aria-label="Add YouTube video">${ms('smart_display')}</button><button type="button" class="anib" data-add="up" title="Upload file" aria-label="Upload file">${ms('upload')}</button><button type="button" class="anib" data-add="link" title="Add link" aria-label="Add link">${ms('link')}</button><button type="button" class="anib" data-add="rec" title="Record" aria-label="Record">${ms('radio_button_checked')}</button><input type="file" id="anfile" multiple hidden></div><span class="sp"></span><button type="button" class="ptxt" id="ancancel">Cancel</button><button class="anpost" id="anpost" disabled>Post</button></div></div></form></div>`;
+ const md=L.querySelector('.pmodal'),f=md.querySelector('form'),ed=$('aned'),fld=$('pfld'),post=$('anpost'),at=$('anat'),fi=$('anfile');let atts=[];
+ const close=()=>{if(!md.isConnected)return;document.removeEventListener('keydown',esc1,true);L.querySelectorAll('.smodal').forEach(x=>x.remove());md.classList.add('closing');setTimeout(()=>md.remove(),210);const b=$('ann');if(b)b.focus()};
+ const esc1=e=>{if(e.key!=='Escape'||!md.isConnected)return;if(L.querySelector('.smodal:not(.closing)'))return;e.preventDefault();e.stopImmediatePropagation();close()};document.addEventListener('keydown',esc1,true);
+ const ok=()=>{const has=!!ed.innerText.trim();post.disabled=!has;fld.classList.toggle('has',has||!!ed.querySelector('li'))};
+ const paintAtt=()=>{at.innerHTML=atts.map((a,i)=>{const kind=a.kind||(a.url?'Image':'File');return `<div class="att"><div class="an"><b>${esc(a.name)}</b><small>${esc(kind)}</small></div><span class="cov">${a.url?`<img alt="" src="${esc(a.url)}">`:cover(kind,a.name,'')}</span><button type="button" class="ib" data-rm="${i}" title="Remove attachment" aria-label="Remove ${esc(a.name)}">${ms('close')}</button></div>`}).join('');
   at.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{atts.splice(+b.dataset.rm,1);paintAtt()})};
- const states=()=>f.querySelectorAll('.antb [data-fmt]').forEach(b=>{if(b.dataset.fmt==='removeFormat')return;let on=false;try{on=document.queryCommandState(b.dataset.fmt)}catch(e){}b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
- const open=()=>{box.classList.add('open');f.hidden=false;btn.setAttribute('aria-expanded','true');setTimeout(()=>ed.focus(),20)};
- const shut=()=>{if(!box.isConnected)return;const go=()=>{box.classList.remove('open');f.hidden=true;f.classList.remove('closing');ed.innerHTML='';atts=[];paintAtt();lk.classList.add('hide');ok();btn.setAttribute('aria-expanded','false');btn.focus()};
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return go();f.classList.add('closing');setTimeout(go,200)};
- btn.onclick=open;$('ancancel').onclick=shut;
+ const states=()=>f.querySelectorAll('.antb [data-fmt]').forEach(b=>{if(b.dataset.fmt==='removeFormat')return;let on=false;try{on=document.activeElement===ed&&document.queryCommandState(b.dataset.fmt)}catch(e){}b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+ ed.addEventListener('focus',()=>{fld.classList.add('foc');states()});ed.addEventListener('blur',()=>fld.classList.remove('foc'));
  ed.addEventListener('input',()=>{ok();states()});ed.addEventListener('keyup',states);ed.addEventListener('mouseup',states);
  ed.addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(t!=null){e.preventDefault();document.execCommand('insertText',false,t)}});
+ fld.addEventListener('mousedown',e=>{if(e.target===fld||e.target.id==='pfl'){e.preventDefault();ed.focus()}});
  f.querySelectorAll('.antb [data-fmt]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{ed.focus();try{document.execCommand(b.dataset.fmt,false,null)}catch(e){}states();ok()}});
- f.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();lk.classList.contains('hide')?shut():lk.classList.add('hide')}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!post.disabled){e.preventDefault();f.requestSubmit()}});
- const askLink=m=>{lmode=m;lk.classList.remove('hide');url.value='';url.placeholder=m==='yt'?'Paste a YouTube link':'Paste a link';$('anurlok').textContent=m==='yt'?'Add video':'Add link';url.focus()};
- const addLink=()=>{let v=url.value.trim();if(!v)return;if(!/^https?:\/\//i.test(v))v='https://'+v;let u;try{u=new URL(v)}catch(e){toast('That doesn’t look like a link');return}
-  if(lmode==='yt'){const m=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/i.exec(v);if(!m){toast('Paste a YouTube video link');return}atts.push({name:'YouTube video',kind:'YouTube',href:'https://www.youtube.com/watch?v='+m[1]})}
-  else atts.push({name:u.hostname.replace(/^www\./,'')+(u.pathname.length>1?u.pathname:''),kind:'Link',href:u.href});
-  lk.classList.add('hide');paintAtt();ed.focus()};
- $('anurlok').onclick=addLink;$('anurlx').onclick=()=>{lk.classList.add('hide');ed.focus()};url.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addLink()}};
- f.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;if(k==='drive')toast('Google Drive isn’t connected here — use Upload instead');else if(k==='up')fi.click();else askLink(k)});
+ f.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!post.disabled){e.preventDefault();f.requestSubmit()}});
+ $('ancancel').onclick=close;md.onclick=e=>{if(e.target===md)close()};
+ const httpUrl=v=>{if(!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);return /\./.test(u.hostname)?u:null}catch(e){return null}};
+ f.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;
+  if(k==='drive')toast('Google Drive isn’t connected here — use Upload instead');
+  else if(k==='rec')toast('Recording isn’t available here');
+  else if(k==='up')fi.click();
+  else if(k==='link')subDlg('Add link','Link',v=>httpUrl(v)||'Enter a valid link',u=>{atts.push({name:u.hostname.replace(/^www\./,'')+(u.pathname.length>1?u.pathname:''),kind:'Link',href:u.href});paintAtt()});
+  else subDlg('Add video','YouTube link',v=>{const m=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/i.exec(v);return m?{id:m[1]}:'Paste a YouTube video link'},r=>{atts.push({name:'YouTube video',kind:'YouTube',href:'https://www.youtube.com/watch?v='+r.id});paintAtt()})});
  fi.onchange=async()=>{const fs=[...fi.files];fi.value='';for(const x of fs){if(atts.length>=20){toast('You can attach up to 20 files');break}let u='';if(/^image\//.test(x.type)){if(x.size>40e6){toast(x.name+' is too big (40 MB max)');continue}try{u=await shrinkImg(x,1600,.82)}catch(e){u=''}}atts.push({name:x.name,type:x.type||'file',url:u})}paintAtt()};
- f.onsubmit=e=>{e.preventDefault();const text=ed.innerText.replace(/\n{3,}/g,'\n\n').trim();if(!text){toast('Write something first');return}
+ f.onsubmit=e=>{e.preventDefault();if(post.disabled)return;const text=ed.innerText.replace(/\n{3,}/g,'\n\n').trim();if(!text)return;
   const html=cleanHTML(ed.innerHTML),p={id:uid(),who:'You',when:d(0),ts:Date.now(),text,html};if(atts.length)p.att=atts.slice();
-  c.posts.push(p);if(!save(1)){c.posts.pop();save(1);toast('Not enough storage space — remove a picture first');return}renderClass();toast('Posted')}}
+  c.posts.push(p);if(!save(1)){c.posts.pop();save(1);toast('Not enough storage space — remove a picture first');return}close();renderClass()};
+ setTimeout(()=>ed.focus(),40)}
 const composePost=c=>modal(`<h2>Announcement</h2><textarea name="t" required placeholder="Announce something to your class"></textarea>`,fd=>{const t=String(fd.get('t')||'').trim();if(!t){toast('Write something first');return false}c.posts.push({id:uid(),who:'You',when:d(0),text:t});save();renderClass()},'Post');
 const newAssignment=c=>modal(`<h2>Assignment</h2><label>Title<input type="text" name="ti" required></label><label>Instructions (optional)<textarea name="de"></textarea></label><label>Topic<input type="text" name="to" list="tl" value="${esc(c.topics[0]||'')}"><datalist id="tl">${c.topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label><label>Due<input type="date" name="du" value="${d(7)}"></label><label>Points<input type="text" name="pt" value="100" inputmode="numeric"></label>`,fd=>{const ti=String(fd.get('ti')||'').trim(),to=String(fd.get('to')||'').trim();if(!ti){toast('Add a title first');return false}if(to&&!c.topics.includes(to))c.topics.push(to);c.work.push({id:uid(),topic:to,title:ti,desc:String(fd.get('de')||'').trim(),due:fd.get('du'),pts:+fd.get('pt')||0,posted:d(0)});save();renderClass();toast('Assignment posted')},'Assign');
 const createClass=()=>modal(`<h2>Create class</h2><label>Class name (required)<input type="text" name="n" required></label><label>Section<input type="text" name="s"></label><label>Subject<input type="text" name="j"></label><label>Room<input type="text" name="r"></label>`,fd=>{const nm=String(fd.get('n')||'').trim();if(!nm){toast('Give your class a name');return false}const c={id:uid(),name:nm,section:String(fd.get('s')||'').trim(),teacher:'You',code:uid().slice(0,7),color:COLS[S.classes.length%COLS.length],posts:[],topics:[],work:[]};S.classes.push(c);save();go({name:'cls',cls:c.id})},'Create');
@@ -2323,7 +2341,9 @@ function authGate(mode){const H=document.documentElement;H.classList.add('needau
    .catch(err=>{ok.disabled=false;ok.textContent=create?'Create account':'Sign in';
     er.textContent=err==='nf'?'No account with that email — create one instead':err==='bad'?'Wrong password — try again':err==='exists'?'That email already has an account — sign in instead':'Couldn’t connect — check your internet and try again'})}}
 if(needAuth())authGate('in');document.documentElement.classList.remove('preauth');
-function fixCounts(){const g=S&&S.classes&&S.classes.find(c=>c.id==='gt');if(g&&+g.n===230){delete g.n;return true}return false}
+const CINFO={gt:{desc:'2026 -2027',noPost:1},fr:{room:'213'},pe:{subject:'Physical Education and Health',room:'206'},sci:{subject:'Science',room:'206'},dr:{subject:'Drama and Dance',room:'206'},hi:{subject:'History',room:'206'},ma:{subject:'Math',room:'206'},la:{subject:'Language',room:'206'}};
+function fixCounts(){let ch=false;const g=S&&S.classes&&S.classes.find(c=>c.id==='gt');if(g&&+g.n===230){delete g.n;ch=true}
+ if(S&&S.classes)S.classes.forEach(c=>{const x=CINFO[c.id];if(x&&!c.infoV){Object.assign(c,x);c.infoV=1;ch=true}});return ch}
 if(fixCounts())save(1);
 function spotHash(){let h='';try{h=sessionStorage.getItem('clone.spot')||''}catch(e){}return h&&viewOf(h)?h:'#home'}
 function spotView(){return viewOf(spotHash())||{name:'home'}}
