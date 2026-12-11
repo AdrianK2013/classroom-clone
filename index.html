@@ -2983,6 +2983,7 @@ function acvHTML(m){return capOn('canvas')&&m&&String(m.content||'').length>400?
 cvInit();projInit();moreInit();quoteInit();applyLook();
 {const _rs=renderSide;renderSide=function(){_rs();renderProj()};const _oc=openChat;openChat=function(id){cvHide();QT=null;paintQuote();_oc(id)};const _sn=startNew;startNew=function(){cvHide();QT=null;paintQuote();_sn()}}
 renderProj();
+$('tsave').before($('themeBtn2'));
 
 /* only one composer menu open at a time */
 $('tmode').addEventListener('click',()=>{$('tmdl').classList.add('hide');$('tmodel').setAttribute('aria-expanded','false')},true);
