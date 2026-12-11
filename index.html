@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Classroom</title>
-<script>try{if(location.protocol!=='file:'&&!localStorage.getItem('clone.sync'))document.documentElement.classList.add('preauth')}catch(e){}</script>
+<script>try{if(location.protocol!=='file:'&&!localStorage.getItem('clone.sync'))document.documentElement.classList.add('preauth')}catch(e){}try{if(localStorage.getItem('clone.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 <link rel="icon" href="Google_Classroom_Logo.png">
 <link rel="apple-touch-icon" href="Google_Classroom_Logo.png">
 <meta name="claude:search" content="Classroom Clone is a student-made replica of a popular online classroom app, built for a school coding contest. It has rounded home sections for Due soon and Classes, class cards with illustrated banners, a slide-out menu, Stream, Classwork and People tabs, expandable classwork, assignment pages with Your work and Turn in, a To-do list and a week calendar. A hidden all-purpose AI chat opens when you click a chosen teacher or classmate's profile picture.">
@@ -136,6 +136,7 @@ a{cursor:pointer}
   </button>
   <div class="crumb hide" id="crumb"></div>
   <div class="sp"></div>
+  <button class="ib thm" id="themeBtn" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode"><svg class="thmi" viewBox="0 0 24 24" aria-hidden="true"><mask id="thmMask"><rect x="-2" y="-2" width="28" height="28" fill="#fff"/><circle class="thmcut" cx="31" cy="-2" r="7.5" fill="#000"/></mask><circle class="thmcore" cx="12" cy="12" r="5" fill="currentColor" mask="url(#thmMask)"/><g class="thmrays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/><line x1="4.6" y1="4.6" x2="6" y2="6"/><line x1="18" y1="18" x2="19.4" y2="19.4"/><line x1="4.6" y1="19.4" x2="6" y2="18"/><line x1="18" y1="6" x2="19.4" y2="4.6"/></g></svg></button>
   <button class="ib" id="plusBtn" aria-label="Create or join class" title="Create or join class"><span class="ms">add</span></button>
   <div class="pm hide" id="plusMenu"><button data-act="join">Join class</button><button data-act="create">Create class</button></div>
   <button class="ib" id="appsBtn" aria-label="Google apps" title="Google apps" aria-haspopup="true" aria-expanded="false"><span class="ms">apps</span></button>
@@ -531,6 +532,17 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .opn:hover,.opn:focus-visible{box-shadow:0 0 0 3px rgba(11,87,208,.3)}
 .setbx h2{margin:0 0 4px;font:400 22px var(--hd);color:var(--ink2)}
 .setbx>p{margin:0 0 8px;color:var(--mute)}
+.thmi{width:24px;height:24px;overflow:visible}
+.thm{color:var(--mute)}.thm:hover .thmrays{transform:rotate(45deg)}
+.thmcore{transition:r .55s cubic-bezier(.4,0,.2,1)}
+.thmcut{transition:cx .55s cubic-bezier(.4,0,.2,1),cy .55s cubic-bezier(.4,0,.2,1)}
+.thmrays{transform-origin:12px 12px;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .4s ease}
+html.dark .thmcore{r:9px}html.dark .thmcut{cx:17.5px;cy:6.5px}
+html.dark .thmrays,html.dark .thm:hover .thmrays{transform:rotate(-90deg) scale(.3);opacity:0}
+html.dark .thm{color:#f2d98d}
+html.thmfade *,html.thmfade *::before,html.thmfade *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,box-shadow .4s ease!important}
+:root.thmvt::view-transition-old(root),:root.thmvt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+:root.thmvt::view-transition-new(root){z-index:2}
 html.preauth body>*{visibility:hidden}
 html.needauth body>*:not(#authgate){display:none!important}
 #authgate{position:fixed;inset:0;z-index:10000;background:#f0f4f9;display:grid;place-items:center;padding:24px;overflow:auto}
@@ -724,6 +736,90 @@ body.tfs{overflow:hidden}
 .shake{animation:shake .35s}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 </style>
+<script>
+/* ----- dark mode: builds dark versions of every colour rule on the page, plus a sun/moon toggle ----- */
+(function(){
+ const H=document.documentElement;
+ const P_TXT=/^(color|fill|stroke|caret-color|text-decoration-color|-webkit-text-fill-color|column-rule-color|accent-color)$/,
+  P_BG=/^background(-color|-image)?$/,
+  P_LN=/^(border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-color)?|outline(-color)?|box-shadow|text-shadow)$/;
+ const COL=/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b/g;
+ const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+ function parse(c){c=c.trim().toLowerCase();if(c==='white')return [255,255,255,1];if(c==='black')return [0,0,0,1];
+  if(c[0]==='#'){let h=c.slice(1);if(h.length===3||h.length===4)h=[...h].map(x=>x+x).join('');if(h.length!==6&&h.length!==8)return null;const n=parseInt(h.slice(0,6),16);return [n>>16&255,n>>8&255,n&255,h.length===8?parseInt(h.slice(6),16)/255:1]}
+  const m=c.match(/rgba?\(([^)]*)\)/);if(!m||/var\(/.test(m[1]))return null;const p=m[1].split(/[\s,\/]+/).filter(Boolean);if(p.length<3)return null;
+  const v=p.map((x,i)=>x.endsWith('%')?(i<3?parseFloat(x)*2.55:parseFloat(x)/100):parseFloat(x));if(v.slice(0,3).some(isNaN))return null;return [v[0],v[1],v[2],v[3]==null||isNaN(v[3])?1:v[3]]}
+ function hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
+  if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return [h,s,l,d]}
+ function rgb(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;let r=0,g=0,b=0;
+  if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else [r,g,b]=[c,0,x];
+  return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)]}
+ const out=(r,g,b,a)=>a>=1?'#'+[r,g,b].map(v=>cl(Math.round(v),0,255).toString(16).padStart(2,'0')).join(''):`rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${+a.toFixed(3)})`;
+ const isBlue=(h,s,l)=>h>=205&&h<=232&&s>.6&&l>.33&&l<.62;
+ function map(cat,c,ctx){const [r,g,b,a]=c,[h,s,l,C]=hsl(r,g,b),L=(ll,ss=s)=>{const [x,y,z]=rgb(h,cl(ss,0,1),cl(ll,0,1));return out(x,y,z,a)};
+  if(cat==='t'){
+   if(a<1)return C<.12&&l<.4?out(227,227,227,a):out(r,g,b,a);
+   if(l>=.85)return out(r,g,b,a);
+   if(C<.12)return L(cl(1-l*.78,.55,.93));
+   return l<.7?L(.8,Math.min(s,.85)):out(r,g,b,a)}
+  if(cat==='b'){
+   if(a<1){if(l<.05)return out(r,g,b,a);if(l>.9&&C<.1)return out(30,31,32,a);if(C<.12&&l<.4)return out(227,227,227,a);return L(.8,Math.min(s,.85)).replace(/rgba\((.*),([\d.]+)\)$/,(m0,p,al)=>`rgba(${p},${+Math.min(.3,al*1.6).toFixed(3)})`)}
+   if(isBlue(h,s,l))return ctx.white?out(r,g,b,a):'#a8c7fa';
+   if(l>=.7&&C<.1)return L(cl(.118+(1-l)*1.4,.1,.45));
+   if(l>=.75)return L(cl(.13+(1-l)*.9,.13,.32),Math.min(s,.5));
+   if(l<.3&&C<.12)return l<.02?out(r,g,b,a):L(Math.max(l,.27));
+   return out(r,g,b,a)}
+  /* lines: borders, outlines, shadows */
+  if(a<1){if(ctx.shadow||l<.05)return out(r,g,b,a);if(C<.12&&l<.4)return out(227,227,227,a);if(l>.9)return out(30,31,32,a);return L(.8,Math.min(s,.85))}
+  if(l>=.97&&C<.1)return '#1e1f20';
+  if(C<.12){if(l>=.6)return L(cl(1.1-l,.26,.4));if(l>=.35)return L(.56);return L(1-l*.8)}
+  if(l>=.88)return L(.3,Math.min(s,.5));
+  return l<.7?L(.8,Math.min(s,.85)):out(r,g,b,a)}
+ function mapVal(prop,val,ctx){const cat=P_TXT.test(prop)?'t':P_BG.test(prop)?'b':'l';
+  if(cat==='b'&&/var\(--blue\)/.test(val))val=val.replace(/var\(--blue\)/g,ctx.white?'#0b57d0':'#a8c7fa');
+  return val.replace(COL,m=>{const c=parse(m);return c?map(cat,c,{...ctx,shadow:/shadow/.test(prop)}):m})}
+ function splitTop(str,ch){const r=[];let d=0,q='',st=0;for(let i=0;i<str.length;i++){const c=str[i];
+   if(q){if(c==='\\'){i++;continue}if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;continue}
+   if(c==='('||c==='[')d++;else if(c===')'||c===']')d--;else if(c===ch&&!d){r.push(str.slice(st,i));st=i+1}}
+  r.push(str.slice(st));return r}
+ function pref(sel){return splitTop(sel,',').map(x=>{x=x.trim();if(!x)return '';if(/^:root\b/.test(x))return x.replace(/^:root/,'html.dark');if(/^html\b/.test(x))return x.replace(/^html/,'html.dark');return 'html.dark '+x}).filter(Boolean).join(',')}
+ function rule(sel,body){if(/view-transition/.test(sel))return '';
+  const decls=splitTop(body,';').map(d=>{const i=d.indexOf(':');if(i<0)return null;const p=d.slice(0,i).trim().toLowerCase(),v=d.slice(i+1).trim();return p&&!p.startsWith('--')&&v?[p,v]:null}).filter(Boolean);
+  const keep=decls.filter(([p])=>P_TXT.test(p)||P_BG.test(p)||P_LN.test(p));if(!keep.length)return '';
+  const white=decls.some(([p,v])=>p==='color'&&/^(#fff(fff)?|white|rgb\(255,\s*255,\s*255\))\b/i.test(v));
+  return pref(sel)+'{'+keep.map(([p,v])=>p+':'+mapVal(p,v,{white})).join(';')+'}'}
+ function walk(css){let o='',i=0;const n=css.length;
+  while(i<n){let j=i,d=0,q='';for(;j<n;j++){const c=css[j];if(q){if(c==='\\'){j++;continue}if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;continue}if(c==='('){d++;continue}if(c===')'){d--;continue}if(!d&&(c==='{'||c===';'||c==='}'))break}
+   if(j>=n)break;if(css[j]!=='{'){i=j+1;continue}
+   const pre=css.slice(i,j).trim();let k=j+1,dep=1;q='';for(;k<n;k++){const c=css[k];if(q){if(c==='\\'){k++;continue}if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;continue}if(c==='{')dep++;else if(c==='}'&&!--dep)break}
+   const body=css.slice(j+1,k);i=k+1;
+   if(/^@(media|supports|container|layer)\b/i.test(pre)){const inner=walk(body);if(inner)o+=pre+'{'+inner+'}'}
+   else if(pre[0]!=='@')o+=rule(pre,body)}
+  return o}
+ let built=false;
+ window.buildDarkCSS=function(){if(built)return;built=true;let css='';
+  document.querySelectorAll('style:not(#darkcss)').forEach(st=>{try{css+=walk(st.textContent.replace(/\/\*[\s\S]*?\*\//g,''))}catch(e){}});
+  const el=document.createElement('style');el.id='darkcss';el.textContent=css+DARK_EXTRA;document.head.append(el)};
+ const DARK_EXTRA=`
+html.dark{--pg:#131314;--ink:#e3e3e3;--ink2:#e3e3e3;--mute:#c4c7c5;--line:#444746;--blue:#a8c7fa;--sel:#004a77;--selbg:#004a77;--fill:#1e1f20;--fill2:#282a2c;--hover:rgba(227,227,227,.08);color-scheme:dark}
+html.dark [style*="background:#fce8e6"]{background:#601410!important;color:#f2b8b5!important}
+html.dark [style*="background-color:#e8eaed"]{background-color:#3c4043!important;color:#e3e3e3!important}
+html.dark .katex{color:inherit}`;
+ window.themeIsDark=()=>H.classList.contains('dark');
+ window.paintThemeBtn=function(){const b=document.getElementById('themeBtn');if(!b)return;const d=themeIsDark();b.setAttribute('aria-pressed',String(d));b.title=d?'Light mode':'Dark mode';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')};
+ window.setTheme=function(dark,from){if(dark===themeIsDark())return;buildDarkCSS();
+  const apply=()=>{H.classList.toggle('dark',dark);try{localStorage.setItem('clone.theme',dark?'dark':'light')}catch(e){}paintThemeBtn()};
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!from||reduce||!document.startViewTransition){H.classList.add('thmfade');apply();setTimeout(()=>H.classList.remove('thmfade'),450);return}
+  const r=from.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  H.classList.add('thmvt');let t;try{t=document.startViewTransition(apply)}catch(e){H.classList.remove('thmvt');apply();return}
+  t.ready.then(()=>H.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+  t.finished.finally(()=>H.classList.remove('thmvt'))};
+ if(themeIsDark())buildDarkCSS();
+ paintThemeBtn();
+ const b=document.getElementById('themeBtn');if(b)b.addEventListener('click',()=>setTheme(!themeIsDark(),b));
+})();
+</script>
 
 <section class="tutor big" id="tutor" aria-label="AI assistant chat" inert>
  <aside class="tside" id="tside" aria-label="Saved chats">
@@ -2041,7 +2137,7 @@ function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work o
     .catch(err=>{btn.disabled=false;btn.textContent='Sign in';toast(err==='bad'?'Wrong email or password':err==='nf'?'No account found for that email':err==='web'?'Accounts work on the website version':'Couldn’t sign in — check your connection')});return false},'Sign in')}
 function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work is saved to your account first, then removed from this device. You’ll need to sign in again with your email and password to use the classroom.</p>`,()=>{
  (async()=>{toast('Saving your work…');if(SY.mode==='key'&&SY.ready){for(let i=0;SY.busy&&i<60;i++)await new Promise(r=>setTimeout(r,250));await pushNow();if(SY.err){toast('Couldn’t save your latest changes, so you’re still signed in. Check your internet and try again.');return}}
-  try{Object.keys(localStorage).filter(k=>k.startsWith('clone.')).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(e){}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('clone.')&&k!=='clone.theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(e){}
   location.replace(location.pathname)})()},'Sign out')}
 setInterval(()=>{if(SY.mode&&!SY.busy)paintSync()},30000);
 applyPersona();paintMe();
