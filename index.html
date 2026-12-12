@@ -2089,7 +2089,7 @@ let unlockedAt=0;
 function unlocked(){return Date.now()-unlockedAt<5*60e3}
 function withCode(fn,why,always){if(!always&&unlocked()&&VK){unlockedAt=Date.now();fn();return}gate(()=>{unlockedAt=Date.now();fn()},null,false,why)}
 function gate(onOk,onCancel,forceCreate,why){
- const has=!!S.ai.pinHash&&!forceCreate,L=$('layer'),site=PROXY&&!has,gok=PROXY&&!why&&!forceCreate,hide=site&&gok;
+ const has=!!S.ai.pinHash&&!forceCreate,L=$('layer'),site=PROXY&&!why&&!forceCreate,gok=site,hide=site&&!(has&&S.ai.owner);
  L.innerHTML=`<div class="gate" id="gwrap"><form class="gbox${hide?' codehide':''}" id="gform" autocomplete="off" novalidate><div class="lk">${ms(has||site?'lock':'lock_reset')}</div><h2>${hide?'Use the AI':has?'Enter your secret code':site?'Enter the secret code':'Create a secret code'}</h2><p>${hide?'Sign in with your email to use the AI. One free account per device.':has?'Enter your code to '+(why||'open the AI chat')+'.':site?'This AI is private. Enter the site’s secret code.':'You’ll need this code to open the AI chat, your profile and settings. Use 4–64 characters, no spaces.'}</p>
  <div class="gin"><input id="gc1" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Secret code" placeholder="${has||site?'Secret code':'New code'}"><button type="button" class="ib eye" id="geye" aria-label="Show code" title="Show code">${ms('visibility')}</button></div>
  ${has||site?'':`<div class="gin"><input id="gc2" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Confirm secret code" placeholder="Confirm code"></div>`}
@@ -2113,6 +2113,12 @@ function gate(onOk,onCancel,forceCreate,why){
   $('gback').onclick=()=>gate(onOk,onCancel,false,why);
   $('greset').onclick=()=>{S.ai.pinHash=null;S.ai.pinV=null;S.ai.vsalt=null;S.vault=null;VK=null;AICODE='';S.ai.mem=[];S.ai.projects=[];S.ai.fails=0;S.ai.lockUntil=0;S.chats=[];cur=null;save();toast('Code reset — create a new one');gate(onOk,onCancel,true,why)}};
  box.onsubmit=async e=>{e.preventDefault();const v=g1.value.trim();
+  if(site){if(has&&lockCheck())return;if(!/^\S{4,64}$/.test(v))return fail('Enter the secret code.');
+   $('gok').disabled=true;let r=null;try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json','x-ai-code':v},body:'{"verify":true}'})}catch(_){}$('gok').disabled=false;
+   if(!r)return fail('Couldn’t reach the server. Check your internet.');if(r.status===429){g1.value='';return fail('Too many wrong codes. Try again later.')}if(!r.ok){g1.value='';g1.focus();return fail('That isn’t the site’s secret code.')}
+   if(GUEST||ACCT)vaultLock();
+   if(has){if(await vaultUnlock(v)){S.ai.owner=true;S.ai.fails=0;S.ai.lockUntil=0;save();shut();onOk()}else fail('That’s the site code, but this browser’s chats are locked with a different code. Use that one, or change it in Settings to match.');return}
+   await vInit(v);AICODE=v;await vLoad();S.ai.owner=true;S.ai.fails=0;S.ai.lockUntil=0;save();shut();toast('Unlocked');onOk();return}
   if(!has){if(!/^\S{4,64}$/.test(v))return fail('Use 4–64 characters, no spaces.');if(!site&&v!==(g2.value||'').trim()){g2.value='';g2.focus();return fail("The codes don't match.")}
    if(site){$('gok').disabled=true;let r=null;try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json','x-ai-code':v},body:'{"verify":true}'})}catch(_){}$('gok').disabled=false;
     if(!r){return fail('Couldn’t reach the server. Check your internet.')}if(r.status===429){g1.value='';return fail('Too many wrong codes. Try again later.')}if(!r.ok){g1.value='';g1.focus();return fail('That isn’t this site’s secret code.')}}
@@ -2123,7 +2129,7 @@ function gate(onOk,onCancel,forceCreate,why){
   if(await vaultUnlock(v)){S.ai.fails=0;S.ai.lockUntil=0;save();shut();onOk()}
   else{S.ai.fails=(S.ai.fails||0)+1;g1.value='';const left=5-(S.ai.fails%5);if(S.ai.fails%5===0){S.ai.lockUntil=Date.now()+30000*Math.min(8,S.ai.fails/5);save();fail('Wrong code.');lockCheck()}else{save();fail(`Wrong code. ${left} ${left===1?'try':'tries'} left before a short lockout.`);g1.focus()}}};
 }
-function changeCode(done){gate(()=>{const old=S.ai.pinHash;gate(()=>{toast('Secret code changed');done&&done()},()=>{S.ai.pinHash=old;save()},true)})}
+function changeCode(done){gate(()=>{const old=S.ai.pinHash;gate(()=>{toast('Secret code changed');done&&done()},()=>{S.ai.pinHash=old;save()},true)},null,false,'change your secret code')}
 
 /* ----- open / close ----- */
 function openTutor(c){if(tut.classList.contains('open')){showTutor(c);return}gate(()=>{unlockedAt=Date.now();showTutor(c)})}
@@ -3484,7 +3490,7 @@ function relock(){unlockedAt=0;$('acct').classList.add('hide');
  if(typeof vaultLock==='function')vaultLock();
  if(ai){tut.inert=true;if(typeof V!=='undefined'&&V&&V.on)voiceStop();if(typeof closePreview==='function')closePreview()}
  gate(()=>{unlockedAt=Date.now();if(ai&&tut.classList.contains('open')){tut.inert=false;setTimeout(()=>tq.focus(),30)}},
-  ()=>{if(ai)closeTutor();else if(view&&view.name==='set')go(spotView(),{replace:1})},false,ai?'keep using the AI chat':'stay in Settings');
+  ()=>{if(ai)closeTutor();else if(view&&view.name==='set')go(spotView(),{replace:1})},false,ai?(PROXY?undefined:'keep using the AI chat'):'stay in Settings');
  const g=$('gwrap');if(g){g.dataset.relock='1';g.classList.add('lockgate')}}
 /* AI has its own address (#ai): opening it navigates there, closing goes back, and nothing can open it from the address bar */
 let aiBack=null;{const _show=showTutor,_close=closeTutor;
