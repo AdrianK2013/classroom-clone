@@ -4,7 +4,7 @@
 // Limits: codes expire in 10 minutes, 5 wrong tries per code, a few codes per email per hour,
 // a few sign-up codes per network per day, and only ONE account per device (in any browser).
 import crypto from 'node:crypto';
-import { env, mailReady, clerkReady, clerkEmail, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today } from '../lib/core.js';
+import { env, mailReady, clerkReady, clerkEmail, canReceiveMail, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today } from '../lib/core.js';
 
 const ipTries = new Map();
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -74,6 +74,7 @@ export default async function handler(req, res) {
     const em = cleanEmail(body.email);
     if (!em) return bad(res, 400, 'bad_email', 'That doesn’t look like an email address.');
     if (em.bad) return bad(res, 400, 'disposable', 'Please use a real email address, not a throwaway one.');
+    if (!await canReceiveMail(em.dom)) return bad(res, 400, 'no_mx', 'That email address can’t receive mail. Check for typos.');
     const d = deviceKeys(req);
     if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
     const eid = h('email|' + em.id, 32), acctPath = `acct/${eid}.json`;
@@ -105,6 +106,7 @@ export default async function handler(req, res) {
   const em = cleanEmail(body.email);
   if (!em) return bad(res, 400, 'bad_email', 'That doesn’t look like an email address.');
   if (em.bad) return bad(res, 400, 'disposable', 'Please use a real email address, not a throwaway one.');
+  if (!await canReceiveMail(em.dom)) return bad(res, 400, 'no_mx', 'That email address can’t receive mail. Check for typos.');
   const d = deviceKeys(req);
   if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
   const ip = ipOf(req), eid = h('email|' + em.id, 32);
