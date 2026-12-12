@@ -77,7 +77,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const e = env(), ready = !!(e.key && e.code);
   if (req.method === 'GET') {
-    return res.status(200).json({ proxy: ready, accounts: ready && mailReady(), clerk: ready && clerkReady() ? e.clerkPk : '', plans: planInfo() });
+    return res.status(200).json({ proxy: ready, weak: ready && e.code.length < 16, accounts: ready && mailReady(), clerk: ready && clerkReady() ? e.clerkPk : '', plans: planInfo() });
   }
   if (req.method !== 'POST') return bad(res, 405, 'method', 'POST only');
   if (!ready) return bad(res, 503, 'not_configured', 'the AI server is not set up yet');
