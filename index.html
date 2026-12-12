@@ -597,7 +597,7 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .vbtn[aria-pressed="true"]{background:#fce8e6;color:#b3261e}
 .vbtn.end{background:#d93025;color:#fff}.vbtn.end:hover{background:#b3261e}
 .tutor.voiceon .tin{visibility:hidden}
-.gpill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 10px 0 7px;border:0;border-radius:13px;background:#fef7e0;color:#7a4f01;font:500 12px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}.gpill.free{background:#e6f4ea;color:#0d652d}.gpill.own{background:#e8def8;color:#4a148c}.gpill:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
+.gpill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 10px 0 7px;border:0;border-radius:13px;background:#fef7e0;color:#7a4f01;font:500 12px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}.gpill.free{background:#e6f4ea;color:#0d652d}.gpill.need{background:#fce8e6;color:#b3261e}.gpill.own{background:#e8def8;color:#4a148c}.gpill:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .gbox.codehide .gin,.gbox.codehide .grow,.gbox.codehide #gerr{display:none}
 .gate.cprompt{z-index:10050}
 .pill.danger{color:#b3261e;border-color:#f2b8b5}.pill.danger:hover{background:#fce8e6}
@@ -3041,7 +3041,7 @@ async function vLoad(){let d={chats:[],mem:[],projects:[]};
  S.chats=merge(d.chats,S.chats);S.ai.mem=merge(d.mem,S.ai.mem);S.ai.projects=merge(d.projects,S.ai.projects);
  await vSeal();
  if(tut.classList.contains('open')){const id=VLAST;VLAST=null;if(id&&S.chats.find(c=>c.id===id))openChat(id);else if(!cur){newChat();renderMsgs()}renderSide()}}
-function vaultLock(){if(VK&&(GUEST||ACCT)){ACCT=null;GUEST=false;GLEFT=null;paintGuest()}if(GUEST||ACCT){if(ACCT)acctPersist();ACCT=null;GUEST=false;S.chats=[];S.ai.mem=[];S.ai.projects=[];cur=null;curProj=null;paintGuest();try{msgs.innerHTML='';renderSide()}catch(_){}return}if(!VK)return;const k=VK,f=VF,data=vPlain();VSEAL++;clearTimeout(VSEALT);
+function vaultLock(){NOAI='';if(VK&&(GUEST||ACCT)){ACCT=null;GUEST=false;GLEFT=null;paintGuest()}if(GUEST||ACCT){if(ACCT)acctPersist();ACCT=null;GUEST=false;S.chats=[];S.ai.mem=[];S.ai.projects=[];cur=null;curProj=null;paintGuest();try{msgs.innerHTML='';renderSide()}catch(_){}return}if(!VK)return;const k=VK,f=VF,data=vPlain();VSEAL++;clearTimeout(VSEALT);
  vEnc(k,data).then(v=>{S[f]=v;try{localStorage.setItem('clone.v5',JSON.stringify(Object.assign({},S,{chats:[],ai:Object.assign({},S.ai,{mem:[],projects:[]})})))}catch(e){}syncSoon()}).catch(()=>{});
  VLAST=cur&&cur.msgs&&cur.msgs.length?cur.id:null;VK=null;AICODE='';VF='vault';OWNER=false;S.chats=[];S.ai.mem=[];S.ai.projects=[];cur=null;curProj=null;
  try{msgs.innerHTML='';renderSide()}catch(_){}}
@@ -3063,14 +3063,15 @@ function acctPersist(){if(!ACCT)return;try{localStorage.setItem(acctKey(ACCT.t),
 /* On the website the AI runs on your account: the owner's account gets everything, other accounts get the free plan.
    Your personal code still locks the AI and keeps your chats encrypted; this only says which plan the messages use. */
 async function aiAttach(){if(!PROXY&&!(await aiReady()))return;if(ACCT||!VK)return;
- let s=sessGet(),me=null;
+ let s=sessGet(),me=null,why='';
  if(s){const j=await acctPost({op:'me'},s.t);if(j.ok)me={t:s.t,email:s.email,left:j.left,plan:j.plan};else if(j.status===401){sessSet(null);s=null}}
  if(!me&&SY.mode==='key'&&syncMat&&syncMat.ak){const ver=await aiVer(syncMat.ak);let j=await acctPost({op:'login',email:SY.who,ver});
-  if(!j.ok&&ACCTOK){try{j=await codePrompt(SY.who,ver)}catch(err){j={ok:false};if(err!=='cancel')toast(err.msg||'Couldn’t confirm your email')}}
+  if(!j.ok&&ACCTOK){try{j=await codePrompt(SY.who,ver)}catch(err){j={ok:false};why=err==='cancel'?'You closed the email code box.':(err.msg||'Couldn’t confirm your email.')}}
   if(j.ok){sessSet({t:j.token,email:j.email});me={t:j.token,email:j.email,left:j.left,plan:j.plan}}}
  if(!VK)return;
- if(me){ACCT=me;GLEFT=me.plan==='owner'?null:me.left}else{ACCT=null;toast(ACCTOK?'Sign in to your account to use the AI':'The AI isn’t open for accounts yet')}
+ if(me){ACCT=me;GLEFT=me.plan==='owner'?null:me.left;NOAI=''}else{ACCT=null;NOAI=!ACCTOK?'The AI isn’t open for accounts yet.':!(SY.mode==='key'&&SY.who)?'Sign in to your Classroom account first (Settings → Account).':(why||'Your account isn’t connected to the AI yet.');toast(NOAI+' Tap “Connect account” at the top to try again.')}
  paintGuest();paintWeb();paintModel()}
+var NOAI='';
 function enterTier(kind,sess){if(VK||GUEST||ACCT)vaultLock();GUEST=kind==='guest';ACCT=kind==='acct'?sess:null;GLEFT=sess&&sess.left!=null?sess.left:null;
  let d={};if(ACCT){try{d=JSON.parse(localStorage.getItem(acctKey(ACCT.t))||'{}')||{}}catch(_){d={}}}
  S.chats=d.chats||[];S.ai.mem=d.mem||[];S.ai.projects=d.projects||[];cur=null;curProj=null;
@@ -3169,7 +3170,7 @@ function gmailPrompt(email,ver){return new Promise(async(res,rej)=>{
   const b=w.querySelector('#cpo');b.disabled=true;const j=await acctPost({op:'verify',email,code,ver});b.disabled=false;
   if(!j.ok){i.value='';i.focus();return bad(j.msg)}end();res(j)}})}
 function gfail(box,t){const e=$('gerr');if(e)e.textContent=t;box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
-$('gpill').onclick=()=>{const P=tierPlan()||{},L=$('layer'),s=ACCT;
+$('gpill').onclick=()=>{if($('gpill').classList.contains('need')){NOAI='';paintGuest();aiAttach();return}const P=tierPlan()||{},L=$('layer'),s=ACCT;
  L.innerHTML=`<div class="gate" id="gwrap"><div class="gbox"><div class="lk">${ms(s?'account_circle':'person')}</div><h2>${s&&s.plan==='owner'?'Owner':'Free plan'}</h2><p>${s?'Signed in as <b>'+esc(s.email)+'</b>.<br>':''}${GLEFT!=null?`<b>${GLEFT}</b> message${GLEFT===1?'':'s'} left today.<br>`:''}Free accounts use ${(P.models||[]).map(id=>(MODELS.find(m=>m.id===id)||{n:id}).n).join(' and ')} at ${(P.efforts||[]).map(x=>effOf(x)[1]).join(' or ')} effort.</p>
   <p class="gnote"><span class="ms">workspace_premium</span>Upgrade for ${(PLANS&&PLANS.price)||'$35/month'}: more messages, better models, higher effort, web and files — coming soon.</p>
   <div class="grow"><button type="button" id="gpo">${s?'Sign out':'Close'}</button><button class="gp" type="button" id="gpc">Done</button></div></div></div>`;
@@ -3182,7 +3183,7 @@ $('gpill').onclick=()=>{const P=tierPlan()||{},L=$('layer'),s=ACCT;
  return t.innerHTML}}
 $('tmdl').addEventListener('click',e=>{const b=e.target.closest('.lockd');if(b){e.stopPropagation();e.preventDefault();upgradeSoon()}},true);
 
-function paintGuest(){const p=$('gpill');if(!p)return;const own=!!ACCT&&ACCT.plan==='owner',on=GUEST||!!ACCT;p.classList.toggle('hide',!on);p.classList.toggle('free',!!ACCT&&!own);p.classList.toggle('own',own);p.querySelector('.ms').textContent=own?'verified':ACCT?'account_circle':'person';$('gpillt').textContent=own?'Owner':ACCT?(GLEFT!=null?`Free · ${GLEFT} left today`:'Free plan'):GUEST&&GLEFT!=null?`Guest · ${GLEFT} left`:'Guest';try{paintWeb();paintModel()}catch(_){}}
+function paintGuest(){const p=$('gpill');if(!p)return;const own=!!ACCT&&ACCT.plan==='owner',need=PROXY&&!!VK&&!ACCT&&!GUEST&&!!NOAI,on=GUEST||!!ACCT||need;p.classList.toggle('need',need);if(need){p.classList.remove('hide','free','own');p.querySelector('.ms').textContent='link';$('gpillt').textContent='Connect account';return}p.classList.toggle('hide',!on);p.classList.toggle('free',!!ACCT&&!own);p.classList.toggle('own',own);p.querySelector('.ms').textContent=own?'verified':ACCT?'account_circle':'person';$('gpillt').textContent=own?'Owner':ACCT?(GLEFT!=null?`Free · ${GLEFT} left today`:'Free plan'):GUEST&&GLEFT!=null?`Guest · ${GLEFT} left`:'Guest';try{paintWeb();paintModel()}catch(_){}}
 {const _et=errText;errText=function(c,e){if(c==='proxy')return (e&&e.message)||'The AI isn’t available right now.';if(c==='proxy')return 'The AI server said: '+((e&&e.message)||'no')+'. Make sure AI_PASSCODE in Vercel is the same as your secret code.';return _et(c,e)}}
 $('tsave').before($('themeBtn2'));
 

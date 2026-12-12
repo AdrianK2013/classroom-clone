@@ -109,7 +109,7 @@ export default async function handler(req, res) {
     let acct = await readJ(acctPath);
     const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, ((a1 && a1.a) || 0) >= e.acctsPerDevice || ((b1 && b1.a) || 0) >= e.acctsPerDevice]; };
     if (op === 'precheck') {
-      if (!acct && (await full())[2]) return bad(res, 403, 'device_full', 'This device already has a free account. Sign in with that email instead — only one account per device.');
+      if (!acct && !isOwnerId(eid) && (await full())[2]) return bad(res, 403, 'device_full', 'This device already has a free account. Sign in with that email instead — only one account per device.');
       return res.status(200).json({ ok: true, isNew: !acct });
     }
     let got = null;
@@ -119,7 +119,7 @@ export default async function handler(req, res) {
     const ver = /^[a-f0-9]{64}$/.test(String(body.ver || '')) ? String(body.ver) : '';
     if (!acct) {
       const [A, B, isFull] = await full();
-      if (isFull) return bad(res, 403, 'device_full', 'This device already has a free account. Only one account per device.');
+      if (isFull && !isOwnerId(eid)) return bad(res, 403, 'device_full', 'This device already has a free account. Only one account per device.');
       acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0 };
       if (ver) acct.vh = h('ver|' + ver);
       A.a = (A.a || 0) + 1; B.a = (B.a || 0) + 1;
@@ -149,7 +149,7 @@ export default async function handler(req, res) {
     const recent = (otp.sent || []).filter(t => now - t < 3600e3);
     if (recent.length >= 3) return bad(res, 429, 'too_many', 'Too many codes for this email. Wait an hour and try again.');
     const existing = await readJ(acctPath);
-    if (!existing) {
+    if (!existing && !isOwnerId(eid)) {
       const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
       if (((a && a.a) || 0) >= e.acctsPerDevice || ((b && b.a) || 0) >= e.acctsPerDevice)
         return bad(res, 403, 'device_full', 'This device already has a free account. Sign in with that email instead — only one account per device.');
@@ -185,7 +185,7 @@ export default async function handler(req, res) {
     if (ver) acct.vh = h('ver|' + ver);
     const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
     const A = a || {}, B = b || {};
-    if ((A.a || 0) >= e.acctsPerDevice || (B.a || 0) >= e.acctsPerDevice)
+    if (!isOwnerId(eid) && ((A.a || 0) >= e.acctsPerDevice || (B.a || 0) >= e.acctsPerDevice))
       return bad(res, 403, 'device_full', 'This device already has a free account. Only one account per device.');
     A.a = (A.a || 0) + 1; B.a = (B.a || 0) + 1;
     await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
