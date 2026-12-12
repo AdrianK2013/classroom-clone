@@ -600,6 +600,10 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .gpill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 10px 0 7px;border:0;border-radius:13px;background:#fef7e0;color:#7a4f01;font:500 12px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}.gpill.free{background:#e6f4ea;color:#0d652d}.gpill.need{background:#fce8e6;color:#b3261e}.gpill.own{background:#e8def8;color:#4a148c}.gpill:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .gbox.codehide .gin,.gbox.codehide .grow,.gbox.codehide #gerr{display:none}
 .gate.cprompt{z-index:10050}
+.agpw{position:relative;display:block}.agpw input{padding-right:48px!important}.agpeek{position:absolute;right:6px;top:50%;transform:translateY(calc(-50% + 3px));width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#5f6368;cursor:pointer;display:grid;place-items:center}.agpeek:hover{background:#f1f3f4}.agpeek .ms{font-size:22px}
+.agsteps{display:flex;gap:6px;list-style:none;margin:0 0 18px;padding:0;font-size:12px;color:#5f6368}.agsteps li{flex:1;padding-top:8px;border-top:3px solid #dadce0}.agsteps li.on{border-color:#0b57d0;color:#0b57d0;font-weight:500}.agsteps li.ok{border-color:#0b57d0}
+.agcard .agcode{letter-spacing:10px;text-align:center;font-size:22px!important}.lnk.inl{padding:0;font:inherit}
+
 .pill.danger{color:#b3261e;border-color:#f2b8b5}.pill.danger:hover{background:#fce8e6}
 .sgen{margin-top:8px}.sgen #genOut{margin-top:8px}.sgen #genVal{display:inline-block;margin-right:8px;padding:6px 10px;border-radius:8px;background:#f1f3f4;font:500 14px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;user-select:all}
 .gtiers{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px}.gtier{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:1px solid #c4c7c5;border-radius:14px;background:transparent;color:#1f1f1f;font:inherit;text-align:left;cursor:pointer}.gtier>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}.gtier b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gtier small{color:#5f6368;font-size:12px}.gtier .ms{font-size:22px;color:#0b57d0;flex:none}.gtier:hover:not(:disabled){background:#f1f3f4}.gtier:disabled{opacity:.6;cursor:default}.gtier:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
@@ -1465,7 +1469,7 @@ const pav=(p,s)=>{const e=EMB[p.id];if(!e)return `<span class="pav" style="width
 const avP=(id,s)=>{const p=person(id);if(!p)return '';const on=S.ai.opener===id;return `<div class="av ${on?'opn':''}" ${on?`data-prof="${esc(id)}" role="button" tabindex="0" aria-label="${esc(p.name)}"`:''} style="width:${s}px;height:${s}px;background:${esc(p.color)};font-size:${Math.round(s*.44)}px">${esc(p.ini)}</div>`};
 function pickHTML(){const one=id=>{const p=person(id);if(!p)return '';const on=S.ai.opener===id;return `<button type="button" class="pp ${on?'on':''}" data-pick="${esc(id)}" aria-pressed="${on}" title="${esc(p.name+' · '+p.role)}"><span class="av" style="background:${esc(p.color)}">${esc(p.ini)}</span>${esc(id.startsWith('k:')?p.name.split(' ')[0]:p.name)}</button>`};return `<div class="glab">Teachers</div><div class="pgrid">${allTeachers().map(n=>one('n:'+n)).join('')}</div>${(()=>{const all=allKids();return S.groups.map(g=>{const ks=all.filter(k=>k.g===g);return ks.length?`<div class="glab">${S.groups.length>1?'Classmates · '+esc(g.name):'Classmates'}</div><div class="pgrid">${ks.map(k=>one('k:'+k.name)).join('')}</div>`:''}).join('')})()}`}
 function styleHTML(){return `<div class="chips">${PERS.map(p=>`<button type="button" class="chp ${S.ai.style===p.id?'on':''}" data-style="${p.id}" title="${esc(p.role)}"><span class="ms">${p.icon}</span>${esc(p.name)}</button>`).join('')}</div>`}
-function whereHTML(){const o=person(S.ai.opener);return `<div class="hintline"><span class="ms">info</span><span>${o?`Click <b>${esc(o.name)}</b>'s profile picture ${o.classes?(()=>{const cs=o.classes.filter(c=>c.teacher===o.name);return cs.length>1?`(on any of their ${cs.length} class cards, in Stream or in People)`:cs.length?`(on the ${esc(cs[0].name)} card, in Stream or in People)`:`(in Stream or People for ${esc(o.cls.name)})`})():'(in any class › People)'} to open the AI chat. You’ll need your secret code to get in.`:'Pick a person above.'}</span></div>`}
+function whereHTML(){const o=person(S.ai.opener);return `<div class="hintline"><span class="ms">info</span><span>${o?`Click <b>${esc(o.name)}</b>'s profile picture ${o.classes?(()=>{const cs=o.classes.filter(c=>c.teacher===o.name);return cs.length>1?`(on any of their ${cs.length} class cards, in Stream or in People)`:cs.length?`(on the ${esc(cs[0].name)} card, in Stream or in People)`:`(in Stream or People for ${esc(o.cls.name)})`})():'(in any class › People)'} to open the AI chat. You’ll need your lock code to get in.`:'Pick a person above.'}</span></div>`}
 function rerender(){({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[view.name]()}
 function setOpener(id){if(!person(id))return;S.ai.opener=id;save();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast(person(id).name+' now opens the AI chat')}
 function setStyle(id){S.ai.style=id;save();applyPersona();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast(persona().name+' will answer your questions')}
@@ -1653,7 +1657,7 @@ function renderCal(){
 
 function renderAcct(){$('acct').innerHTML=`<button class="av big pfp" id="bigAv" type="button" title="Upload profile photo" aria-label="Upload profile photo">${meFace()}<span class="cam">${ms('photo_camera')}</span></button><input type="file" id="pfpIn" accept="image/*" hidden>${S.myPhoto?`<button class="lnk rmp" id="rmPfp" type="button">Remove photo</button>`:''}<h3 class="hi">Hi, <input id="nmIn" class="nmi" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="your name" aria-label="Your name" value="${esc(S.myName||'')}"><span style="margin-left:-3px">!</span></h3>
  <div class="syncbox"></div>
- <div class="panel"><div class="ph2">${ms('smart_toy')}<span>Hidden AI chat<small>Choose a person — clicking their profile picture opens the AI assistant (after your secret code).</small></span></div>${pickHTML()}
+ <div class="panel"><div class="ph2">${ms('smart_toy')}<span>Hidden AI chat<small>Choose a person — clicking their profile picture opens the AI assistant (after your lock code).</small></span></div>${pickHTML()}
  <div class="glab" style="margin-top:14px">AI personality</div>${styleHTML()}${whereHTML()}</div>
  <div class="acts"><button class="pill" data-go="set">${ms('settings')}All settings</button></div>`;
  paintSync();const ni=$('nmIn');const fit=()=>{ni.style.width=Math.max(5,Math.min(16,(ni.value||ni.placeholder).length+1))+'ch'};fit();
@@ -1675,8 +1679,8 @@ function myIni(){const n=(S.myName||'').trim();return n?n[0].toUpperCase():'S'}
 function paintMe(){const f=meFace();$('acctBtn').innerHTML=f;const b=$('bigAv');if(b)b.innerHTML=f+`<span class="cam">${ms('photo_camera')}</span>`;document.querySelectorAll('.meav,.gme').forEach(e=>e.innerHTML=f)}
 const SETOPEN=new Set(['access']);
 function renderSettings(){setHeader(null,false,'Settings');
- main.innerHTML=`<div style="max-width:760px;margin:0 auto"><details class="sgrp" data-sec="access"${SETOPEN.has('access')?' open':''}><summary><span class="ms">lock</span><span><b>Access &amp; security</b><small>Who opens the AI, secret code</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Who opens the AI</h2><p>There's no AI button on screen. Pick a teacher or classmate — clicking their profile picture opens the AI assistant.</p>${pickHTML()}${whereHTML()}</div>
- <div class="bx setbx"><h2>Secret code</h2><p>${S.ai.pinHash?'The AI chat asks for your secret code every time it opens. It locks when you close it, or after 10 minutes of no activity.':'No code yet — you’ll create one the first time you open the AI chat.'}</p><p style="font-size:12px">The code is stored scrambled${SY.mode?' and synced with your account':' in this browser only'}. It keeps casual snoopers out, but it isn't bank-level security.</p>${S.ai.pinHash?'<button class="btn" id="chgCode">Change secret code</button>':''}</div>
+ main.innerHTML=`<div style="max-width:760px;margin:0 auto"><details class="sgrp" data-sec="access"${SETOPEN.has('access')?' open':''}><summary><span class="ms">lock</span><span><b>Access &amp; security</b><small>Who opens the AI, lock code</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Who opens the AI</h2><p>There's no AI button on screen. Pick a teacher or classmate — clicking their profile picture opens the AI assistant.</p>${pickHTML()}${whereHTML()}</div>
+ <div class="bx setbx"><h2>Lock code</h2><p>${S.ai.pinHash?'The AI chat asks for your lock code every time it opens. It locks when you close it, or after 10 minutes of no activity.':'No code yet — you’ll create one the first time you open the AI chat.'}</p><p style="font-size:12px">The code is stored scrambled${SY.mode?' and synced with your account':' in this browser only'}. It keeps casual snoopers out, but it isn't bank-level security.</p>${S.ai.pinHash?'<button class="btn" id="chgCode">Change lock code</button>':''}</div>
  </div></details><details class="sgrp" data-sec="ai"${SETOPEN.has('ai')?' open':''}><summary><span class="ms">auto_awesome</span><span><b>AI assistant</b><small>Personality, personalize, memory, model &amp; effort</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>`<button type="button" class="pick ${S.ai.style===q.id?'on':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}<small>${esc(q.role)}</small></span><span class="ms rad">${S.ai.style===q.id?'radio_button_checked':'radio_button_unchecked'}</span></button>`).join('')}</div></div>
  <div class="bx setbx"><h2>Personalize the AI</h2><p>Tell the AI a bit about you so its answers fit. This is saved with your classes and synced to your account.</p>
  <label class="plab">What should the AI know about you?<textarea id="aiAbout" maxlength="600" rows="3" placeholder="Example: I love soccer and drawing. Fractions are tricky for me.">${esc(S.ai.about||'')}</textarea></label>
@@ -2095,9 +2099,9 @@ function unlocked(){return Date.now()-unlockedAt<5*60e3}
 function withCode(fn,why,always){if(!always&&unlocked()&&VK){unlockedAt=Date.now();fn();return}gate(()=>{unlockedAt=Date.now();fn()},null,false,why)}
 function gate(onOk,onCancel,forceCreate,why){
  const has=!!S.ai.pinHash&&!forceCreate,L=$('layer'),site=false,gok=false,hide=false;
- L.innerHTML=`<div class="gate" id="gwrap"><form class="gbox${hide?' codehide':''}" id="gform" autocomplete="off" novalidate><div class="lk">${ms(has||site?'lock':'lock_reset')}</div><h2>${hide?'Use the AI':has?'Enter your secret code':site?'Enter the secret code':'Create a secret code'}</h2><p>${hide?'Use the AI with your account. One free account per device.':has?'Enter your code to '+(why||'open the AI chat')+'.':site?'This AI is private. Enter the site’s secret code.':'You’ll need this code to open the AI chat, your profile and settings. Use 4–64 characters, no spaces.'}</p>
- <div class="gin"><input id="gc1" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Secret code" placeholder="${has||site?'Secret code':'New code'}"><button type="button" class="ib eye" id="geye" aria-label="Show code" title="Show code">${ms('visibility')}</button></div>
- ${has||site?'':`<div class="gin"><input id="gc2" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Confirm secret code" placeholder="Confirm code"></div>`}
+ L.innerHTML=`<div class="gate" id="gwrap"><form class="gbox${hide?' codehide':''}" id="gform" autocomplete="off" novalidate><div class="lk">${ms(has||site?'lock':'lock_reset')}</div><h2>${hide?'Use the AI':has?'Enter your lock code':site?'Enter the secret code':'Create a lock code'}</h2><p>${hide?'Use the AI with your account. One free account per device.':has?'Enter your code to '+(why||'open the AI chat')+'.':site?'This AI is private. Enter the site’s secret code.':'You’ll need this code to open the AI chat, your profile and settings. Use 4–64 characters, no spaces.'}</p>
+ <div class="gin"><input id="gc1" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Lock code" placeholder="${has||site?'Lock code':'New code'}"><button type="button" class="ib eye" id="geye" aria-label="Show code" title="Show code">${ms('visibility')}</button></div>
+ ${has||site?'':`<div class="gin"><input id="gc2" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Confirm lock code" placeholder="Confirm code"></div>`}
  <div class="gerr" id="gerr" role="alert"></div><div class="grow"><button type="button" id="gcancel">Cancel</button><button class="gp" id="gok">${has||site?'Unlock':'Create code'}</button></div>${gok?`${hide?'':'<div class="gor"><span>or</span></div>'}<div class="gtiers" id="gtiers"></div>${hide?'<button type="button" class="gforgot" id="gcodeshow">Have the secret code?</button><button type="button" class="gforgot" id="gcancel2">Cancel</button>':''}`:''}
  ${has?'<button type="button" class="gforgot" id="gforgot">Forgot code?</button>':(!inClaude()&&!loadSession()?`<button type="button" class="gforgot" id="gsync">${hide?'Sync your classes? Sign in':'Have an account? Sign in'}</button>`:'')}</form></div>`;
  const g1=$('gc1'),g2=$('gc2'),err=$('gerr'),box=$('gform');
@@ -2114,7 +2118,7 @@ function gate(onOk,onCancel,forceCreate,why){
  $('gwrap').addEventListener('click',e=>{if(e.target.id==='gwrap'){shut();onCancel&&onCancel()}});
  $('gwrap').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut();onCancel&&onCancel()}});
  const gs=$('gsync');if(gs)gs.onclick=()=>{shut();keySignIn(()=>gate(onOk,onCancel,false,why))};
- const fg=$('gforgot');if(fg)fg.onclick=()=>{const n=S.chats.length;box.innerHTML=`<div class="lk" style="background:#fce8e6;color:#b3261e">${ms('warning')}</div><h2>Reset secret code?</h2><p>To keep your chats private, resetting also deletes ${n?`all ${n} saved chat${n>1?'s':''}`:'your chat history'} ${SY.mode?'from your account':'from this browser'}. Your memories and projects are deleted too. This can't be undone.</p><div class="grow"><button type="button" id="gback">Cancel</button><button type="button" class="gp" id="greset" style="background:#b3261e">Reset & delete</button></div>`;
+ const fg=$('gforgot');if(fg)fg.onclick=()=>{const n=S.chats.length;box.innerHTML=`<div class="lk" style="background:#fce8e6;color:#b3261e">${ms('warning')}</div><h2>Reset lock code?</h2><p>To keep your chats private, resetting also deletes ${n?`all ${n} saved chat${n>1?'s':''}`:'your chat history'} ${SY.mode?'from your account':'from this browser'}. Your memories and projects are deleted too. This can't be undone.</p><div class="grow"><button type="button" id="gback">Cancel</button><button type="button" class="gp" id="greset" style="background:#b3261e">Reset & delete</button></div>`;
   $('gback').onclick=()=>gate(onOk,onCancel,false,why);
   $('greset').onclick=()=>{S.ai.pinHash=null;S.ai.pinV=null;S.ai.vsalt=null;S.vault=null;VK=null;AICODE='';S.ai.mem=[];S.ai.projects=[];S.ai.fails=0;S.ai.lockUntil=0;S.chats=[];cur=null;save();toast('Code reset — create a new one');gate(onOk,onCancel,true,why)}};
  box.onsubmit=async e=>{e.preventDefault();const v=g1.value.trim();
@@ -2126,13 +2130,13 @@ function gate(onOk,onCancel,forceCreate,why){
    if(site){$('gok').disabled=true;let r=null;try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json','x-ai-code':v},body:'{"verify":true}'})}catch(_){}$('gok').disabled=false;
     if(!r){return fail('Couldn’t reach the server. Check your internet.')}if(r.status===429){g1.value='';return fail('Too many wrong codes. Try again later.')}if(!r.ok){g1.value='';g1.focus();return fail('That isn’t this site’s secret code.')}}
    if(GUEST||ACCT||OWNER)vaultLock();
-   await vInit(v);AICODE=v;await vLoad();S.ai.fails=0;S.ai.lockUntil=0;save();shut();toast('Secret code saved');onOk();return}
+   await vInit(v);AICODE=v;await vLoad();S.ai.fails=0;S.ai.lockUntil=0;save();shut();toast('Lock code saved');onOk();return}
   if(lockCheck())return;if(!v)return fail('Enter your code.');
   if(GUEST||ACCT||OWNER)vaultLock();
   if(await vaultUnlock(v)){S.ai.fails=0;S.ai.lockUntil=0;save();shut();onOk()}
   else{S.ai.fails=(S.ai.fails||0)+1;g1.value='';const left=5-(S.ai.fails%5);if(S.ai.fails%5===0){S.ai.lockUntil=Date.now()+30000*Math.min(8,S.ai.fails/5);save();fail('Wrong code.');lockCheck()}else{save();fail(`Wrong code. ${left} ${left===1?'try':'tries'} left before a short lockout.`);g1.focus()}}};
 }
-function changeCode(done){gate(()=>{const old=S.ai.pinHash;gate(()=>{toast('Secret code changed');done&&done()},()=>{S.ai.pinHash=old;save()},true)},null,false,'change your secret code')}
+function changeCode(done){gate(()=>{const old=S.ai.pinHash;gate(()=>{toast('Lock code changed');done&&done()},()=>{S.ai.pinHash=old;save()},true)},null,false,'change your lock code')}
 
 /* ----- open / close ----- */
 function openTutor(c){if(tut.classList.contains('open')){showTutor(c);return}gate(()=>{unlockedAt=Date.now();showTutor(c);if(typeof aiAttach==='function')aiAttach()})}
@@ -3128,47 +3132,53 @@ function clerkLoad(){if(CLERKP)return CLERKP;CLERKP=new Promise((ok,no)=>{let ho
  sc.src='https://'+host+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js';sc.onload=()=>window.Clerk?window.Clerk.load().then(()=>ok(window.Clerk),no):no(new Error('no clerk'));sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)});
  CLERKP.catch(()=>{CLERKP=null});return CLERKP}
 const clerkMsg=e=>(e&&e.errors&&e.errors[0]&&(e.errors[0].longMessage||e.errors[0].message))||'Something went wrong. Try again.';
-function codePrompt(email,ver,purpose){if(CLERKPK)return clerkPrompt(email,ver,purpose);return gmailPrompt(email,ver)}
-function clerkPrompt(email,ver,purpose){return new Promise(async(res,rej)=>{
+function codePrompt(email,ver,purpose,host){if(CLERKPK)return clerkPrompt(email,ver,purpose,host);return gmailPrompt(email,ver,host)}
+/* The 6-digit code step. Inside the sign-in card it fills the card (host); elsewhere it's a small popup. */
+function codeBox(email,host,ready){
+ if(host){host.innerHTML=`<h1>Check your email</h1><p class="agsub">${ready?`Enter the 6-digit code we sent to <b>${esc(email)}</b>.`:`Sending a 6-digit code to <b>${esc(email)}</b>…`}</p>
+   <form class="cpf" novalidate autocomplete="off"><label>6-digit code<input id="cpc" class="agcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"${ready?'':' disabled'}></label><div id="clerk-captcha"></div>
+   <p class="agerr" id="cpe" role="alert" aria-live="polite"></p><div class="agrow"><button type="button" class="lnk" id="cpx">Back</button><button class="agbtn" id="cpo"${ready?'':' disabled'}>Continue</button></div>
+   <p class="agnote">No email? Check spam, or <button type="button" class="lnk inl" id="cpr">send a new code</button>.</p></form>`;return host}
+ const w=document.createElement('div');w.className='gate cprompt';w.innerHTML=`<form class="gbox cpf" novalidate autocomplete="off"><div class="lk">${ms('mail')}</div><h2>Check your email</h2><p class="cpm">${ready?`Enter the 6-digit code we sent to <b>${esc(email)}</b>.`:`Sending a 6-digit code to <b>${esc(email)}</b>…`}</p>
+  <div class="gin"><input id="cpc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" placeholder="123456" style="letter-spacing:6px;text-align:center"${ready?'':' disabled'}></div>
+  <div id="clerk-captcha"></div><div class="gerr" id="cpe" role="alert"></div><div class="grow"><button type="button" id="cpx">Cancel</button><button class="gp" id="cpo"${ready?'':' disabled'}>Confirm</button></div><button type="button" class="gforgot" id="cpr">Send a new code</button></form>`;
+ document.body.appendChild(w);return w}
+function codeUI(email,host,ready){const w=codeBox(email,host,ready),f=w.querySelector('.cpf'),i=w.querySelector('#cpc'),e=w.querySelector('#cpe'),ok=w.querySelector('#cpo'),msg=w.querySelector(host?'.agsub':'.cpm');
+ const U={w,f,i,ok,msg,bad:t=>{e.textContent=t;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')},clear:()=>{e.textContent=''},end:()=>{if(!host)w.remove()},
+  ready:()=>{msg.innerHTML=`Enter the 6-digit code we sent to <b>${esc(email)}</b>. It works for 10 minutes.`;i.disabled=false;ok.disabled=false;setTimeout(()=>i.focus(),30)}};
+ i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'').slice(0,6);if(i.value.length===6&&!ok.disabled)f.requestSubmit()});
+ if(ready)setTimeout(()=>i.focus(),30);return U}
+function clerkPrompt(email,ver,purpose,host){return new Promise(async(res,rej)=>{
  if(purpose!=='delete'){const pc=await acctPost({op:'precheck',email});if(!pc.ok)return rej({msg:pc.msg})}
  let C;try{C=await clerkLoad()}catch(_){return rej({msg:'Couldn’t load the sign-in service. Check your internet and try again.'})}
- const w=document.createElement('div');w.className='gate cprompt';w.innerHTML=`<form class="gbox" novalidate autocomplete="off"><div class="lk">${ms('mail')}</div><h2>Check your email</h2><p>Sending a 6-digit code to <b>${esc(email)}</b>…</p>
-  <div class="gin"><input id="cpc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" placeholder="123456" style="letter-spacing:6px;text-align:center" disabled></div>
-  <div id="clerk-captcha"></div><div class="gerr" id="cpe" role="alert"></div><div class="grow"><button type="button" id="cpx">Cancel</button><button class="gp" id="cpo" disabled>Confirm</button></div><button type="button" class="gforgot" id="cpr">Send a new code</button></form>`;
- document.body.appendChild(w);const f=w.querySelector('form'),i=w.querySelector('#cpc'),e=w.querySelector('#cpe'),p=w.querySelector('p'),ok=w.querySelector('#cpo'),bad=t=>{e.textContent=t;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')};
- const end=()=>w.remove(),cancel=()=>{end();rej('cancel')};
- w.querySelector('#cpx').onclick=cancel;w.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();cancel()}});
- let mode='up',si=null,eid='';
- const send=async()=>{e.textContent='';try{
+ const U=codeUI(email,host,false),cancel=()=>{U.end();rej('cancel')};
+ U.w.querySelector('#cpx').onclick=cancel;U.w.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();cancel()}});
+ let mode='up',si=null;
+ const send=async()=>{U.clear();try{
    if(C.user)await C.signOut();
    if(mode==='up'){try{await C.client.signUp.create({emailAddress:email});await C.client.signUp.prepareEmailAddressVerification({strategy:'email_code'})}
     catch(err){const c=err&&err.errors&&err.errors[0]&&err.errors[0].code;if(c!=='form_identifier_exists')throw err;mode='in'}}
-   if(mode==='in'){si=await C.client.signIn.create({identifier:email});const fct=(si.supportedFirstFactors||[]).find(x=>x.strategy==='email_code');if(!fct)throw {errors:[{longMessage:'Email codes are turned off for this site. (Owner: turn on “Email verification code” in Clerk.)'}]};eid=fct.emailAddressId;await si.prepareFirstFactor({strategy:'email_code',emailAddressId:eid})}
-   p.innerHTML=`Enter the 6-digit code sent to <b>${esc(email)}</b>. It works for 10 minutes — check spam too.`;i.disabled=false;ok.disabled=false;setTimeout(()=>i.focus(),30);return true}
-  catch(err){p.innerHTML=`Couldn’t send a code to <b>${esc(email)}</b>.`;bad(clerkMsg(err));return false}};
- w.querySelector('#cpr').onclick=async()=>{if(await send())toast('New code sent')};
+   if(mode==='in'){si=await C.client.signIn.create({identifier:email});const fct=(si.supportedFirstFactors||[]).find(x=>x.strategy==='email_code');if(!fct)throw {errors:[{longMessage:'Email codes are turned off for this site.'}]};await si.prepareFirstFactor({strategy:'email_code',emailAddressId:fct.emailAddressId})}
+   U.ready();return true}
+  catch(err){U.msg.innerHTML=`Couldn’t send a code to <b>${esc(email)}</b>.`;U.bad(clerkMsg(err));return false}};
+ U.w.querySelector('#cpr').onclick=async()=>{if(await send())toast('New code sent')};
  await send();
- f.onsubmit=async ev=>{ev.preventDefault();const code=i.value.replace(/\D/g,'');if(code.length!==6)return bad('Enter the 6-digit code.');ok.disabled=true;
+ U.f.onsubmit=async ev=>{ev.preventDefault();const code=U.i.value.replace(/\D/g,'');if(code.length!==6)return U.bad('Enter the 6-digit code.');U.ok.disabled=true;U.ok.textContent='Checking…';
   try{const r=mode==='up'?await C.client.signUp.attemptEmailAddressVerification({code}):await si.attemptFirstFactor({strategy:'email_code',code});
-   if(r.status!=='complete')throw {errors:[{longMessage:mode==='up'?'Almost — this site’s Clerk settings ask for more than an email. (Owner: turn off passwords and names in Clerk.)':'That code didn’t finish signing in. Try again.'}]};
+   if(r.status!=='complete')throw {errors:[{longMessage:'That code didn’t work. Try again.'}]};
    await C.setActive({session:r.createdSessionId});const tok=await C.session.getToken();
-   if(purpose==='delete'){end();res({clerkToken:tok});C.signOut().catch(()=>{});return}
+   if(purpose==='delete'){U.end();res({clerkToken:tok});C.signOut().catch(()=>{});return}
    const j=await acctPost({op:'clerk',email,token:tok,ver});C.signOut().catch(()=>{});
-   if(!j.ok){ok.disabled=false;return bad(j.msg)}end();res(j)}
-  catch(err){ok.disabled=false;i.value='';i.focus();bad(clerkMsg(err))}}})}
-function gmailPrompt(email,ver){return new Promise(async(res,rej)=>{
+   if(!j.ok){U.ok.disabled=false;U.ok.textContent='Continue';return U.bad(j.msg)}U.end();res(j)}
+  catch(err){U.ok.disabled=false;U.ok.textContent='Continue';U.i.value='';U.i.focus();U.bad(clerkMsg(err))}}})}
+function gmailPrompt(email,ver,host){return new Promise(async(res,rej)=>{
  const st=await acctPost({op:'start',email});if(!st.ok)return rej({msg:st.msg});
- const w=document.createElement('div');w.className='gate cprompt';w.innerHTML=`<form class="gbox" novalidate autocomplete="off"><div class="lk">${ms('mail')}</div><h2>Check your email</h2><p>Enter the 6-digit code we sent to <b>${esc(email)}</b>. It works for 10 minutes — check spam too.</p>
-  <div class="gin"><input id="cpc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" placeholder="123456" style="letter-spacing:6px;text-align:center"></div>
-  <div class="gerr" id="cpe" role="alert"></div><div class="grow"><button type="button" id="cpx">Cancel</button><button class="gp" id="cpo">Confirm</button></div><button type="button" class="gforgot" id="cpr">Send a new code</button></form>`;
- document.body.appendChild(w);const f=w.querySelector('form'),i=w.querySelector('#cpc'),e=w.querySelector('#cpe'),bad=t=>{e.textContent=t;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')};
- setTimeout(()=>i.focus(),30);const end=()=>w.remove();
- w.querySelector('#cpx').onclick=()=>{end();rej('cancel')};
- w.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();end();rej('cancel')}});
- w.querySelector('#cpr').onclick=async()=>{const j=await acctPost({op:'start',email});j.ok?toast('New code sent'):bad(j.msg)};
- f.onsubmit=async ev=>{ev.preventDefault();const code=i.value.replace(/\D/g,'');if(code.length!==6)return bad('Enter the 6-digit code.');
-  const b=w.querySelector('#cpo');b.disabled=true;const j=await acctPost({op:'verify',email,code,ver});b.disabled=false;
-  if(!j.ok){i.value='';i.focus();return bad(j.msg)}end();res(j)}})}
+ const U=codeUI(email,host,true),cancel=()=>{U.end();rej('cancel')};
+ U.w.querySelector('#cpx').onclick=cancel;U.w.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();cancel()}});
+ U.w.querySelector('#cpr').onclick=async()=>{const j=await acctPost({op:'start',email});j.ok?toast('New code sent'):U.bad(j.msg)};
+ U.f.onsubmit=async ev=>{ev.preventDefault();const code=U.i.value.replace(/\D/g,'');if(code.length!==6)return U.bad('Enter the 6-digit code.');
+  U.ok.disabled=true;const j=await acctPost({op:'verify',email,code,ver});U.ok.disabled=false;
+  if(!j.ok){U.i.value='';U.i.focus();return U.bad(j.msg)}U.end();res(j)}})}
 function gfail(box,t){const e=$('gerr');if(e)e.textContent=t;box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
 $('gpill').onclick=()=>{if($('gpill').classList.contains('need')){NOAI='';paintGuest();aiAttach();return}const P=tierPlan()||{},L=$('layer'),s=ACCT;
  L.innerHTML=`<div class="gate" id="gwrap"><div class="gbox"><div class="lk">${ms(s?'account_circle':'person')}</div><h2>${s&&s.plan==='owner'?'Owner':'Free plan'}</h2><p>${s?'Signed in as <b>'+esc(s.email)+'</b>.<br>':''}${GLEFT!=null?`<b>${GLEFT}</b> message${GLEFT===1?'':'s'} left today.<br>`:''}Free accounts use ${(P.models||[]).map(id=>(MODELS.find(m=>m.id===id)||{n:id}).n).join(' and ')} at ${(P.efforts||[]).map(x=>effOf(x)[1]).join(' or ')} effort.</p>
@@ -3492,12 +3502,12 @@ async function keyLogin(k,create){k=normKey(k);if(!/^[A-Z2-9]{5}(-[A-Z2-9]{5}){3
  if(!r.ok)throw 'net';if(create)throw 'exists';
  const o=await r.json();let st;try{st=await unseal(m.ak,o)}catch(e){throw 'bad'}
  syncMat=m;SY.mode='key';SY.err='';try{localStorage.setItem('clone.sync',k)}catch(e){}reconcile(st,o.t||0)}
-async function emailLogin(email,pw,create){
+async function emailLogin(email,pw,create,host){
  if(location.protocol==='file:')throw 'web';
  const mat=await emailMat(email,pw),sess={v:2,email:mat.email,id:mat.id,k:b64(await crypto.subtle.exportKey('raw',mat.ak))};
  const r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'});
  if(r.status===404){if(!create)throw 'nf';
-  let ai=null;if(typeof aiReady==='function'&&await aiReady())ai=await codePrompt(mat.email,await aiVer(mat.ak));
+  let ai=null;if(typeof aiReady==='function'&&await aiReady())ai=await codePrompt(mat.email,await aiVer(mat.ak),undefined,host);
   if(ai)sessSet({t:ai.token,email:ai.email});
   syncMat=mat;SY.mode='key';SY.who=mat.email;if(!S.t)S.t=Date.now();
   const c=await fetch('/api/sync?id='+mat.id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(mat.ak))});if(!c.ok)throw (c.status===409?'exists':'net');
@@ -3552,27 +3562,43 @@ setInterval(()=>{if(SY.mode&&!SY.busy)paintSync()},30000);
 applyPersona();paintMe();
 /* ----- strict sign-in: the website can't be used until you sign in or create an account ----- */
 function needAuth(){return location.protocol!=='file:'&&!inClaude()&&!loadSession()}
-function authGate(mode){const H=document.documentElement;H.classList.add('needauth');let g=$('authgate');if(!g){g=document.createElement('div');g.id='authgate';document.body.append(g)}
- const create=mode==='new';
- g.innerHTML=`<div class="agcard"><div class="agbrand"><span>Classroom Clone</span></div>
-  <h1>${create?'Create your account':'Sign in'}</h1><p class="agsub">${create?'Make an account to use the classroom.':'Sign in to continue to the classroom.'}</p>
-  <form id="agf" novalidate><label>Email<input type="email" name="e" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label>
-  <label>Password<input type="password" name="p" autocomplete="${create?'new-password':'off'}" ${create?'placeholder="At least 8 characters"':''} required></label>
-  ${create?'<label>Confirm password<input type="password" name="p2" autocomplete="new-password" required></label>':''}
+function authGate(mode,prefill){const H=document.documentElement;H.classList.add('needauth');let g=$('authgate');if(!g){g=document.createElement('div');g.id='authgate';document.body.append(g)}
+ const create=mode==='new',P=prefill||{};
+ g.innerHTML=`<div class="agcard"><div class="agbrand"><span>Classroom Clone</span></div><div id="agbody">
+  ${create?'<ol class="agsteps" aria-label="Steps"><li class="on">Account</li><li>Email code</li><li>Lock code</li></ol>':''}
+  <h1>${create?'Create your account':'Sign in'}</h1><p class="agsub">${create?'It only takes a minute.':'Welcome back.'}</p>
+  <form id="agf" novalidate><label>Email<input type="email" name="e" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" value="${esc(P.e||'')}" required></label>
+  <label>Password<span class="agpw"><input type="password" name="p" autocomplete="${create?'new-password':'current-password'}" ${create?'placeholder="At least 8 characters"':''} required><button type="button" class="agpeek" id="agpeek" aria-label="Show password" title="Show password">${ms('visibility')}</button></span></label>
   <p class="agerr" id="agerr" role="alert" aria-live="polite"></p>
-  <div class="agrow"><button type="button" class="lnk" id="agsw">${create?'Have an account? Sign in':'Create account'}</button><button class="agbtn" id="agok">${create?'Create account':'Sign in'}</button></div></form>
-  <p class="agnote">Not affiliated with Google. Never use your Google or school password here. If you forget your password it can’t be recovered.</p></div>`;
- const f=$('agf'),er=$('agerr'),ok=$('agok');setTimeout(()=>f.querySelector('input').focus(),30);
- $('agsw').onclick=()=>authGate(create?'in':'new');
- f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),em=normEmail(fd.get('e')),pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');er.textContent='';
-  if(!emailOk(em)){er.textContent='Enter a valid email';return}
-  if(create&&pw.length<8){er.textContent='Use at least 8 characters';return}
-  if(!pw){er.textContent='Enter your password';return}
-  if(create&&pw!==p2){er.textContent='The passwords don’t match';return}
-  ok.disabled=true;ok.textContent=create?'Creating…':'Signing in…';
-  emailLogin(em,pw,create).then(()=>{g.remove();H.classList.remove('needauth');paintSync();paintMe();try{go(view&&view.name?view:spotView(),{replace:1})}catch(_){}toast(create?'Account created — you’re signed in':'Signed in')})
-   .catch(err=>{ok.disabled=false;ok.textContent=create?'Create account':'Sign in';if(err==='cancel'){er.textContent='';return}
-    er.textContent=err&&err.msg?err.msg:err==='nf'?'No account with that email — create one instead':err==='bad'?'Wrong password — try again':err==='exists'?'That email already has an account — sign in instead':'Couldn’t connect — check your internet and try again'})}}
+  <div class="agrow"><button type="button" class="lnk" id="agsw">${create?'I already have an account':'Create an account'}</button><button class="agbtn" id="agok">${create?'Continue':'Sign in'}</button></div></form>
+  <p class="agnote">Not affiliated with Google. Make up a new password just for this site. It can’t be recovered if you forget it, because it’s what keeps your work private.</p></div></div>`;
+ const body=$('agbody'),f=$('agf'),er=$('agerr'),ok=$('agok'),pwI=f.querySelector('[name=p]');
+ setTimeout(()=>(P.e?pwI:f.querySelector('input')).focus(),30);
+ $('agpeek').onclick=()=>{const s=pwI.type==='password';pwI.type=s?'text':'password';$('agpeek').innerHTML=ms(s?'visibility_off':'visibility');$('agpeek').setAttribute('aria-label',s?'Hide password':'Show password');pwI.focus()};
+ $('agsw').onclick=()=>authGate(create?'in':'new',{e:f.querySelector('[name=e]').value});
+ const done=msg=>{g.remove();H.classList.remove('needauth');paintSync();paintMe();try{go(view&&view.name?view:spotView(),{replace:1})}catch(_){}toast(msg)};
+ const steps=n=>{const o=g.querySelector('.agsteps');if(o)[...o.children].forEach((li,k)=>{li.classList.toggle('on',k===n);li.classList.toggle('ok',k<n)})};
+ // Step 3: the personal lock code (AI, profile and settings). Changeable later in Settings.
+ const lockStep=msg=>{body.innerHTML=`${create?'<ol class="agsteps"><li class="ok">Account</li><li class="ok">Email code</li><li class="on">Lock code</li></ol>':''}<h1>Choose a lock code</h1><p class="agsub">This code locks your AI chats, profile and settings on this site. You can change it anytime in Settings.</p>
+   <form id="aglk" novalidate><label>Lock code<span class="agpw"><input type="password" name="c" autocomplete="off" spellcheck="false" placeholder="4 or more characters, no spaces" maxlength="64" required><button type="button" class="agpeek" id="agpeek2" aria-label="Show code" title="Show code">${ms('visibility')}</button></span></label>
+   <p class="agerr" id="agerr2" role="alert" aria-live="polite"></p><div class="agrow"><span></span><button class="agbtn" id="agok2">Finish</button></div></form>`;
+  const F=$('aglk'),I=F.querySelector('input'),E=$('agerr2');setTimeout(()=>I.focus(),30);
+  $('agpeek2').onclick=()=>{const s=I.type==='password';I.type=s?'text':'password';$('agpeek2').innerHTML=ms(s?'visibility_off':'visibility');I.focus()};
+  F.onsubmit=async e=>{e.preventDefault();const v=I.value.trim();if(!/^\S{4,64}$/.test(v)){E.textContent='Use 4 or more characters, no spaces.';return}
+   $('agok2').disabled=true;await vInit(v);AICODE='';VK=null;S.ai.fails=0;S.ai.lockUntil=0;save();done(msg)}};
+ f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),em=normEmail(fd.get('e')),pw=String(fd.get('p')||'');er.textContent='';
+  if(!emailOk(em)){er.textContent='Enter a valid email.';return}
+  if(!pw){er.textContent='Enter your password.';return}
+  if(create&&pw.length<8){er.textContent='Use at least 8 characters for your password.';return}
+  ok.disabled=true;ok.textContent=create?'Checking…':'Signing in…';
+  const card=create?document.createElement('div'):null;
+  if(card){card.id='agcodestep'}
+  const show=()=>{if(card&&!card.isConnected){body.innerHTML='<ol class="agsteps"><li class="ok">Account</li><li class="on">Email code</li><li>Lock code</li></ol>';body.append(card)}};
+  if(card){const mo=new MutationObserver(()=>{if(card.childElementCount){show();mo.disconnect()}});mo.observe(card,{childList:true})}
+  emailLogin(em,pw,create,card||undefined).then(()=>{if(!S.ai.pinHash)lockStep(create?'Account created — you’re in':'Signed in');else done(create?'Account created — you’re in':'Signed in')})
+   .catch(err=>{if(card&&card.isConnected){authGate(mode,{e:em});const e2=$('agerr');if(e2&&err!=='cancel')e2.textContent=(err&&err.msg)||'Something went wrong — try again.';return}
+    ok.disabled=false;ok.textContent=create?'Continue':'Sign in';if(err==='cancel'){er.textContent='';return}
+    er.textContent=err&&err.msg?err.msg:err==='nf'?'No account with that email. Create one instead?':err==='bad'?'Wrong password — try again.':err==='exists'?'That email already has an account. Sign in instead.':'Couldn’t connect — check your internet and try again.'})}}
 if(needAuth())authGate('in');document.documentElement.classList.remove('preauth');
 const CINFO={gt:{desc:'2026 -2027',noPost:1},fr:{room:'213'},pe:{subject:'Physical Education and Health',room:'206'},sci:{subject:'Science',room:'206'},dr:{subject:'Drama and Dance',room:'206'},hi:{subject:'History',room:'206'},ma:{subject:'Math',room:'206'},la:{subject:'Language',room:'206'}};
 function fixCounts(){let ch=false;const g=S&&S.classes&&S.classes.find(c=>c.id==='gt');if(g&&+g.n===230){delete g.n;ch=true}
