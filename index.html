@@ -600,9 +600,10 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .gpill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 10px 0 7px;border:0;border-radius:13px;background:#fef7e0;color:#7a4f01;font:500 12px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}.gpill.free{background:#e6f4ea;color:#0d652d}.gpill.own{background:#e8def8;color:#4a148c}.gpill:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .gbox.codehide .gin,.gbox.codehide .grow,.gbox.codehide #gerr{display:none}
 .gate.cprompt{z-index:10050}
+.pill.danger{color:#b3261e;border-color:#f2b8b5}.pill.danger:hover{background:#fce8e6}
 .sgen{margin-top:8px}.sgen #genOut{margin-top:8px}.sgen #genVal{display:inline-block;margin-right:8px;padding:6px 10px;border-radius:8px;background:#f1f3f4;font:500 14px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;user-select:all}
 .gtiers{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px}.gtier{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:1px solid #c4c7c5;border-radius:14px;background:transparent;color:#1f1f1f;font:inherit;text-align:left;cursor:pointer}.gtier>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}.gtier b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gtier small{color:#5f6368;font-size:12px}.gtier .ms{font-size:22px;color:#0b57d0;flex:none}.gtier:hover:not(:disabled){background:#f1f3f4}.gtier:disabled{opacity:.6;cursor:default}.gtier:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
-.gnote{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0!important;font-size:12px!important;color:#5f6368}.gnote .ms{font-size:16px;color:#a142f4}
+.gbox .gnote{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0!important;font-size:12px!important;color:#5f6368}.gbox .gnote .ms{font-size:16px;color:#a142f4}
 .gor{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 4px;color:#5f6368;font-size:12px}.gor:before,.gor:after{content:'';flex:1;height:1px;background:#dadce0}
 #tmdl .lockd{opacity:.55}#tmdl .lockd .ck{color:#5f6368}.gpill .ms{font-size:16px}.gpill.hide{display:none}
 @media(max-width:480px){.gpill #gpillt{display:none}.gpill{padding:0 5px}}
@@ -3126,9 +3127,9 @@ function clerkLoad(){if(CLERKP)return CLERKP;CLERKP=new Promise((ok,no)=>{let ho
  sc.src='https://'+host+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js';sc.onload=()=>window.Clerk?window.Clerk.load().then(()=>ok(window.Clerk),no):no(new Error('no clerk'));sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)});
  CLERKP.catch(()=>{CLERKP=null});return CLERKP}
 const clerkMsg=e=>(e&&e.errors&&e.errors[0]&&(e.errors[0].longMessage||e.errors[0].message))||'Something went wrong. Try again.';
-function codePrompt(email,ver){if(CLERKPK)return clerkPrompt(email,ver);return gmailPrompt(email,ver)}
-function clerkPrompt(email,ver){return new Promise(async(res,rej)=>{
- const pc=await acctPost({op:'precheck',email});if(!pc.ok)return rej({msg:pc.msg});
+function codePrompt(email,ver,purpose){if(CLERKPK)return clerkPrompt(email,ver,purpose);return gmailPrompt(email,ver)}
+function clerkPrompt(email,ver,purpose){return new Promise(async(res,rej)=>{
+ if(purpose!=='delete'){const pc=await acctPost({op:'precheck',email});if(!pc.ok)return rej({msg:pc.msg})}
  let C;try{C=await clerkLoad()}catch(_){return rej({msg:'Couldn’t load the sign-in service. Check your internet and try again.'})}
  const w=document.createElement('div');w.className='gate cprompt';w.innerHTML=`<form class="gbox" novalidate autocomplete="off"><div class="lk">${ms('mail')}</div><h2>Check your email</h2><p>Sending a 6-digit code to <b>${esc(email)}</b>…</p>
   <div class="gin"><input id="cpc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" placeholder="123456" style="letter-spacing:6px;text-align:center" disabled></div>
@@ -3150,6 +3151,7 @@ function clerkPrompt(email,ver){return new Promise(async(res,rej)=>{
   try{const r=mode==='up'?await C.client.signUp.attemptEmailAddressVerification({code}):await si.attemptFirstFactor({strategy:'email_code',code});
    if(r.status!=='complete')throw {errors:[{longMessage:mode==='up'?'Almost — this site’s Clerk settings ask for more than an email. (Owner: turn off passwords and names in Clerk.)':'That code didn’t finish signing in. Try again.'}]};
    await C.setActive({session:r.createdSessionId});const tok=await C.session.getToken();
+   if(purpose==='delete'){end();res({clerkToken:tok});C.signOut().catch(()=>{});return}
    const j=await acctPost({op:'clerk',email,token:tok,ver});C.signOut().catch(()=>{});
    if(!j.ok){ok.disabled=false;return bad(j.msg)}end();res(j)}
   catch(err){ok.disabled=false;i.value='';i.focus();bad(clerkMsg(err))}}})}
@@ -3505,12 +3507,24 @@ async function emailLogin(email,pw,create){
 function syncAgo(){if(!SY.last)return '';const s=Math.round((Date.now()-SY.last)/1000);return s<45?'just now':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'}
 function syncHTML(){
  if(SY.mode==='claude')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in with your Claude account'}</b><small>${esc(SY.state||SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · works on all your devices':'Your work follows your Claude account'))}</small></span></div>`;
- if(SY.mode==='key')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in · syncing across devices'}</b><small>${esc(SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · on all your devices':'Connected'))}</small></span></div><div class="syb"><button type="button" class="pill" data-sy="pw">${ms('password')}Change password</button><button type="button" class="pill" data-sy="out">${ms('logout')}Sign out</button></div>`;
+ if(SY.mode==='key')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in · syncing across devices'}</b><small>${esc(SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · on all your devices':'Connected'))}</small></span></div><div class="syb"><button type="button" class="pill" data-sy="pw">${ms('password')}Change password</button><button type="button" class="pill" data-sy="out">${ms('logout')}Sign out</button><button type="button" class="pill danger" data-sy="del">${ms('delete_forever')}Delete account</button></div>`;
  if(inClaude())return '';
  return `<div class="syl">${ms('devices')}<span><b>Use Classroom on all your devices</b><small>${esc(SY.err||'Sign in with an email and password to keep your classes, work, chats and settings in sync.')}</small></span></div><div class="syb"><button type="button" class="pill pri" data-sy="new">Create account</button><button type="button" class="pill" data-sy="in">Sign in</button></div><p class="synote">Not affiliated with Google. Make up a password just for this app — never your Google or school password.</p>`}
 function paintSync(){document.querySelectorAll('.syncbox').forEach(b=>{b.innerHTML=syncHTML();b.classList.toggle('hide',!b.innerHTML)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sy]');if(!b)return;e.stopPropagation();const a=b.dataset.sy;
- if(a==='new')keyCreate();else if(a==='in')keySignIn();else if(a==='pw')keyChangePw();else if(a==='out')keySignOut()},true);
+ if(a==='new')keyCreate();else if(a==='in')keySignIn();else if(a==='pw')keyChangePw();else if(a==='out')keySignOut();else if(a==='del')keyDelete()},true);
+function keyDelete(){if(!syncMat||!SY.who)return;
+ modal(`<h2>Delete your account?</h2><p class="gnote">This permanently deletes <b>${esc(SY.who)}</b>: your saved classes, work, AI chats, memories and settings on every device, and your AI account. <b>It can’t be undone.</b> This device can’t make another free account afterwards.</p><label>Type your password to confirm<input type="password" name="p" autocomplete="current-password" required></label><label>Type DELETE<input type="text" name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE" required></label>`,
+  fd=>{const pw=String(fd.get('p')||''),c=String(fd.get('c')||'').trim();if(c!=='DELETE')return (toast('Type DELETE to confirm'),false);if(!pw)return (toast('Enter your password'),false);
+   const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Deleting…';
+   (async()=>{const mat=await emailMat(SY.who,pw);
+    const r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'});if(r.ok){try{await unseal(mat.ak,await r.json())}catch(_){throw {msg:'Wrong password'}}}else if(r.status!==404)throw {msg:'Couldn’t reach your account — check your internet'};
+    const ver=await aiVer(mat.ak);let j=await acctPost({op:'delete',email:SY.who,ver});
+    if(!j.ok&&j.status!==429){const v=await codePrompt(SY.who,ver,'delete');j=await acctPost({op:'delete',email:SY.who,ver,token:v.clerkToken})}
+    if(!j.ok)throw {msg:j.msg};
+    try{Object.keys(localStorage).filter(k=>k.startsWith('clone.')&&k!=='clone.theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(_){}
+    toast('Account deleted');setTimeout(()=>location.replace(location.pathname),800)})()
+   .catch(err=>{btn.disabled=false;btn.textContent='Delete account';if(err!=='cancel')toast((err&&err.msg)||'Couldn’t delete the account — try again')});return false},'Delete account');{const f=$('layer').querySelector('.f');if(f){f.style.background='#b3261e';f.style.color='#fff'}}}
 function keyChangePw(){if(!syncMat||!SY.who)return;modal(`<h2>Change password</h2><p class="gnote">Set a new password for <b>${esc(SY.who)}</b>. If you forget it, it can’t be recovered — your work still stays saved in this browser.</p><label>New password<input type="password" name="p" autocomplete="new-password" placeholder="At least 8 characters" required></label><label>Confirm new password<input type="password" name="p2" autocomplete="new-password" required></label>`,
   fd=>{const pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Saving…';

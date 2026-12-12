@@ -4,7 +4,7 @@
 // Limits: codes expire in 10 minutes, 5 wrong tries per code, a few codes per email per hour,
 // a few sign-up codes per network per day, and only ONE account per device (in any browser).
 import crypto from 'node:crypto';
-import { env, mailReady, clerkReady, clerkEmail, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today } from '../lib/core.js';
+import { env, delJ, clerkDeleteEmail, mailReady, clerkReady, clerkEmail, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today } from '../lib/core.js';
 
 const ipTries = new Map();
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -27,6 +27,34 @@ export default async function handler(req, res) {
   let body;
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { return bad(res, 400, 'bad_json', 'Bad request.'); }
   const op = String(body.op || '');
+
+  if (op === 'delete') {
+    // Delete an account for good: its saved classes/work (sync), its AI account and its Clerk user.
+    // Proof it's really you: the check value made from your password (the same one sign-in uses).
+    const ver = String(body.ver || '');
+    if (!/^[a-f0-9]{64}$/.test(ver)) return bad(res, 400, 'bad_ver', 'Bad request.');
+    const ip = ipOf(req), it = ipTries.get(ip) || { n: 0, until: 0 };
+    if (it.until > Date.now()) return bad(res, 429, 'locked', 'Too many tries. Try again later.');
+    const raw = String(body.email || '').trim().toLowerCase();
+    const em = cleanEmail(raw);
+    if (!em || em.bad) return bad(res, 400, 'bad_email', 'Bad email.');
+    const eid = h('email|' + em.id, 32), acct = await readJ(`acct/${eid}.json`);
+    let proven = false;
+    if (body.token && clerkReady()) {          // or: an email code just confirmed through Clerk
+      let got = null; try { got = await clerkEmail(body.token); } catch { got = null; }
+      const ge = got && cleanEmail(got); proven = !!(ge && !ge.bad && ge.id === em.id);
+    }
+    if (!proven && (!acct || !acct.vh)) return bad(res, 404, 'need_verify', 'Confirm your email first.');
+    if (!proven && acct.vh !== h('ver|' + ver)) {
+      it.n++; if (it.n >= 10) it.until = Date.now() + 30 * 60e3; ipTries.set(ip, it);
+      await wait(700);
+      return bad(res, 401, 'need_verify', 'Confirm your email first.');
+    }
+    const syncId = crypto.createHash('sha256').update('cc-sync-id:v2:' + raw).digest('hex');
+    // The device keeps its "one account" slot, so deleting can't be used to get a fresh free account.
+    await Promise.all([delJ(`sync/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), clerkDeleteEmail(raw)]);
+    return res.status(200).json({ ok: true });
+  }
 
   if (op === 'login' || op === 'setver') {
     // login: email + check value -> AI sign-in.  setver: after a password change.
