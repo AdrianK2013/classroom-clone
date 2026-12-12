@@ -5,7 +5,7 @@
 //   • Free account (signed in by email code, one per device) — 3 messages a day on the smallest
 //     model at the lowest effort with short answers, plus a daily total for all accounts.
 // Anything more is the $35/month upgrade — coming soon.
-import { env, PLANS, PRICE, planInfo, mailReady, readJ, writeJ, readToken, ipOf, same, today } from '../lib/core.js';
+import { env, PLANS, PRICE, planInfo, mailReady, clerkReady, readJ, writeJ, readToken, ipOf, same, today } from '../lib/core.js';
 import { acctLeft } from './acct.js';
 
 const fails = new Map(); // ip -> { n, until }
@@ -77,7 +77,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const e = env(), ready = !!(e.key && e.code);
   if (req.method === 'GET') {
-    return res.status(200).json({ proxy: ready, accounts: ready && mailReady(), plans: planInfo() });
+    return res.status(200).json({ proxy: ready, accounts: ready && mailReady(), clerk: ready && clerkReady() ? e.clerkPk : '', plans: planInfo() });
   }
   if (req.method !== 'POST') return bad(res, 405, 'method', 'POST only');
   if (!ready) return bad(res, 503, 'not_configured', 'the AI server is not set up yet');

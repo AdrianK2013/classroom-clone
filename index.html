@@ -1694,7 +1694,7 @@ function renderSettings(){setHeader(null,false,'Settings');
 </div></div></details>${featSecHTML()}<details class="sgrp" data-sec="chats"${SETOPEN.has('chats')?' open':''}><summary><span class="ms">forum</span><span><b>Chats &amp; classmates</b><small>Chat history, classmate groups</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), ${SY.mode?'synced to your account':'stored only in this browser'}.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
  <div class="bx setbx"><h2>Classmate groups</h2><p>${S.groups.map(g=>`<b>${esc(g.name)}</b> (${(g.kids||[]).length})`).join(' · ')}</p><button class="btn" id="edGrp">Edit groups</button></div>
  </div></details><details class="sgrp" data-sec="acct"${SETOPEN.has('acct')?' open':''}><summary><span class="ms">account_circle</span><span><b>Account</b><small>Account &amp; sync, ${PROXY?'AI access':'API key'}, profile</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>
- ${PROXY?`<div class="bx setbx"><h2>AI access</h2><p class="small" style="color:#137333;margin-top:0"><b>Server lock is on.</b> The AI key is kept safely on your Vercel server — nothing to paste here. Your secret code unlocks the full AI.</p><p class="small"><b>Visitors:</b> no guest mode — they need a free account (email code, one per device in any browser).</p><ul class="small" style="margin:4px 0 8px;padding-left:20px"><li><b>Free</b> ${ACCTOK?`(on): ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} messages a day · Haiku at Low effort · short answers`:'(off — email isn’t set up yet: add <code>GMAIL_USER</code> and <code>GMAIL_APP_PASSWORD</code> in Vercel)'}</li><li><b>Upgrade</b> ${(PLANS&&PLANS.price)||'$35/month'}: coming soon (payments aren’t set up yet)</li></ul><p class="small">Change the daily limit with <code>AI_FREE_MSGS</code> in Vercel.</p></div>`:`<div class="bx setbx"><h2>Anthropic API key</h2>
+ ${PROXY?`<div class="bx setbx"><h2>AI access</h2><p class="small" style="color:#137333;margin-top:0"><b>Server lock is on.</b> The AI key is kept safely on your Vercel server — nothing to paste here. Your secret code unlocks the full AI.</p><p class="small"><b>Visitors:</b> no guest mode — they need a free account (email code, one per device in any browser).</p><ul class="small" style="margin:4px 0 8px;padding-left:20px"><li><b>Free</b> ${ACCTOK?`(on): ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} messages a day · Haiku at Low effort · short answers`:'(off — sign-up isn’t set up yet: add <code>CLERK_PUBLISHABLE_KEY</code> and <code>CLERK_SECRET_KEY</code> in Vercel)'}</li><li><b>Upgrade</b> ${(PLANS&&PLANS.price)||'$35/month'}: coming soon (payments aren’t set up yet)</li></ul><p class="small">Change the daily limit with <code>AI_FREE_MSGS</code> in Vercel.</p></div>`:`<div class="bx setbx"><h2>Anthropic API key</h2>
  <p class="small">${hasClaude()?'Inside Claude, the AI runs on your Claude account, so no key is needed. Claude pages can’t connect to outside services, so a key only works when this site runs on its own (like your Vercel website).':'The key goes straight from this browser to Anthropic and is saved only in this browser. Get one at console.anthropic.com.'}</p>
  <div class="keyrow"><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="${getKey()?'Saved key ending in …'+esc(getKey().slice(-4)):'sk-ant-…'}" aria-label="Anthropic API key"><button class="btn" id="keySave" type="button">Save key</button>${getKey()?'<button class="lnk" id="keyDel" type="button">Remove</button>':''}</div>
  ${!hasClaude()&&getKey()?'<button class="lnk" id="keyTest" type="button" style="padding-left:0">Test key</button>':''}<p class="small" id="keyStat" aria-live="polite"></p></div>`}
@@ -3037,7 +3037,7 @@ function vaultLock(){if(GUEST||ACCT){if(ACCT)acctPersist();ACCT=null;GUEST=false
  VLAST=cur&&cur.msgs&&cur.msgs.length?cur.id:null;VK=null;AICODE='';S.chats=[];S.ai.mem=[];S.ai.projects=[];cur=null;curProj=null;
  try{msgs.innerHTML='';renderSide()}catch(_){}}
 {const _go=go;go=function(v,o){const r=_go(v,o);if(VK&&view&&view.name!=='set'&&!tut.classList.contains('open'))vaultLock();return r}}
-if(!hasClaude()&&/^https?:/.test(location.protocol))fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.proxy){PROXY=true;GUESTOK=false;ACCTOK=!!j.accounts;PLANS=j.plans||null;GPER=0;paintWeb();paintModel();if(view&&view.name==='set')renderSettings()}}).catch(()=>{});
+if(!hasClaude()&&/^https?:/.test(location.protocol))fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.clerk)CLERKPK=j.clerk;if(j&&j.proxy){PROXY=true;GUESTOK=false;ACCTOK=!!j.accounts;PLANS=j.plans||null;GPER=0;paintWeb();paintModel();if(view&&view.name==='set')renderSettings()}}).catch(()=>{});
 function apiOn(){return !hasClaude()&&(PROXY||!!getKey())}
 /* ===== Plans on the website: guest (a few messages per device), free account (email code), paid (coming soon) ===== */
 function devHdr(){let pf=String((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'');pf=/mac|iphone|ipad/i.test(pf)?(navigator.maxTouchPoints>1&&/mac|ipad/i.test(pf)?'apple-touch':'apple'):/win/i.test(pf)?'win':/cros/i.test(pf)||/CrOS/.test(navigator.userAgent)?'cros':/android/i.test(pf+navigator.userAgent)?'android':/linux/i.test(pf)?'linux':pf.slice(0,12);
@@ -3096,11 +3096,45 @@ async function aiVer(ak){const raw=new Uint8Array(await crypto.subtle.exportKey(
 async function acctPost(b,tok){try{const h={'content-type':'application/json','x-dev':devHdr()};if(tok)h.authorization='Bearer '+tok;
  const r=await fetch('/api/acct',{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
  return r.ok?Object.assign({ok:true},j):{ok:false,status:r.status,type:j.error&&j.error.type,msg:(j.error&&j.error.message)||'Something went wrong. Try again.'}}catch(_){return {ok:false,status:0,msg:'Couldn’t reach the server. Check your internet.'}}}
-let AIREADY=null;function aiReady(){if(location.protocol==='file:'||inClaude())return Promise.resolve(false);
- if(!AIREADY)AIREADY=fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>!!(j.proxy&&j.accounts)).catch(()=>false);return AIREADY}
+let AIREADY=null,CLERKPK='',CLERKP=null;function aiReady(){if(location.protocol==='file:'||inClaude())return Promise.resolve(false);
+ if(!AIREADY)AIREADY=fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{if(j.clerk)CLERKPK=j.clerk;return !!(j.proxy&&j.accounts)}).catch(()=>false);return AIREADY}
 async function aiLogin(mat){if(!(await aiReady()))return false;const j=await acctPost({op:'login',email:mat.email,ver:await aiVer(mat.ak)});if(j.ok){sessSet({t:j.token,email:j.email});return true}return false}
 /* The 6-digit email code, shown above everything (used when creating an account and when confirming an existing one). */
-function codePrompt(email,ver){return new Promise(async(res,rej)=>{
+/* Clerk sends the email code. Loaded only when needed, from the site's own Clerk address. */
+function clerkLoad(){if(CLERKP)return CLERKP;CLERKP=new Promise((ok,no)=>{let host='';try{host=atob(CLERKPK.split('_')[2]).replace(/\$$/,'')}catch(_){}
+ if(!/^[a-z0-9.-]+$/i.test(host))return no(new Error('bad key'));
+ const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.setAttribute('data-clerk-publishable-key',CLERKPK);
+ sc.src='https://'+host+'/npm/@clerk/clerk-js@5/dist/clerk.browser.js';sc.onload=()=>window.Clerk?window.Clerk.load().then(()=>ok(window.Clerk),no):no(new Error('no clerk'));sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)});
+ CLERKP.catch(()=>{CLERKP=null});return CLERKP}
+const clerkMsg=e=>(e&&e.errors&&e.errors[0]&&(e.errors[0].longMessage||e.errors[0].message))||'Something went wrong. Try again.';
+function codePrompt(email,ver){if(CLERKPK)return clerkPrompt(email,ver);return gmailPrompt(email,ver)}
+function clerkPrompt(email,ver){return new Promise(async(res,rej)=>{
+ const pc=await acctPost({op:'precheck',email});if(!pc.ok)return rej({msg:pc.msg});
+ let C;try{C=await clerkLoad()}catch(_){return rej({msg:'Couldn’t load the sign-in service. Check your internet and try again.'})}
+ const w=document.createElement('div');w.className='gate cprompt';w.innerHTML=`<form class="gbox" novalidate autocomplete="off"><div class="lk">${ms('mail')}</div><h2>Check your email</h2><p>Sending a 6-digit code to <b>${esc(email)}</b>…</p>
+  <div class="gin"><input id="cpc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" placeholder="123456" style="letter-spacing:6px;text-align:center" disabled></div>
+  <div id="clerk-captcha"></div><div class="gerr" id="cpe" role="alert"></div><div class="grow"><button type="button" id="cpx">Cancel</button><button class="gp" id="cpo" disabled>Confirm</button></div><button type="button" class="gforgot" id="cpr">Send a new code</button></form>`;
+ document.body.appendChild(w);const f=w.querySelector('form'),i=w.querySelector('#cpc'),e=w.querySelector('#cpe'),p=w.querySelector('p'),ok=w.querySelector('#cpo'),bad=t=>{e.textContent=t;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')};
+ const end=()=>w.remove(),cancel=()=>{end();rej('cancel')};
+ w.querySelector('#cpx').onclick=cancel;w.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();cancel()}});
+ let mode='up',si=null,eid='';
+ const send=async()=>{e.textContent='';try{
+   if(C.user)await C.signOut();
+   if(mode==='up'){try{await C.client.signUp.create({emailAddress:email});await C.client.signUp.prepareEmailAddressVerification({strategy:'email_code'})}
+    catch(err){const c=err&&err.errors&&err.errors[0]&&err.errors[0].code;if(c!=='form_identifier_exists')throw err;mode='in'}}
+   if(mode==='in'){si=await C.client.signIn.create({identifier:email});const fct=(si.supportedFirstFactors||[]).find(x=>x.strategy==='email_code');if(!fct)throw {errors:[{longMessage:'Email codes are turned off for this site. (Owner: turn on “Email verification code” in Clerk.)'}]};eid=fct.emailAddressId;await si.prepareFirstFactor({strategy:'email_code',emailAddressId:eid})}
+   p.innerHTML=`Enter the 6-digit code sent to <b>${esc(email)}</b>. It works for 10 minutes — check spam too.`;i.disabled=false;ok.disabled=false;setTimeout(()=>i.focus(),30);return true}
+  catch(err){p.innerHTML=`Couldn’t send a code to <b>${esc(email)}</b>.`;bad(clerkMsg(err));return false}};
+ w.querySelector('#cpr').onclick=async()=>{if(await send())toast('New code sent')};
+ await send();
+ f.onsubmit=async ev=>{ev.preventDefault();const code=i.value.replace(/\D/g,'');if(code.length!==6)return bad('Enter the 6-digit code.');ok.disabled=true;
+  try{const r=mode==='up'?await C.client.signUp.attemptEmailAddressVerification({code}):await si.attemptFirstFactor({strategy:'email_code',code});
+   if(r.status!=='complete')throw {errors:[{longMessage:mode==='up'?'Almost — this site’s Clerk settings ask for more than an email. (Owner: turn off passwords and names in Clerk.)':'That code didn’t finish signing in. Try again.'}]};
+   await C.setActive({session:r.createdSessionId});const tok=await C.session.getToken();
+   const j=await acctPost({op:'clerk',email,token:tok,ver});C.signOut().catch(()=>{});
+   if(!j.ok){ok.disabled=false;return bad(j.msg)}end();res(j)}
+  catch(err){ok.disabled=false;i.value='';i.focus();bad(clerkMsg(err))}}})}
+function gmailPrompt(email,ver){return new Promise(async(res,rej)=>{
  const st=await acctPost({op:'start',email});if(!st.ok)return rej({msg:st.msg});
  const w=document.createElement('div');w.className='gate cprompt';w.innerHTML=`<form class="gbox" novalidate autocomplete="off"><div class="lk">${ms('mail')}</div><h2>Check your email</h2><p>Enter the 6-digit code we sent to <b>${esc(email)}</b>. It works for 10 minutes — check spam too.</p>
   <div class="gin"><input id="cpc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" placeholder="123456" style="letter-spacing:6px;text-align:center"></div>

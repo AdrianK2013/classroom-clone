@@ -4,7 +4,7 @@
 // Limits: codes expire in 10 minutes, 5 wrong tries per code, a few codes per email per hour,
 // a few sign-up codes per network per day, and only ONE account per device (in any browser).
 import crypto from 'node:crypto';
-import { env, mailReady, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today } from '../lib/core.js';
+import { env, mailReady, clerkReady, clerkEmail, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today } from '../lib/core.js';
 
 const ipTries = new Map();
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
   if (!e.key || !e.code) return bad(res, 503, 'not_configured', 'The AI server isn’t set up yet.');
 
   if (req.method === 'GET') {
-    return res.status(200).json({ accounts: mailReady(), plans: planInfo() });
+    return res.status(200).json({ accounts: mailReady(), clerk: clerkReady() ? env().clerkPk : '', plans: planInfo() });
   }
   if (req.method !== 'POST') return bad(res, 405, 'method', 'POST only');
   let body;
@@ -65,6 +65,39 @@ export default async function handler(req, res) {
     const acct = await readJ(`acct/${t.a}.json`);
     if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
     return res.status(200).json({ left: await acctLeft(acct), msgs: e.freeMsgs, plan: acct.plan || 'free' });
+  }
+
+  if (op === 'precheck' || op === 'clerk') {
+    // Clerk sends and checks the email code. precheck: is this device allowed a new account?
+    // clerk: the browser hands over Clerk's sign-in token; we confirm it and make or link the account.
+    if (!clerkReady()) return bad(res, 503, 'no_mail', 'Accounts aren’t open yet.');
+    const em = cleanEmail(body.email);
+    if (!em) return bad(res, 400, 'bad_email', 'That doesn’t look like an email address.');
+    if (em.bad) return bad(res, 400, 'disposable', 'Please use a real email address, not a throwaway one.');
+    const d = deviceKeys(req);
+    if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
+    const eid = h('email|' + em.id, 32), acctPath = `acct/${eid}.json`;
+    let acct = await readJ(acctPath);
+    const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, ((a1 && a1.a) || 0) >= e.acctsPerDevice || ((b1 && b1.a) || 0) >= e.acctsPerDevice]; };
+    if (op === 'precheck') {
+      if (!acct && (await full())[2]) return bad(res, 403, 'device_full', 'This device already has a free account. Sign in with that email instead — only one account per device.');
+      return res.status(200).json({ ok: true, isNew: !acct });
+    }
+    let got = null;
+    try { got = await clerkEmail(body.token); } catch { return bad(res, 502, 'clerk_down', 'Couldn’t check your sign-in. Try again.'); }
+    const ge = got && cleanEmail(got);
+    if (!ge || ge.bad || ge.id !== em.id) return bad(res, 401, 'clerk_bad', 'That email couldn’t be confirmed. Try again.');
+    const ver = /^[a-f0-9]{64}$/.test(String(body.ver || '')) ? String(body.ver) : '';
+    if (!acct) {
+      const [A, B, isFull] = await full();
+      if (isFull) return bad(res, 403, 'device_full', 'This device already has a free account. Only one account per device.');
+      acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0 };
+      if (ver) acct.vh = h('ver|' + ver);
+      A.a = (A.a || 0) + 1; B.a = (B.a || 0) + 1;
+      await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
+    } else if (ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
+    const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
+    return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: acct.plan || 'free' });
   }
 
   if (op !== 'start' && op !== 'verify') return bad(res, 400, 'bad_op', 'Bad request.');
