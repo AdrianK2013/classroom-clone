@@ -1,135 +1,126 @@
 // AI proxy: the Anthropic API key stays here on the server and is never sent to the browser.
 //
-// Two ways in:
-//   1. The secret code (AI_PASSCODE) — full access. Wrong codes are slowed down and locked out.
-//   2. Guest mode — no code, but heavily limited so strangers can't run up the bill:
-//        • a cheap, small model with short answers and no web / code / file tools
-//        • a per-visitor daily limit AND a hard daily limit for all guests together
-//      Turn guests off by adding AI_GUEST=off in Vercel. Tune with AI_GUEST_PER_IP / AI_GUEST_DAILY.
-import crypto from 'node:crypto';
-import { put, get } from '@vercel/blob';
+// Two ways in (no guest mode):
+//   • Secret code (AI_PASSCODE) — the owner. Everything unlocked.
+//   • Free account (signed in by email code, one per device) — 3 messages a day on the smallest
+//     model at the lowest effort with short answers, plus a daily total for all accounts.
+// Anything more is the $35/month upgrade — coming soon.
+import { env, PLANS, PRICE, planInfo, mailReady, readJ, writeJ, readToken, ipOf, same, today } from '../lib/core.js';
+import { acctLeft } from './acct.js';
 
 const fails = new Map(); // ip -> { n, until }
 const MODEL = /^claude-[a-z0-9.-]+$/;
-const GUEST_MODEL = 'claude-haiku-5-5';
-const GUEST_MAX_TOKENS = 1024;
-const GUEST_MAX_TURNS = 12;
-const GUEST_MAX_CHARS = 24000;   // conversation text sent per guest message
-const GUEST_MAX_SYSTEM = 30000;  // system prompt characters
-const num = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : d; };
-const same = (a, b) => crypto.timingSafeEqual(
-  crypto.createHash('sha256').update(String(a)).digest(),
-  crypto.createHash('sha256').update(String(b)).digest()
-);
-const guestOn = () => String(process.env.AI_GUEST || '').toLowerCase() !== 'off';
-const limits = () => ({ perIp: num(process.env.AI_GUEST_PER_IP, 15), daily: num(process.env.AI_GUEST_DAILY, 150) });
+const bad = (res, s, type, message) => res.status(s).json({ error: { type, message } });
+const UPGRADE = `More messages come with the ${PRICE} upgrade — coming soon.`;
 
-// Daily guest counters. Kept in Blob storage so every server copy shares them,
-// plus a local copy so a burst of requests can't slip through between saves.
-const mem = { day: '', total: 0, ips: {} };
-async function useGuestTurn(ip) {
-  const day = new Date().toISOString().slice(0, 10);
-  const id = crypto.createHash('sha256').update('guest:' + ip).digest('hex').slice(0, 24);
-  const path = `guest/${day}.json`;
-  if (mem.day !== day) { mem.day = day; mem.total = 0; mem.ips = {}; }
-  let d = { total: 0, ips: {} };
-  try {
-    const r = await get(path, { access: 'private', useCache: false });
-    if (r && r.statusCode === 200) d = JSON.parse(await new Response(r.stream).text());
-  } catch { /* first guest today */ }
-  const total = Math.max(d.total || 0, mem.total);
-  const mine = Math.max((d.ips || {})[id] || 0, mem.ips[id] || 0);
-  const { perIp, daily } = limits();
-  if (total >= daily) return { ok: false, type: 'guest_full', message: 'Guest mode is full for today. Try again tomorrow, or ask the owner for the secret code.' };
-  if (mine >= perIp) return { ok: false, type: 'guest_limit', message: `You've used all ${perIp} guest messages for today. Try again tomorrow, or ask the owner for the secret code.` };
-  d.total = total + 1; d.ips = d.ips || {}; d.ips[id] = mine + 1;
-  mem.total = d.total; mem.ips[id] = d.ips[id];
-  try {
-    await put(path, JSON.stringify(d), { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
-  } catch { /* the local counter still applies */ }
-  return { ok: true, left: perIp - d.ips[id] };
-}
-
-// Guests get text only: no tools, no extended thinking, no images or files, a short history.
-function guestBody(body) {
+// Shape a request so it can only use what the plan allows, and as few tokens as possible.
+function planBody(body, plan) {
+  const P = PLANS[plan];
   const sysText = Array.isArray(body.system) ? body.system.map(b => (b && b.text) || '').join('\n') : String(body.system || '');
+  const who = (sysText.match(/You are ([^,\n]{1,40}),/) || [])[1] || 'Kairo-7';
+  const short = `You are ${who}, a friendly AI helper in a student-made, Google Classroom–style website (not made by Google). The user is a Grade 8 student in Ontario, Canada: use Canadian spelling. Answer directly and briefly — a few sentences, or a short list. Use simple Markdown.`;
+  const note = '\n\nFREE PLAN: no web search, links, code running or attachments. Keep answers short. If they need more, say the upgrade is coming soon.';
+  const system = (P.system === 'short' ? short : sysText.slice(0, 30000)) + note;
+
   let msgs = (Array.isArray(body.messages) ? body.messages : []).map(m => {
     const parts = Array.isArray(m.content) ? m.content : [{ type: 'text', text: String(m.content || '') }];
-    let text = parts.map(p => p && p.type === 'text' ? String(p.text || '')
-      : p && (p.type === 'image' || p.type === 'document') ? '[An attachment was left out — guests can only send text.]' : '').filter(Boolean).join('\n');
+    const text = parts.map(p => p && p.type === 'text' ? String(p.text || '')
+      : p && (p.type === 'image' || p.type === 'document') ? '[An attachment was left out — your plan can only send text.]' : '').filter(Boolean).join('\n');
     return { role: m.role === 'assistant' ? 'assistant' : 'user', text: text || '(empty)' };
-  }).slice(-GUEST_MAX_TURNS);
+  }).slice(-P.turns);
   let size = msgs.reduce((n, m) => n + m.text.length, 0);
-  while (msgs.length > 1 && size > GUEST_MAX_CHARS) size -= msgs.shift().text.length;
-  if (msgs.length && msgs[0].text.length > GUEST_MAX_CHARS) msgs[0].text = msgs[0].text.slice(-GUEST_MAX_CHARS);
+  while (msgs.length > 1 && size > P.chars) size -= msgs.shift().text.length;
+  if (msgs.length && msgs[0].text.length > P.chars) msgs[0].text = msgs[0].text.slice(-P.chars);
   while (msgs.length && msgs[0].role !== 'user') msgs.shift();
   const out = [];
   for (const m of msgs) { const p = out[out.length - 1]; if (p && p.role === m.role) p.content[0].text += '\n\n' + m.text; else out.push({ role: m.role, content: [{ type: 'text', text: m.text }] }); }
-  return {
-    model: GUEST_MODEL,
-    max_tokens: GUEST_MAX_TOKENS,
-    stream: true,
-    system: [{ type: 'text', text: sysText.slice(0, GUEST_MAX_SYSTEM) + '\n\nGUEST MODE: this visitor is using a limited guest session. You cannot search the web, open links, run code or see attached files or images, and answers must stay short (a few paragraphs at most). If they need more, say the full version needs the owner\'s secret code.', cache_control: { type: 'ephemeral' } }],
-    messages: out
-  };
+
+  const model = P.models.includes(body.model) ? body.model : P.models[P.models.length - 1];
+  const want = body.output_config && body.output_config.effort;
+  const effort = P.efforts.includes(want) ? want : P.efforts[P.efforts.length - 1];
+  const b = { model, max_tokens: Math.min(P.maxTokens, Number(body.max_tokens) || P.maxTokens), stream: true, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: out };
+  if (!/haiku/.test(model)) b.output_config = { effort }; // Haiku doesn't take an effort setting
+  return b;
 }
 
-async function relay(res, key, body, extraHeaders) {
-  const up = await fetch('https://api.anthropic.com/v1/messages', {
+async function relay(res, key, body, headers, retryWithoutEffort) {
+  const call = b => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify(body)
+    body: JSON.stringify(b)
   });
+  let up = await call(body);
+  if (up.status === 400 && retryWithoutEffort && body.output_config) {
+    const t = await up.clone().text().catch(() => '');
+    if (/effort|output_config/i.test(t)) { delete body.output_config; up = await call(body); }
+  }
   res.status(up.status);
-  for (const [k, v] of Object.entries(extraHeaders || {})) res.setHeader(k, v);
+  for (const [k, v] of Object.entries(headers || {})) res.setHeader(k, v);
   res.setHeader('Content-Type', up.headers.get('content-type') || 'application/json');
   if (!up.body) return res.end(await up.text());
   for await (const chunk of up.body) res.write(chunk);
   res.end();
 }
 
+// Count one message against the all-guests / all-accounts daily total.
+async function useDaily(field, cap, extra) {
+  const path = `day/${today()}.json`;
+  const d = (await readJ(path)) || {};
+  if ((d[field] || 0) >= cap) return false;
+  d[field] = (d[field] || 0) + 1;
+  if (extra) extra(d);
+  await writeJ(path, d).catch(() => {});
+  return true;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  const key = process.env.ANTHROPIC_API_KEY, code = process.env.AI_PASSCODE;
-  const ready = !!(key && code);
+  const e = env(), ready = !!(e.key && e.code);
   if (req.method === 'GET') {
-    const L = limits();
-    return res.status(200).json({ proxy: ready, guest: ready && guestOn() && L.perIp > 0 && L.daily > 0, perIp: L.perIp });
+    return res.status(200).json({ proxy: ready, accounts: ready && mailReady(), plans: planInfo() });
   }
-  if (req.method !== 'POST') return res.status(405).json({ error: { type: 'method', message: 'POST only' } });
-  if (!ready) return res.status(503).json({ error: { type: 'not_configured', message: 'the AI server is not set up yet' } });
+  if (req.method !== 'POST') return bad(res, 405, 'method', 'POST only');
+  if (!ready) return bad(res, 503, 'not_configured', 'the AI server is not set up yet');
 
   let body;
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); }
-  catch { return res.status(400).json({ error: { type: 'bad_json', message: 'bad request' } }); }
+  catch { return bad(res, 400, 'bad_json', 'bad request'); }
+  const ip = ipOf(req), given = String(req.headers['x-ai-code'] || '');
+  const bearer = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
 
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-  const given = String(req.headers['x-ai-code'] || '');
-
-  // Guest: no code at all.
-  if (!given && req.headers['x-ai-guest'] === '1') {
-    if (!guestOn()) return res.status(403).json({ error: { type: 'guest_off', message: 'Guest mode is turned off on this site.' } });
-    const g = await useGuestTurn(ip);
-    if (!g.ok) return res.status(429).json({ error: { type: g.type, message: g.message } });
-    return relay(res, key, guestBody(body), { 'x-guest-left': String(g.left), 'Access-Control-Expose-Headers': 'x-guest-left' });
+  // ----- Owner: the secret code -----
+  if (given) {
+    const f = fails.get(ip) || { n: 0, until: 0 };
+    if (f.until > Date.now()) return bad(res, 429, 'locked', 'too many wrong codes — try again later');
+    if (!same(given, e.code)) {
+      f.n += 1;
+      if (f.n >= 5) f.until = Date.now() + Math.min(3600e3, 60e3 * 2 ** (f.n - 5));
+      fails.set(ip, f);
+      await new Promise(r => setTimeout(r, 800));
+      return bad(res, 401, 'bad_code', 'wrong secret code');
+    }
+    fails.delete(ip);
+    if (body.verify === true) return res.status(200).json({ ok: true });
+    if (!MODEL.test(String(body.model || ''))) return bad(res, 400, 'bad_model', 'unknown model');
+    body.max_tokens = Math.min(Number(body.max_tokens) || 4096, 32000);
+    return relay(res, e.key, body);
   }
 
-  // Owner: the secret code.
-  const f = fails.get(ip) || { n: 0, until: 0 };
-  if (f.until > Date.now()) return res.status(429).json({ error: { type: 'locked', message: 'too many wrong codes — try again later' } });
-  if (!same(given, code)) {
-    f.n += 1;
-    if (f.n >= 5) f.until = Date.now() + Math.min(3600e3, 60e3 * 2 ** (f.n - 5));
-    fails.set(ip, f);
-    await new Promise(r => setTimeout(r, 800));
-    return res.status(401).json({ error: { type: 'bad_code', message: 'wrong secret code' } });
+  // ----- Free account -----
+  if (bearer) {
+    const t = readToken(bearer);
+    const path = t && `acct/${t.a}.json`;
+    const acct = t && await readJ(path);
+    if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    if (acct.day !== today()) { acct.day = today(); acct.n = 0; }
+    if ((acct.n || 0) >= e.freeMsgs) return bad(res, 429, 'free_limit', `You’ve used today’s ${e.freeMsgs} free messages. They reset tomorrow. ${UPGRADE}`);
+    if (!await useDaily('free', e.freeDaily)) return bad(res, 429, 'free_full', `The free plan is busy today — try again tomorrow. ${UPGRADE}`);
+    acct.n = (acct.n || 0) + 1;
+    await writeJ(path, acct);
+    return relay(res, e.key, planBody(body, 'free'), { 'x-ai-left': String(await acctLeft(acct)), 'Access-Control-Expose-Headers': 'x-ai-left' }, true);
   }
-  fails.delete(ip);
-  if (body.verify === true) return res.status(200).json({ ok: true });
 
-  if (!MODEL.test(String(body.model || ''))) return res.status(400).json({ error: { type: 'bad_model', message: 'unknown model' } });
-  body.max_tokens = Math.min(Number(body.max_tokens) || 4096, 32000);
-  return relay(res, key, body);
+  return bad(res, 401, 'need_code', 'Sign in to use the AI.');
 }
 
 export const config = { api: { bodyParser: { sizeLimit: '4mb' } } };
