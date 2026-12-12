@@ -1,4 +1,6 @@
-// Free AI accounts: sign in with a 6-digit code sent by email (no passwords to leak).
+// AI accounts = the site accounts. New accounts confirm their email once with a 6-digit code.
+// After that, signing into the site (email + password) also signs into the AI: the browser sends a
+// one-way "check value" made from the password — never the password itself — and the server compares it.
 // Limits: codes expire in 10 minutes, 5 wrong tries per code, a few codes per email per hour,
 // a few sign-up codes per network per day, and only ONE account per device (in any browser).
 import crypto from 'node:crypto';
@@ -25,6 +27,37 @@ export default async function handler(req, res) {
   let body;
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { return bad(res, 400, 'bad_json', 'Bad request.'); }
   const op = String(body.op || '');
+
+  if (op === 'login' || op === 'setver') {
+    // login: email + check value -> AI sign-in.  setver: after a password change.
+    const ver = String(body.ver || '');
+    if (!/^[a-f0-9]{64}$/.test(ver)) return bad(res, 400, 'bad_ver', 'Bad request.');
+    let path;
+    if (op === 'setver') {
+      const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+      if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
+      path = `acct/${t.a}.json`;
+      const acct = await readJ(path);
+      if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+      acct.vh = h('ver|' + ver); await writeJ(path, acct);
+      return res.status(200).json({ ok: true });
+    }
+    const ip = ipOf(req), it = ipTries.get(ip) || { n: 0, until: 0 };
+    if (it.until > Date.now()) return bad(res, 429, 'locked', 'Too many tries. Try again later.');
+    const em = cleanEmail(body.email);
+    if (!em || em.bad) return bad(res, 400, 'bad_email', 'Bad email.');
+    const eid = h('email|' + em.id, 32);
+    const acct = await readJ(`acct/${eid}.json`);
+    if (!acct || !acct.vh) return bad(res, 404, 'need_verify', 'Confirm your email once to use the AI.');
+    if (acct.vh !== h('ver|' + ver)) {
+      it.n++; if (it.n >= 10) it.until = Date.now() + 30 * 60e3; ipTries.set(ip, it);
+      await wait(700);
+      return bad(res, 401, 'need_verify', 'Confirm your email once to use the AI.');
+    }
+    ipTries.delete(ip);
+    const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
+    return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: acct.plan || 'free' });
+  }
 
   if (op === 'me') {
     const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
@@ -81,9 +114,12 @@ export default async function handler(req, res) {
   }
   ipTries.delete(ip);
   await writeJ(otpPath, { sent: otp.sent || [] });
+  const ver = /^[a-f0-9]{64}$/.test(String(body.ver || '')) ? String(body.ver) : '';
   let acct = await readJ(acctPath);
+  if (acct && ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
   if (!acct) {
     acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0 };
+    if (ver) acct.vh = h('ver|' + ver);
     const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
     const A = a || {}, B = b || {};
     if ((A.a || 0) >= e.acctsPerDevice || (B.a || 0) >= e.acctsPerDevice)

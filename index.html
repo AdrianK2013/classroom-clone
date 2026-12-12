@@ -599,6 +599,7 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .tutor.voiceon .tin{visibility:hidden}
 .gpill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 10px 0 7px;border:0;border-radius:13px;background:#fef7e0;color:#7a4f01;font:500 12px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}.gpill.free{background:#e6f4ea;color:#0d652d}.gpill:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .gbox.codehide .gin,.gbox.codehide .grow,.gbox.codehide #gerr{display:none}
+.gate.cprompt{z-index:10050}
 .gtiers{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px}.gtier{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:1px solid #c4c7c5;border-radius:14px;background:transparent;color:#1f1f1f;font:inherit;text-align:left;cursor:pointer}.gtier>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}.gtier b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gtier small{color:#5f6368;font-size:12px}.gtier .ms{font-size:22px;color:#0b57d0;flex:none}.gtier:hover:not(:disabled){background:#f1f3f4}.gtier:disabled{opacity:.6;cursor:default}.gtier:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .gnote{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0!important;font-size:12px!important;color:#5f6368}.gnote .ms{font-size:16px;color:#a142f4}
 .gor{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 4px;color:#5f6368;font-size:12px}.gor:before,.gor:after{content:'';flex:1;height:1px;background:#dadce0}
@@ -900,7 +901,7 @@ html.thmfade *,html.thmfade *::before,html.thmfade *::after{transition:backgroun
 :root.thmvt::view-transition-old(root),:root.thmvt::view-transition-new(root){animation:none;mix-blend-mode:normal}
 :root.thmvt::view-transition-new(root){z-index:2}
 html.preauth body>*{visibility:hidden}
-html.needauth body>*:not(#authgate){display:none!important}
+html.needauth body>*:not(#authgate):not(.cprompt){display:none!important}
 #authgate{position:fixed;inset:0;z-index:10000;background:#f0f4f9;display:grid;place-items:center;padding:24px;overflow:auto}
 .agcard{background:#fff;border-radius:28px;padding:36px 40px 32px;width:min(448px,100%);box-shadow:0 1px 3px rgba(60,64,67,.15)}
 .agbrand{display:flex;align-items:center;gap:10px;font:400 20px var(--hd);color:#444746;margin-bottom:20px}.agbrand svg{width:36px;height:36px}
@@ -2090,7 +2091,7 @@ function unlocked(){return Date.now()-unlockedAt<5*60e3}
 function withCode(fn,why,always){if(!always&&unlocked()&&VK){unlockedAt=Date.now();fn();return}gate(()=>{unlockedAt=Date.now();fn()},null,false,why)}
 function gate(onOk,onCancel,forceCreate,why){
  const has=!!S.ai.pinHash&&!forceCreate,L=$('layer'),site=PROXY&&!why&&!forceCreate,gok=site,hide=site&&!(has&&S.ai.owner);
- L.innerHTML=`<div class="gate" id="gwrap"><form class="gbox${hide?' codehide':''}" id="gform" autocomplete="off" novalidate><div class="lk">${ms(has||site?'lock':'lock_reset')}</div><h2>${hide?'Use the AI':has?'Enter your secret code':site?'Enter the secret code':'Create a secret code'}</h2><p>${hide?'Sign in with your email to use the AI. One free account per device.':has?'Enter your code to '+(why||'open the AI chat')+'.':site?'This AI is private. Enter the site’s secret code.':'You’ll need this code to open the AI chat, your profile and settings. Use 4–64 characters, no spaces.'}</p>
+ L.innerHTML=`<div class="gate" id="gwrap"><form class="gbox${hide?' codehide':''}" id="gform" autocomplete="off" novalidate><div class="lk">${ms(has||site?'lock':'lock_reset')}</div><h2>${hide?'Use the AI':has?'Enter your secret code':site?'Enter the secret code':'Create a secret code'}</h2><p>${hide?'Use the AI with your account. One free account per device.':has?'Enter your code to '+(why||'open the AI chat')+'.':site?'This AI is private. Enter the site’s secret code.':'You’ll need this code to open the AI chat, your profile and settings. Use 4–64 characters, no spaces.'}</p>
  <div class="gin"><input id="gc1" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Secret code" placeholder="${has||site?'Secret code':'New code'}"><button type="button" class="ib eye" id="geye" aria-label="Show code" title="Show code">${ms('visibility')}</button></div>
  ${has||site?'':`<div class="gin"><input id="gc2" type="password" maxlength="64" autocomplete="off" spellcheck="false" aria-label="Confirm secret code" placeholder="Confirm code"></div>`}
  <div class="gerr" id="gerr" role="alert"></div><div class="grow"><button type="button" id="gcancel">Cancel</button><button class="gp" id="gok">${has||site?'Unlock':'Create code'}</button></div>${gok?`${hide?'':'<div class="gor"><span>or</span></div>'}<div class="gtiers" id="gtiers"></div>${hide?'<button type="button" class="gforgot" id="gcodeshow">Have the secret code?</button><button type="button" class="gforgot" id="gcancel2">Cancel</button>':''}`:''}
@@ -3058,11 +3059,15 @@ function acctSignOut(expired){const s=ACCT||sessGet();if(s&&!expired){try{localS
  if(ACCT){ACCT=null;GUEST=false;S.chats=[];S.ai.mem=[];S.ai.projects=[];cur=null;curProj=null;try{msgs.innerHTML='';renderSide()}catch(_){}paintGuest();paintWeb();paintModel()}
  sessSet(null);if(expired)toast('Your sign-in expired — please sign in again')}
 function upgradeSoon(){toast(`The ${(PLANS&&PLANS.price)||'$35/month'} upgrade is coming soon — more messages, better models, higher effort, web and files`)}
-function tierButtons(el,box,done,back){const s=sessGet(),P=PLANS||{},fm=(P.free&&P.free.msgs)||3,price=P.price||'$35/month';
+function tierButtons(el,box,done,back){let s=sessGet();const P=PLANS||{},fm=(P.free&&P.free.msgs)||3,price=P.price||'$35/month',site=SY.mode==='key'&&SY.who&&syncMat&&syncMat.ak;
+ if(site&&s&&normEmail(s.email)!==normEmail(SY.who)){sessSet(null);s=null}
  const btn=(id,ico,t,sub)=>`<button type="button" class="gtier" id="${id}"><span class="ms">${ico}</span><span><b>${t}</b><small>${sub}</small></span></button>`;
- el.innerHTML=(ACCTOK?(s?btn('gtcont','account_circle','Continue as '+esc(s.email),'Free plan · '+fm+' messages a day')+'<button type="button" class="gforgot" id="gtother">Use a different email</button>':btn('gtmail','mail','Continue with email','Free account · '+fm+' messages a day · smallest model')):'<p class="gnote">Accounts aren’t open yet — check back soon.</p>')
+ el.innerHTML=(ACCTOK?(s?btn('gtcont','account_circle','Continue as '+esc(s.email),'Free plan · '+fm+' messages a day')+(site?'':'<button type="button" class="gforgot" id="gtother">Use a different email</button>'):site?btn('gtsite','account_circle','Use the AI as '+esc(SY.who),'Confirm your email once · '+fm+' free messages a day'):btn('gtmail','mail','Continue with email','Free account · '+fm+' messages a day · smallest model')):'<p class="gnote">AI accounts aren’t open yet — check back soon.</p>')
   +`<p class="gnote"><span class="ms">workspace_premium</span>Upgrade for ${price}: more messages, better models, web and files — coming soon</p>`;
- const go=$('gtmail'),co=$('gtcont'),ot=$('gtother');
+ const go=$('gtmail'),co=$('gtcont'),ot=$('gtother'),gs=$('gtsite');
+ if(gs)gs.onclick=async()=>{gs.disabled=true;const ver=await aiVer(syncMat.ak);let j=await acctPost({op:'login',email:SY.who,ver});
+  if(!j.ok){try{j=await codePrompt(SY.who,ver)}catch(err){gs.disabled=false;if(err!=='cancel')toast(err.msg||'Couldn’t confirm your email');return}}
+  sessSet({t:j.token,email:j.email});enterTier('acct',{t:j.token,email:j.email,left:j.left});toast('Signed in — free plan');done()};
  if(go)go.onclick=()=>emailFlow(box,done,back);
  if(ot)ot.onclick=()=>{sessSet(null);emailFlow(box,done,back)};
  if(co)co.onclick=async()=>{co.disabled=true;let r=null;try{r=await fetch('/api/acct',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+s.t},body:'{"op":"me"}'})}catch(_){}
@@ -3086,6 +3091,28 @@ function emailFlow(box,done,back){let email='';
  const post=async b=>{try{const r=await fetch('/api/acct',{method:'POST',headers:{'content-type':'application/json','x-dev':devHdr()},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
    return r.ok?Object.assign({ok:true},j):{ok:false,msg:(j.error&&j.error.message)||'Something went wrong. Try again.'}}catch(_){return {ok:false,msg:'Couldn’t reach the server. Check your internet.'}}};
  step1()}
+async function aiVer(ak){const raw=new Uint8Array(await crypto.subtle.exportKey('raw',ak)),hx=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+ return hx(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cc-ai-ver:v1:'+hx(raw)))))}
+async function acctPost(b,tok){try{const h={'content-type':'application/json','x-dev':devHdr()};if(tok)h.authorization='Bearer '+tok;
+ const r=await fetch('/api/acct',{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
+ return r.ok?Object.assign({ok:true},j):{ok:false,status:r.status,type:j.error&&j.error.type,msg:(j.error&&j.error.message)||'Something went wrong. Try again.'}}catch(_){return {ok:false,status:0,msg:'Couldn’t reach the server. Check your internet.'}}}
+let AIREADY=null;function aiReady(){if(location.protocol==='file:'||inClaude())return Promise.resolve(false);
+ if(!AIREADY)AIREADY=fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>!!(j.proxy&&j.accounts)).catch(()=>false);return AIREADY}
+async function aiLogin(mat){if(!(await aiReady()))return false;const j=await acctPost({op:'login',email:mat.email,ver:await aiVer(mat.ak)});if(j.ok){sessSet({t:j.token,email:j.email});return true}return false}
+/* The 6-digit email code, shown above everything (used when creating an account and when confirming an existing one). */
+function codePrompt(email,ver){return new Promise(async(res,rej)=>{
+ const st=await acctPost({op:'start',email});if(!st.ok)return rej({msg:st.msg});
+ const w=document.createElement('div');w.className='gate cprompt';w.innerHTML=`<form class="gbox" novalidate autocomplete="off"><div class="lk">${ms('mail')}</div><h2>Check your email</h2><p>Enter the 6-digit code we sent to <b>${esc(email)}</b>. It works for 10 minutes — check spam too.</p>
+  <div class="gin"><input id="cpc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" placeholder="123456" style="letter-spacing:6px;text-align:center"></div>
+  <div class="gerr" id="cpe" role="alert"></div><div class="grow"><button type="button" id="cpx">Cancel</button><button class="gp" id="cpo">Confirm</button></div><button type="button" class="gforgot" id="cpr">Send a new code</button></form>`;
+ document.body.appendChild(w);const f=w.querySelector('form'),i=w.querySelector('#cpc'),e=w.querySelector('#cpe'),bad=t=>{e.textContent=t;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')};
+ setTimeout(()=>i.focus(),30);const end=()=>w.remove();
+ w.querySelector('#cpx').onclick=()=>{end();rej('cancel')};
+ w.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();end();rej('cancel')}});
+ w.querySelector('#cpr').onclick=async()=>{const j=await acctPost({op:'start',email});j.ok?toast('New code sent'):bad(j.msg)};
+ f.onsubmit=async ev=>{ev.preventDefault();const code=i.value.replace(/\D/g,'');if(code.length!==6)return bad('Enter the 6-digit code.');
+  const b=w.querySelector('#cpo');b.disabled=true;const j=await acctPost({op:'verify',email,code,ver});b.disabled=false;
+  if(!j.ok){i.value='';i.focus();return bad(j.msg)}end();res(j)}})}
 function gfail(box,t){const e=$('gerr');if(e)e.textContent=t;box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
 $('gpill').onclick=()=>{const P=tierPlan()||{},L=$('layer'),s=ACCT;
  L.innerHTML=`<div class="gate" id="gwrap"><div class="gbox"><div class="lk">${ms(s?'account_circle':'person')}</div><h2>Free plan</h2><p>${s?'Signed in as <b>'+esc(s.email)+'</b>.<br>':''}${GLEFT!=null?`<b>${GLEFT}</b> message${GLEFT===1?'':'s'} left today.<br>`:''}Free accounts use ${(P.models||[]).map(id=>(MODELS.find(m=>m.id===id)||{n:id}).n).join(' and ')} at ${(P.efforts||[]).map(x=>effOf(x)[1]).join(' or ')} effort.</p>
@@ -3413,12 +3440,15 @@ async function emailLogin(email,pw,create){
  if(location.protocol==='file:')throw 'web';
  const mat=await emailMat(email,pw),sess={v:2,email:mat.email,id:mat.id,k:b64(await crypto.subtle.exportKey('raw',mat.ak))};
  const r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'});
- if(r.status===404){if(!create)throw 'nf';syncMat=mat;SY.mode='key';SY.who=mat.email;if(!S.t)S.t=Date.now();
+ if(r.status===404){if(!create)throw 'nf';
+  let ai=null;if(typeof aiReady==='function'&&await aiReady())ai=await codePrompt(mat.email,await aiVer(mat.ak));
+  if(ai)sessSet({t:ai.token,email:ai.email});
+  syncMat=mat;SY.mode='key';SY.who=mat.email;if(!S.t)S.t=Date.now();
   const c=await fetch('/api/sync?id='+mat.id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(mat.ak))});if(!c.ok)throw (c.status===409?'exists':'net');
   saveSession(sess);SY.ready=true;SY.last=Date.now();SY.err='';paintSync();return}
  if(!r.ok)throw 'net';if(create)throw 'exists';
  const o=await r.json();let st;try{st=await unseal(mat.ak,o)}catch(e){throw 'bad'}
- syncMat=mat;SY.mode='key';SY.who=mat.email;SY.err='';saveSession(sess);reconcile(st,o.t||0)}
+ syncMat=mat;SY.mode='key';SY.who=mat.email;SY.err='';saveSession(sess);reconcile(st,o.t||0);aiLogin(mat).catch(()=>{})}
 function syncAgo(){if(!SY.last)return '';const s=Math.round((Date.now()-SY.last)/1000);return s<45?'just now':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'}
 function syncHTML(){
  if(SY.mode==='claude')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in with your Claude account'}</b><small>${esc(SY.state||SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · works on all your devices':'Your work follows your Claude account'))}</small></span></div>`;
@@ -3433,13 +3463,13 @@ function keyChangePw(){if(!syncMat||!SY.who)return;modal(`<h2>Change password</h
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Saving…';
    (async()=>{const mat=await emailMat(SY.who,pw),rk=b64(await crypto.subtle.exportKey('raw',mat.ak));
     const r=await fetch('/api/sync?id='+mat.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(mat.ak))});if(!r.ok)throw 0;
-    syncMat=mat;saveSession({v:2,email:SY.who,id:mat.id,k:rk})})().then(()=>{$('layer').innerHTML='';toast('Password changed')}).catch(()=>{btn.disabled=false;btn.textContent='Change password';toast('Couldn’t change the password — try again')});return false},'Change password')}
+    syncMat=mat;saveSession({v:2,email:SY.who,id:mat.id,k:rk});const ss=sessGet();if(ss)acctPost({op:'setver',ver:await aiVer(mat.ak)},ss.t).catch(()=>{})})().then(()=>{$('layer').innerHTML='';toast('Password changed')}).catch(()=>{btn.disabled=false;btn.textContent='Change password';toast('Couldn’t change the password — try again')});return false},'Change password')}
 function keyCreate(){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
  modal(`<h2>Create your account</h2><p class="gnote">Pick an email and a password just for this app. If you forget the password it can’t be recovered — your work stays saved in this browser either way.</p><label>Email<input type="email" name="e" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label><label>Password<input type="password" name="p" autocomplete="new-password" placeholder="At least 8 characters" required></label><label>Confirm password<input type="password" name="p2" autocomplete="new-password" required></label><p class="synote" style="margin:0">Not affiliated with Google. Don’t use your Google or school password here.</p>`,
   fd=>{const em=normEmail(fd.get('e')),pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');
    if(!emailOk(em))return (toast('Enter a valid email'),false);if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Creating…';
-   emailLogin(em,pw,true).then(()=>{$('layer').innerHTML='';toast('Account created — you’re signed in');if(!$('acct').classList.contains('hide'))renderAcct()}).catch(err=>{btn.disabled=false;btn.textContent='Create account';toast(err==='exists'?'That email already has an account — sign in instead':err==='web'?'Accounts work on the website version':'Couldn’t create the account — check your connection')});return false},'Create account')}
+   emailLogin(em,pw,true).then(()=>{$('layer').innerHTML='';toast('Account created — you’re signed in');if(!$('acct').classList.contains('hide'))renderAcct()}).catch(err=>{btn.disabled=false;btn.textContent='Create account';if(err==='cancel')return;toast(err&&err.msg?err.msg:err==='exists'?'That email already has an account — sign in instead':err==='web'?'Accounts work on the website version':'Couldn’t create the account — check your connection')});return false},'Create account')}
 function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
  modal(`<h2>Sign in</h2><p class="gnote">Sign in with the email and password you made for this app. Your classes, work, chats and settings will load on this device.</p><label>Email<input type="email" name="e" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label><label>Password<input type="password" name="p" autocomplete="off" required></label><p class="synote" style="margin:0">Not affiliated with Google. Never type your Google or school password here.</p>`,
   fd=>{const em=normEmail(fd.get('e')),pw=String(fd.get('p')||'');if(!em||!pw)return (toast('Enter your email and password'),false);
@@ -3473,8 +3503,8 @@ function authGate(mode){const H=document.documentElement;H.classList.add('needau
   if(create&&pw!==p2){er.textContent='The passwords don’t match';return}
   ok.disabled=true;ok.textContent=create?'Creating…':'Signing in…';
   emailLogin(em,pw,create).then(()=>{g.remove();H.classList.remove('needauth');paintSync();paintMe();try{go(view&&view.name?view:spotView(),{replace:1})}catch(_){}toast(create?'Account created — you’re signed in':'Signed in')})
-   .catch(err=>{ok.disabled=false;ok.textContent=create?'Create account':'Sign in';
-    er.textContent=err==='nf'?'No account with that email — create one instead':err==='bad'?'Wrong password — try again':err==='exists'?'That email already has an account — sign in instead':'Couldn’t connect — check your internet and try again'})}}
+   .catch(err=>{ok.disabled=false;ok.textContent=create?'Create account':'Sign in';if(err==='cancel'){er.textContent='';return}
+    er.textContent=err&&err.msg?err.msg:err==='nf'?'No account with that email — create one instead':err==='bad'?'Wrong password — try again':err==='exists'?'That email already has an account — sign in instead':'Couldn’t connect — check your internet and try again'})}}
 if(needAuth())authGate('in');document.documentElement.classList.remove('preauth');
 const CINFO={gt:{desc:'2026 -2027',noPost:1},fr:{room:'213'},pe:{subject:'Physical Education and Health',room:'206'},sci:{subject:'Science',room:'206'},dr:{subject:'Drama and Dance',room:'206'},hi:{subject:'History',room:'206'},ma:{subject:'Math',room:'206'},la:{subject:'Language',room:'206'}};
 function fixCounts(){let ch=false;const g=S&&S.classes&&S.classes.find(c=>c.id==='gt');if(g&&+g.n===230){delete g.n;ch=true}
