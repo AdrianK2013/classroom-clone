@@ -4,7 +4,7 @@
 // Limits: codes expire in 10 minutes, 5 wrong tries per code, a few codes per email per hour,
 // a few sign-up codes per network per day, and only ONE account per device (in any browser).
 import crypto from 'node:crypto';
-import { env, mailReady, clerkReady, clerkEmail, canReceiveMail, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today } from '../lib/core.js';
+import { env, mailReady, clerkReady, clerkEmail, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today } from '../lib/core.js';
 
 const ipTries = new Map();
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -18,7 +18,7 @@ export async function acctLeft(acct) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const e = env();
-  if (!e.key || !e.code) return bad(res, 503, 'not_configured', 'The AI server isn’t set up yet.');
+  if (!e.key) return bad(res, 503, 'not_configured', 'The AI server isn’t set up yet.');
 
   if (req.method === 'GET') {
     return res.status(200).json({ accounts: mailReady(), clerk: clerkReady() ? env().clerkPk : '', plans: planInfo() });
@@ -56,7 +56,7 @@ export default async function handler(req, res) {
     }
     ipTries.delete(ip);
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-    return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: acct.plan || 'free' });
+    return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   if (op === 'me') {
@@ -64,7 +64,7 @@ export default async function handler(req, res) {
     if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
     const acct = await readJ(`acct/${t.a}.json`);
     if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
-    return res.status(200).json({ left: await acctLeft(acct), msgs: e.freeMsgs, plan: acct.plan || 'free' });
+    return res.status(200).json({ left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(t.a) ? 'owner' : (acct.plan || 'free') });
   }
 
   if (op === 'precheck' || op === 'clerk') {
@@ -98,7 +98,7 @@ export default async function handler(req, res) {
       await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
     } else if (ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-    return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: acct.plan || 'free' });
+    return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   if (op !== 'start' && op !== 'verify') return bad(res, 400, 'bad_op', 'Bad request.');
@@ -163,5 +163,5 @@ export default async function handler(req, res) {
     await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
   }
   const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-  return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: acct.plan || 'free' });
+  return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
 }

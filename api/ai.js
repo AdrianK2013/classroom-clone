@@ -5,7 +5,7 @@
 //   • Free account (signed in by email code, one per device) — 3 messages a day on the smallest
 //     model at the lowest effort with short answers, plus a daily total for all accounts.
 // Anything more is the $35/month upgrade — coming soon.
-import { env, PLANS, PRICE, planInfo, mailReady, clerkReady, readJ, writeJ, readToken, ipOf, same, today } from '../lib/core.js';
+import { env, PLANS, PRICE, planInfo, mailReady, clerkReady, isOwnerId, readJ, writeJ, readToken, ipOf, same, today } from '../lib/core.js';
 import { acctLeft } from './acct.js';
 
 const fails = new Map(); // ip -> { n, until }
@@ -75,9 +75,9 @@ async function useDaily(field, cap, extra) {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  const e = env(), ready = !!(e.key && e.code);
+  const e = env(), ready = !!e.key;
   if (req.method === 'GET') {
-    return res.status(200).json({ proxy: ready, weak: ready && e.code.length < 16, accounts: ready && mailReady(), clerk: ready && clerkReady() ? e.clerkPk : '', plans: planInfo() });
+    return res.status(200).json({ proxy: ready, owner: !!e.ownerEmail, accounts: ready && mailReady(), clerk: ready && clerkReady() ? e.clerkPk : '', plans: planInfo() });
   }
   if (req.method !== 'POST') return bad(res, 405, 'method', 'POST only');
   if (!ready) return bad(res, 503, 'not_configured', 'the AI server is not set up yet');
@@ -89,7 +89,7 @@ export default async function handler(req, res) {
   const bearer = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
 
   // ----- Owner: the secret code -----
-  if (given) {
+  if (given && e.code) {
     const f = fails.get(ip) || { n: 0, until: 0 };
     if (f.until > Date.now()) return bad(res, 429, 'locked', 'too many wrong codes — try again later');
     if (!same(given, e.code)) {
@@ -112,6 +112,11 @@ export default async function handler(req, res) {
     const path = t && `acct/${t.a}.json`;
     const acct = t && await readJ(path);
     if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    if (isOwnerId(t.a)) {                       // the owner's own account: everything, no limits
+      if (!MODEL.test(String(body.model || ''))) return bad(res, 400, 'bad_model', 'unknown model');
+      body.max_tokens = Math.min(Number(body.max_tokens) || 4096, 32000);
+      return relay(res, e.key, body, { 'x-ai-plan': 'owner', 'Access-Control-Expose-Headers': 'x-ai-plan' });
+    }
     if (acct.day !== today()) { acct.day = today(); acct.n = 0; }
     if ((acct.n || 0) >= e.freeMsgs) return bad(res, 429, 'free_limit', `You’ve used today’s ${e.freeMsgs} free messages. They reset tomorrow. ${UPGRADE}`);
     if (!await useDaily('free', e.freeDaily)) return bad(res, 429, 'free_full', `The free plan is busy today — try again tomorrow. ${UPGRADE}`);
