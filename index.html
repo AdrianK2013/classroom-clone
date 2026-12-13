@@ -3152,6 +3152,9 @@ async function aiLogin(mat){if(!(await aiReady()))return false;const j=await acc
 function pwHasEmail(pw,email){const p=String(pw||'').toLowerCase(),q=p.replace(/[.\s_-]/g,''),e=String(email||'').trim().toLowerCase();if(!e)return false;const u=e.split('@')[0].split('+')[0],u2=u.replace(/[._-]/g,'');
  return p.includes(e)||(u.length>=3&&p.includes(u))||(u2.length>=3&&q.includes(u2))}
 const PWMAIL='Your password can’t contain your email or its username part.';
+/* Sign out of Clerk WITHOUT reloading the page. A plain signOut() sends the page to the home address,
+   which threw away Google/Apple (and email-code) sign-ins halfway through. */
+function clerkOut(C){return Promise.resolve(C.signOut(()=>{}))}
 function clerkLoad(){if(CLERKP)return CLERKP;CLERKP=new Promise((ok,no)=>{let host='';try{host=atob(CLERKPK.split('_')[2]).replace(/\$$/,'')}catch(_){}
  if(!/^[a-z0-9.-]+$/i.test(host))return no(new Error('bad key'));
  const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.setAttribute('data-clerk-publishable-key',CLERKPK);
@@ -3181,7 +3184,7 @@ function clerkPrompt(email,ver,purpose,host){return new Promise(async(res,rej)=>
  U.w.querySelector('#cpx').onclick=cancel;U.w.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();cancel()}});
  let mode='up',si=null;
  const send=async()=>{U.clear();try{
-   if(C.user)await C.signOut();
+   if(C.user)await clerkOut(C);
    if(mode==='up'){try{await C.client.signUp.create({emailAddress:email});await C.client.signUp.prepareEmailAddressVerification({strategy:'email_code'})}
     catch(err){const c=err&&err.errors&&err.errors[0]&&err.errors[0].code;if(c!=='form_identifier_exists')throw err;mode='in'}}
    if(mode==='in'){si=await C.client.signIn.create({identifier:email});const fct=(si.supportedFirstFactors||[]).find(x=>x.strategy==='email_code');if(!fct)throw {errors:[{longMessage:'Email codes are turned off for this site.'}]};await si.prepareFirstFactor({strategy:'email_code',emailAddressId:fct.emailAddressId})}
@@ -3193,8 +3196,8 @@ function clerkPrompt(email,ver,purpose,host){return new Promise(async(res,rej)=>
   try{const r=mode==='up'?await C.client.signUp.attemptEmailAddressVerification({code}):await si.attemptFirstFactor({strategy:'email_code',code});
    if(r.status!=='complete')throw {errors:[{longMessage:'That code didn’t work. Try again.'}]};
    await C.setActive({session:r.createdSessionId});const tok=await C.session.getToken();
-   if(purpose==='delete'||purpose==='reset'){U.end();res({clerkToken:tok});C.signOut().catch(()=>{});return}
-   const j=await acctPost({op:'clerk',email,token:tok,ver});C.signOut().catch(()=>{});
+   if(purpose==='delete'||purpose==='reset'){U.end();res({clerkToken:tok});clerkOut(C).catch(()=>{});return}
+   const j=await acctPost({op:'clerk',email,token:tok,ver});clerkOut(C).catch(()=>{});
    if(!j.ok){U.ok.disabled=false;U.ok.textContent='Continue';return U.bad(j.msg)}U.end();res(j)}
   catch(err){U.ok.disabled=false;U.ok.textContent='Continue';U.i.value='';U.i.focus();U.bad(clerkMsg(err))}}})}
 function gmailPrompt(email,ver,host){return new Promise(async(res,rej)=>{
@@ -3704,7 +3707,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   if(STEPS&&STEPS.length<2&&!created)STEPS=null;
   const L=()=>needL?lockStep(msg):done(msg);if(needP)profStep(L,pre);else L()};
  g.querySelectorAll('[data-sso]').forEach(b=>b.onclick=async()=>{er.textContent='';b.disabled=true;b.querySelector('span').textContent='Opening…';
-  try{if(!(await aiReady())||!CLERKPK)throw {msg:'Google and Apple sign-in aren’t set up yet.'};const C=await clerkLoad();if(C.user)await C.signOut();
+  try{if(!(await aiReady())||!CLERKPK)throw {msg:'Google and Apple sign-in aren’t set up yet.'};const C=await clerkLoad();if(C.user)await clerkOut(C);
    const o=location.origin+location.pathname;await C.client.signIn.authenticateWithRedirect({strategy:b.dataset.sso,redirectUrl:o+'?sso=cb',redirectUrlComplete:o+'?sso=done'})}
   catch(err){b.disabled=false;b.querySelector('span').textContent=b.dataset.sso==='oauth_apple'?'Continue with Apple':'Continue with Google';er.textContent=(err&&err.msg)||clerkMsg(err)}});
  const ssoFail=t=>{history.replaceState(null,'',location.pathname);authGate(mode,{});const e2=$('agerr');if(e2)e2.textContent=t};
@@ -3724,7 +3727,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   if(!j.ok&&j.type==='need_2fa'){j=await new Promise(res=>{body.innerHTML=`<h1>Two-step verification</h1><p class="agsub">Enter the 6-digit code from your authenticator app, or a recovery code.</p><form id="agsf" novalidate autocomplete="off"><label>Code<input id="agsc" inputmode="text" autocomplete="one-time-code" maxlength="12" placeholder="123456"></label><p class="agerr" id="agse" role="alert"></p><div class="agrow"><span></span><button class="agbtn" id="agso">Verify</button></div></form>`;
     const F=$('agsf'),I=$('agsc'),E=$('agse');setTimeout(()=>I.focus(),30);I.addEventListener('input',()=>{if(/^\d{6}$/.test(I.value))F.requestSubmit()});
     F.onsubmit=async ev=>{ev.preventDefault();$('agso').disabled=true;const k=await ask(I.value);$('agso').disabled=false;if(k.ok)res(k);else{I.value='';I.focus();E.textContent=k.msg}}})}
-  const pre={first:(C.user&&C.user.firstName)||'',last:(C.user&&C.user.lastName)||''};C.signOut().catch(()=>{});
+  const pre={first:(C.user&&C.user.firstName)||'',last:(C.user&&C.user.lastName)||''};clerkOut(C).catch(()=>{});
   if(!j.ok)return ssoFail(j.msg);
   try{await ssoFinish(j,'Signed in',pre)}catch(err){ssoFail((err&&err.msg)||'Something went wrong — try again.')}};
  const fp=$('agfp');if(fp)fp.onclick=()=>resetFlow(f.querySelector('[name=e]').value.trim());
