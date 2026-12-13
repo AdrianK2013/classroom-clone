@@ -26,13 +26,14 @@ const DEVGONE = () => `An account made on this device was deleted this month. Yo
 // Why this device can't make a new account (or null if it can). A = this device on this network, B = this kind of device anywhere.
 const devBlock = async (A, B) => { const [a, b] = await Promise.all([devState(A), devState(B)]); if (a.live >= env().acctsPerDevice || b.live >= HW_CAP) return DEVMSG; if (a.gone) return DEVGONE(); return null; };
 const bump = (r, eid) => { if (!r.ids) r.ids = []; if (!r.ids.includes(eid)) r.ids.push(eid); r.a = r.ids.length; };
-// The browser's marker names the account it made: blocked while that account exists, or this month if it was deleted.
-const markBlocks = async (req, eid) => { const m = readToken(req.headers['x-dmark']); if (!(m && m.m && m.a && m.a !== eid) || isOwnerId(eid)) return null; if (await readJ(`acct/${m.a}.json`)) return MARKMSG; return (await goneThisMonth(m.a)) ? DEVGONE() : null; };
+// The browser's marker names the account MADE in it (signing in never marks a browser): blocked while that account exists, or this month if it was deleted.
+const markBlocks = async (req, eid) => { const m = readToken(req.headers['x-dmark']); if (!(m && m.m && m.c && m.a && m.a !== eid) || isOwnerId(eid)) return null; if (await readJ(`acct/${m.a}.json`)) return MARKMSG; return (await goneThisMonth(m.a)) ? DEVGONE() : null; };
 // An email whose account was deleted can't make a new account until next month (so deleting can't reset free messages).
 const goneBlocks = async eid => !isOwnerId(eid) && goneThisMonth(eid);
 const GONEMSG = () => `This email’s account was deleted this month. You can make a new account with it on ${nextMonthDay()}.`;
 const MARKMSG = 'This browser already made an account. Sign in to that account instead — only one account per device.';
-const newMark = eid => signToken({ m: 1, a: eid, mo: month(), exp: Date.now() + 5 * 365 * 864e5 });
+// c:1 = 'this browser made this account'. Older markers were also handed out on plain sign-ins, so they're ignored.
+const newMark = eid => signToken({ m: 1, c: 1, a: eid, exp: Date.now() + 5 * 365 * 864e5 });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const bad = (res, s, type, message) => res.status(s).json({ error: { type, message } });
 
@@ -120,7 +121,7 @@ export default async function handler(req, res) {
     const raw = String(got).trim().toLowerCase(), em = cleanEmail(raw);
     if (!em || em.bad) return bad(res, 400, 'bad_email', 'That account’s email can’t be used here.');
     const eid = h('email|' + em.id, 32), path = `acct/${eid}.json`, sid = syncIdOf(raw);
-    let acct = await readJ(path);
+    let acct = await readJ(path), made = false;
     if (acct && !acct.dk) return bad(res, 409, 'use_password', 'This email already has an account with a password. Sign in with your email and password instead.');
     if (!acct) { const why = await markBlocks(req, eid); if (why) return bad(res, 403, 'device_full', why); }
     if (!acct && await goneBlocks(eid)) return bad(res, 403, 'deleted_recently', GONEMSG());
@@ -131,7 +132,7 @@ export default async function handler(req, res) {
       const [A0, B0] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); const A = A0 || {}, B = B0 || {};
       if (!isOwnerId(eid)) { const why = await devBlock(A, B); if (why) return bad(res, 403, 'device_full', why); }
       const dk = crypto.randomBytes(32).toString('base64');
-      acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, dk: seal(dk), via: 'oauth' };
+      acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, dk: seal(dk), via: 'oauth' }; made = true;
       acct.vh = h('ver|' + crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(dk, 'base64').toString('hex')).digest('hex'));
       bump(A, eid); bump(B, eid);
       await Promise.all([writeJ(path, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
@@ -149,7 +150,7 @@ export default async function handler(req, res) {
       stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
     }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-    return res.status(200).json({ email: raw, sid, dk: unseal(acct.dk), token, stoken, dmark: newMark(eid), left: await acctLeft(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+    return res.status(200).json({ email: raw, sid, dk: unseal(acct.dk), token, stoken, dmark: made ? newMark(eid) : undefined, left: await acctLeft(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   // ---------- two-step verification ----------
@@ -287,7 +288,7 @@ export default async function handler(req, res) {
     const d = deviceKeys(req);
     if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
     const eid = h('email|' + em.id, 32), acctPath = `acct/${eid}.json`;
-    let acct = await readJ(acctPath);
+    let acct = await readJ(acctPath), made = false;
     const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, await devBlock(a1, b1)]; };
     if (!acct) { const why = await markBlocks(req, eid); if (why) return bad(res, 403, 'device_full', why); }
     if (!acct && await goneBlocks(eid)) return bad(res, 403, 'deleted_recently', GONEMSG());
@@ -304,13 +305,13 @@ export default async function handler(req, res) {
     if (!acct) {
       const [A, B, isFull] = await full();
       if (isFull && !isOwnerId(eid)) return bad(res, 403, 'device_full', isFull);
-      acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0 };
+      acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0 }; made = true;
       if (ver) acct.vh = h('ver|' + ver);
       bump(A, eid); bump(B, eid);
       await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
     } else if (ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-    return res.status(200).json({ token, dmark: newMark(eid), email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+    return res.status(200).json({ token, dmark: made ? newMark(eid) : undefined, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   if (op !== 'start' && op !== 'verify') return bad(res, 400, 'bad_op', 'Bad request.');
@@ -365,11 +366,11 @@ export default async function handler(req, res) {
   ipTries.delete(ip);
   await writeJ(otpPath, { sent: otp.sent || [] });
   const ver = /^[a-f0-9]{64}$/.test(String(body.ver || '')) ? String(body.ver) : '';
-  let acct = await readJ(acctPath);
+  let acct = await readJ(acctPath), made = false;
   if (acct && ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
   if (!acct && await goneBlocks(eid)) return bad(res, 403, 'deleted_recently', GONEMSG());
   if (!acct) {
-    acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0 };
+    acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0 }; made = true;
     if (ver) acct.vh = h('ver|' + ver);
     const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
     const A = a || {}, B = b || {};
@@ -378,5 +379,5 @@ export default async function handler(req, res) {
     await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
   }
   const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-  return res.status(200).json({ token, dmark: newMark(eid), email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+  return res.status(200).json({ token, dmark: made ? newMark(eid) : undefined, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
 }
