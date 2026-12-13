@@ -7,8 +7,8 @@
 //    The dev-panel token lasts 15 minutes, then the panel locks again.
 //  - Wrong codes count towards the same lock as sign-in (5 wrong = 15 minutes), plus a per-network limit.
 //  - Everything done in the panel is written to an activity log.
-import crypto from 'node:crypto';
 import { list } from '@vercel/blob';
+import { invNewCode } from './acct.js';
 import { env, readJ, writeJ, h, signToken, readToken, isOwnerId, totpCheck, unseal, cleanEmail, today, msgsFor } from '../lib/core.js';
 
 const PANEL_MS = 15 * 60e3;
@@ -41,7 +41,6 @@ async function ownerFrom(req) {
   return { eid: t.a, acct, path: `acct/${t.a}.json` };
 }
 
-const INV_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const show = c => c.slice(0, 4) + '-' + c.slice(4);
 
 export default async function handler(req, res) {
@@ -91,7 +90,7 @@ export default async function handler(req, res) {
       newToday: recs.filter(a => a && Date.now() - (a.created || 0) < 864e5).length,
       signups: { n: open72 ? win.n : 0, max: 100, resets: open72 ? win.start + 3 * 864e5 : null },
       ai: { used: (day && day.free) || 0, cap: e.freeDaily, perAccount: e.freeMsgs },
-      invites: { unused: codes.filter(c => c && c.email && !c.used && !c.off).length, used: codes.filter(c => c && c.used).length },
+      invites: { unused: codes.filter(c => c && (c.email || c.open) && !c.used && !c.off).length, used: codes.filter(c => c && c.used).length },
     });
   }
 
@@ -132,18 +131,31 @@ export default async function handler(req, res) {
     if (!em) return bad(res, 400, 'bad_email', 'That doesn’t look like an email address.');
     if (em.bad) return bad(res, 400, 'disposable', 'That’s a throwaway email address.');
     if (await readJ(`acct/${h('email|' + em.id, 32)}.json`)) return bad(res, 400, 'has_account', 'That email already has an account.');
-    let c;
-    for (;;) { c = ''; for (let i = 0; i < 8; i++) c += INV_ABC[crypto.randomInt(0, INV_ABC.length)]; if (!(await readJ(`inv/${c}.json`))) break; }
-    await writeJ(`inv/${c}.json`, { by: own.eid, at: Date.now(), email: em.id, show: em.shown });
+    const c = await invNewCode({ by: own.eid, email: em.id, show: em.shown });
     await logIt(`Made invite code ${show(c)} for ${em.shown}`);
     return res.status(200).json({ code: show(c), email: em.shown });
   }
 
+  // The current sign-up code: works once for any email, and is replaced as soon as someone uses it.
+  if (op === 'current' || op === 'current_new') {
+    const ptr = await readJ('admin/current.json');
+    let r = ptr && await readJ(`inv/${ptr.code}.json`);
+    if (op === 'current_new' && r && !r.used) { r.off = true; await writeJ(`inv/${ptr.code}.json`, r); await logIt(`Replaced the sign-up code ${show(ptr.code)}`); r = null; }
+    if (!r || r.used || r.off) { const c = await invNewCode({ by: own.eid, open: true, cur: true }); await writeJ('admin/current.json', { code: c }); return res.status(200).json({ code: show(c) }); }
+    return res.status(200).json({ code: show(ptr.code) });
+  }
+  // An extra one-time code for any email (for inviting several friends at once).
+  if (op === 'invite_open') {
+    const c = await invNewCode({ by: own.eid, open: true });
+    await logIt(`Made one-time code ${show(c)} (any email)`);
+    return res.status(200).json({ code: show(c) });
+  }
+
   if (op === 'invites') {
-    const recs = (await Promise.all((await all('inv/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1] && x[1].email);
+    const recs = (await Promise.all((await all('inv/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1] && (x[1].email || x[1].open));
     const rows = await Promise.all(recs.map(async ([c, r]) => {
       const u = r.used ? await readJ(`acct/${r.used}.json`) : null;
-      return { code: show(c), email: r.show || '', made: r.at || 0, status: r.used ? 'used' : r.off ? 'cancelled' : 'unused', usedAt: r.usedAt || 0, usedBy: u ? u.em || '' : '' };
+      return { code: show(c), email: r.show || '', any: !!r.open, cur: !!r.cur, made: r.at || 0, status: r.used ? 'used' : r.off ? 'cancelled' : 'unused', usedAt: r.usedAt || 0, usedBy: u ? u.em || '' : '' };
     }));
     return res.status(200).json({ invites: rows.sort((x, y) => y.made - x.made) });
   }
