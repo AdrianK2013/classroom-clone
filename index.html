@@ -3508,7 +3508,9 @@ const normKey=k=>String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(
 const normEmail=e=>String(e||'').trim().toLowerCase();
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 /* Two-step verification: a device that passed it carries a token the server checks before sharing your data. */
-var SYNCTOK='';try{const _s=JSON.parse(localStorage.getItem('clone.sync')||'null');SYNCTOK=(_s&&_s.st)||''}catch(_){}
+var SYNCTOK='';
+{const _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__leaving&&String(k).startsWith('clone.')&&k!=='clone.theme')return;return _set.call(this,k,v)}}
+function leaveClean(){window.__leaving=true;try{Object.keys(localStorage).filter(k=>k.startsWith('clone.')&&k!=='clone.theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(_){}}try{const _s=JSON.parse(localStorage.getItem('clone.sync')||'null');SYNCTOK=(_s&&_s.st)||''}catch(_){}
 {const _f=window.fetch.bind(window);window.fetch=(u,o)=>{if(SYNCTOK&&typeof u==='string'&&u.startsWith('/api/sync')){o=Object.assign({},o||{});o.headers=Object.assign({},o.headers||{},{'x-sync-token':SYNCTOK})}return _f(u,o)}}
 function setSyncTok(t){SYNCTOK=t||'';try{const s=JSON.parse(localStorage.getItem('clone.sync')||'null');if(s&&s.v===2){if(t)s.st=t;else delete s.st;localStorage.setItem('clone.sync',JSON.stringify(s))}}catch(_){}}
 function loadSession(){try{const raw=localStorage.getItem('clone.sync')||'';if(!raw)return null;if(raw[0]==='{'){const o=JSON.parse(raw);return o&&o.v===2&&o.id&&o.k?o:null}return {v:1,key:raw}}catch(e){return null}}
@@ -3532,7 +3534,7 @@ async function pushNow(){if(!SY.mode||!SY.ready)return;if(SY.busy){syncSoon();re
 function applyState(st){if(!st||!Array.isArray(st.classes))return;if(tut.classList.contains('open'))closeTutor();if(typeof vaultLock==='function')vaultLock();S=st;fixCounts();try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){}
  if(Array.isArray(S.kids)&&S.kids.length)KIDS=S.kids;cur=null;paintMe();applyPersona();paintModel();
  const v=view&&view.name&&view.name!=='set'?view:{name:'home'};try{go(v)}catch(e){go({name:'home'})}if(!$('acct').classList.contains('hide'))renderAcct()}
-function reconcile(remote,t){SY.ready=true;if(remote&&t>(S.t||0)){applyState(remote);SY.last=Date.now()}else if(!remote||(S.t||0)>t){if(!S.t)S.t=Date.now();syncSoon()}else SY.last=Date.now();paintSync()}
+function reconcile(remote,t){SY.ready=true;if(syncMat&&S.acc&&S.acc!==syncMat.id&&remote)S.t=0;if(remote&&t>(S.t||0)){applyState(remote);SY.last=Date.now()}if(syncMat)S.acc=syncMat.id;else if(!remote||(S.t||0)>t){if(!S.t)S.t=Date.now();syncSoon()}else SY.last=Date.now();paintSync()}
 async function initSync(){
  if(inClaude()){let db=null,user=null;try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
   if(!db||!user){paintSync();return}
@@ -3573,7 +3575,7 @@ async function emailLogin(email,pw,create,host){
   saveSession(sess);SY.ready=true;SY.last=Date.now();SY.err='';paintSync();return}
  if(!r.ok)throw 'net';if(create)throw 'exists';
  const o=await r.json();let st;try{st=await unseal(mat.ak,o)}catch(e){throw 'bad'}
- syncMat=mat;SY.mode='key';SY.who=mat.email;SY.err='';saveSession(sess);reconcile(st,o.t||0);aiLogin(mat).catch(()=>{})}
+ syncMat=mat;SY.mode='key';SY.who=mat.email;SY.err='';saveSession(sess);S.t=0;reconcile(st,o.t||1);aiLogin(mat).catch(()=>{})}
 function syncAgo(){if(!SY.last)return '';const s=Math.round((Date.now()-SY.last)/1000);return s<45?'just now':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'}
 function syncHTML(){
  if(SY.mode==='claude')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in with your Claude account'}</b><small>${esc(SY.state||SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · works on all your devices':'Your work follows your Claude account'))}</small></span></div>`;
@@ -3592,8 +3594,7 @@ function keyDelete(){if(!syncMat||!SY.who)return;
     const ver=await aiVer(mat.ak);let j=await acctPost({op:'delete',email:SY.who,ver,stoken:SYNCTOK});
     if(!j.ok&&j.status!==429){const v=await codePrompt(SY.who,ver,'delete');j=await acctPost({op:'delete',email:SY.who,ver,token:v.clerkToken,stoken:SYNCTOK})}
     if(!j.ok)throw {msg:j.msg};
-    try{Object.keys(localStorage).filter(k=>k.startsWith('clone.')&&k!=='clone.theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(_){}
-    toast('Account deleted');setTimeout(()=>location.replace(location.pathname),800)})()
+    leaveClean();toast('Account deleted');setTimeout(()=>location.replace(location.pathname),800)})()
    .catch(err=>{btn.disabled=false;btn.textContent='Delete account';if(err!=='cancel')toast((err&&err.msg)||'Couldn’t delete the account — try again')});return false},'Delete account');{const f=$('layer').querySelector('.f');if(f){f.style.background='#b3261e';f.style.color='#fff'}}}
 function keyChangePw(){if(!syncMat||!SY.who)return;modal(`<h2>Change password</h2><p class="gnote">Set a new password for <b>${esc(SY.who)}</b>. If you forget it, it can’t be recovered — your work still stays saved in this browser.</p><label>New password<input type="password" name="p" autocomplete="new-password" placeholder="At least 8 characters" required></label><label>Confirm new password<input type="password" name="p2" autocomplete="new-password" required></label>`,
   fd=>{const pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
@@ -3615,8 +3616,7 @@ function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work o
     .catch(err=>{btn.disabled=false;btn.textContent='Sign in';toast(err==='bad'?'Wrong email or password':err==='nf'?'No account found for that email':err==='web'?'Accounts work on the website version':'Couldn’t sign in — check your connection')});return false},'Sign in')}
 function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work is saved to your account first, then removed from this device. You’ll need to sign in again with your email and password to use the classroom.</p>`,()=>{
  (async()=>{toast('Saving your work…');if(SY.mode==='key'&&SY.ready){for(let i=0;SY.busy&&i<60;i++)await new Promise(r=>setTimeout(r,250));await pushNow();if(SY.err){toast('Couldn’t save your latest changes, so you’re still signed in. Check your internet and try again.');return}}
-  try{Object.keys(localStorage).filter(k=>k.startsWith('clone.')&&k!=='clone.theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(e){}
-  location.replace(location.pathname)})()},'Sign out')}
+  leaveClean();location.replace(location.pathname)})()},'Sign out')}
 setInterval(()=>{if(SY.mode&&!SY.busy)paintSync()},30000);
 applyPersona();paintMe();
 /* ----- strict sign-in: the website can't be used until you sign in or create an account ----- */
