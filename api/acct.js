@@ -7,6 +7,9 @@ import crypto from 'node:crypto';
 import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, clerkReady, clerkEmail, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today } from '../lib/core.js';
 
 const ipTries = new Map();
+// One account per device = same computer traits on the same network. The traits alone (any network)
+// get a small allowance: enough for classmates with the same laptop model, not for VPN-hopping.
+const HW_CAP = 3;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const bad = (res, s, type, message) => res.status(s).json({ error: { type, message } });
 
@@ -162,7 +165,7 @@ export default async function handler(req, res) {
     if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
     const eid = h('email|' + em.id, 32), acctPath = `acct/${eid}.json`;
     let acct = await readJ(acctPath);
-    const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, ((a1 && a1.a) || 0) >= e.acctsPerDevice || ((b1 && b1.a) || 0) >= e.acctsPerDevice]; };
+    const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, ((a1 && a1.a) || 0) >= e.acctsPerDevice || ((b1 && b1.a) || 0) >= HW_CAP]; };
     if (op === 'precheck') {
       if (!acct && !isOwnerId(eid) && (await full())[2]) return bad(res, 403, 'device_full', 'This device already has a free account. Sign in with that email instead — only one account per device.');
       return res.status(200).json({ ok: true, isNew: !acct });
@@ -207,7 +210,7 @@ export default async function handler(req, res) {
     const existing = await readJ(acctPath);
     if (!existing && !isOwnerId(eid)) {
       const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
-      if (((a && a.a) || 0) >= e.acctsPerDevice || ((b && b.a) || 0) >= e.acctsPerDevice)
+      if (((a && a.a) || 0) >= e.acctsPerDevice || ((b && b.a) || 0) >= HW_CAP)
         return bad(res, 403, 'device_full', 'This device already has a free account. Sign in with that email instead — only one account per device.');
     }
     const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
@@ -241,7 +244,7 @@ export default async function handler(req, res) {
     if (ver) acct.vh = h('ver|' + ver);
     const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
     const A = a || {}, B = b || {};
-    if (!isOwnerId(eid) && ((A.a || 0) >= e.acctsPerDevice || (B.a || 0) >= e.acctsPerDevice))
+    if (!isOwnerId(eid) && ((A.a || 0) >= e.acctsPerDevice || (B.a || 0) >= HW_CAP))
       return bad(res, 403, 'device_full', 'This device already has a free account. Only one account per device.');
     A.a = (A.a || 0) + 1; B.a = (B.a || 0) + 1;
     await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
