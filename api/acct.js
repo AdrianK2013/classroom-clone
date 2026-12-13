@@ -52,7 +52,7 @@ export default async function handler(req, res) {
   }
   if (req.method !== 'POST') return bad(res, 405, 'method', 'POST only');
   let body;
-  try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { return bad(res, 400, 'bad_json', 'Bad request.'); }
+  try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { return bad(res, 400, 'bad_json', 'Something went wrong. Refresh the page and try again.'); }
   const op = String(body.op || '');
 
   // ---------- password backup + forgot password ----------
@@ -61,12 +61,12 @@ export default async function handler(req, res) {
   // for a moment to re-encrypt your work. reset_finish: the new password replaces the old one.
   if (op === 'escrow') {
     const raw = String(body.email || '').trim().toLowerCase(), em = cleanEmail(raw), ver = String(body.ver || ''), pk = String(body.pk || '');
-    if (!em || em.bad || !/^[a-f0-9]{64}$/.test(ver) || !/^[A-Za-z0-9+/]{43}=$/.test(pk)) return bad(res, 400, 'bad_request', 'Bad request.');
+    if (!em || em.bad || !/^[a-f0-9]{64}$/.test(ver) || !/^[A-Za-z0-9+/]{43}=$/.test(pk)) return bad(res, 400, 'bad_request', 'Something went wrong. Refresh the page and try again.');
     const eid = h('email|' + em.id, 32), path = `acct/${eid}.json`, acct = await readJ(path);
     if (!acct || !acct.vh || acct.dk) return bad(res, 404, 'no_account', 'No account to back up.');
     if (acct.vh !== h('ver|' + ver)) return bad(res, 401, 'bad_password', 'Wrong password.');
     // the key really belongs to this password: the check value is made from the key itself
-    if (crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(pk, 'base64').toString('hex')).digest('hex') !== ver) return bad(res, 400, 'bad_key', 'Bad request.');
+    if (crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(pk, 'base64').toString('hex')).digest('hex') !== ver) return bad(res, 400, 'bad_key', 'Something went wrong. Refresh the page and try again.');
     acct.pk = seal(pk); await writeJ(path, acct);
     return res.status(200).json({ ok: true });
   }
@@ -80,7 +80,7 @@ export default async function handler(req, res) {
       let got = null; try { got = await clerkEmail(body.token); } catch { got = null; }
       if (!got) return bad(res, 401, 'clerk_bad', 'That email couldn’t be confirmed. Try again.');
       raw = String(got).trim().toLowerCase(); const em = cleanEmail(raw);
-      if (!em || em.bad) return bad(res, 400, 'bad_email', 'Bad email.');
+      if (!em || em.bad) return bad(res, 400, 'bad_email', 'That doesn’t look like an email address.');
       eid = h('email|' + em.id, 32); acct = await readJ(`acct/${eid}.json`);
     }
     if (!acct) return bad(res, 404, 'no_account', 'There’s no account with that email.');
@@ -103,8 +103,8 @@ export default async function handler(req, res) {
   if (op === 'reset_finish') {
     const t = readToken(body.rtoken), ver = String(body.ver || ''), pk = String(body.pk || '');
     if (!t || !t.r) return bad(res, 401, 'expired', 'That took too long. Start again.');
-    if (!/^[a-f0-9]{64}$/.test(ver) || !/^[A-Za-z0-9+/]{43}=$/.test(pk)) return bad(res, 400, 'bad_request', 'Bad request.');
-    if (crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(pk, 'base64').toString('hex')).digest('hex') !== ver) return bad(res, 400, 'bad_key', 'Bad request.');
+    if (!/^[a-f0-9]{64}$/.test(ver) || !/^[A-Za-z0-9+/]{43}=$/.test(pk)) return bad(res, 400, 'bad_request', 'Something went wrong. Refresh the page and try again.');
+    if (crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(pk, 'base64').toString('hex')).digest('hex') !== ver) return bad(res, 400, 'bad_key', 'Something went wrong. Refresh the page and try again.');
     const path = `acct/${t.r}.json`, acct = await readJ(path);
     if (!acct) return bad(res, 404, 'no_account', 'Account not found.');
     acct.vh = h('ver|' + ver); acct.pk = seal(pk); await writeJ(path, acct);
@@ -158,7 +158,7 @@ export default async function handler(req, res) {
     const ip = ipOf(req), it = ipTries.get(ip) || { n: 0, until: 0 };
     if (it.until > Date.now()) return bad(res, 429, 'locked', 'Too many tries. Wait a while and try again.');
     const raw = String(body.email || '').trim().toLowerCase(), em = cleanEmail(raw), ver = String(body.ver || '');
-    if (!em || em.bad || !/^[a-f0-9]{64}$/.test(ver)) return bad(res, 400, 'bad_request', 'Bad request.');
+    if (!em || em.bad || !/^[a-f0-9]{64}$/.test(ver)) return bad(res, 400, 'bad_request', 'Something went wrong. Refresh the page and try again.');
     const eid = h('email|' + em.id, 32), path = `acct/${eid}.json`, acct = await readJ(path), sid = syncIdOf(raw);
     const fail = async (msg, type) => { it.n++; if (it.n >= 10) it.until = Date.now() + 30 * 60e3; ipTries.set(ip, it); await wait(600); return bad(res, 401, type || 'bad_2fa', msg); };
     if (!acct || !acct.vh) return bad(res, 404, 'need_verify', 'Confirm your email first (open the AI once), then try again.');
@@ -209,12 +209,12 @@ export default async function handler(req, res) {
     // Delete an account for good: its saved classes/work (sync), its AI account and its Clerk user.
     // Proof it's really you: the check value made from your password (the same one sign-in uses).
     const ver = String(body.ver || '');
-    if (!/^[a-f0-9]{64}$/.test(ver)) return bad(res, 400, 'bad_ver', 'Bad request.');
+    if (!/^[a-f0-9]{64}$/.test(ver)) return bad(res, 400, 'bad_ver', 'Something went wrong. Refresh the page and try again.');
     const ip = ipOf(req), it = ipTries.get(ip) || { n: 0, until: 0 };
     if (it.until > Date.now()) return bad(res, 429, 'locked', 'Too many tries. Try again later.');
     const raw = String(body.email || '').trim().toLowerCase();
     const em = cleanEmail(raw);
-    if (!em || em.bad) return bad(res, 400, 'bad_email', 'Bad email.');
+    if (!em || em.bad) return bad(res, 400, 'bad_email', 'That doesn’t look like an email address.');
     const eid = h('email|' + em.id, 32), acct = await readJ(`acct/${eid}.json`);
     let proven = false;
     if (body.token && clerkReady()) {          // or: an email code just confirmed through Clerk
@@ -238,7 +238,7 @@ export default async function handler(req, res) {
   if (op === 'login' || op === 'setver') {
     // login: email + check value -> AI sign-in.  setver: after a password change.
     const ver = String(body.ver || '');
-    if (!/^[a-f0-9]{64}$/.test(ver)) return bad(res, 400, 'bad_ver', 'Bad request.');
+    if (!/^[a-f0-9]{64}$/.test(ver)) return bad(res, 400, 'bad_ver', 'Something went wrong. Refresh the page and try again.');
     let path;
     if (op === 'setver') {
       const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
@@ -253,7 +253,7 @@ export default async function handler(req, res) {
     const ip = ipOf(req), it = ipTries.get(ip) || { n: 0, until: 0 };
     if (it.until > Date.now()) return bad(res, 429, 'locked', 'Too many tries. Try again later.');
     const em = cleanEmail(body.email);
-    if (!em || em.bad) return bad(res, 400, 'bad_email', 'Bad email.');
+    if (!em || em.bad) return bad(res, 400, 'bad_email', 'That doesn’t look like an email address.');
     const eid = h('email|' + em.id, 32);
     const acct = await readJ(`acct/${eid}.json`);
     if (!acct || !acct.vh) return bad(res, 404, 'need_verify', 'Confirm your email once to use the AI.');
@@ -314,7 +314,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ token, dmark: made ? newMark(eid) : undefined, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
-  if (op !== 'start' && op !== 'verify') return bad(res, 400, 'bad_op', 'Bad request.');
+  if (op !== 'start' && op !== 'verify') return bad(res, 400, 'bad_op', 'Something went wrong. Refresh the page and try again.');
   if (!mailReady()) return bad(res, 503, 'no_mail', 'Accounts aren’t open yet — the site owner still needs to set up email.');
   const em = cleanEmail(body.email);
   if (!em) return bad(res, 400, 'bad_email', 'That doesn’t look like an email address.');

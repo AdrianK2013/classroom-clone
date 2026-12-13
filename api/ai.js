@@ -82,28 +82,28 @@ export default async function handler(req, res) {
     return res.status(200).json({ proxy: ready, owner: !!e.ownerEmail, accounts: ready && mailReady(), clerk: ready && clerkReady() ? e.clerkPk : '', plans: planInfo() });
   }
   if (req.method !== 'POST') return bad(res, 405, 'method', 'POST only');
-  if (!ready) return bad(res, 503, 'not_configured', 'the AI server is not set up yet');
+  if (!ready) return bad(res, 503, 'not_configured', 'The AI isn’t set up yet.');
 
   let body;
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); }
-  catch { return bad(res, 400, 'bad_json', 'bad request'); }
+  catch { return bad(res, 400, 'bad_json', 'Something went wrong sending that. Try again.'); }
   const ip = ipOf(req), given = String(req.headers['x-ai-code'] || '');
   const bearer = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
 
   // ----- Owner: the secret code -----
   if (given && e.code) {
     const f = fails.get(ip) || { n: 0, until: 0 };
-    if (f.until > Date.now()) return bad(res, 429, 'locked', 'too many wrong codes — try again later');
+    if (f.until > Date.now()) return bad(res, 429, 'locked', 'Too many wrong codes. Try again later.');
     if (!same(given, e.code)) {
       f.n += 1;
       if (f.n >= 5) f.until = Date.now() + Math.min(3600e3, 60e3 * 2 ** (f.n - 5));
       fails.set(ip, f);
       await new Promise(r => setTimeout(r, 800));
-      return bad(res, 401, 'bad_code', 'wrong secret code');
+      return bad(res, 401, 'bad_code', 'Wrong code.');
     }
     fails.delete(ip);
     if (body.verify === true) return res.status(200).json({ ok: true });
-    if (!MODEL.test(String(body.model || ''))) return bad(res, 400, 'bad_model', 'unknown model');
+    if (!MODEL.test(String(body.model || ''))) return bad(res, 400, 'bad_model', 'That AI model isn’t available.');
     body.max_tokens = Math.min(Number(body.max_tokens) || 4096, 32000);
     return relay(res, e.key, body);
   }
@@ -115,12 +115,12 @@ export default async function handler(req, res) {
     const acct = t && await readJ(path);
     if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
     if (isOwnerId(t.a)) {                       // the owner's own account: everything, no limits
-      if (!MODEL.test(String(body.model || ''))) return bad(res, 400, 'bad_model', 'unknown model');
+      if (!MODEL.test(String(body.model || ''))) return bad(res, 400, 'bad_model', 'That AI model isn’t available.');
       body.max_tokens = Math.min(Number(body.max_tokens) || 4096, 32000);
       return relay(res, e.key, body, { 'x-ai-plan': 'owner', 'Access-Control-Expose-Headers': 'x-ai-plan' });
     }
     if (acct.day !== today()) { acct.day = today(); acct.n = 0; }
-    if ((acct.n || 0) >= e.freeMsgs) return bad(res, 429, 'free_limit', `You’ve used today’s ${e.freeMsgs} free messages. They reset tomorrow. ${UPGRADE}`);
+    if ((acct.n || 0) >= e.freeMsgs) return bad(res, 429, 'free_limit', `You’ve used today’s ${e.freeMsgs} free messages. You get ${e.freeMsgs} more at midnight (Toronto time). ${UPGRADE}`);
     if (!await useDaily('free', e.freeDaily)) return bad(res, 429, 'free_full', `The free plan is busy today — try again tomorrow. ${UPGRADE}`);
     acct.n = (acct.n || 0) + 1;
     await writeJ(path, acct);
