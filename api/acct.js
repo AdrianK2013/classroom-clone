@@ -38,6 +38,24 @@ const netBump = req => Promise.all([add(netKey(req), NET_WIN), add(ALL_KEY, ALL_
 const markBlocks = async (req, eid) => { const m = readToken(req.headers['x-dmark']); if (!(m && m.m && m.c && m.a && m.a !== eid) || isOwnerId(eid)) return null; if (await readJ(`acct/${m.a}.json`)) return MARKMSG; const g = await goneRec(m.a); return recent(g) ? DEVWAIT(g) : null; };
 // An email whose account was deleted waits 7 days too.
 const goneBlocks = async eid => { if (isOwnerId(eid)) return null; const g = await goneRec(eid); return recent(g) ? `This email’s account was deleted recently. You can make a new account with it on ${openOn(g)}.` : null; };
+// ---------- invite codes ----------
+// Sign-up is invite-only: a new account needs a one-time code from someone already on the site.
+// Every account gets 3 codes; the owner can make more. The owner never needs a code.
+const INV_EACH = 3, INV_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const invNorm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const invShow = c => c.slice(0, 4) + '-' + c.slice(4);
+const invNew = async by => { for (;;) { let c = ''; for (let i = 0; i < 8; i++) c += INV_ABC[crypto.randomInt(0, INV_ABC.length)]; if (!(await readJ(`inv/${c}.json`))) { await writeJ(`inv/${c}.json`, { by, at: Date.now() }); return c; } } };
+// [error, code] for a new account
+const invCheck = async (eid, raw) => {
+  if (isOwnerId(eid)) return [null, null];
+  const c = invNorm(raw);
+  if (!c) return [['need_invite', 'You need an invite code to make an account. Ask a friend who’s already on the site for one.'], null];
+  const r = c.length === 8 ? await readJ(`inv/${c}.json`) : null;
+  if (!r) return [['bad_invite', 'That invite code doesn’t exist. Check it and try again.'], null];
+  if (r.used) return [['used_invite', 'That invite code was already used. Ask for another one.'], null];
+  return [null, c];
+};
+const invUse = async (c, eid) => { if (!c) return null; const r = await readJ(`inv/${c}.json`); if (!r || r.used) return null; r.used = eid; r.usedAt = Date.now(); await writeJ(`inv/${c}.json`, r); return r.by; };
 const PROVMSG = 'Please use an email from a well-known provider (like Gmail, Outlook, iCloud or Yahoo) or your school email.';
 const MARKMSG = 'This browser already has an account. Sign in to that account instead — only one account per device.';
 // c:1 = 'this browser made this account'. Older markers were also handed out on plain sign-ins, so they're ignored.
@@ -138,10 +156,12 @@ export default async function handler(req, res) {
       if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
       const [A0, B0] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); const A = A0 || {}, B = B0 || {};
       if (!isOwnerId(eid)) { const why = await netBlock(req); if (why) return bad(res, 403, 'device_full', why); }
+      const [ie, inv] = await invCheck(eid, body.invite); if (ie) return bad(res, 403, ie[0], ie[1]);
       const dk = crypto.randomBytes(32).toString('base64');
       acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, dk: seal(dk), via: 'oauth' }; made = true;
       acct.vh = h('ver|' + crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(dk, 'base64').toString('hex')).digest('hex'));
       if (!isOwnerId(eid)) acct.ramp = 1;
+      if (inv) acct.by = await invUse(inv, eid);
       bump(A, eid); bump(B, eid);
       if (!isOwnerId(eid)) await netBump(req);
       await Promise.all([writeJ(path, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
@@ -278,6 +298,22 @@ export default async function handler(req, res) {
     return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
+  if (op === 'invites' || op === 'invite_new') {
+    const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+    if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    const path = `acct/${t.a}.json`, acct = await readJ(path);
+    if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    const owner = isOwnerId(t.a);
+    if (!acct.inv) { acct.inv = []; for (let i = 0; i < INV_EACH; i++) acct.inv.push(await invNew(t.a)); await writeJ(path, acct); }
+    if (op === 'invite_new') {
+      if (!owner) return bad(res, 403, 'not_owner', 'Only the site owner can make more invite codes.');
+      if (acct.inv.length >= 500) return bad(res, 400, 'too_many', 'That’s a lot of codes already.');
+      acct.inv.push(await invNew(t.a)); await writeJ(path, acct);
+    }
+    const list = await Promise.all(acct.inv.map(async c => { const r = await readJ(`inv/${c}.json`); return { code: invShow(c), used: !!(r && r.used) }; }));
+    return res.status(200).json({ codes: list, owner });
+  }
+
   if (op === 'me') {
     const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
     if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
@@ -307,6 +343,7 @@ export default async function handler(req, res) {
     if (op === 'precheck') {
       if (acct && acct.dk) return bad(res, 409, 'use_oauth', 'This email signs in with Google or Apple. Use that button instead.');
       if (!acct && !isOwnerId(eid)) { const why = (await full())[2]; if (why) return bad(res, 403, 'device_full', why); }
+      if (!acct) { const [ie] = await invCheck(eid, body.invite); if (ie) return bad(res, 403, ie[0], ie[1]); }
       return res.status(200).json({ ok: true, isNew: !acct });
     }
     let got = null;
@@ -317,9 +354,11 @@ export default async function handler(req, res) {
     if (!acct) {
       const [A, B, isFull] = await full();
       if (isFull && !isOwnerId(eid)) return bad(res, 403, 'device_full', isFull);
+      const [ie, inv] = await invCheck(eid, body.invite); if (ie) return bad(res, 403, ie[0], ie[1]);
       acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0 }; made = true;
       if (ver) acct.vh = h('ver|' + ver);
       if (!isOwnerId(eid)) acct.ramp = 1;
+      if (inv) acct.by = await invUse(inv, eid);
       bump(A, eid); bump(B, eid);
       if (!isOwnerId(eid)) await netBump(req);
       await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
@@ -357,6 +396,7 @@ export default async function handler(req, res) {
       const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
       const why = await netBlock(req);
       if (why) return bad(res, 403, 'device_full', why);
+      const [ie] = await invCheck(eid, body.invite); if (ie) return bad(res, 403, ie[0], ie[1]);
     }
     const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
     try { await sendCode(em.shown, code); } catch { return bad(res, 502, 'mail_failed', 'Couldn’t send the email. Check the address and try again.'); }
@@ -391,7 +431,9 @@ export default async function handler(req, res) {
     const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
     const A = a || {}, B = b || {};
     if (!isOwnerId(eid)) { const why = await netBlock(req); if (why) return bad(res, 403, 'device_full', why); }
+    const [ie, inv] = await invCheck(eid, body.invite); if (ie) return bad(res, 403, ie[0], ie[1]);
     if (!isOwnerId(eid)) acct.ramp = 1;
+    if (inv) acct.by = await invUse(inv, eid);
     bump(A, eid); bump(B, eid);
     if (!isOwnerId(eid)) await netBump(req);
     await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
