@@ -20,20 +20,20 @@ const openOn = g => new Date(g.at + WAIT).toLocaleDateString('en-US', { month: '
 const DEVWAIT = g => `An account made in this browser was deleted recently. You can make a new one on ${openOn(g)}.`;
 // Device records remember which accounts were made on each device (kept for the record; they don't block anyone).
 const bump = (r, eid) => { if (!r.ids) r.ids = []; if (!r.ids.includes(eid)) r.ids.push(eid); r.a = r.ids.length; };
-// New accounts per 24 hours (each window starts with its first new account):
-// at most 20 per Wi-Fi (internet address), and 140 for the whole site.
-const NET_MAX = 20, ALL_MAX = 140, WIN = 864e5;
+// New accounts (each window starts with its first new account):
+// at most 20 per Wi-Fi (internet address) per 24 hours, and 100 for the whole site per 72 hours.
+const NET_MAX = 20, NET_WIN = 864e5, ALL_MAX = 100, ALL_WIN = 3 * 864e5;
 const netKey = req => `net/${h('ip|' + ipOf(req), 32)}.json`, ALL_KEY = 'net/_all.json';
-const until = r => new Date(r.start + WIN).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'America/Toronto' });
-const atMax = (r, max) => r && Date.now() - r.start < WIN && r.n >= max;
+const until = (r, win) => new Date(r.start + win).toLocaleString('en-US', { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Toronto' });
+const atMax = (r, max, win) => r && Date.now() - r.start < win && r.n >= max;
 const netBlock = async req => {
   const [a, n] = await Promise.all([readJ(ALL_KEY), readJ(netKey(req))]);
-  if (atMax(a, ALL_MAX)) return `Lots of people joined today, so new accounts are paused. Try again after ${until(a)}.`;
-  if (atMax(n, NET_MAX)) return `Too many new accounts were made on this Wi-Fi recently. Try again after ${until(n)}.`;
+  if (atMax(a, ALL_MAX, ALL_WIN)) return `Lots of people joined recently, so new accounts are paused. Try again after ${until(a, ALL_WIN)}.`;
+  if (atMax(n, NET_MAX, NET_WIN)) return `Too many new accounts were made on this Wi-Fi recently. Try again after ${until(n, NET_WIN)}.`;
   return null;
 };
-const add = async k => { let r = await readJ(k); if (!r || Date.now() - r.start >= WIN) r = { start: Date.now(), n: 0 }; r.n++; await writeJ(k, r); };
-const netBump = req => Promise.all([add(netKey(req)), add(ALL_KEY)]);
+const add = async (k, win) => { let r = await readJ(k); if (!r || Date.now() - r.start >= win) r = { start: Date.now(), n: 0 }; r.n++; await writeJ(k, r); };
+const netBump = req => Promise.all([add(netKey(req), NET_WIN), add(ALL_KEY, ALL_WIN)]);
 // The browser's marker names the account MADE in it (signing in never marks a browser): one account per browser.
 const markBlocks = async (req, eid) => { const m = readToken(req.headers['x-dmark']); if (!(m && m.m && m.c && m.a && m.a !== eid) || isOwnerId(eid)) return null; if (await readJ(`acct/${m.a}.json`)) return MARKMSG; const g = await goneRec(m.a); return recent(g) ? DEVWAIT(g) : null; };
 // An email whose account was deleted waits 7 days too.
