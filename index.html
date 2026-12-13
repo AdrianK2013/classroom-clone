@@ -600,6 +600,10 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .gpill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 10px 0 7px;border:0;border-radius:13px;background:#fef7e0;color:#7a4f01;font:500 12px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}.gpill.free{background:#e6f4ea;color:#0d652d}.gpill.need{background:#fce8e6;color:#b3261e}.gpill.own{background:#e8def8;color:#4a148c}.gpill:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .gbox.codehide .gin,.gbox.codehide .grow,.gbox.codehide #gerr{display:none}
 .gate.cprompt{z-index:10050}
+.agcard input[type=file]{display:none!important}
+.agpfp{display:flex;align-items:center;gap:14px;margin:4px 0 14px}.agpfp b{display:block;font-weight:500;color:#1f1f1f}.agpfp small{color:#5f6368;font-size:13px}
+.agav{width:72px;height:72px;flex:none;border-radius:50%;border:2px dashed #a8c7fa;background:#f0f4f9;color:#0b57d0;display:grid;place-items:center;cursor:pointer;overflow:hidden;padding:0}.agav .ms{font-size:28px}.agav img{width:100%;height:100%;object-fit:cover}.agav:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
+.agnames{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:380px){.agnames{grid-template-columns:1fr}}
 .agforgot{margin:10px 0 0!important;text-align:right;font-size:14px}
 .agsso{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px}.agssob{display:flex;align-items:center;justify-content:center;gap:12px;height:48px;border:1px solid #c4c7c5;border-radius:24px;background:#fff;color:#1f1f1f;font:500 15px/1 inherit;font-family:inherit;cursor:pointer}.agssob:hover:not(:disabled){background:#f1f3f4}.agssob img{width:20px;height:20px;flex:none}html.dark .aglogo-apple{filter:invert(1)}.agssob:disabled{opacity:.6;cursor:default}.agssob:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .agor{display:flex;align-items:center;gap:10px;margin:14px 0 8px;color:#5f6368;font-size:13px}.agor:before,.agor:after{content:'';flex:1;height:1px;background:#dadce0}
@@ -1665,13 +1669,13 @@ function renderCal(){
  $('ccls').onchange=e=>{todoCls=e.target.value;renderCal()};
 }
 
-function renderAcct(){$('acct').innerHTML=`<button class="av big pfp" id="bigAv" type="button" title="Upload profile photo" aria-label="Upload profile photo">${meFace()}<span class="cam">${ms('photo_camera')}</span></button><input type="file" id="pfpIn" accept="image/*" hidden>${S.myPhoto?`<button class="lnk rmp" id="rmPfp" type="button">Remove photo</button>`:''}<h3 class="hi">Hi, <input id="nmIn" class="nmi" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="your name" aria-label="Your name" value="${esc(S.myName||'')}"><span style="margin-left:-3px">!</span></h3>
+function renderAcct(){$('acct').innerHTML=`<button class="av big pfp" id="bigAv" type="button" title="Upload profile photo" aria-label="Upload profile photo">${meFace()}<span class="cam">${ms('photo_camera')}</span></button><input type="file" id="pfpIn" accept="image/*" hidden>${S.myPhoto?`<button class="lnk rmp" id="rmPfp" type="button">Remove photo</button>`:''}<h3 class="hi">Hi, <input id="nmIn" class="nmi" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="your name" aria-label="Your name" value="${esc(S.myName||'')}"><span style="margin-left:-3px">!</span></h3>
  <div class="syncbox"></div>
  <div class="panel"><div class="ph2">${ms('smart_toy')}<span>Hidden AI chat<small>Choose a person — clicking their profile picture opens the AI assistant (after your lock code).</small></span></div>${pickHTML()}
  <div class="glab" style="margin-top:14px">AI personality</div>${styleHTML()}${whereHTML()}</div>
  <div class="acts"><button class="pill" data-go="set">${ms('settings')}All settings</button></div>`;
- paintSync();const ni=$('nmIn');const fit=()=>{ni.style.width=Math.max(5,Math.min(16,(ni.value||ni.placeholder).length+1))+'ch'};fit();
- ni.oninput=()=>{S.myName=ni.value.trim();save();fit();paintMe()};ni.onkeydown=e=>{if(e.key==='Enter')ni.blur()};
+ paintSync();const ni=$('nmIn');const fit=()=>{ni.style.width=Math.max(5,Math.min(28,(ni.value||ni.placeholder).length+1))+'ch'};fit();
+ ni.oninput=()=>{S.myName=ni.value.trim();const p=S.myName.split(/\s+/);S.myFirst=p[0]||'';S.myLast=p.slice(1).join(' ');save();fit();paintMe()};ni.onkeydown=e=>{if(e.key==='Enter')ni.blur()};
  const pi=$('pfpIn');$('bigAv').onclick=()=>pi.click();
  pi.onchange=async()=>{const f=pi.files[0];pi.value='';if(!f)return;
   if(!/^image\//.test(f.type)&&!/\.(png|jpe?g|gif|webp|bmp|avif|heic)$/i.test(f.name)){toast('Pick an image file');return}
@@ -3648,7 +3652,7 @@ function needAuth(){return location.protocol!=='file:'&&!inClaude()&&!loadSessio
 function authGate(mode,prefill){const H=document.documentElement;H.classList.add('needauth');let g=$('authgate');if(!g){g=document.createElement('div');g.id='authgate';document.body.append(g)}
  const create=mode==='new',P=prefill||{};
  g.innerHTML=`<div class="agcard"><div class="agbrand"><span>Classroom Clone</span></div><div id="agbody">
-  ${create?'<ol class="agsteps" aria-label="Steps"><li class="on">Account</li><li>Email code</li><li>Lock code</li></ol>':''}
+  ${create?'<ol class="agsteps" aria-label="Steps"><li class="on">Account</li><li>Email code</li><li>Profile</li><li>Lock code</li></ol>':''}
   <h1>${create?'Create your account':'Sign in'}</h1><p class="agsub">${create?'It only takes a minute.':'Welcome back.'}</p>
   <div class="agsso"><button type="button" class="agssob" data-sso="oauth_google"><img src="https://img.clerk.com/static/google.svg" alt="" width="20" height="20"><span>Continue with Google</span></button><button type="button" class="agssob" data-sso="oauth_apple"><img class="aglogo-apple" src="https://img.clerk.com/static/apple.svg" alt="" width="20" height="20"><span>Continue with Apple</span></button></div>
   <div class="agor"><span>or use email</span></div><div id="clerk-captcha"></div>
@@ -3665,25 +3669,46 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
  const done=msg=>{if(SSOQ)history.replaceState(null,'',location.pathname);g.remove();H.classList.remove('needauth');paintSync();paintMe();try{go(view&&view.name?view:spotView(),{replace:1})}catch(_){}toast(msg)};
  const steps=n=>{const o=g.querySelector('.agsteps');if(o)[...o.children].forEach((li,k)=>{li.classList.toggle('on',k===n);li.classList.toggle('ok',k<n)})};
  // Step 3: the personal lock code (AI, profile and settings). Changeable later in Settings.
- const lockStep=msg=>{body.innerHTML=`${create?'<ol class="agsteps"><li class="ok">Account</li><li class="ok">Email code</li><li class="on">Lock code</li></ol>':''}<h1>Choose a lock code</h1><p class="agsub">This code locks your AI chats, profile and settings on this site. You can change it anytime in Settings.</p>
+ let STEPS=null;const bar=on=>STEPS?`<ol class="agsteps">${STEPS.map((s,k)=>`<li class="${k<on?'ok':k===on?'on':''}">${s}</li>`).join('')}</ol>`:'';
+ const lockStep=msg=>{body.innerHTML=`${bar(STEPS?STEPS.length-1:0)}<h1>Choose a lock code</h1><p class="agsub">This code locks your AI chats, profile and settings on this site. You can change it anytime in Settings.</p>
    <form id="aglk" novalidate><label>Lock code<span class="agpw"><input type="password" name="c" autocomplete="off" spellcheck="false" placeholder="4 or more characters, no spaces" maxlength="64" required><button type="button" class="agpeek" id="agpeek2" aria-label="Show code" title="Show code">${ms('visibility')}</button></span></label>
    <p class="agerr" id="agerr2" role="alert" aria-live="polite"></p><div class="agrow"><span></span><button class="agbtn" id="agok2">Finish</button></div></form>`;
   const F=$('aglk'),I=F.querySelector('input'),E=$('agerr2');setTimeout(()=>I.focus(),30);
   $('agpeek2').onclick=()=>{const s=I.type==='password';I.type=s?'text':'password';$('agpeek2').innerHTML=ms(s?'visibility_off':'visibility');I.focus()};
   F.onsubmit=async e=>{e.preventDefault();const v=I.value.trim();if(!/^\S{4,64}$/.test(v)){E.textContent='Use 4 or more characters, no spaces.';return}
    $('agok2').disabled=true;await vInit(v);AICODE='';VK=null;S.ai.fails=0;S.ai.lockUntil=0;save();done(msg)}};
+ const profStep=(next,pre)=>{const P0=pre||{};let photo=S.myPhoto||'';
+  const parts=(S.myName||'').trim().split(/\s+/);const fn0=S.myFirst||P0.first||(S.myName?parts[0]:'')||'',ln0=S.myLast||P0.last||(S.myName&&parts.length>1?parts.slice(1).join(' '):'')||'';
+  body.innerHTML=`${bar(STEPS?STEPS.indexOf('Profile'):0)}<h1>Your profile</h1><p class="agsub">Add your name and a profile picture. You can change them anytime.</p>
+   <form id="agpf" novalidate><div class="agpfp"><button type="button" class="agav" id="agav" aria-label="Upload a profile picture">${photo?`<img src="${esc(photo)}" alt="">`:ms('add_a_photo')}</button><div><b>Profile picture</b><small id="agavt">${photo?'Looks good — tap to change':'Tap to upload a photo'}</small></div><input type="file" id="agavin" accept="image/*" hidden></div>
+   <div class="agnames"><label>First name<input name="f" autocomplete="given-name" maxlength="20" value="${esc(fn0)}" required></label><label>Last name<input name="l" autocomplete="family-name" maxlength="20" value="${esc(ln0)}" required></label></div>
+   <p class="agerr" id="agpe" role="alert" aria-live="polite"></p><div class="agrow"><span></span><button class="agbtn" id="agpok">Continue</button></div></form>`;
+  const F=$('agpf'),E=$('agpe'),fi=F.querySelector('[name=f]'),li=F.querySelector('[name=l]'),inp=$('agavin');setTimeout(()=>(fn0?li:fi).focus(),30);
+  $('agav').onclick=()=>inp.click();
+  inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;if(!/^image\//.test(f.type)&&!/\.(png|jpe?g|gif|webp|bmp|avif|heic)$/i.test(f.name)){E.textContent='Pick an image file.';return}
+   try{photo=await squarePhoto(f);$('agav').innerHTML=`<img src="${esc(photo)}" alt="">`;$('agavt').textContent='Looks good — tap to change';E.textContent=''}catch(_){E.textContent='Couldn’t read that image — try a JPG or PNG.'}};
+  F.onsubmit=e=>{e.preventDefault();const fn=fi.value.trim(),ln=li.value.trim();
+   if(!fn||!ln){E.textContent='Enter your first and last name.';(fn?li:fi).focus();return}
+   if(!photo){E.textContent='Add a profile picture to continue.';return}
+   S.myFirst=fn;S.myLast=ln;S.myName=(fn+' '+ln).slice(0,40);S.myPhoto=photo;
+   if(!save(1)){E.textContent='That photo is too big — try a smaller one.';return}paintMe();next()}};
+ // After signing in or up: profile (if missing), then lock code (always for new accounts), then in.
+ const finishFlow=(created,email,pre)=>{const msg='Signed in as '+email;const needP=!S.myPhoto||!(S.myFirst||S.myName),needL=created||!S.ai.pinHash;
+  if(created)STEPS=pre&&pre.sso?['Profile','Lock code']:['Account','Email code','Profile','Lock code'];else if(needP||needL)STEPS=[...(needP?['Profile']:[]),...(needL?['Lock code']:[])];
+  if(STEPS&&STEPS.length<2&&!created)STEPS=null;
+  const L=()=>needL?lockStep(msg):done(msg);if(needP)profStep(L,pre);else L()};
  g.querySelectorAll('[data-sso]').forEach(b=>b.onclick=async()=>{er.textContent='';b.disabled=true;b.querySelector('span').textContent='Opening…';
   try{if(!(await aiReady())||!CLERKPK)throw {msg:'Google and Apple sign-in aren’t set up yet.'};const C=await clerkLoad();if(C.user)await C.signOut();
    const o=location.origin+location.pathname;await C.client.signIn.authenticateWithRedirect({strategy:b.dataset.sso,redirectUrl:o+'?sso=cb',redirectUrlComplete:o+'?sso=done'})}
   catch(err){b.disabled=false;b.querySelector('span').textContent=b.dataset.sso==='oauth_apple'?'Continue with Apple':'Continue with Google';er.textContent=(err&&err.msg)||clerkMsg(err)}});
  const ssoFail=t=>{history.replaceState(null,'',location.pathname);authGate(mode,{});const e2=$('agerr');if(e2)e2.textContent=t};
- const ssoFinish=async(j,msg)=>{const ak=await crypto.subtle.importKey('raw',unb64(j.dk),{name:'AES-GCM'},true,['encrypt','decrypt']);
+ const ssoFinish=async(j,msg,pre)=>{let created=false;const ak=await crypto.subtle.importKey('raw',unb64(j.dk),{name:'AES-GCM'},true,['encrypt','decrypt']);
   SYNCTOK=j.stoken||'';saveSession({v:2,email:j.email,id:j.sid,k:j.dk,oauth:1,st:j.stoken||undefined});sessSet({t:j.token,email:j.email});
   syncMat={id:j.sid,ak,email:j.email};SY.mode='key';SY.who=j.email;SY.err='';
   const r=await fetch('/api/sync?id='+j.sid,{cache:'no-store'});
-  if(r.status===404){if(!S.t)S.t=Date.now();const c=await fetch('/api/sync?id='+j.sid,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(ak))});if(!c.ok&&c.status!==409)throw {msg:'Couldn’t create your account — try again.'};SY.ready=true;SY.last=Date.now();paintSync()}
+  if(r.status===404){created=true;if(!S.t)S.t=Date.now();const c=await fetch('/api/sync?id='+j.sid,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(ak))});if(!c.ok&&c.status!==409)throw {msg:'Couldn’t create your account — try again.'};SY.ready=true;SY.last=Date.now();paintSync()}
   else if(r.ok){const o=await r.json();let st;try{st=await unseal(ak,o)}catch(_){throw {msg:'Couldn’t open your saved work.'}}S.t=0;reconcile(st,o.t||1)}else throw {msg:'Couldn’t reach your account — try again.'};
-  if(!S.ai.pinHash)lockStep(msg);else done(msg)};
+  finishFlow(created,j.email,Object.assign({sso:1},pre||{}))};
  const ssoResume=async()=>{body.innerHTML='<h1>Signing you in…</h1><p class="agsub">One moment.</p><div id="clerk-captcha"></div>';
   let C;try{await aiReady();C=await clerkLoad()}catch(_){return ssoFail('Couldn’t reach the sign-in service. Try again.')}
   if(SSOQ==='cb'){const o=location.origin+location.pathname;try{await C.handleRedirectCallback({signInFallbackRedirectUrl:o+'?sso=done',signUpFallbackRedirectUrl:o+'?sso=done',signInUrl:o+'?sso=err',signUpUrl:o+'?sso=err',continueSignUpUrl:o+'?sso=err'},to=>{location.replace(to);return Promise.resolve()})}catch(err){ssoFail(clerkMsg(err))}return}
@@ -3693,9 +3718,9 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   if(!j.ok&&j.type==='need_2fa'){j=await new Promise(res=>{body.innerHTML=`<h1>Two-step verification</h1><p class="agsub">Enter the 6-digit code from your authenticator app, or a recovery code.</p><form id="agsf" novalidate autocomplete="off"><label>Code<input id="agsc" inputmode="text" autocomplete="one-time-code" maxlength="12" placeholder="123456"></label><p class="agerr" id="agse" role="alert"></p><div class="agrow"><span></span><button class="agbtn" id="agso">Verify</button></div></form>`;
     const F=$('agsf'),I=$('agsc'),E=$('agse');setTimeout(()=>I.focus(),30);I.addEventListener('input',()=>{if(/^\d{6}$/.test(I.value))F.requestSubmit()});
     F.onsubmit=async ev=>{ev.preventDefault();$('agso').disabled=true;const k=await ask(I.value);$('agso').disabled=false;if(k.ok)res(k);else{I.value='';I.focus();E.textContent=k.msg}}})}
-  C.signOut().catch(()=>{});
+  const pre={first:(C.user&&C.user.firstName)||'',last:(C.user&&C.user.lastName)||''};C.signOut().catch(()=>{});
   if(!j.ok)return ssoFail(j.msg);
-  try{await ssoFinish(j,'Signed in')}catch(err){ssoFail((err&&err.msg)||'Something went wrong — try again.')}};
+  try{await ssoFinish(j,'Signed in',pre)}catch(err){ssoFail((err&&err.msg)||'Something went wrong — try again.')}};
  const fp=$('agfp');if(fp)fp.onclick=()=>resetFlow(f.querySelector('[name=e]').value.trim());
  // Forgot password: email code -> (authenticator code if on) -> new password. Your work is re-locked with the new password.
  const resetFlow=em0=>{body.innerHTML=`<h1>Reset your password</h1><p class="agsub">We’ll email you a code to prove it’s you. Your classes and work are kept.</p>
@@ -3723,7 +3748,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
      if(st){const keep=S;S=st;const body2=await sealK(mat.ak);S=keep;const p1=await fetch('/api/sync?id='+R1.sid,{method:'PUT',headers:{'content-type':'application/json','x-rekey-token':R1.rtoken},body:JSON.stringify(body2)});if(!p1.ok)throw {msg:'Couldn’t save your work with the new password — try again.'}}
      const fin=await acctPost({op:'reset_finish',rtoken:R1.rtoken,ver:await aiVer(mat.ak),pk:b64(await crypto.subtle.exportKey('raw',mat.ak))});if(!fin.ok)throw {msg:fin.msg};
      toast('Password changed');const card2=document.createElement('div');body.innerHTML='';body.append(card2);
-     await emailLogin(R1.email,pw,false,card2);if(!S.ai.pinHash)lockStep('Signed in');else done('Signed in')}
+     await emailLogin(R1.email,pw,false,card2);finishFlow(false,R1.email)}
     catch(err){$('agnok').disabled=false;$('agnok').textContent='Save and sign in';NE.textContent=(err&&err.msg)||'Something went wrong — try again.'}}}};
  if(SSOQ)ssoResume();
  f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),em=normEmail(fd.get('e')),pw=String(fd.get('p')||'');er.textContent='';
@@ -3732,9 +3757,9 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   if(create&&pw.length<8){er.textContent='Use at least 8 characters for your password.';return}
   ok.disabled=true;ok.textContent=create?'Checking…':'Signing in…';
   const card=document.createElement('div');card.id='agcodestep';
-  const show=()=>{if(!card.isConnected){body.innerHTML=create?'<ol class="agsteps"><li class="ok">Account</li><li class="on">Email code</li><li>Lock code</li></ol>':'';body.append(card)}};
+  const show=()=>{if(!card.isConnected){body.innerHTML=create?'<ol class="agsteps"><li class="ok">Account</li><li class="on">Email code</li><li>Profile</li><li>Lock code</li></ol>':'';body.append(card)}};
   if(card){const mo=new MutationObserver(()=>{if(card.childElementCount){show();mo.disconnect()}});mo.observe(card,{childList:true})}
-  emailLogin(em,pw,create,card).then(()=>{if(syncMat&&syncMat.ak)escrowKey(syncMat.email||em,syncMat.ak);if(!S.ai.pinHash)lockStep(create?'Account created — you’re in':'Signed in');else done(create?'Account created — you’re in':'Signed in')})
+  emailLogin(em,pw,create,card).then(()=>{if(syncMat&&syncMat.ak)escrowKey(syncMat.email||em,syncMat.ak);finishFlow(create,em)})
    .catch(err=>{if(card.isConnected){authGate(mode,{e:em});const e2=$('agerr');if(e2&&err!=='cancel')e2.textContent=(err&&err.msg)||'Something went wrong — try again.';return}
     ok.disabled=false;ok.textContent=create?'Continue':'Sign in';if(err==='cancel'){er.textContent='';return}
     er.textContent=err&&err.msg?err.msg:err==='nf'?'No account with that email. Create one instead?':err==='bad'?'Wrong password — try again.':err==='exists'?'That email already has an account. Sign in instead.':'Couldn’t connect — check your internet and try again.'})}}
