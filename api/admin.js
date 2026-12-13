@@ -136,10 +136,10 @@ export default async function handler(req, res) {
     return res.status(200).json({ code: show(c), email: em.shown });
   }
 
-  // One-time codes for any email, made in a batch (1, 2, 4, 6, 8, 10, 15 or 20 at a time).
+  // One-time codes for any email, made in a batch (1 to 20 at a time).
   if (op === 'invite_open') {
     const n = Number(body.count || 1);
-    if (![1, 2, 4, 6, 8, 10, 15, 20].includes(n)) return bad(res, 400, 'bad_count', 'Pick how many codes to make.');
+    if (!Number.isInteger(n) || n < 1 || n > 20) return bad(res, 400, 'bad_count', 'Pick how many codes to make (1 to 20).');
     const codes = [];
     for (let i = 0; i < n; i++) codes.push(show(await invNewCode({ by: own.eid, open: true })));
     await logIt(`Made ${n} one-time code${n === 1 ? '' : 's'} (any email)`);

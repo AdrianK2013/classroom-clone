@@ -491,10 +491,10 @@ a.att:hover,a.att:focus-visible{border-color:#747775;background:#f8fafd}
 .dplog{list-style:none;margin:0;padding:0}.dplog li{display:flex;gap:16px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.dplog time{color:var(--mute);min-width:130px}
 .dpchk{display:flex!important;gap:8px;align-items:center;margin-top:8px}
 .dpextra{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
-.dpnums{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.dpnums button{min-width:48px;height:40px;border-radius:20px;border:1px solid var(--line);background:transparent;color:inherit;font:500 15px var(--hd);cursor:pointer}.dpnums button.on{background:var(--selbg,#c2e7ff);border-color:transparent;color:inherit}
+.dpnums{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:14px}.dpnums button{min-width:0;height:38px;border-radius:20px;border:1px solid var(--line);background:transparent;color:inherit;font:500 15px var(--hd);cursor:pointer}.dpnums button.on{background:var(--selbg,#c2e7ff);border-color:transparent;color:inherit}
 .dpbk{list-style:none;counter-reset:bk;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;max-height:320px;overflow:auto}.dpbk li{counter-increment:bk;display:flex;align-items:center;gap:6px}.dpbk li::before{content:counter(bk)'.';color:var(--mute);min-width:22px;font-size:13px}.dpbk code{font-size:16px;letter-spacing:.06em}.dpbk .lnk{padding:2px;min-width:0}
-.dpmkw{width:min(460px,100%)}.dphist{display:inline-flex;align-items:center;gap:4px;margin:14px 0 8px}
-@media (max-width:420px){.dpbk{grid-template-columns:1fr}}.dph3{font:500 15px var(--hd);margin:0 0 8px}.mcard.on>.ms{color:#0b57d0}
+.dpmkw{width:min(460px,100%)}
+@media (max-width:420px){.dpbk{grid-template-columns:1fr}.dpnums{grid-template-columns:repeat(5,1fr)}}.dph3{font:500 15px var(--hd);margin:0 0 8px}.mcard.on>.ms{color:#0b57d0}
 .keyrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .keyrow input{flex:1 1 220px;border:1px solid #747775;border-radius:8px;padding:10px 12px;font:16px var(--hd);background:#fff;color:var(--ink)}
 .keyrow input:focus{outline:2px solid #0b57d0;outline-offset:-1px}
@@ -2192,7 +2192,7 @@ function undodge(){const a=$('acct'),m=$('appsMenu');if(a.classList.contains('hi
 new MutationObserver(undodge).observe($('acct'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(undodge).observe($('appsMenu'),{attributes:true,attributeFilter:['class']});
 function closeTutor(){if(typeof vaultLock==='function'&&!(view&&view.name==='set'))setTimeout(vaultLock,0);if(typeof V!=='undefined'&&V&&V.on)voiceStop();if(typeof closePreview==='function')closePreview();if(typeof closeViewer==='function')closeViewer();if(typeof cvHide==='function')cvHide();document.body.classList.remove('tfs');tut.classList.remove('open','showlist');tut.inert=true;clearTimeout(idleT);$('tmenu').classList.add('hide');if(tts&&speaking>=0)tts.stop();if(dict&&$('tmic').classList.contains('rec'))dict.stop().catch(()=>{});stopWebRec()}
-function resetIdle(){clearTimeout(idleT);idleT=setTimeout(()=>{if(tut.classList.contains('open')&&!busy){closeTutor();unlockedAt=0;toast('AI chat locked after 10 minutes of no activity')}},600000)}
+function resetIdle(){clearTimeout(idleT);idleT=null}
 ['pointerdown','keydown'].forEach(ev=>tut.addEventListener(ev,resetIdle,{passive:true}));
 
 /* ----- message actions ----- */
@@ -3147,7 +3147,7 @@ async function devTab(t){const B=$('dpb');if(!B)return;B.innerHTML='<p class="sm
   /* the code maker: its own window, pick how many, codes lined up like backup codes */
   $('dpxo').onclick=()=>{const L=$('layer');let n=4;
    L.innerHTML=`<div class="modal"><div class="dlg dpmkw" role="dialog" aria-label="Make invite codes"><h2>Make invite codes</h2><p class="gnote" style="margin:0 0 10px">How many? Each code works once, for any email.</p>
-    <div class="dpnums" role="radiogroup" aria-label="How many codes">${[1,2,4,6,8,10,15,20].map(k=>`<button type="button" role="radio" aria-checked="${k===n}" class="${k===n?'on':''}" data-dpn="${k}">${k}</button>`).join('')}</div>
+    <div class="dpnums" role="radiogroup" aria-label="How many codes">${Array.from({length:20},(_,i)=>i+1).map(k=>`<button type="button" role="radio" aria-checked="${k===n}" class="${k===n?'on':''}" data-dpn="${k}">${k}</button>`).join('')}</div>
     <div id="dpout"></div><div class="row"><button type="button" id="mx">Close</button><button type="button" class="f" id="dpgo">Make 4 codes</button></div></div></div>`;
    const md=L.querySelector('.modal'),go=$('dpgo'),close=()=>{md.remove();listInv()};$('mx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
    md.querySelectorAll('[data-dpn]').forEach(b=>b.onclick=()=>{n=+b.dataset.dpn;md.querySelectorAll('[data-dpn]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});go.textContent=`Make ${n} code${n===1?'':'s'}`});
@@ -3155,17 +3155,16 @@ async function devTab(t){const B=$('dpb');if(!B)return;B.innerHTML='<p class="sm
     $('dpout').innerHTML=`<ol class="dpbk">${r.codes.map(c=>`<li><code>${esc(c)}</code><button type="button" class="lnk" data-dpc1="${esc(c)}" aria-label="Copy ${esc(c)}">${ms('content_copy')}</button></li>`).join('')}</ol><button type="button" class="pill" id="dpall">${ms('content_copy')}Copy all ${r.codes.length}</button>`;
     $('dpall').onclick=()=>cp(r.codes.join('\n'),`Copied ${r.codes.length} code${r.codes.length===1?'':'s'}`);
     $('dpout').querySelectorAll('[data-dpc1]').forEach(b=>b.onclick=()=>cp(b.dataset.dpc1))};setTimeout(()=>go.focus(),30)};
-  /* the list: codes that still work, and the history (used/cancelled) folded away */
-  let showOld=false;
+  /* the list: only codes that still work */
   const listInv=async()=>{const j=await devPost({op:'invites'});const D=$('dpil');if(!D)return;if(!j.ok)return D.textContent=j.msg;
-   const live=j.invites.filter(v=>v.status==='unused'),old=j.invites.filter(v=>v.status!=='unused');
+   const live=j.invites.filter(v=>v.status==='unused');
    const row=v=>`<tr><td><code>${esc(v.code)}</code></td><td>${v.any?'Any email':esc(v.email)}</td><td>${dpDate(v.made)}</td><td>${v.status==='used'?'Used'+(v.usedBy?' by '+esc(v.usedBy):'')+' · '+dpDate(v.usedAt):v.status==='cancelled'?'Cancelled':'Not used yet'}</td><td>${v.status==='unused'?`<button type="button" class="lnk" data-dpcopy="${esc(v.code)}">Copy</button> <button type="button" class="lnk dpred" data-dpoff="${esc(v.code)}">Cancel</button>`:''}</td></tr>`;
    const tbl=rows=>`<div class="dpscroll"><table class="dptbl"><thead><tr><th>Code</th><th>For</th><th>Made</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;
    D.innerHTML=`<h3 class="dph3">Codes that still work (${live.length})</h3>${live.length?tbl(live):'<p class="small">None right now. Make some above.</p>'}
-    ${old.length?`<button type="button" class="lnk dphist" id="dpho" aria-expanded="${showOld}">${ms(showOld?'expand_less':'expand_more')}${showOld?'Hide':'Show'} history (${old.length} used or cancelled)</button>${showOld?tbl(old.slice(0,50))+(old.length>50?'<p class="small">Showing the newest 50.</p>':''):''}`:''}`;
+`;
    D.querySelectorAll('[data-dpcopy]').forEach(b=>b.onclick=()=>cp(b.dataset.dpcopy));
    D.querySelectorAll('[data-dpoff]').forEach(b=>b.onclick=async()=>{const r=await devPost({op:'invite_off',code:b.dataset.dpoff});toast(r.ok?'Code cancelled':r.msg);listInv()});
-   const h=$('dpho');if(h)h.onclick=()=>{showOld=!showOld;listInv()}};
+};
   listInv()}
  if(t==='lg'){const j=await devPost({op:'log'});if(!$('dpb'))return;if(!j.ok)return B.textContent=j.msg;
   B.innerHTML=j.log.length?`<ul class="dplog">${j.log.map(l=>`<li><time>${dpDate(l.at)}</time><span>${esc(l.what)}</span></li>`).join('')}</ul>`:'<p class="small">Nothing yet.</p>'}}
@@ -3896,8 +3895,20 @@ showTutor=function(c){_show(c);if(location.hash!=='#ai'){aiBack=location.hash||'
 closeTutor=function(){_close();if(location.hash==='#ai'){const b=aiBack||spotHash();aiBack=null;go.last=b;try{history.back()}catch(e){location.replace(b)}setTimeout(()=>{if(location.hash==='#ai'){go.last=b;location.replace(b)}setTitle()},150)}}}
 addEventListener('hashchange',()=>{if(location.hash==='#ai'){if(!tut.classList.contains('open')){const b=aiBack||spotHash();go.last=b;location.replace(b)}}else if(tut.classList.contains('open')){aiBack=null;unlockedAt=0;const g=$('gwrap');if(g&&g.dataset.relock)$('layer').innerHTML='';closeTutor()}},true);
 addEventListener('pagehide',relock);
-addEventListener('pageshow',e=>{if(e.persisted)relock()});let hiddenAt=0,blurAt=0;addEventListener('blur',()=>{blurAt=Date.now()});addEventListener('focus',()=>{blurAt=0});document.addEventListener('visibilitychange',()=>{if(document.hidden){/* switching to another app blurs the window first and hides the page later (or never): only a tab switch hides it at the same moment */hiddenAt=blurAt&&Date.now()-blurAt>700?0:Date.now()}else{if(hiddenAt&&Date.now()-hiddenAt>45000)relock();hiddenAt=0}});let pickHold=0;{const P=HTMLInputElement.prototype,oc=P.click,op=P.showPicker;const mark=el=>{if(el&&/^(file|color)$/.test(el.type))pickHold=Date.now()};P.click=function(){mark(this);return oc.apply(this,arguments)};if(op)P.showPicker=function(){mark(this);return op.apply(this,arguments)};document.addEventListener('click',e=>{const t=e.target,l=t&&t.closest&&t.closest('label');mark(t&&t.tagName==='INPUT'?t:l&&l.control)},true)}
-addEventListener('focus',()=>{pickHold=0});if(window.navigation)navigation.addEventListener('navigate',e=>{if(e.downloadRequest!=null||String(e.destination&&e.destination.url||'').startsWith('blob:'))return;let h='';try{h=new URL(e.destination.url).hash}catch(_){}if(go.last&&h===go.last&&e.navigationType!=='reload')return;setTimeout(relock,0)});addEventListener('freeze',relock);
+addEventListener('pageshow',e=>{if(e.persisted)relock()});/* Locks (lock code + dev panel): refreshing or closing the page locks right away. Otherwise they lock after
+   5 minutes off screen (another tab, another window, minimized) or 5 minutes with no activity on the page. */
+const LOCK_MS=5*60e3;let awayAt=0,lastAct=Date.now(),awayT=null;
+function lockAll(why){const open=tut.classList.contains('open')||(view&&view.name==='set')||!$('acct').classList.contains('hide');
+ if(!(unlockedAt||VK||$('devp')||open))return;if(!$('devp')&&!open){relock();return}   /* nothing on screen to cover: just forget the unlock quietly */
+ if($('devp')){devPost({op:'close'}).catch(()=>{});devLock()}
+ relock();if(why)toast(why)}
+const goneAway=()=>{if(!awayAt)awayAt=Date.now();clearTimeout(awayT);awayT=setTimeout(()=>lockAll('Locked after 5 minutes away'),LOCK_MS)};
+const cameBack=()=>{clearTimeout(awayT);if(awayAt&&Date.now()-awayAt>=LOCK_MS)lockAll('Locked after 5 minutes away');awayAt=0;lastAct=Date.now()};
+document.addEventListener('visibilitychange',()=>{document.hidden?goneAway():cameBack()});
+addEventListener('blur',()=>{if(!pickHold)goneAway()});addEventListener('focus',cameBack);addEventListener('resume',cameBack);
+['pointerdown','keydown','wheel','touchstart','input'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{capture:true,passive:true}));
+setInterval(()=>{if(!awayAt&&Date.now()-lastAct>=LOCK_MS){lastAct=Date.now();lockAll('Locked after 5 minutes with no activity')}},15000);let pickHold=0;{const P=HTMLInputElement.prototype,oc=P.click,op=P.showPicker;const mark=el=>{if(el&&/^(file|color)$/.test(el.type))pickHold=Date.now()};P.click=function(){mark(this);return oc.apply(this,arguments)};if(op)P.showPicker=function(){mark(this);return op.apply(this,arguments)};document.addEventListener('click',e=>{const t=e.target,l=t&&t.closest&&t.closest('label');mark(t&&t.tagName==='INPUT'?t:l&&l.control)},true)}
+addEventListener('focus',()=>{pickHold=0});if(window.navigation)navigation.addEventListener('navigate',e=>{if(e.downloadRequest!=null||String(e.destination&&e.destination.url||'').startsWith('blob:'))return;let h='';try{h=new URL(e.destination.url).hash}catch(_){}if(go.last&&h===go.last&&e.navigationType!=='reload')return;setTimeout(relock,0)});
 }
 </script>
 </body>
