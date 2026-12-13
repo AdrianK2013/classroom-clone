@@ -114,6 +114,7 @@ export default async function handler(req, res) {
     const path = t && `acct/${t.a}.json`;
     const acct = t && await readJ(path);
     if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    if (acct.ban) return bad(res, 403, 'banned', 'This account has been banned from the site.');
     if (isOwnerId(t.a)) {                       // the owner's own account: everything, no limits
       if (!MODEL.test(String(body.model || ''))) return bad(res, 400, 'bad_model', 'That AI model isn’t available.');
       body.max_tokens = Math.min(Number(body.max_tokens) || 4096, 32000);
