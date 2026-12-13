@@ -136,26 +136,21 @@ export default async function handler(req, res) {
     return res.status(200).json({ code: show(c), email: em.shown });
   }
 
-  // The current sign-up code: works once for any email, and is replaced as soon as someone uses it.
-  if (op === 'current' || op === 'current_new') {
-    const ptr = await readJ('admin/current.json');
-    let r = ptr && await readJ(`inv/${ptr.code}.json`);
-    if (op === 'current_new' && r && !r.used) { r.off = true; await writeJ(`inv/${ptr.code}.json`, r); await logIt(`Replaced the sign-up code ${show(ptr.code)}`); r = null; }
-    if (!r || r.used || r.off) { const c = await invNewCode({ by: own.eid, open: true, cur: true }); await writeJ('admin/current.json', { code: c }); return res.status(200).json({ code: show(c) }); }
-    return res.status(200).json({ code: show(ptr.code) });
-  }
-  // An extra one-time code for any email (for inviting several friends at once).
+  // One-time codes for any email, made in a batch (1, 2, 4, 6, 8, 10, 15 or 20 at a time).
   if (op === 'invite_open') {
-    const c = await invNewCode({ by: own.eid, open: true });
-    await logIt(`Made one-time code ${show(c)} (any email)`);
-    return res.status(200).json({ code: show(c) });
+    const n = Number(body.count || 1);
+    if (![1, 2, 4, 6, 8, 10, 15, 20].includes(n)) return bad(res, 400, 'bad_count', 'Pick how many codes to make.');
+    const codes = [];
+    for (let i = 0; i < n; i++) codes.push(show(await invNewCode({ by: own.eid, open: true })));
+    await logIt(`Made ${n} one-time code${n === 1 ? '' : 's'} (any email)`);
+    return res.status(200).json({ codes });
   }
 
   if (op === 'invites') {
     const recs = (await Promise.all((await all('inv/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1] && (x[1].email || x[1].open));
     const rows = await Promise.all(recs.map(async ([c, r]) => {
       const u = r.used ? await readJ(`acct/${r.used}.json`) : null;
-      return { code: show(c), email: r.show || '', any: !!r.open, cur: !!r.cur, made: r.at || 0, status: r.used ? 'used' : r.off ? 'cancelled' : 'unused', usedAt: r.usedAt || 0, usedBy: u ? u.em || '' : '' };
+      return { code: show(c), email: r.show || '', any: !!r.open, made: r.at || 0, status: r.used ? 'used' : r.off ? 'cancelled' : 'unused', usedAt: r.usedAt || 0, usedBy: u ? u.em || '' : '' };
     }));
     return res.status(200).json({ invites: rows.sort((x, y) => y.made - x.made) });
   }

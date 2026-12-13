@@ -53,13 +53,12 @@ const invCheck = async (eid, raw, emId) => {
   if (r.email && r.email !== emId) return [['wrong_invite', 'That invite code is for a different email. Use the email it was made for.'], null];
   return [null, c];
 };
-// Mark a code used. If it was the owner's current sign-up code, a fresh one replaces it right away.
+// Mark a code used.
 const INV_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const invNewCode = async rec => { for (;;) { let c = ''; for (let i = 0; i < 8; i++) c += INV_ABC[crypto.randomInt(0, INV_ABC.length)]; if (!(await readJ(`inv/${c}.json`))) { await writeJ(`inv/${c}.json`, Object.assign({ at: Date.now() }, rec)); return c; } } };
 const invUse = async (c, eid) => {
   if (!c) return null; const r = await readJ(`inv/${c}.json`); if (!r || r.used) return null;
   r.used = eid; r.usedAt = Date.now(); await writeJ(`inv/${c}.json`, r);
-  if (r.cur) { const n = await invNewCode({ by: r.by, open: true, cur: true }); await writeJ('admin/current.json', { code: n }); }
   return r.by;
 };
 const BANMSG = 'This account has been banned from the site.';
