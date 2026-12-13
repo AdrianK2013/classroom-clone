@@ -8,10 +8,10 @@
 //  - Wrong codes count towards the same lock as sign-in (5 wrong = 15 minutes), plus a per-network limit.
 //  - Everything done in the panel is written to an activity log.
 import { list } from '@vercel/blob';
-import { invNewCode } from './acct.js';
+import { invNewCode, isTrusted, newTrust } from './acct.js';
 import { env, readJ, writeJ, h, signToken, readToken, isOwnerId, totpCheck, unseal, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor } from '../lib/core.js';
 
-const PANEL_MS = 15 * 60e3;
+const PANEL_MS = 12 * 3600e3;   // the browser also locks it after 5 minutes away or idle, and on refresh
 const bad = (res, status, type, message) => res.status(status).json({ error: { type, message } });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const ipOf = req => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
@@ -62,9 +62,11 @@ export default async function handler(req, res) {
     // an email code sent to the owner's email, or a code from the authenticator app (if it's set up)
     const owner = cleanEmail(env().ownerEmail);
     let st = -1;
-    if (body.code === 'email') st = (await emailProof(body.eproof, owner && owner.id)) ? (acct.tstep || 0) : -1;
+    if (body.code === 'trust') st = isTrusted(acct, eid, body.trust) ? (acct.tstep || 0) : -1;
+    else if (body.code === 'email') st = (await emailProof(body.eproof, owner && owner.id)) ? (acct.tstep || 0) : -1;
     else if (acct.totp) st = totpCheck(unseal(acct.totp), body.code, acct.tstep);
     else return bad(res, 400, 'use_email', 'Use “Email me a code”. Your account doesn’t have an authenticator app set up.');
+    if (body.code === 'trust' && st < 0) return bad(res, 401, 'untrusted', 'This browser isn’t trusted anymore. Get a code to open the dev panel.');
     if (st < 0) {
       acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; }
       await writeJ(path, acct);
@@ -73,9 +75,10 @@ export default async function handler(req, res) {
       await wait(600);
       return bad(res, 401, 'bad_2fa', body.code === 'email' ? 'That email code didn’t work. Try again.' : 'That code didn’t work. Use the newest code from your authenticator app.');
     }
+    const trust = body.code === 'trust' ? undefined : newTrust(acct, eid, body.remember);
     acct.tstep = st; acct.tf = 0; await writeJ(path, acct); tries.delete(ip);
-    await logIt('Opened the dev panel');
-    return res.status(200).json({ panel: signToken({ k: 'panel', a: eid, v: acct.v, exp: Date.now() + PANEL_MS }), until: Date.now() + PANEL_MS });
+    await logIt(body.code === 'trust' ? 'Opened the dev panel (trusted browser)' : 'Opened the dev panel');
+    return res.status(200).json({ trust, panel: signToken({ k: 'panel', a: eid, v: acct.v, exp: Date.now() + PANEL_MS }), until: Date.now() + PANEL_MS });
   }
 
   // ----- everything else needs the 15-minute panel token too -----

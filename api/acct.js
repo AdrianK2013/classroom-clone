@@ -55,11 +55,23 @@ const invCheck = async (eid, raw, emId) => {
 };
 // Mark a code used.
 const INV_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export { isTrusted, newTrust };
 export const invNewCode = async rec => { for (;;) { let c = ''; for (let i = 0; i < 8; i++) c += INV_ABC[crypto.randomInt(0, INV_ABC.length)]; if (!(await readJ(`inv/${c}.json`))) { await writeJ(`inv/${c}.json`, Object.assign({ at: Date.now() }, rec)); return c; } } };
 const invUse = async (c, eid) => {
   if (!c) return null; const r = await readJ(`inv/${c}.json`); if (!r || r.used) return null;
   r.used = eid; r.usedAt = Date.now(); await writeJ(`inv/${c}.json`, r);
   return r.by;
+};
+// ---------- "Trust this browser" ----------
+// After a second step (email code or authenticator) the browser can be trusted for 1, 7 or 30 days: it then skips
+// the second step on this account. Turning two-step off/on (tv changes) or "Stop trusting" cancels every trusted browser.
+const TRUST_DAYS = [1, 7, 30];
+const isTrusted = (acct, eid, tok) => { const t = readToken(tok); return !!(t && t.k === 'trust' && t.a === eid && t.tv === (acct.tv || 0) && (acct.trust || []).includes(t.n)); };
+const newTrust = (acct, eid, days) => {
+  if (!TRUST_DAYS.includes(Number(days))) return undefined;
+  const n = crypto.randomBytes(9).toString('base64url');
+  acct.trust = [...(acct.trust || []).slice(-9), n];               // the last 10 trusted browsers
+  return signToken({ k: 'trust', a: eid, tv: acct.tv || 0, n, exp: Date.now() + Number(days) * 864e5 });
 };
 const PROVMSG = 'Please use an email from a well-known provider (like Gmail, Outlook, iCloud or Yahoo) or your school email.';
 const MARKMSG = 'This browser already has an account. Sign in to that account instead — only one account per device.';
@@ -117,8 +129,9 @@ export default async function handler(req, res) {
     if (acct.dk) return bad(res, 409, 'use_oauth', 'This account signs in with Google or Apple — use that button. It has no password to reset.');
     if (!acct.pk) return bad(res, 409, 'no_backup', 'This account has no password backup yet, so its work can’t be unlocked without the old password. Sign in once with your password on any device to turn the backup on.');
     const sid = syncIdOf(raw);
-    let stoken;
-    if (acct.totp) {
+    let stoken, trust;
+    if (acct.totp && isTrusted(acct, eid, body.trust)) stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
+    else if (acct.totp) {
       if (!body.code) return res.status(200).json({ need2fa: true, ptoken: signToken({ p: eid, e: raw, exp: Date.now() + 10 * 60e3 }) });
       if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
       const c = String(body.code).trim().toLowerCase().replace(/[\s-]/g, ''); let ok = false;
@@ -126,10 +139,10 @@ export default async function handler(req, res) {
       else if (/^\d{6}$/.test(c)) { const st = totpCheck(unseal(acct.totp), c, acct.tstep); if (st >= 0) { acct.tstep = st; ok = true; } }
       else { const i = (acct.rc || []).indexOf(h('rc|' + c)); if (i >= 0) { acct.rc.splice(i, 1); ok = true; } }
       if (!ok) { acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; } await writeJ(`acct/${eid}.json`, acct); await wait(600); return bad(res, 401, 'bad_2fa', 'That code didn’t work.'); }
-      acct.tf = 0; await writeJ(`acct/${eid}.json`, acct);
+      acct.tf = 0; trust = newTrust(acct, eid, body.remember); await writeJ(`acct/${eid}.json`, acct);
       stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
     }
-    return res.status(200).json({ email: raw, sid, pk: unseal(acct.pk), stoken, rtoken: signToken({ r: eid, s: sid, exp: Date.now() + 15 * 60e3 }) });
+    return res.status(200).json({ email: raw, sid, pk: unseal(acct.pk), stoken, trust, rtoken: signToken({ r: eid, s: sid, exp: Date.now() + 15 * 60e3 }) });
   }
   if (op === 'reset_finish') {
     const t = readToken(body.rtoken), ver = String(body.ver || ''), pk = String(body.pk || '');
@@ -175,8 +188,9 @@ export default async function handler(req, res) {
       if (!isOwnerId(eid)) await netBump(req);
       await Promise.all([writeJ(path, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
     }
-    let stoken;
-    if (acct.totp) {                               // two-step verification is on for this account
+    let stoken, trust;
+    if (acct.totp && isTrusted(acct, eid, body.trust)) stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
+    else if (acct.totp) {                          // two-step verification is on for this account
       const c = String(body.code || '').trim().toLowerCase().replace(/[\s-]/g, '');
       if (!c) return res.status(401).json({ error: { type: 'need_2fa', message: 'Enter the code from your authenticator app.' }, ptoken: signToken({ o: eid, e: raw, exp: Date.now() + 10 * 60e3 }) });
       if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
@@ -185,17 +199,17 @@ export default async function handler(req, res) {
       else if (/^\d{6}$/.test(c)) { const st = totpCheck(unseal(acct.totp), c, acct.tstep); if (st >= 0) { acct.tstep = st; ok = true; } }
       else { const i = (acct.rc || []).indexOf(h('rc|' + c)); if (i >= 0) { acct.rc.splice(i, 1); ok = true; } }
       if (!ok) { acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; } await writeJ(path, acct); await wait(600); return bad(res, 401, 'bad_2fa', c === 'email' ? 'That email code didn’t work. Try again.' : 'That code didn’t work. Use the newest code from your authenticator app, or a recovery code.'); }
-      acct.tf = 0; await writeJ(path, acct);
+      acct.tf = 0; trust = newTrust(acct, eid, body.remember); await writeJ(path, acct);
       stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
     }
     if (banInfo(acct)) return bad(res, 403, 'banned', banMsg(banInfo(acct)));
     if (acct.em !== raw) { acct.em = raw; await writeJ(path, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-    return res.status(200).json({ email: raw, sid, dk: unseal(acct.dk), token, stoken, dmark: made ? newMark(eid) : undefined, left: await acctLeft(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+    return res.status(200).json({ email: raw, sid, dk: unseal(acct.dk), token, stoken, trust, dmark: made ? newMark(eid) : undefined, left: await acctLeft(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   // ---------- two-step verification ----------
-  if (['2fa_status', '2fa_begin', '2fa_confirm', '2fa_disable', 'sync2fa'].includes(op)) {
+  if (['2fa_status', '2fa_begin', '2fa_confirm', '2fa_disable', 'sync2fa', 'untrust'].includes(op)) {
     const ip = ipOf(req), it = ipTries.get(ip) || { n: 0, until: 0 };
     if (it.until > Date.now()) return bad(res, 429, 'locked', 'Too many tries. Wait a while and try again.');
     const raw = String(body.email || '').trim().toLowerCase(), em = cleanEmail(raw), ver = String(body.ver || '');
@@ -233,15 +247,17 @@ export default async function handler(req, res) {
       await writeJ(path, acct); await writeJ(`sync2fa/${sid}.json`, { tv: acct.tv });
       return res.status(200).json({ ok: true, codes, stoken: token() });
     }
+    if (op === 'sync2fa' && acct.totp && isTrusted(acct, eid, body.trust)) return res.status(200).json({ stoken: token(), codesLeft: (acct.rc || []).length });
+    if (op === 'untrust') { delete acct.trust; await writeJ(path, acct); return res.status(200).json({ ok: true }); }
     // turning it off, or signing in on a new device: need the second step
     const ok = String(body.code || '') === 'email' && acct.totp ? ((acct.tlock || 0) > Date.now() ? 'locked' : await emailProof(body.eproof, em.id)) : second(body.code);
     await writeJ(path, acct);
     if (ok === 'locked') return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
     if (!ok) return fail(!acct.totp ? 'Two-step verification isn’t on.' : String(body.code) === 'email' ? 'That email code didn’t work. Try again.' : 'That code didn’t work. Use the newest code from your authenticator app, or a recovery code.');
     ipTries.delete(ip); acct.tf = 0;
-    if (op === 'sync2fa') { await writeJ(path, acct); return res.status(200).json({ stoken: token(), codesLeft: (acct.rc || []).length }); }
+    if (op === 'sync2fa') { const trust = newTrust(acct, eid, body.remember); await writeJ(path, acct); return res.status(200).json({ stoken: token(), trust, codesLeft: (acct.rc || []).length }); }
     // 2fa_disable
-    delete acct.totp; delete acct.tstep; delete acct.rc; acct.tv = (acct.tv || 0) + 1;
+    delete acct.totp; delete acct.tstep; delete acct.rc; delete acct.trust; acct.tv = (acct.tv || 0) + 1;
     await writeJ(path, acct); await delJ(`sync2fa/${sid}.json`);
     return res.status(200).json({ ok: true });
   }
