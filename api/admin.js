@@ -98,6 +98,7 @@ export default async function handler(req, res) {
       newToday: recs.filter(a => a && Date.now() - (a.created || 0) < 864e5).length,
       signups: { n: open72 ? win.n : 0, max: 100, resets: open72 ? win.start + 3 * 864e5 : null },
       ai: { used: (day && day.free) || 0, cap: e.freeDaily, perAccount: e.freeMsgs },
+      appeals: (await Promise.all((await all('acct/')).map(readJ))).filter(x => x && x.appeal && x.appeal.status === 'pending' && banInfo(x)).length,
       invites: { unused: codes.filter(c => c && (c.email || c.open) && !c.used && !c.off).length, used: codes.filter(c => c && c.used).length },
     });
   }
@@ -134,9 +135,10 @@ export default async function handler(req, res) {
       const em = a.em || '', sid = em ? syncIdOf(em) : null;
       if (op === 'ban') {
         const until = Date.now() + hours * 3600e3;
-        a.ban = { until }; a.v = (a.v || 1) + 1;                      // signs them out of the AI everywhere
+        a.ban = { until, at: Date.now() };                            // they stay signed in and see a ban screen
         await writeJ(path, a); if (sid) await writeJ(`ban/${sid}.json`, { until });
       } else if (op === 'unban') {
+        if (a.appeal && a.appeal.status === 'pending') a.appeal.status = 'accepted';
         delete a.ban; await writeJ(path, a); if (sid) await delJ(`ban/${sid}.json`);
       } else {
         await writeJ(`pban/${cid}.json`, { at: Date.now(), em });
@@ -150,6 +152,20 @@ export default async function handler(req, res) {
     const len = hours < 24 ? `${hours} hour${hours === 1 ? '' : 's'}` : `${Math.round(hours / 24)} day${Math.round(hours / 24) === 1 ? '' : 's'}`;
     await logIt(op === 'ban' ? `Banned ${names.join(', ')} for ${len}` : op === 'unban' ? `Unbanned ${names.join(', ')}` : `Permanently banned ${names.join(', ')}`);
     return res.status(200).json({ ok: true, count: names.length });
+  }
+
+  if (op === 'appeals') {
+    const recs = (await Promise.all((await all('acct/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1] && x[1].appeal && banInfo(x[1]) && x[1].appeal.ban === x[1].ban.at);
+    const rows = recs.map(([id, a]) => ({ id, email: a.em || '', text: a.appeal.text, at: a.appeal.at, status: a.appeal.status, until: banInfo(a).until || 0 }))
+      .sort((x, y) => (x.status === 'pending' ? 0 : 1) - (y.status === 'pending' ? 0 : 1) || y.at - x.at);
+    return res.status(200).json({ appeals: rows, pending: rows.filter(r => r.status === 'pending').length });
+  }
+  if (op === 'appeal_deny') {
+    const id = String(body.id || ''), path = `acct/${id}.json`, a = /^[a-f0-9]{32}$/.test(id) && await readJ(path);
+    if (!a || !a.appeal) return bad(res, 404, 'none', 'That appeal is gone.');
+    a.appeal.status = 'denied'; await writeJ(path, a);
+    await logIt(`Denied the appeal from ${a.em || 'an account'}`);
+    return res.status(200).json({ ok: true });
   }
 
   if (op === 'invite_make') {

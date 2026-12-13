@@ -13,12 +13,13 @@ export default async function handler(req, res) {
   if (!/^[a-f0-9]{64}$/.test(id)) return res.status(400).json({ error: 'bad_id' });
   const path = `sync/${id}.json`;
 
-  // Banned: every device of this account is refused (the site then signs it out).
+  // Banned: the site shows a ban screen.
   try {
     const b = await get(`ban/${id}.json`, { access: 'private', useCache: false });
     if (b && b.statusCode === 200) {
       const ban = JSON.parse(await new Response(b.stream).text());
-      if (ban.perm || ban.until > Date.now()) return res.status(403).json({ error: 'banned', perm: !!ban.perm, until: ban.until || 0 });
+      // permanent: nothing; temporary: they can still load their work (to see the ban screen) but not save changes
+      if (ban.perm || (ban.until > Date.now() && req.method !== 'GET')) return res.status(403).json({ error: 'banned', perm: !!ban.perm, until: ban.until || 0 });
     }
   } catch (e) { if (e && e.name !== 'BlobNotFoundError') return res.status(500).json({ error: 'server' }); }
 

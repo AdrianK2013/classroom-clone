@@ -479,6 +479,12 @@ a.att:hover,a.att:focus-visible{border-color:#747775;background:#f8fafd}
 .mcard.on{border-color:#0b57d0;background:#e8f0fe;box-shadow:0 0 0 1px #0b57d0 inset}
 .mcard.locked,.seg button.locked{opacity:.55}
 .aginv{margin-bottom:6px}
+#banscr{position:fixed;inset:0;z-index:90;background:var(--pg,#f8fafd);display:grid;place-items:center;padding:20px;overflow:auto}body.isbanned{overflow:hidden}
+.banbox{width:min(520px,100%);text-align:center;display:grid;gap:12px;justify-items:center}.banbox h1{font:400 28px var(--hd);margin:0}.banbox p{margin:0;color:var(--ink);line-height:1.5}
+.banic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#fce8e6;color:#b3261e}.banic .ms{font-size:38px}html.dark .banic{background:#601410;color:#f2b8b5}
+.banleft{color:var(--mute)!important;font-size:14px}.banap{display:grid;gap:8px;width:100%;text-align:left;margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:14px 16px}.banap label{font-size:14px;line-height:1.45}
+.banap textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:15px var(--hd);background:transparent;color:inherit;resize:vertical}.banap .agbtn{justify-self:end}
+.banst{display:flex;gap:8px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--mute)!important;font-size:14px}.banbox #banout{display:inline-flex;align-items:center;gap:4px;margin-top:6px}
 .trustchk{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:10px 0 2px;grid-template-columns:none}.trustchk input{width:auto!important;height:auto!important;margin:0!important;padding:0!important;accent-color:var(--blue)}.trustchk select{height:32px;width:auto!important;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:transparent;color:inherit;font:inherit}
 #devp{position:fixed;inset:0;z-index:55;background:var(--pg,#f8fafd);color:var(--ink,#1f1f1f);overflow:auto}
 .dpw{max-width:1100px;margin:0 auto;padding:16px 20px 40px}
@@ -491,6 +497,7 @@ a.att:hover,a.att:focus-visible{border-color:#747775;background:#f8fafd}
 .dpnewc{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--blue);border-radius:12px;padding:12px 16px;margin:4px 0 16px}.dpnewc code{font-size:20px;letter-spacing:.08em}
 .dplog{list-style:none;margin:0;padding:0}.dplog li{display:flex;gap:16px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.dplog time{color:var(--mute);min-width:130px}
 .dpchk{display:flex!important;gap:8px;align-items:center;margin-top:8px}
+.dpaps{display:grid;gap:12px}.dpap{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.dpap.pending{border-color:var(--blue)}.dpaph{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.dpaph span{color:var(--mute);font-size:13px}.dpap p{margin:8px 0;white-space:pre-wrap;line-height:1.45}.dpapb{display:flex;gap:14px;align-items:center}
 .dpbk2{display:grid;gap:10px;margin:4px 0 6px}.dlg .dpopt input,.dlg .dpchk input{width:auto!important;flex:none;height:auto!important;margin:3px 0 0!important;padding:0!important;accent-color:var(--blue)}.dlg .dpchk{justify-content:flex-start;font-size:14px}.dpopt{display:flex!important;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.dpopt span{display:grid;gap:2px}.dpopt small{color:var(--mute);font-size:12.5px;line-height:1.35}.dpopt:has(input:checked){border-color:var(--blue)}.dpperm:has(input:checked){border-color:#b3261e}
 .dpdur[hidden]{display:none!important}.dpdur{display:grid!important;gap:4px;font-size:14px;margin:-2px 0 2px 34px}.dpdur select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:transparent;color:inherit;font:inherit}
 .dpextra{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
@@ -3128,7 +3135,7 @@ async function devPanel(){
 function devShow(until){
  clearInterval(DPT);{const old=$('devp');if(old)old.remove()}let o=document.createElement('div');o.id='devp';o.setAttribute('role','dialog');o.setAttribute('aria-label','Dev panel');document.body.append(o);
  o.innerHTML=`<div class="dpw"><header class="dph"><h1>${ms('admin_panel_settings')}Dev panel</h1><button type="button" class="pill" id="dpx">${ms('lock')}Lock</button></header>
-  <nav class="dptabs" role="tablist">${[['ov','Overview'],['ac','Accounts'],['iv','Invite codes'],['lg','Activity']].map((t,i)=>`<button type="button" role="tab" data-dpt="${t[0]}" aria-selected="${!i}" class="${i?'':'on'}">${t[1]}</button>`).join('')}</nav><div class="dpb" id="dpb"></div></div>`;
+  <nav class="dptabs" role="tablist">${[['ov','Overview'],['ac','Accounts'],['ap','Appeals'],['iv','Invite codes'],['lg','Activity']].map((t,i)=>`<button type="button" role="tab" data-dpt="${t[0]}" aria-selected="${!i}" class="${i?'':'on'}">${t[1]}</button>`).join('')}</nav><div class="dpb" id="dpb"></div></div>`;
  $('dpx').onclick=async()=>{await devPost({op:'close'});devLock()};
  o.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('layer').children.length){devPost({op:'close'});devLock()}});
  DPT=setInterval(()=>{if(Date.now()>until)devLock('The dev panel locked.')},30000);
@@ -3138,13 +3145,13 @@ const dpDate=t=>t?new Date(t).toLocaleString('en-CA',{month:'short',day:'numeric
 async function devTab(t){const B=$('dpb');if(!B)return;B.innerHTML='<p class="small">Loading…</p>';
  if(t==='ov'){const j=await devPost({op:'stats'});if(!$('dpb'))return;if(!j.ok)return B.textContent=j.msg;
   const card=(k,v,sub)=>`<div class="dpcard"><span>${k}</span><b>${v}</b><small>${sub}</small></div>`;
-  B.innerHTML=`<div class="dpcards">${card('Accounts',j.accounts,`${j.banned} banned now · ${j.permBanned||0} banned forever · ${j.newToday} new in the last day`)}${card('New accounts (72 h)',`${j.signups.n} / ${j.signups.max}`,j.signups.resets?'Resets '+dpDate(j.signups.resets):'Nobody signed up recently')}${card('Free AI messages today',`${j.ai.used} / ${j.ai.cap}`,`All free accounts together · ${j.ai.perAccount} each per day`)}${card('Invite codes',j.invites.unused+' unused',j.invites.used+' used')}</div>
+  B.innerHTML=`<div class="dpcards">${card('Accounts',j.accounts,`${j.banned} banned now · ${j.permBanned||0} banned forever · ${j.newToday} new in the last day`)}${card('New accounts (72 h)',`${j.signups.n} / ${j.signups.max}`,j.signups.resets?'Resets '+dpDate(j.signups.resets):'Nobody signed up recently')}${card('Free AI messages today',`${j.ai.used} / ${j.ai.cap}`,`All free accounts together · ${j.ai.perAccount} each per day`)}${card('Appeals',(j.appeals||0)+' waiting',j.appeals?'Open the Appeals tab':'Nothing to review')}${card('Invite codes',j.invites.unused+' unused',j.invites.used+' used')}</div>
   <p class="small">Other limits: 20 new accounts per Wi-Fi per 24 hours · new accounts get 1 AI message a day for their first week · deleted emails wait 7 days.</p>`}
  if(t==='ac'){const j=await devPost({op:'accounts'});if(!$('dpb'))return;if(!j.ok)return B.textContent=j.msg;
   B.innerHTML=`<div class="dpscroll"><table class="dptbl"><thead><tr><th>Email</th><th>Joined</th><th>Sign-in</th><th>Invited by</th><th>AI today</th><th>2-step</th><th>Status</th><th></th></tr></thead><tbody>${j.accounts.map(a=>`<tr class="${a.banned?'dpbanned':''}"><td>${esc(a.email||'(shows after their next sign-in)')}${a.owner?' <em class="dpown">Owner</em>':''}</td><td>${dpDate(a.created)}</td><td>${esc(a.via)}</td><td>${esc(a.invitedBy||'—')}</td><td>${a.owner?'Unlimited':`${a.usedToday} / ${a.perDay}`}</td><td>${a.twoStep?'On':'Off'}</td><td>${a.banned?`<b class="dpbad">Banned</b>${a.banUntil?'<br><small>until '+dpDate(a.banUntil)+'</small>':''}`:'Active'}</td><td>${a.owner?'':a.banned?`<button type="button" class="lnk" data-dpunban="${a.id}">Unban</button>`:`<button type="button" class="lnk dpred" data-dpban="${a.id}" data-em="${esc(a.email)}">Ban</button>`}</td></tr>`).join('')}</tbody></table></div>`;
   const TIMES=[[1,'1 hour'],[6,'6 hours'],[24,'1 day'],[72,'3 days'],[168,'1 week'],[336,'2 weeks'],[720,'30 days'],[2160,'90 days']];
   B.querySelectorAll('[data-dpban]').forEach(b=>b.onclick=()=>{const who=esc(b.dataset.em||'this account');
-   modal(`<h2>Ban ${who}</h2><div class="dpbk2" role="radiogroup" aria-label="Kind of ban"><label class="dpopt"><input type="radio" name="kind" value="temp" checked><span><b>Temporary ban</b><small>Signed out everywhere until the time is up. You can unban them early.</small></span></label>
+   modal(`<h2>Ban ${who}</h2><div class="dpbk2" role="radiogroup" aria-label="Kind of ban"><label class="dpopt"><input type="radio" name="kind" value="temp" checked><span><b>Temporary ban</b><small>They stay signed in but see a ban screen until the time is up, and can’t save work or use the AI. They can send you an appeal, and you can unban them early.</small></span></label>
      <label class="dpdur">How long<select name="hours">${TIMES.map(t=>`<option value="${t[0]}"${t[0]===24?' selected':''}>${t[1]}</option>`).join('')}</select></label>
      <label class="dpopt dpperm"><input type="radio" name="kind" value="perm"><span><b>Permanent ban</b><small>Deletes their account and saved work, signs them out everywhere, and that email can never make an account again. This can’t be undone.</small></span></label></div>
      <label class="dpchk"><input type="checkbox" name="tree"> Also ban everyone they invited</label>`,fd=>{const perm=fd.get('kind')==='perm',tree=!!fd.get('tree'),hours=+fd.get('hours');
@@ -3180,6 +3187,10 @@ async function devTab(t){const B=$('dpb');if(!B)return;B.innerHTML='<p class="sm
    D.querySelectorAll('[data-dpoff]').forEach(b=>b.onclick=async()=>{const r=await devPost({op:'invite_off',code:b.dataset.dpoff});toast(r.ok?'Code cancelled':r.msg);listInv()});
 };
   listInv()}
+ if(t==='ap'){const j=await devPost({op:'appeals'});if(!$('dpb'))return;if(!j.ok)return B.textContent=j.msg;
+  B.innerHTML=j.appeals.length?`<div class="dpaps">${j.appeals.map(a=>`<div class="dpap ${a.status}"><div class="dpaph"><b>${esc(a.email||'An account')}</b><span>${a.status==='pending'?'Waiting for you':a.status==='denied'?'Denied':'Accepted'} · sent ${dpDate(a.at)}${a.until?' · ban ends '+dpDate(a.until):''}</span></div><p>${esc(a.text)}</p>${a.status==='pending'?`<div class="dpapb"><button type="button" class="pill dpprime" data-apok="${a.id}">${ms('lock_open')}Unban early</button><button type="button" class="lnk dpred" data-apno="${a.id}">Deny</button></div>`:''}</div>`).join('')}</div>`:'<p class="small">No appeals right now. When someone you banned sends one, it shows up here.</p>';
+  B.querySelectorAll('[data-apok]').forEach(b=>b.onclick=async()=>{const r=await devPost({op:'unban',id:b.dataset.apok});toast(r.ok?'Unbanned':r.msg);devTab('ap')});
+  B.querySelectorAll('[data-apno]').forEach(b=>b.onclick=async()=>{const r=await devPost({op:'appeal_deny',id:b.dataset.apno});toast(r.ok?'Appeal denied':r.msg);devTab('ap')})}
  if(t==='lg'){const j=await devPost({op:'log'});if(!$('dpb'))return;if(!j.ok)return B.textContent=j.msg;
   B.innerHTML=j.log.length?`<ul class="dplog">${j.log.map(l=>`<li><time>${dpDate(l.at)}</time><span>${esc(l.what)}</span></li>`).join('')}</ul>`:'<p class="small">Nothing yet.</p>'}}
 function sessGet(){try{return JSON.parse(localStorage.getItem('clone.ai.sess')||'null')}catch(_){return null}}
@@ -3249,7 +3260,7 @@ function invGet(){try{return sessionStorage.getItem('ccinv')||''}catch(_){return
 function invSet(v){try{v?sessionStorage.setItem('ccinv',String(v).trim()):sessionStorage.removeItem('ccinv')}catch(_){}}
 async function acctPost(b,tok){try{if(['precheck','clerk','start','verify','oauth'].includes(b&&b.op)&&!b.invite){const v=invGet();if(v)b.invite=v}const h={'content-type':'application/json','x-dev':devHdr()};if(tok)h.authorization='Bearer '+tok;try{const m=localStorage.getItem('ccdm');if(m)h['x-dmark']=m}catch(_){}
  const r=await fetch('/api/acct',{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(j&&j.dmark){try{localStorage.setItem('ccdm',j.dmark)}catch(_){}}
- if(!r.ok&&j.error&&j.error.type==='banned'&&b&&['me','login','oauth','clerk','verify'].includes(b.op)&&sessGet())bannedOut(j.error.message);
+ 
  return r.ok?Object.assign({ok:true},j):{ok:false,status:r.status,type:j.error&&j.error.type,ptoken:j.ptoken,msg:(j.error&&j.error.message)||'Something went wrong. Try again.'}}catch(_){return {ok:false,status:0,msg:'Couldn’t reach the server. Check your internet.'}}}
 let AIREADY=null,CLERKPK='',CLERKP=null;function aiReady(){if(location.protocol==='file:'||inClaude())return Promise.resolve(false);
  if(!AIREADY)AIREADY=fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{if(j.clerk)CLERKPK=j.clerk;return !!(j.proxy&&j.accounts)}).catch(()=>false);return AIREADY}
@@ -3656,8 +3667,27 @@ var SYNCTOK='';
 {const _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__leaving&&String(k).startsWith('clone.')&&k!=='clone.theme')return;return _set.call(this,k,v)}}
 function leaveClean(){window.__leaving=true;try{localStorage.removeItem('cctrust');Object.keys(localStorage).filter(k=>k.startsWith('clone.')&&k!=='clone.theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(_){}}try{const _s=JSON.parse(localStorage.getItem('clone.sync')||'null');SYNCTOK=(_s&&_s.st)||''}catch(_){}
 {const _f=window.fetch.bind(window);window.fetch=(u,o)=>{const sy=typeof u==='string'&&u.startsWith('/api/sync');if(SYNCTOK&&sy){o=Object.assign({},o||{});o.headers=Object.assign({},o.headers||{},{'x-sync-token':SYNCTOK})}
- const p=_f(u,o);if(sy)p.then(r=>{if(r.status===403)r.clone().json().then(j=>{if(j&&j.error==='banned')bannedOut(j.perm?'This account was permanently banned from the site.':j.until?('This account is banned until '+new Date(j.until).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.').replace('..','.'):'This account has been banned from the site.')}).catch(()=>{})}).catch(()=>{});return p}}
+ const p=_f(u,o);if(sy)p.then(r=>{if(r.status===403)r.clone().json().then(j=>{if(j&&j.error==='banned'){if(!j.perm){banCheck();return}}if(j&&j.error==='banned')bannedOut(j.perm?'This account was permanently banned from the site.':j.until?('This account is banned until '+new Date(j.until).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.').replace('..','.'):'This account has been banned from the site.')}).catch(()=>{})}).catch(()=>{});return p}}
 /* Banned: sign this browser out, wipe the account's copy here, and show why. */
+/* Temporary ban: you stay signed in, but a ban screen covers the site until the ban ends. One appeal per ban. */
+let BANUNTIL=0,BANT=null;
+async function banCheck(){const ss=sessGet();if(!ss||location.protocol==='file:')return;const j=await acctPost({op:'ban_status'},ss.t);if(!j.ok)return;if(j.banned)showBan(j.until,j.appeal);else hideBan()}
+function hideBan(){const b=$('banscr');if(!b)return;b.remove();BANUNTIL=0;clearInterval(BANT);document.body.classList.remove('isbanned');toast('Your ban is over. Welcome back!')}
+function showBan(until,appeal){BANUNTIL=until;let b=$('banscr');if(!b){b=document.createElement('div');b.id='banscr';b.setAttribute('role','alertdialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-labelledby','banh');document.body.append(b);document.body.classList.add('isbanned')}
+ const when=until?new Date(until).toLocaleString('en-CA',{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(/\.$/,''):'';
+ const ap=!appeal?`<form id="banf" class="banap" novalidate><label for="bant"><b>Think this is a mistake?</b> Ask the site owner to unban you early. You can send one appeal.</label><textarea id="bant" maxlength="600" rows="4" placeholder="Explain why you should be unbanned early…"></textarea><p class="agerr" id="bane" role="alert"></p><button class="agbtn" id="bans">Send appeal</button></form>`
+  :appeal.status==='denied'?`<p class="banst">${ms('block')}Your appeal was denied. You’ll be able to use the site again when your ban ends.</p>`
+  :`<p class="banst">${ms('schedule_send')}Appeal sent ${new Date(appeal.at).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(/\.$/,'')}. The site owner will look at it.</p>`;
+ b.innerHTML=`<div class="banbox"><div class="banic">${ms('gavel')}</div><h1 id="banh">Your account is banned</h1>
+  <p>${until?`Your ban ends <b>${esc(when)}</b>. When the time is up, you can use Classroom again.`:'Your ban lasts until the site owner lifts it.'}</p>${until?'<p class="banleft" id="banleft"></p>':''}${ap}
+  <button type="button" class="lnk" id="banout">${ms('logout')}Sign out</button></div>`;
+ const tick=()=>{const l=$('banleft');if(!l)return;const ms_=Math.max(0,until-Date.now()),dd=Math.floor(ms_/864e5),hh=Math.floor(ms_%864e5/36e5),mm=Math.ceil(ms_%36e5/6e4);l.textContent='Time left: '+(dd?dd+' day'+(dd===1?'':'s')+' ':'')+(hh?hh+' hour'+(hh===1?'':'s')+' ':'')+(dd?'':mm+' minute'+(mm===1?'':'s'));if(!ms_)banCheck()};
+ clearInterval(BANT);tick();BANT=setInterval(tick,30000);
+ $('banout').onclick=()=>{try{leaveClean()}catch(_){}try{sessSet(null)}catch(_){}location.reload()};
+ const f=$('banf');if(f)f.onsubmit=async e=>{e.preventDefault();const t=$('bant').value.trim();if(t.length<5)return $('bane').textContent='Write a little about why you should be unbanned early.';$('bans').disabled=true;
+  const j=await acctPost({op:'appeal',text:t},sessGet().t);$('bans').disabled=false;if(!j.ok)return $('bane').textContent=j.msg;toast('Appeal sent');showBan(j.until,j.appeal)};
+ setTimeout(()=>{const x=$('bant')||$('banout');if(x&&!b.contains(document.activeElement))x.focus()},30)}
+window.__banCheck=banCheck;setInterval(banCheck,60000);setTimeout(banCheck,2500);addEventListener('focus',()=>{if(BANUNTIL)banCheck()});
 let BANNED=false;function bannedOut(msg){if(BANNED)return;BANNED=true;try{leaveClean()}catch(_){}try{sessSet(null)}catch(_){}
  setTimeout(()=>{window.__leaving=false;try{authGate('in')}catch(_){}const e=$('agerr');if(e)e.textContent=msg;BANNED=false},50)}
 function setSyncTok(t){SYNCTOK=t||'';try{const s=JSON.parse(localStorage.getItem('clone.sync')||'null');if(s&&s.v===2){if(t)s.st=t;else delete s.st;localStorage.setItem('clone.sync',JSON.stringify(s))}}catch(_){}}

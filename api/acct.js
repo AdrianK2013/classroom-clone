@@ -202,7 +202,6 @@ export default async function handler(req, res) {
       acct.tf = 0; trust = newTrust(acct, eid, body.remember); await writeJ(path, acct);
       stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
     }
-    if (banInfo(acct)) return bad(res, 403, 'banned', banMsg(banInfo(acct)));
     if (acct.em !== raw) { acct.em = raw; await writeJ(path, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
     return res.status(200).json({ email: raw, sid, dk: unseal(acct.dk), token, stoken, trust, dmark: made ? newMark(eid) : undefined, left: await acctLeft(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
@@ -322,10 +321,28 @@ export default async function handler(req, res) {
       return bad(res, 401, 'need_verify', 'Confirm your email once to use the AI.');
     }
     ipTries.delete(ip);
-    if (banInfo(acct)) return bad(res, 403, 'banned', banMsg(banInfo(acct)));
     if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(`acct/${eid}.json`, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
     return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+  }
+
+  // A banned account stays signed in and sees a ban screen. It can ask how long is left and send one appeal per ban.
+  if (op === 'ban_status' || op === 'appeal') {
+    const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+    if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    const path = `acct/${t.a}.json`, acct = await readJ(path);
+    if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    const b = banInfo(acct);
+    if (op === 'appeal') {
+      if (!b) return bad(res, 400, 'not_banned', 'Your account isn’t banned.');
+      if (acct.appeal && acct.appeal.ban === acct.ban.at) return bad(res, 400, 'already', acct.appeal.status === 'denied' ? 'Your appeal was denied. Wait until your ban ends.' : 'You already sent an appeal for this ban.');
+      const text = String(body.text || '').trim().slice(0, 600);
+      if (text.length < 5) return bad(res, 400, 'too_short', 'Write a little about why you should be unbanned early.');
+      acct.appeal = { text, at: Date.now(), status: 'pending', ban: acct.ban.at };
+      await writeJ(path, acct);
+    }
+    const ap = acct.appeal && b && acct.appeal.ban === (acct.ban && acct.ban.at) ? { status: acct.appeal.status, at: acct.appeal.at } : null;
+    return res.status(200).json({ banned: !!b, until: (b && b.until) || 0, appeal: ap });
   }
 
   if (op === 'me') {
@@ -333,8 +350,7 @@ export default async function handler(req, res) {
     if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
     const acct = await readJ(`acct/${t.a}.json`);
     if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
-    if (banInfo(acct)) return bad(res, 403, 'banned', banMsg(banInfo(acct)));
-    return res.status(200).json({ left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(t.a) ? 'owner' : (acct.plan || 'free') });
+    return res.status(200).json({ banned: !!banInfo(acct), banUntil: (banInfo(acct) || {}).until || 0, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(t.a) ? 'owner' : (acct.plan || 'free') });
   }
 
   if (op === 'precheck' || op === 'clerk') {
@@ -378,7 +394,6 @@ export default async function handler(req, res) {
       if (!isOwnerId(eid)) await netBump(req);
       await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
     } else if (ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
-    if (banInfo(acct)) return bad(res, 403, 'banned', banMsg(banInfo(acct)));
     if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
     return res.status(200).json({ token, dmark: made ? newMark(eid) : undefined, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
@@ -455,7 +470,6 @@ export default async function handler(req, res) {
     if (!isOwnerId(eid)) await netBump(req);
     await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
   }
-  if (banInfo(acct)) return bad(res, 403, 'banned', banMsg(banInfo(acct)));
   if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }
   const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
   return res.status(200).json({ token, dmark: made ? newMark(eid) : undefined, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
