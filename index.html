@@ -600,7 +600,7 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .gpill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 10px 0 7px;border:0;border-radius:13px;background:#fef7e0;color:#7a4f01;font:500 12px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}.gpill.free{background:#e6f4ea;color:#0d652d}.gpill.need{background:#fce8e6;color:#b3261e}.gpill.own{background:#e8def8;color:#4a148c}.gpill:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .gbox.codehide .gin,.gbox.codehide .grow,.gbox.codehide #gerr{display:none}
 .gate.cprompt{z-index:10050}
-.agsso{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px}.agssob{height:48px;border:1px solid #c4c7c5;border-radius:24px;background:#fff;color:#1f1f1f;font:500 15px/1 inherit;font-family:inherit;cursor:pointer}.agssob:hover:not(:disabled){background:#f1f3f4}.agssob:disabled{opacity:.6;cursor:default}.agssob:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
+.agsso{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px}.agssob{display:flex;align-items:center;justify-content:center;gap:12px;height:48px;border:1px solid #c4c7c5;border-radius:24px;background:#fff;color:#1f1f1f;font:500 15px/1 inherit;font-family:inherit;cursor:pointer}.agssob:hover:not(:disabled){background:#f1f3f4}.agssob img{width:20px;height:20px;flex:none}html.dark .aglogo-apple{filter:invert(1)}.agssob:disabled{opacity:.6;cursor:default}.agssob:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .agor{display:flex;align-items:center;gap:10px;margin:14px 0 8px;color:#5f6368;font-size:13px}.agor:before,.agor:after{content:'';flex:1;height:1px;background:#dadce0}
 
 .tfbox{max-width:420px;text-align:left}.tfqr{display:grid;place-items:center;margin:8px auto 4px;width:200px;height:200px;background:#fff;border-radius:12px;padding:6px}.tfqr svg{width:100%;height:100%}
@@ -3631,7 +3631,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
  g.innerHTML=`<div class="agcard"><div class="agbrand"><span>Classroom Clone</span></div><div id="agbody">
   ${create?'<ol class="agsteps" aria-label="Steps"><li class="on">Account</li><li>Email code</li><li>Lock code</li></ol>':''}
   <h1>${create?'Create your account':'Sign in'}</h1><p class="agsub">${create?'It only takes a minute.':'Welcome back.'}</p>
-  <div class="agsso"><button type="button" class="agssob" data-sso="oauth_google">Continue with Google</button><button type="button" class="agssob" data-sso="oauth_apple">Continue with Apple</button></div>
+  <div class="agsso"><button type="button" class="agssob" data-sso="oauth_google"><img src="https://img.clerk.com/static/google.svg" alt="" width="20" height="20"><span>Continue with Google</span></button><button type="button" class="agssob" data-sso="oauth_apple"><img class="aglogo-apple" src="https://img.clerk.com/static/apple.svg" alt="" width="20" height="20"><span>Continue with Apple</span></button></div>
   <div class="agor"><span>or use email</span></div><div id="clerk-captcha"></div>
   <form id="agf" novalidate><label>Email<input type="email" name="e" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" value="${esc(P.e||'')}" required></label>
   <label>Password<span class="agpw"><input type="password" name="p" autocomplete="${create?'new-password':'current-password'}" ${create?'placeholder="At least 8 characters"':''} required><button type="button" class="agpeek" id="agpeek" aria-label="Show password" title="Show password">${ms('visibility')}</button></span></label>
@@ -3653,10 +3653,10 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   $('agpeek2').onclick=()=>{const s=I.type==='password';I.type=s?'text':'password';$('agpeek2').innerHTML=ms(s?'visibility_off':'visibility');I.focus()};
   F.onsubmit=async e=>{e.preventDefault();const v=I.value.trim();if(!/^\S{4,64}$/.test(v)){E.textContent='Use 4 or more characters, no spaces.';return}
    $('agok2').disabled=true;await vInit(v);AICODE='';VK=null;S.ai.fails=0;S.ai.lockUntil=0;save();done(msg)}};
- g.querySelectorAll('[data-sso]').forEach(b=>b.onclick=async()=>{er.textContent='';b.disabled=true;b.textContent='Opening…';
+ g.querySelectorAll('[data-sso]').forEach(b=>b.onclick=async()=>{er.textContent='';b.disabled=true;b.querySelector('span').textContent='Opening…';
   try{if(!(await aiReady())||!CLERKPK)throw {msg:'Google and Apple sign-in aren’t set up yet.'};const C=await clerkLoad();if(C.user)await C.signOut();
    const o=location.origin+location.pathname;await C.client.signIn.authenticateWithRedirect({strategy:b.dataset.sso,redirectUrl:o+'?sso=cb',redirectUrlComplete:o+'?sso=done'})}
-  catch(err){b.disabled=false;b.textContent=b.dataset.sso==='oauth_apple'?'Continue with Apple':'Continue with Google';er.textContent=(err&&err.msg)||clerkMsg(err)}});
+  catch(err){b.disabled=false;b.querySelector('span').textContent=b.dataset.sso==='oauth_apple'?'Continue with Apple':'Continue with Google';er.textContent=(err&&err.msg)||clerkMsg(err)}});
  const ssoFail=t=>{history.replaceState(null,'',location.pathname);authGate(mode,{});const e2=$('agerr');if(e2)e2.textContent=t};
  const ssoFinish=async(j,msg)=>{const ak=await crypto.subtle.importKey('raw',unb64(j.dk),{name:'AES-GCM'},true,['encrypt','decrypt']);
   SYNCTOK=j.stoken||'';saveSession({v:2,email:j.email,id:j.sid,k:j.dk,oauth:1,st:j.stoken||undefined});sessSet({t:j.token,email:j.email});
