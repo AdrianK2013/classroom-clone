@@ -9,7 +9,7 @@
 //  - Everything done in the panel is written to an activity log.
 import { list } from '@vercel/blob';
 import { invNewCode } from './acct.js';
-import { env, readJ, writeJ, h, signToken, readToken, isOwnerId, totpCheck, unseal, cleanEmail, today, msgsFor } from '../lib/core.js';
+import { env, readJ, writeJ, h, signToken, readToken, isOwnerId, totpCheck, unseal, cleanEmail, emailProof, today, msgsFor } from '../lib/core.js';
 
 const PANEL_MS = 15 * 60e3;
 const bad = (res, status, type, message) => res.status(status).json({ error: { type, message } });
@@ -58,16 +58,20 @@ export default async function handler(req, res) {
   // ----- open the panel: needs a fresh authenticator code -----
   if (op === 'open') {
     const { acct, path, eid } = own;
-    if (!acct.totp) return bad(res, 403, 'need_2fa_setup', 'Turn on two-step verification in Settings first. The dev panel needs it.');
     if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
-    const st = totpCheck(unseal(acct.totp), body.code, acct.tstep);
+    // an email code sent to the owner's email, or a code from the authenticator app (if it's set up)
+    const owner = cleanEmail(env().ownerEmail);
+    let st = -1;
+    if (body.code === 'email') st = (await emailProof(body.eproof, owner && owner.id)) ? (acct.tstep || 0) : -1;
+    else if (acct.totp) st = totpCheck(unseal(acct.totp), body.code, acct.tstep);
+    else return bad(res, 400, 'use_email', 'Use “Email me a code”. Your account doesn’t have an authenticator app set up.');
     if (st < 0) {
       acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; }
       await writeJ(path, acct);
       it.n++; if (it.n >= 10) it.until = Date.now() + 30 * 60e3; tries.set(ip, it);
       await logIt('Wrong code when opening the dev panel');
       await wait(600);
-      return bad(res, 401, 'bad_2fa', 'That code didn’t work. Use the newest code from your authenticator app.');
+      return bad(res, 401, 'bad_2fa', body.code === 'email' ? 'That email code didn’t work. Try again.' : 'That code didn’t work. Use the newest code from your authenticator app.');
     }
     acct.tstep = st; acct.tf = 0; await writeJ(path, acct); tries.delete(ip);
     await logIt('Opened the dev panel');

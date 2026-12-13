@@ -4,7 +4,7 @@
 // Limits: codes expire in 10 minutes, 5 wrong tries per code, a few codes per email per hour,
 // a few sign-up codes per network per day, and only ONE account per device (in any browser).
 import crypto from 'node:crypto';
-import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, clerkReady, clerkEmail, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today, month, nextMonthDay, knownProvider, msgsFor } from '../lib/core.js';
+import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, clerkReady, clerkEmail, emailProof, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today, month, nextMonthDay, knownProvider, msgsFor } from '../lib/core.js';
 
 const ipTries = new Map();
 // One account per device = same computer traits on the same network. The traits alone (any network)
@@ -123,7 +123,8 @@ export default async function handler(req, res) {
       if (!body.code) return res.status(200).json({ need2fa: true, ptoken: signToken({ p: eid, e: raw, exp: Date.now() + 10 * 60e3 }) });
       if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
       const c = String(body.code).trim().toLowerCase().replace(/[\s-]/g, ''); let ok = false;
-      if (/^\d{6}$/.test(c)) { const st = totpCheck(unseal(acct.totp), c, acct.tstep); if (st >= 0) { acct.tstep = st; ok = true; } }
+      if (c === 'email' && await emailProof(body.eproof, cleanEmail(raw).id)) ok = true;
+      else if (/^\d{6}$/.test(c)) { const st = totpCheck(unseal(acct.totp), c, acct.tstep); if (st >= 0) { acct.tstep = st; ok = true; } }
       else { const i = (acct.rc || []).indexOf(h('rc|' + c)); if (i >= 0) { acct.rc.splice(i, 1); ok = true; } }
       if (!ok) { acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; } await writeJ(`acct/${eid}.json`, acct); await wait(600); return bad(res, 401, 'bad_2fa', 'That code didn’t work.'); }
       acct.tf = 0; await writeJ(`acct/${eid}.json`, acct);
@@ -147,13 +148,16 @@ export default async function handler(req, res) {
   // data key is made here and kept encrypted on the server; the browser gets it after each sign-in.
   if (op === 'oauth') {
     if (!clerkReady()) return bad(res, 503, 'no_clerk', 'Google and Apple sign-in aren’t set up yet.');
-    let got = null; try { got = await clerkEmail(body.token); } catch { return bad(res, 502, 'clerk_down', 'Couldn’t check your sign-in. Try again.'); }
+    let got = null, pre = null;
+    if (body.ptoken) { pre = readToken(body.ptoken); if (!pre || !pre.o) return bad(res, 401, 'expired', 'That took too long. Sign in again.'); got = pre.e; }
+    else try { got = await clerkEmail(body.token); } catch { return bad(res, 502, 'clerk_down', 'Couldn’t check your sign-in. Try again.'); }
     if (!got) return bad(res, 401, 'clerk_bad', 'That sign-in didn’t go through. Try again.');
     const raw = String(got).trim().toLowerCase(), em = cleanEmail(raw);
     if (!em || em.bad) return bad(res, 400, 'bad_email', 'That account’s email can’t be used here.');
     const eid = h('email|' + em.id, 32), path = `acct/${eid}.json`, sid = syncIdOf(raw);
     let acct = await readJ(path), made = false;
     if (acct && !acct.dk) return bad(res, 409, 'use_password', 'This email already has an account with a password. Sign in with your email and password instead.');
+    if (pre && (!acct || pre.o !== eid)) return bad(res, 401, 'expired', 'That took too long. Sign in again.');
     if (!acct) { const why = await markBlocks(req, eid); if (why) return bad(res, 403, 'device_full', why); }
     { const w = !acct && await goneBlocks(eid); if (w) return bad(res, 403, 'deleted_recently', w); }
     if (!acct) {
@@ -175,12 +179,13 @@ export default async function handler(req, res) {
     let stoken;
     if (acct.totp) {                               // two-step verification is on for this account
       const c = String(body.code || '').trim().toLowerCase().replace(/[\s-]/g, '');
-      if (!c) return bad(res, 401, 'need_2fa', 'Enter the code from your authenticator app.');
+      if (!c) return res.status(401).json({ error: { type: 'need_2fa', message: 'Enter the code from your authenticator app.' }, ptoken: signToken({ o: eid, e: raw, exp: Date.now() + 10 * 60e3 }) });
       if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
       let ok = false;
-      if (/^\d{6}$/.test(c)) { const st = totpCheck(unseal(acct.totp), c, acct.tstep); if (st >= 0) { acct.tstep = st; ok = true; } }
+      if (c === 'email') ok = await emailProof(body.eproof, em.id);
+      else if (/^\d{6}$/.test(c)) { const st = totpCheck(unseal(acct.totp), c, acct.tstep); if (st >= 0) { acct.tstep = st; ok = true; } }
       else { const i = (acct.rc || []).indexOf(h('rc|' + c)); if (i >= 0) { acct.rc.splice(i, 1); ok = true; } }
-      if (!ok) { acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; } await writeJ(path, acct); await wait(600); return bad(res, 401, 'bad_2fa', 'That code didn’t work. Use the newest code from your authenticator app, or a recovery code.'); }
+      if (!ok) { acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; } await writeJ(path, acct); await wait(600); return bad(res, 401, 'bad_2fa', c === 'email' ? 'That email code didn’t work. Try again.' : 'That code didn’t work. Use the newest code from your authenticator app, or a recovery code.'); }
       acct.tf = 0; await writeJ(path, acct);
       stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
     }
@@ -230,10 +235,10 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, codes, stoken: token() });
     }
     // turning it off, or signing in on a new device: need the second step
-    const ok = second(body.code);
+    const ok = String(body.code || '') === 'email' && acct.totp ? ((acct.tlock || 0) > Date.now() ? 'locked' : await emailProof(body.eproof, em.id)) : second(body.code);
     await writeJ(path, acct);
     if (ok === 'locked') return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
-    if (!ok) return fail(acct.totp ? 'That code didn’t work. Use the newest code from your authenticator app, or a recovery code.' : 'Two-step verification isn’t on.');
+    if (!ok) return fail(!acct.totp ? 'Two-step verification isn’t on.' : String(body.code) === 'email' ? 'That email code didn’t work. Try again.' : 'That code didn’t work. Use the newest code from your authenticator app, or a recovery code.');
     ipTries.delete(ip); acct.tf = 0;
     if (op === 'sync2fa') { await writeJ(path, acct); return res.status(200).json({ stoken: token(), codesLeft: (acct.rc || []).length }); }
     // 2fa_disable
