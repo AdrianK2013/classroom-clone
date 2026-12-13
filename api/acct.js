@@ -225,6 +225,7 @@ export default async function handler(req, res) {
       path = `acct/${t.a}.json`;
       const acct = await readJ(path);
       if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+      if (acct.vh && acct.vh !== h('ver|' + String(body.oldVer || ''))) return bad(res, 401, 'bad_password', 'Your old password didn’t match.');
       acct.vh = h('ver|' + ver); await writeJ(path, acct);
       return res.status(200).json({ ok: true });
     }

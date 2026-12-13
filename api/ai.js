@@ -49,17 +49,19 @@ async function relay(res, key, body, headers, retryWithoutEffort) {
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify(b)
   });
-  let up = await call(body);
+  let up;
+  try { up = await call(body); } catch { return bad(res, 502, 'upstream', 'The AI service couldn’t be reached. Try again.'), 502; }
   if (up.status === 400 && retryWithoutEffort && body.output_config) {
     const t = await up.clone().text().catch(() => '');
-    if (/effort|output_config/i.test(t)) { delete body.output_config; up = await call(body); }
+    if (/effort|output_config/i.test(t)) { delete body.output_config; try { up = await call(body); } catch { return bad(res, 502, 'upstream', 'The AI service couldn’t be reached. Try again.'), 502; } }
   }
   res.status(up.status);
   for (const [k, v] of Object.entries(headers || {})) res.setHeader(k, v);
   res.setHeader('Content-Type', up.headers.get('content-type') || 'application/json');
-  if (!up.body) return res.end(await up.text());
-  for await (const chunk of up.body) res.write(chunk);
+  if (!up.body) { res.end(await up.text()); return up.status; }
+  try { for await (const chunk of up.body) res.write(chunk); } catch { /* the stream broke off */ }
   res.end();
+  return up.status;
 }
 
 // Count one message against the all-guests / all-accounts daily total.
@@ -122,7 +124,11 @@ export default async function handler(req, res) {
     if (!await useDaily('free', e.freeDaily)) return bad(res, 429, 'free_full', `The free plan is busy today — try again tomorrow. ${UPGRADE}`);
     acct.n = (acct.n || 0) + 1;
     await writeJ(path, acct);
-    return relay(res, e.key, planBody(body, 'free'), { 'x-ai-left': String(await acctLeft(acct)), 'Access-Control-Expose-Headers': 'x-ai-left' }, true);
+    const st = await relay(res, e.key, planBody(body, 'free'), { 'x-ai-left': String(await acctLeft(acct)), 'Access-Control-Expose-Headers': 'x-ai-left' }, true);
+    if (st >= 400) {                              // the AI failed (e.g. no credits): give the message back
+      const a2 = await readJ(path); if (a2 && a2.day === today() && a2.n > 0) { a2.n -= 1; await writeJ(path, a2); }
+    }
+    return;
   }
 
   return bad(res, 401, 'need_code', 'Sign in to use the AI.');
