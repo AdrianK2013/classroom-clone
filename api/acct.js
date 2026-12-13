@@ -4,7 +4,7 @@
 // Limits: codes expire in 10 minutes, 5 wrong tries per code, a few codes per email per hour,
 // a few sign-up codes per network per day, and only ONE account per device (in any browser).
 import crypto from 'node:crypto';
-import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, clerkReady, clerkEmail, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today, month, nextMonthDay } from '../lib/core.js';
+import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, clerkReady, clerkEmail, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today, month, nextMonthDay, knownProvider, msgsFor } from '../lib/core.js';
 
 const ipTries = new Map();
 // One account per device = same computer traits on the same network. The traits alone (any network)
@@ -12,38 +12,30 @@ const ipTries = new Map();
 const HW_CAP = 3;
 // A browser that made an account keeps a signed marker (it survives sign-out and deleting the account),
 // so that browser can never make a second account, on any network.
-// One account at a time per device. After an account is deleted, its device (and its email) can make a new one
-// after a 7-day wait, and messages already used today still count, so deleting never gives anything extra.
+// Deleting an account: that browser and that email wait 7 days before making a new one.
 const WAIT = 7 * 864e5;
 const goneRec = id => readJ(`gone/${id}.json`);
 const recent = g => !!(g && g.at && Date.now() - g.at < WAIT);
 const openOn = g => new Date(g.at + WAIT).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
-// Device records keep the ids of accounts made on them; older records only have a count, which counts as live accounts.
-const devState = async r => {
-  const st = { live: 0, wait: null };
-  if (r && !r.ids) { st.live = r.a || 0; return st; }
-  for (const id of (r && r.ids) || []) {
-    if (await readJ(`acct/${id}.json`)) st.live++;
-    else { const g = await goneRec(id); if (recent(g) && (!st.wait || g.at > st.wait.at)) st.wait = g; }
-  }
-  return st;
-};
-const DEVMSG = 'This device already has an account. Sign in to that one instead — only one account per device.';
-const DEVWAIT = g => `An account on this device was deleted recently. You can make a new one on ${openOn(g)}.`;
-// Why this device can't make a new account (or null if it can). A = this device on this network, B = this kind of device anywhere.
-const devBlock = async (A, B) => { const [a, b] = await Promise.all([devState(A), devState(B)]); if (a.live >= env().acctsPerDevice || b.live >= HW_CAP) return DEVMSG; if (a.wait) return DEVWAIT(a.wait); return null; };
+const DEVWAIT = g => `An account made in this browser was deleted recently. You can make a new one on ${openOn(g)}.`;
+// Device records remember which accounts were made on each device (kept for the record; they don't block anyone).
 const bump = (r, eid) => { if (!r.ids) r.ids = []; if (!r.ids.includes(eid)) r.ids.push(eid); r.a = r.ids.length; };
-// The browser's marker names the account MADE in it (signing in never marks a browser).
+// At most 20 new accounts per Wi-Fi (internet address) in 24 hours, counted from the first one.
+// (Lets a whole class sign up on school Wi-Fi, where every Chromebook looks the same.)
+const NET_MAX = 20, NET_WIN = 864e5;
+const netKey = req => `net/${h('ip|' + ipOf(req), 32)}.json`;
+const netBlock = async req => {
+  const r = await readJ(netKey(req));
+  if (!r || Date.now() - r.start >= NET_WIN || r.n < NET_MAX) return null;
+  const at = new Date(r.start + NET_WIN).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'America/Toronto' });
+  return `Too many new accounts were made on this Wi-Fi recently. Try again after ${at}.`;
+};
+const netBump = async req => { const k = netKey(req); let r = await readJ(k); if (!r || Date.now() - r.start >= NET_WIN) r = { start: Date.now(), n: 0 }; r.n++; await writeJ(k, r); };
+// The browser's marker names the account MADE in it (signing in never marks a browser): one account per browser.
 const markBlocks = async (req, eid) => { const m = readToken(req.headers['x-dmark']); if (!(m && m.m && m.c && m.a && m.a !== eid) || isOwnerId(eid)) return null; if (await readJ(`acct/${m.a}.json`)) return MARKMSG; const g = await goneRec(m.a); return recent(g) ? DEVWAIT(g) : null; };
 // An email whose account was deleted waits 7 days too.
 const goneBlocks = async eid => { if (isOwnerId(eid)) return null; const g = await goneRec(eid); return recent(g) ? `This email’s account was deleted recently. You can make a new account with it on ${openOn(g)}.` : null; };
-// Messages already used today by a deleted account (same email, or made on this device) still count for the new one.
-const carried = async (eid, ...devs) => {
-  if (isOwnerId(eid)) return 0;
-  const ids = new Set([eid]); for (const r of devs) for (const id of (r && r.ids) || []) ids.add(id);
-  let n = 0; for (const id of ids) { const g = await goneRec(id); if (g && g.day === today()) n = Math.max(n, g.n || 0); }
-  return n;
-};
+const PROVMSG = 'Please use an email from a well-known provider (like Gmail, Outlook, iCloud or Yahoo) or your school email.';
 const MARKMSG = 'This browser already has an account. Sign in to that account instead — only one account per device.';
 // c:1 = 'this browser made this account'. Older markers were also handed out on plain sign-ins, so they're ignored.
 const newMark = eid => signToken({ m: 1, c: 1, a: eid, exp: Date.now() + 5 * 365 * 864e5 });
@@ -51,8 +43,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const bad = (res, s, type, message) => res.status(s).json({ error: { type, message } });
 
 export async function acctLeft(acct) {
-  const e = env();
-  return Math.max(0, e.freeMsgs - (acct.day === today() ? acct.n || 0 : 0));
+  return Math.max(0, msgsFor(acct) - (acct.day === today() ? acct.n || 0 : 0));
 }
 
 export default async function handler(req, res) {
@@ -143,12 +134,13 @@ export default async function handler(req, res) {
       const d = deviceKeys(req);
       if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
       const [A0, B0] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); const A = A0 || {}, B = B0 || {};
-      if (!isOwnerId(eid)) { const why = await devBlock(A, B); if (why) return bad(res, 403, 'device_full', why); }
+      if (!isOwnerId(eid)) { const why = await netBlock(req); if (why) return bad(res, 403, 'device_full', why); }
       const dk = crypto.randomBytes(32).toString('base64');
       acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, dk: seal(dk), via: 'oauth' }; made = true;
       acct.vh = h('ver|' + crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(dk, 'base64').toString('hex')).digest('hex'));
-      acct.n = await carried(eid, A, B);
+      if (!isOwnerId(eid)) acct.ramp = 1;
       bump(A, eid); bump(B, eid);
+      if (!isOwnerId(eid)) await netBump(req);
       await Promise.all([writeJ(path, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
     }
     let stoken;
@@ -243,8 +235,8 @@ export default async function handler(req, res) {
     }
     if (acct && acct.totp && !proven) { const st = readToken(body.stoken); if (!st || st.tv !== (acct.tv || 0)) return bad(res, 401, 'need_2fa', 'Two-step verification needed.'); }
     const syncId = crypto.createHash('sha256').update('cc-sync-id:v2:' + raw).digest('hex');
-    // Remember the deletion: the email and the device wait 7 days, and today's used messages carry over.
-    await writeJ(`gone/${eid}.json`, { at: Date.now(), day: today(), n: acct && acct.day === today() ? acct.n || 0 : 0 });
+    // Remember the deletion: that email (and the browser that made it) waits 7 days.
+    await writeJ(`gone/${eid}.json`, { at: Date.now() });
     await Promise.all([delJ(`sync/${syncId}.json`), delJ(`sync2fa/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), clerkDeleteEmail(raw)]);
     return res.status(200).json({ ok: true });
   }
@@ -280,7 +272,7 @@ export default async function handler(req, res) {
     }
     ipTries.delete(ip);
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-    return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+    return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   if (op === 'me') {
@@ -288,7 +280,7 @@ export default async function handler(req, res) {
     if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
     const acct = await readJ(`acct/${t.a}.json`);
     if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
-    return res.status(200).json({ left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(t.a) ? 'owner' : (acct.plan || 'free') });
+    return res.status(200).json({ left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(t.a) ? 'owner' : (acct.plan || 'free') });
   }
 
   if (op === 'precheck' || op === 'clerk') {
@@ -301,10 +293,12 @@ export default async function handler(req, res) {
     if (await isTempLive(em.dom)) return bad(res, 400, 'disposable', 'Please use a real email address, not a throwaway one.');
     if (!await canReceiveMail(em.dom)) return bad(res, 400, 'no_mx', 'That email address can’t receive mail. Check for typos.');
     const d = deviceKeys(req);
+    const isNewProv = !knownProvider(em.dom) && !isOwnerId(h('email|' + em.id, 32));
     if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
     const eid = h('email|' + em.id, 32), acctPath = `acct/${eid}.json`;
     let acct = await readJ(acctPath), made = false;
-    const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, await devBlock(a1, b1)]; };
+    if (!acct && isNewProv) return bad(res, 400, 'provider', PROVMSG);
+    const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, await netBlock(req)]; };
     if (!acct) { const why = await markBlocks(req, eid); if (why) return bad(res, 403, 'device_full', why); }
     { const w = !acct && await goneBlocks(eid); if (w) return bad(res, 403, 'deleted_recently', w); }
     if (op === 'precheck') {
@@ -322,12 +316,13 @@ export default async function handler(req, res) {
       if (isFull && !isOwnerId(eid)) return bad(res, 403, 'device_full', isFull);
       acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0 }; made = true;
       if (ver) acct.vh = h('ver|' + ver);
-      acct.n = await carried(eid, A, B);
+      if (!isOwnerId(eid)) acct.ramp = 1;
       bump(A, eid); bump(B, eid);
+      if (!isOwnerId(eid)) await netBump(req);
       await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
     } else if (ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-    return res.status(200).json({ token, dmark: made ? newMark(eid) : undefined, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+    return res.status(200).json({ token, dmark: made ? newMark(eid) : undefined, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   if (op !== 'start' && op !== 'verify') return bad(res, 400, 'bad_op', 'Something went wrong. Refresh the page and try again.');
@@ -340,13 +335,15 @@ export default async function handler(req, res) {
   const d = deviceKeys(req);
   if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
   const ip = ipOf(req), eid = h('email|' + em.id, 32);
+  if (!knownProvider(em.dom) && !isOwnerId(eid) && !(await readJ(`acct/${eid}.json`))) return bad(res, 400, 'provider', PROVMSG);
   const otpPath = `otp/${eid}.json`, acctPath = `acct/${eid}.json`;
 
   if (op === 'start') {
     const now = Date.now();
     const daily = (await readJ(`day/${today()}.json`)) || {};
     const ipk = h('ip|' + ip, 16), ipCodes = (daily.codes || {})[ipk] || 0;
-    if (ipCodes >= 10) return bad(res, 429, 'too_many', 'Too many sign-in codes from this network today. Try again tomorrow.');
+    // Generous, so a whole class on school Wi-Fi can sign in; new accounts are limited separately (20 per Wi-Fi per 24 h).
+    if (ipCodes >= 60 && !isOwnerId(eid)) return bad(res, 429, 'too_many', 'Too many sign-in codes from this network today. Try again tomorrow.');
     const otp = (await readJ(otpPath)) || {};
     const recent = (otp.sent || []).filter(t => now - t < 3600e3);
     if (recent.length >= 3) return bad(res, 429, 'too_many', 'Too many codes for this email. Wait an hour and try again.');
@@ -355,7 +352,7 @@ export default async function handler(req, res) {
     { const w = !existing && await goneBlocks(eid); if (w) return bad(res, 403, 'deleted_recently', w); }
     if (!existing && !isOwnerId(eid)) {
       const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
-      const why = await devBlock(a, b);
+      const why = await netBlock(req);
       if (why) return bad(res, 403, 'device_full', why);
     }
     const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
@@ -390,11 +387,12 @@ export default async function handler(req, res) {
     if (ver) acct.vh = h('ver|' + ver);
     const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
     const A = a || {}, B = b || {};
-    if (!isOwnerId(eid)) { const why = await devBlock(A, B); if (why) return bad(res, 403, 'device_full', why); }
-    acct.n = await carried(eid, A, B);
+    if (!isOwnerId(eid)) { const why = await netBlock(req); if (why) return bad(res, 403, 'device_full', why); }
+    if (!isOwnerId(eid)) acct.ramp = 1;
     bump(A, eid); bump(B, eid);
+    if (!isOwnerId(eid)) await netBump(req);
     await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
   }
   const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-  return res.status(200).json({ token, dmark: made ? newMark(eid) : undefined, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+  return res.status(200).json({ token, dmark: made ? newMark(eid) : undefined, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
 }

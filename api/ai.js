@@ -5,7 +5,7 @@
 //   • Free account (signed in by email code, one per device) — 3 messages a day on the smallest
 //     model at the lowest effort with short answers, plus a daily total for all accounts.
 // Anything more is the $35/month upgrade — coming soon.
-import { env, PLANS, PRICE, planInfo, mailReady, clerkReady, isOwnerId, readJ, writeJ, readToken, ipOf, same, today } from '../lib/core.js';
+import { env, PLANS, PRICE, planInfo, mailReady, clerkReady, isOwnerId, readJ, writeJ, readToken, ipOf, same, today, msgsFor } from '../lib/core.js';
 import { acctLeft } from './acct.js';
 
 const fails = new Map(); // ip -> { n, until }
@@ -120,7 +120,10 @@ export default async function handler(req, res) {
       return relay(res, e.key, body, { 'x-ai-plan': 'owner', 'Access-Control-Expose-Headers': 'x-ai-plan' });
     }
     if (acct.day !== today()) { acct.day = today(); acct.n = 0; }
-    if ((acct.n || 0) >= e.freeMsgs) return bad(res, 429, 'free_limit', `You’ve used today’s ${e.freeMsgs} free messages. You get ${e.freeMsgs} more at midnight (Toronto time). ${UPGRADE}`);
+    const lim = msgsFor(acct);
+    if ((acct.n || 0) >= lim) return bad(res, 429, 'free_limit', lim < e.freeMsgs
+      ? `New accounts get ${lim} free message a day for their first week, then ${e.freeMsgs}. You get another at midnight (Toronto time). ${UPGRADE}`
+      : `You’ve used today’s ${lim} free messages. You get ${lim} more at midnight (Toronto time). ${UPGRADE}`);
     if (!await useDaily('free', e.freeDaily)) return bad(res, 429, 'free_full', `The free plan is busy today — try again tomorrow. ${UPGRADE}`);
     acct.n = (acct.n || 0) + 1;
     await writeJ(path, acct);
