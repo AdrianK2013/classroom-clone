@@ -31,6 +31,46 @@ export default async function handler(req, res) {
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { return bad(res, 400, 'bad_json', 'Bad request.'); }
   const op = String(body.op || '');
 
+  // ---------- Continue with Google / Apple ----------
+  // Google or Apple already confirmed the email (through Clerk). These accounts have no password, so their
+  // data key is made here and kept encrypted on the server; the browser gets it after each sign-in.
+  if (op === 'oauth') {
+    if (!clerkReady()) return bad(res, 503, 'no_clerk', 'Google and Apple sign-in aren’t set up yet.');
+    let got = null; try { got = await clerkEmail(body.token); } catch { return bad(res, 502, 'clerk_down', 'Couldn’t check your sign-in. Try again.'); }
+    if (!got) return bad(res, 401, 'clerk_bad', 'That sign-in didn’t go through. Try again.');
+    const raw = String(got).trim().toLowerCase(), em = cleanEmail(raw);
+    if (!em || em.bad) return bad(res, 400, 'bad_email', 'That account’s email can’t be used here.');
+    const eid = h('email|' + em.id, 32), path = `acct/${eid}.json`, sid = syncIdOf(raw);
+    let acct = await readJ(path);
+    if (acct && !acct.dk) return bad(res, 409, 'use_password', 'This email already has an account with a password. Sign in with your email and password instead.');
+    if (!acct) {
+      if (await readJ(`sync/${sid}.json`)) return bad(res, 409, 'use_password', 'This email already has an account with a password. Sign in with your email and password instead.');
+      const d = deviceKeys(req);
+      if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
+      const [A0, B0] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); const A = A0 || {}, B = B0 || {};
+      if (!isOwnerId(eid) && ((A.a || 0) >= e.acctsPerDevice || (B.a || 0) >= HW_CAP)) return bad(res, 403, 'device_full', 'This device already has a free account. Sign in to that one instead — only one account per device.');
+      const dk = crypto.randomBytes(32).toString('base64');
+      acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, dk: seal(dk), via: 'oauth' };
+      acct.vh = h('ver|' + crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(dk, 'base64').toString('hex')).digest('hex'));
+      A.a = (A.a || 0) + 1; B.a = (B.a || 0) + 1;
+      await Promise.all([writeJ(path, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
+    }
+    let stoken;
+    if (acct.totp) {                               // two-step verification is on for this account
+      const c = String(body.code || '').trim().toLowerCase().replace(/[\s-]/g, '');
+      if (!c) return bad(res, 401, 'need_2fa', 'Enter the code from your authenticator app.');
+      if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
+      let ok = false;
+      if (/^\d{6}$/.test(c)) { const st = totpCheck(unseal(acct.totp), c, acct.tstep); if (st >= 0) { acct.tstep = st; ok = true; } }
+      else { const i = (acct.rc || []).indexOf(h('rc|' + c)); if (i >= 0) { acct.rc.splice(i, 1); ok = true; } }
+      if (!ok) { acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; } await writeJ(path, acct); await wait(600); return bad(res, 401, 'bad_2fa', 'That code didn’t work. Use the newest code from your authenticator app, or a recovery code.'); }
+      acct.tf = 0; await writeJ(path, acct);
+      stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
+    }
+    const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
+    return res.status(200).json({ email: raw, sid, dk: unseal(acct.dk), token, stoken, left: await acctLeft(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+  }
+
   // ---------- two-step verification ----------
   if (['2fa_status', '2fa_begin', '2fa_confirm', '2fa_disable', 'sync2fa'].includes(op)) {
     const ip = ipOf(req), it = ipTries.get(ip) || { n: 0, until: 0 };
@@ -167,6 +207,7 @@ export default async function handler(req, res) {
     let acct = await readJ(acctPath);
     const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, ((a1 && a1.a) || 0) >= e.acctsPerDevice || ((b1 && b1.a) || 0) >= HW_CAP]; };
     if (op === 'precheck') {
+      if (acct && acct.dk) return bad(res, 409, 'use_oauth', 'This email signs in with Google or Apple. Use that button instead.');
       if (!acct && !isOwnerId(eid) && (await full())[2]) return bad(res, 403, 'device_full', 'This device already has a free account. Sign in with that email instead — only one account per device.');
       return res.status(200).json({ ok: true, isNew: !acct });
     }

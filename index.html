@@ -600,6 +600,9 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .gpill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 10px 0 7px;border:0;border-radius:13px;background:#fef7e0;color:#7a4f01;font:500 12px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}.gpill.free{background:#e6f4ea;color:#0d652d}.gpill.need{background:#fce8e6;color:#b3261e}.gpill.own{background:#e8def8;color:#4a148c}.gpill:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .gbox.codehide .gin,.gbox.codehide .grow,.gbox.codehide #gerr{display:none}
 .gate.cprompt{z-index:10050}
+.agsso{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px}.agssob{height:48px;border:1px solid #c4c7c5;border-radius:24px;background:#fff;color:#1f1f1f;font:500 15px/1 inherit;font-family:inherit;cursor:pointer}.agssob:hover:not(:disabled){background:#f1f3f4}.agssob:disabled{opacity:.6;cursor:default}.agssob:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
+.agor{display:flex;align-items:center;gap:10px;margin:14px 0 8px;color:#5f6368;font-size:13px}.agor:before,.agor:after{content:'';flex:1;height:1px;background:#dadce0}
+
 .tfbox{max-width:420px;text-align:left}.tfqr{display:grid;place-items:center;margin:8px auto 4px;width:200px;height:200px;background:#fff;border-radius:12px;padding:6px}.tfqr svg{width:100%;height:100%}
 .tfkey{display:inline-block;margin-top:6px;padding:6px 10px;border-radius:8px;background:#f1f3f4;font:500 14px/1.5 ui-monospace,Menlo,monospace;letter-spacing:1px;user-select:all;word-break:break-all}
 .tfcodes{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:10px 0;padding:12px 16px;border-radius:12px;background:#f1f3f4;font:500 15px/1.6 ui-monospace,Menlo,monospace}
@@ -3581,17 +3584,17 @@ async function emailLogin(email,pw,create,host){
 function syncAgo(){if(!SY.last)return '';const s=Math.round((Date.now()-SY.last)/1000);return s<45?'just now':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'}
 function syncHTML(){
  if(SY.mode==='claude')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in with your Claude account'}</b><small>${esc(SY.state||SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · works on all your devices':'Your work follows your Claude account'))}</small></span></div>`;
- if(SY.mode==='key')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in · syncing across devices'}</b><small>${esc(SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · on all your devices':'Connected'))}</small></span></div><div class="syb"><button type="button" class="pill" data-sy="pw">${ms('password')}Change password</button><button type="button" class="pill" data-sy="out">${ms('logout')}Sign out</button><button type="button" class="pill danger" data-sy="del">${ms('delete_forever')}Delete account</button></div>${tfaHTML()}`;
+ if(SY.mode==='key')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in · syncing across devices'}</b><small>${esc(SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · on all your devices':'Connected'))}</small></span></div><div class="syb">${(loadSession()||{}).oauth?'':`<button type="button" class="pill" data-sy="pw">${ms('password')}Change password</button>`}<button type="button" class="pill" data-sy="out">${ms('logout')}Sign out</button><button type="button" class="pill danger" data-sy="del">${ms('delete_forever')}Delete account</button></div>${tfaHTML()}`;
  if(inClaude())return '';
  return `<div class="syl">${ms('devices')}<span><b>Use Classroom on all your devices</b><small>${esc(SY.err||'Sign in with an email and password to keep your classes, work, chats and settings in sync.')}</small></span></div><div class="syb"><button type="button" class="pill pri" data-sy="new">Create account</button><button type="button" class="pill" data-sy="in">Sign in</button></div><p class="synote">Not affiliated with Google. Make up a password just for this app — never your Google or school password.</p>`}
 function paintSync(){if(SY.mode==='key'&&TFA===null&&!inClaude()){TFA=false;setTimeout(tfaStatus,0)}document.querySelectorAll('.syncbox').forEach(b=>{b.innerHTML=syncHTML();b.classList.toggle('hide',!b.innerHTML)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sy]');if(!b)return;e.stopPropagation();const a=b.dataset.sy;
  if(a==='new')keyCreate();else if(a==='in')keySignIn();else if(a==='pw')keyChangePw();else if(a==='out')keySignOut();else if(a==='del')keyDelete();else if(a==='2fa'){TFA&&TFA.on?tfaOff():tfaSetup()}},true);
-function keyDelete(){if(!syncMat||!SY.who)return;
- modal(`<h2>Delete your account?</h2><p class="gnote">This permanently deletes <b>${esc(SY.who)}</b>: your saved classes, work, AI chats, memories and settings on every device, and your AI account. <b>It can’t be undone.</b> This device can’t make another free account afterwards.</p><label>Type your password to confirm<input type="password" name="p" autocomplete="current-password" required></label><label>Type DELETE<input type="text" name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE" required></label>`,
-  fd=>{const pw=String(fd.get('p')||''),c=String(fd.get('c')||'').trim();if(c!=='DELETE')return (toast('Type DELETE to confirm'),false);if(!pw)return (toast('Enter your password'),false);
+function keyDelete(){if(!syncMat||!SY.who)return;const OA=!!(loadSession()||{}).oauth;
+ modal(`<h2>Delete your account?</h2><p class="gnote">This permanently deletes <b>${esc(SY.who)}</b>: your saved classes, work, AI chats, memories and settings on every device, and your AI account. <b>It can’t be undone.</b> This device can’t make another free account afterwards.</p>${OA?'':'<label>Type your password to confirm<input type="password" name="p" autocomplete="current-password" required></label>'}<label>Type DELETE<input type="text" name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE" required></label>`,
+  fd=>{const pw=String(fd.get('p')||''),c=String(fd.get('c')||'').trim();if(c!=='DELETE')return (toast('Type DELETE to confirm'),false);if(!pw&&!OA)return (toast('Enter your password'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Deleting…';
-   (async()=>{const mat=await emailMat(SY.who,pw);
+   (async()=>{const mat=OA?{id:syncMat.id,ak:syncMat.ak}:await emailMat(SY.who,pw);
     const r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'});if(r.ok){try{await unseal(mat.ak,await r.json())}catch(_){throw {msg:'Wrong password'}}}else if(r.status!==404)throw {msg:'Couldn’t reach your account — check your internet'};
     const ver=await aiVer(mat.ak);let j=await acctPost({op:'delete',email:SY.who,ver,stoken:SYNCTOK});
     if(!j.ok&&j.status!==429){const v=await codePrompt(SY.who,ver,'delete');j=await acctPost({op:'delete',email:SY.who,ver,token:v.clerkToken,stoken:SYNCTOK})}
@@ -3628,6 +3631,8 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
  g.innerHTML=`<div class="agcard"><div class="agbrand"><span>Classroom Clone</span></div><div id="agbody">
   ${create?'<ol class="agsteps" aria-label="Steps"><li class="on">Account</li><li>Email code</li><li>Lock code</li></ol>':''}
   <h1>${create?'Create your account':'Sign in'}</h1><p class="agsub">${create?'It only takes a minute.':'Welcome back.'}</p>
+  <div class="agsso"><button type="button" class="agssob" data-sso="oauth_google">Continue with Google</button><button type="button" class="agssob" data-sso="oauth_apple">Continue with Apple</button></div>
+  <div class="agor"><span>or use email</span></div><div id="clerk-captcha"></div>
   <form id="agf" novalidate><label>Email<input type="email" name="e" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" value="${esc(P.e||'')}" required></label>
   <label>Password<span class="agpw"><input type="password" name="p" autocomplete="${create?'new-password':'current-password'}" ${create?'placeholder="At least 8 characters"':''} required><button type="button" class="agpeek" id="agpeek" aria-label="Show password" title="Show password">${ms('visibility')}</button></span></label>
   <p class="agerr" id="agerr" role="alert" aria-live="polite"></p>
@@ -3637,7 +3642,8 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
  setTimeout(()=>(P.e?pwI:f.querySelector('input')).focus(),30);
  $('agpeek').onclick=()=>{const s=pwI.type==='password';pwI.type=s?'text':'password';$('agpeek').innerHTML=ms(s?'visibility_off':'visibility');$('agpeek').setAttribute('aria-label',s?'Hide password':'Show password');pwI.focus()};
  $('agsw').onclick=()=>authGate(create?'in':'new',{e:f.querySelector('[name=e]').value});
- const done=msg=>{g.remove();H.classList.remove('needauth');paintSync();paintMe();try{go(view&&view.name?view:spotView(),{replace:1})}catch(_){}toast(msg)};
+ const SSOQ=new URLSearchParams(location.search).get('sso');
+ const done=msg=>{if(SSOQ)history.replaceState(null,'',location.pathname);g.remove();H.classList.remove('needauth');paintSync();paintMe();try{go(view&&view.name?view:spotView(),{replace:1})}catch(_){}toast(msg)};
  const steps=n=>{const o=g.querySelector('.agsteps');if(o)[...o.children].forEach((li,k)=>{li.classList.toggle('on',k===n);li.classList.toggle('ok',k<n)})};
  // Step 3: the personal lock code (AI, profile and settings). Changeable later in Settings.
  const lockStep=msg=>{body.innerHTML=`${create?'<ol class="agsteps"><li class="ok">Account</li><li class="ok">Email code</li><li class="on">Lock code</li></ol>':''}<h1>Choose a lock code</h1><p class="agsub">This code locks your AI chats, profile and settings on this site. You can change it anytime in Settings.</p>
@@ -3647,6 +3653,31 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   $('agpeek2').onclick=()=>{const s=I.type==='password';I.type=s?'text':'password';$('agpeek2').innerHTML=ms(s?'visibility_off':'visibility');I.focus()};
   F.onsubmit=async e=>{e.preventDefault();const v=I.value.trim();if(!/^\S{4,64}$/.test(v)){E.textContent='Use 4 or more characters, no spaces.';return}
    $('agok2').disabled=true;await vInit(v);AICODE='';VK=null;S.ai.fails=0;S.ai.lockUntil=0;save();done(msg)}};
+ g.querySelectorAll('[data-sso]').forEach(b=>b.onclick=async()=>{er.textContent='';b.disabled=true;b.textContent='Opening…';
+  try{if(!(await aiReady())||!CLERKPK)throw {msg:'Google and Apple sign-in aren’t set up yet.'};const C=await clerkLoad();if(C.user)await C.signOut();
+   const o=location.origin+location.pathname;await C.client.signIn.authenticateWithRedirect({strategy:b.dataset.sso,redirectUrl:o+'?sso=cb',redirectUrlComplete:o+'?sso=done'})}
+  catch(err){b.disabled=false;b.textContent=b.dataset.sso==='oauth_apple'?'Continue with Apple':'Continue with Google';er.textContent=(err&&err.msg)||clerkMsg(err)}});
+ const ssoFail=t=>{history.replaceState(null,'',location.pathname);authGate(mode,{});const e2=$('agerr');if(e2)e2.textContent=t};
+ const ssoFinish=async(j,msg)=>{const ak=await crypto.subtle.importKey('raw',unb64(j.dk),{name:'AES-GCM'},true,['encrypt','decrypt']);
+  SYNCTOK=j.stoken||'';saveSession({v:2,email:j.email,id:j.sid,k:j.dk,oauth:1,st:j.stoken||undefined});sessSet({t:j.token,email:j.email});
+  syncMat={id:j.sid,ak,email:j.email};SY.mode='key';SY.who=j.email;SY.err='';
+  const r=await fetch('/api/sync?id='+j.sid,{cache:'no-store'});
+  if(r.status===404){if(!S.t)S.t=Date.now();const c=await fetch('/api/sync?id='+j.sid,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(ak))});if(!c.ok&&c.status!==409)throw {msg:'Couldn’t create your account — try again.'};SY.ready=true;SY.last=Date.now();paintSync()}
+  else if(r.ok){const o=await r.json();let st;try{st=await unseal(ak,o)}catch(_){throw {msg:'Couldn’t open your saved work.'}}S.t=0;reconcile(st,o.t||1)}else throw {msg:'Couldn’t reach your account — try again.'};
+  if(!S.ai.pinHash)lockStep(msg);else done(msg)};
+ const ssoResume=async()=>{body.innerHTML='<h1>Signing you in…</h1><p class="agsub">One moment.</p><div id="clerk-captcha"></div>';
+  let C;try{await aiReady();C=await clerkLoad()}catch(_){return ssoFail('Couldn’t reach the sign-in service. Try again.')}
+  if(SSOQ==='cb'){const o=location.origin+location.pathname;try{await C.handleRedirectCallback({signInFallbackRedirectUrl:o+'?sso=done',signUpFallbackRedirectUrl:o+'?sso=done',signInUrl:o+'?sso=err',signUpUrl:o+'?sso=err',continueSignUpUrl:o+'?sso=err'},to=>{location.replace(to);return Promise.resolve()})}catch(err){ssoFail(clerkMsg(err))}return}
+  if(SSOQ!=='done'||!C.session)return ssoFail('Sign-in was cancelled. Try again.');
+  const ask=async code=>{const tok=await C.session.getToken();return acctPost({op:'oauth',token:tok,code})};
+  let j=await ask();
+  if(!j.ok&&j.type==='need_2fa'){j=await new Promise(res=>{body.innerHTML=`<h1>Two-step verification</h1><p class="agsub">Enter the 6-digit code from your authenticator app, or a recovery code.</p><form id="agsf" novalidate autocomplete="off"><label>Code<input id="agsc" inputmode="text" autocomplete="one-time-code" maxlength="12" placeholder="123456"></label><p class="agerr" id="agse" role="alert"></p><div class="agrow"><span></span><button class="agbtn" id="agso">Verify</button></div></form>`;
+    const F=$('agsf'),I=$('agsc'),E=$('agse');setTimeout(()=>I.focus(),30);I.addEventListener('input',()=>{if(/^\d{6}$/.test(I.value))F.requestSubmit()});
+    F.onsubmit=async ev=>{ev.preventDefault();$('agso').disabled=true;const k=await ask(I.value);$('agso').disabled=false;if(k.ok)res(k);else{I.value='';I.focus();E.textContent=k.msg}}})}
+  C.signOut().catch(()=>{});
+  if(!j.ok)return ssoFail(j.msg);
+  try{await ssoFinish(j,'Signed in')}catch(err){ssoFail((err&&err.msg)||'Something went wrong — try again.')}};
+ if(SSOQ)ssoResume();
  f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),em=normEmail(fd.get('e')),pw=String(fd.get('p')||'');er.textContent='';
   if(!emailOk(em)){er.textContent='Enter a valid email.';return}
   if(!pw){er.textContent='Enter your password.';return}
@@ -3659,7 +3690,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
    .catch(err=>{if(card.isConnected){authGate(mode,{e:em});const e2=$('agerr');if(e2&&err!=='cancel')e2.textContent=(err&&err.msg)||'Something went wrong — try again.';return}
     ok.disabled=false;ok.textContent=create?'Continue':'Sign in';if(err==='cancel'){er.textContent='';return}
     er.textContent=err&&err.msg?err.msg:err==='nf'?'No account with that email. Create one instead?':err==='bad'?'Wrong password — try again.':err==='exists'?'That email already has an account. Sign in instead.':'Couldn’t connect — check your internet and try again.'})}}
-if(needAuth())authGate('in');document.documentElement.classList.remove('preauth');
+if(needAuth())authGate('in');else if(/[?&]sso=/.test(location.search))history.replaceState(null,'',location.pathname);document.documentElement.classList.remove('preauth');
 const CINFO={gt:{desc:'2026 -2027',noPost:1},fr:{room:'213'},pe:{subject:'Physical Education and Health',room:'206'},sci:{subject:'Science',room:'206'},dr:{subject:'Drama and Dance',room:'206'},hi:{subject:'History',room:'206'},ma:{subject:'Math',room:'206'},la:{subject:'Language',room:'206'}};
 function fixCounts(){let ch=false;const g=S&&S.classes&&S.classes.find(c=>c.id==='gt');if(g&&+g.n===230){delete g.n;ch=true}
  if(S&&S.classes)S.classes.forEach(c=>{const x=CINFO[c.id];if(x&&!c.infoV){Object.assign(c,x);c.infoV=1;ch=true}});return ch}
