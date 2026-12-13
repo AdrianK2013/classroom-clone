@@ -9,7 +9,7 @@
 //  - Everything done in the panel is written to an activity log.
 import { list } from '@vercel/blob';
 import { invNewCode } from './acct.js';
-import { env, readJ, writeJ, h, signToken, readToken, isOwnerId, totpCheck, unseal, cleanEmail, emailProof, today, msgsFor } from '../lib/core.js';
+import { env, readJ, writeJ, h, signToken, readToken, isOwnerId, totpCheck, unseal, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor } from '../lib/core.js';
 
 const PANEL_MS = 15 * 60e3;
 const bad = (res, status, type, message) => res.status(status).json({ error: { type, message } });
@@ -90,7 +90,8 @@ export default async function handler(req, res) {
     const open72 = win && Date.now() - win.start < 3 * 864e5;
     return res.status(200).json({
       accounts: recs.filter(Boolean).length,
-      banned: recs.filter(a => a && a.ban).length,
+      banned: recs.filter(a => a && banInfo(a)).length,
+      permBanned: (await all('pban/')).length,
       newToday: recs.filter(a => a && Date.now() - (a.created || 0) < 864e5).length,
       signups: { n: open72 ? win.n : 0, max: 100, resets: open72 ? win.start + 3 * 864e5 : null },
       ai: { used: (day && day.free) || 0, cap: e.freeDaily, perAccount: e.freeMsgs },
@@ -103,30 +104,48 @@ export default async function handler(req, res) {
     const recs = (await Promise.all(paths.map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1]);
     const emailOf = Object.fromEntries(recs.map(([id, a]) => [id, a.em || '']));
     const rows = recs.map(([id, a]) => ({
-      id, email: a.em || '', created: a.created || 0, owner: isOwnerId(id), banned: !!a.ban, via: a.via === 'oauth' ? 'Google/Apple' : 'Email',
+      id, email: a.em || '', created: a.created || 0, owner: isOwnerId(id), banned: !!banInfo(a), banUntil: (banInfo(a) || {}).until || 0, via: a.via === 'oauth' ? 'Google/Apple' : 'Email',
       invitedBy: a.by ? (emailOf[a.by] || 'a deleted account') : '',
       usedToday: a.day === today() ? a.n || 0 : 0, perDay: isOwnerId(id) ? null : msgsFor(a), twoStep: !!a.totp,
     })).sort((x, y) => y.created - x.created);
     return res.status(200).json({ accounts: rows });
   }
 
-  if (op === 'ban' || op === 'unban') {
+  // ban (for a set number of hours), unban, or ban_perm (forever: the account and its work are deleted,
+  // its email can never come back, and all its devices are signed out).
+  if (op === 'ban' || op === 'unban' || op === 'ban_perm') {
     const id = String(body.id || '');
     if (!/^[a-f0-9]{32}$/.test(id)) return bad(res, 400, 'bad_id', 'Pick an account.');
     if (isOwnerId(id)) return bad(res, 400, 'owner', 'You can’t ban your own owner account.');
-    // ban one account, or it and everyone it invited (and everyone they invited...)
+    const hours = Number(body.hours || 0);
+    if (op === 'ban' && !(hours >= 1 && hours <= 24 * 366)) return bad(res, 400, 'bad_time', 'Pick how long the ban lasts.');
+    // one account, or it and everyone it invited (and everyone they invited...)
     const ids = [id];
-    if (body.tree && op === 'ban') {
+    if (body.tree && op !== 'unban') {
       const recs = (await Promise.all((await all('acct/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1]);
       for (let i = 0; i < ids.length; i++) for (const [cid, a] of recs) if (a.by === ids[i] && !ids.includes(cid) && !isOwnerId(cid)) ids.push(cid);
     }
     const names = [];
     for (const cid of ids) {
-      const a = await readJ(`acct/${cid}.json`); if (!a) continue;
-      a.ban = op === 'ban'; a.v = (a.v || 1) + (op === 'ban' ? 1 : 0);   // banning also signs them out everywhere
-      await writeJ(`acct/${cid}.json`, a); names.push(a.em || 'an account');
+      const path = `acct/${cid}.json`, a = await readJ(path); if (!a) continue;
+      const em = a.em || '', sid = em ? syncIdOf(em) : null;
+      if (op === 'ban') {
+        const until = Date.now() + hours * 3600e3;
+        a.ban = { until }; a.v = (a.v || 1) + 1;                      // signs them out of the AI everywhere
+        await writeJ(path, a); if (sid) await writeJ(`ban/${sid}.json`, { until });
+      } else if (op === 'unban') {
+        delete a.ban; await writeJ(path, a); if (sid) await delJ(`ban/${sid}.json`);
+      } else {
+        await writeJ(`pban/${cid}.json`, { at: Date.now(), em });
+        if (sid) { await writeJ(`ban/${sid}.json`, { perm: true }); await delJ(`sync/${sid}.json`); await delJ(`sync2fa/${sid}.json`); }
+        await delJ(path);
+        if (em) await clerkDeleteEmail(em).catch(() => {});
+      }
+      names.push(em || 'an account');
     }
-    await logIt(`${op === 'ban' ? 'Banned' : 'Unbanned'} ${names.join(', ')}`);
+    if (!names.length) return bad(res, 404, 'gone', 'That account doesn’t exist anymore.');
+    const len = hours < 24 ? `${hours} hour${hours === 1 ? '' : 's'}` : `${Math.round(hours / 24)} day${Math.round(hours / 24) === 1 ? '' : 's'}`;
+    await logIt(op === 'ban' ? `Banned ${names.join(', ')} for ${len}` : op === 'unban' ? `Unbanned ${names.join(', ')}` : `Permanently banned ${names.join(', ')}`);
     return res.status(200).json({ ok: true, count: names.length });
   }
 
