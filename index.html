@@ -1834,7 +1834,9 @@ const joinClass=()=>modal(`<h2>Join class</h2><p style="margin:0;color:var(--mut
 
 document.addEventListener('click',e=>{
  if(!e.target.closest('#plusBtn,#plusMenu'))$('plusMenu').classList.add('hide');
- if(!e.target.closest('#acct,#acctBtn'))$('acct').classList.add('hide');
+ /* The profile menu only closes on a real click outside it. It stays open for clicks in a pop-up opened from it
+    (#layer), on a toast, or on a button that was redrawn by its own click (no longer on the page). */
+ if(e.target.isConnected&&!e.target.closest('#acct,#acctBtn,#layer,.toast,.cprompt'))$('acct').classList.add('hide');
  const t=e.target.closest('[data-go],[data-cls],[data-asg],[data-act],[data-open],[data-toast],[data-prof],[data-pick],[data-style],[data-col],[data-tt]');
  if(!t)return;
  if(t.dataset.pick){setOpener(t.dataset.pick);return}
