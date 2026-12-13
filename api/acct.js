@@ -12,26 +12,19 @@ const ipTries = new Map();
 const HW_CAP = 3;
 // A browser that made an account keeps a signed marker (it survives sign-out and deleting the account),
 // so that browser can never make a second account, on any network.
-// One account per device, for good. Only a DELETED account frees the device — and only from the 1st of next month.
-// Device records keep the ids of the accounts made on them; older records only have a count, which counts as live accounts.
-const goneThisMonth = async id => { const g = await readJ(`gone/${id}.json`); return !!(g && g.mo === month()); };
-const devState = async r => {
-  const st = { live: 0, gone: false };
-  if (r && !r.ids) { st.live = r.a || 0; return st; }
-  for (const id of (r && r.ids) || []) { if (await readJ(`acct/${id}.json`)) st.live++; else if (await goneThisMonth(id)) st.gone = true; }
-  return st;
-};
-const DEVMSG = 'This device already made an account. Sign in to that one instead — only one account per device.';
-const DEVGONE = () => `An account made on this device was deleted this month. You can make a new account on ${nextMonthDay()}.`;
+// One account per device, for good. Deleting the account does NOT free the device — ever.
+// Device records keep the ids of every account made on them (deleted ones still count); older records only have a count.
+const devState = async r => ({ live: r ? (r.ids ? r.ids.length : r.a || 0) : 0 });
+const DEVMSG = 'This device already made an account. Sign in to that one instead — only one account per device, even if it was deleted.';
 // Why this device can't make a new account (or null if it can). A = this device on this network, B = this kind of device anywhere.
-const devBlock = async (A, B) => { const [a, b] = await Promise.all([devState(A), devState(B)]); if (a.live >= env().acctsPerDevice || b.live >= HW_CAP) return DEVMSG; if (a.gone) return DEVGONE(); return null; };
+const devBlock = async (A, B) => { const [a, b] = await Promise.all([devState(A), devState(B)]); if (a.live >= env().acctsPerDevice || b.live >= HW_CAP) return DEVMSG; return null; };
 const bump = (r, eid) => { if (!r.ids) r.ids = []; if (!r.ids.includes(eid)) r.ids.push(eid); r.a = r.ids.length; };
-// The browser's marker names the account MADE in it (signing in never marks a browser): blocked while that account exists, or this month if it was deleted.
-const markBlocks = async (req, eid) => { const m = readToken(req.headers['x-dmark']); if (!(m && m.m && m.c && m.a && m.a !== eid) || isOwnerId(eid)) return null; if (await readJ(`acct/${m.a}.json`)) return MARKMSG; return (await goneThisMonth(m.a)) ? DEVGONE() : null; };
-// An email whose account was deleted can't make a new account until next month (so deleting can't reset free messages).
-const goneBlocks = async eid => !isOwnerId(eid) && goneThisMonth(eid);
-const GONEMSG = () => `This email’s account was deleted this month. You can make a new account with it on ${nextMonthDay()}.`;
-const MARKMSG = 'This browser already made an account. Sign in to that account instead — only one account per device.';
+// The browser's marker names the account MADE in it (signing in never marks a browser). That browser can never make another one.
+const markBlocks = async (req, eid) => { const m = readToken(req.headers['x-dmark']); if (!(m && m.m && m.c && m.a && m.a !== eid) || isOwnerId(eid)) return null; return MARKMSG; };
+// An email whose account was deleted can never make a new account (so deleting can't reset free messages).
+const goneBlocks = async eid => { if (isOwnerId(eid)) return false; return !!(await readJ(`gone/${eid}.json`)); };
+const GONEMSG = () => 'This email’s account was deleted, so it can’t be used for a new account.';
+const MARKMSG = 'This browser already made an account. Sign in to that account instead — only one account per device, even if it was deleted.';
 // c:1 = 'this browser made this account'. Older markers were also handed out on plain sign-ins, so they're ignored.
 const newMark = eid => signToken({ m: 1, c: 1, a: eid, exp: Date.now() + 5 * 365 * 864e5 });
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -229,8 +222,8 @@ export default async function handler(req, res) {
     }
     if (acct && acct.totp && !proven) { const st = readToken(body.stoken); if (!st || st.tv !== (acct.tv || 0)) return bad(res, 401, 'need_2fa', 'Two-step verification needed.'); }
     const syncId = crypto.createHash('sha256').update('cc-sync-id:v2:' + raw).digest('hex');
-    // The device stays used until next month, so deleting can't be used to get a fresh free account.
-    await writeJ(`gone/${eid}.json`, { mo: month() });   // can't be made again until next month
+    // The device stays used for good, so deleting can't be used to get a fresh free account.
+    await writeJ(`gone/${eid}.json`, { mo: month() });   // this email can never make a new account
     await Promise.all([delJ(`sync/${syncId}.json`), delJ(`sync2fa/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), clerkDeleteEmail(raw)]);
     return res.status(200).json({ ok: true });
   }
