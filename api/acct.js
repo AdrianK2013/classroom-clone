@@ -10,6 +10,11 @@ const ipTries = new Map();
 // One account per device = same computer traits on the same network. The traits alone (any network)
 // get a small allowance: enough for classmates with the same laptop model, not for VPN-hopping.
 const HW_CAP = 3;
+// A browser that made an account keeps a signed marker (it survives sign-out and deleting the account),
+// so that browser can never make a second account, on any network.
+const markBlocks = (req, eid) => { const m = readToken(req.headers['x-dmark']); return !!(m && m.m && m.a && m.a !== eid && !isOwnerId(eid)); };
+const MARKMSG = 'This browser already made an account. Sign in to that account instead — only one account per device.';
+const newMark = eid => signToken({ m: 1, a: eid, exp: Date.now() + 5 * 365 * 864e5 });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const bad = (res, s, type, message) => res.status(s).json({ error: { type, message } });
 
@@ -31,6 +36,62 @@ export default async function handler(req, res) {
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { return bad(res, 400, 'bad_json', 'Bad request.'); }
   const op = String(body.op || '');
 
+  // ---------- password backup + forgot password ----------
+  // escrow: the browser hands over its data key (made from the password) so the server can keep an
+  // encrypted backup. reset_begin: an email code (via Clerk) proves it's you -> you get the old key back
+  // for a moment to re-encrypt your work. reset_finish: the new password replaces the old one.
+  if (op === 'escrow') {
+    const raw = String(body.email || '').trim().toLowerCase(), em = cleanEmail(raw), ver = String(body.ver || ''), pk = String(body.pk || '');
+    if (!em || em.bad || !/^[a-f0-9]{64}$/.test(ver) || !/^[A-Za-z0-9+/]{43}=$/.test(pk)) return bad(res, 400, 'bad_request', 'Bad request.');
+    const eid = h('email|' + em.id, 32), path = `acct/${eid}.json`, acct = await readJ(path);
+    if (!acct || !acct.vh || acct.dk) return bad(res, 404, 'no_account', 'No account to back up.');
+    if (acct.vh !== h('ver|' + ver)) return bad(res, 401, 'bad_password', 'Wrong password.');
+    // the key really belongs to this password: the check value is made from the key itself
+    if (crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(pk, 'base64').toString('hex')).digest('hex') !== ver) return bad(res, 400, 'bad_key', 'Bad request.');
+    acct.pk = seal(pk); await writeJ(path, acct);
+    return res.status(200).json({ ok: true });
+  }
+  if (op === 'reset_begin') {
+    let eid, acct, raw;
+    if (body.ptoken) {                                   // second step: authenticator code after the email code
+      const t = readToken(body.ptoken); if (!t || !t.p) return bad(res, 401, 'expired', 'That took too long. Start again.');
+      eid = t.p; raw = t.e; acct = await readJ(`acct/${eid}.json`);
+    } else {
+      if (!clerkReady()) return bad(res, 503, 'no_clerk', 'Password reset isn’t set up yet.');
+      let got = null; try { got = await clerkEmail(body.token); } catch { got = null; }
+      if (!got) return bad(res, 401, 'clerk_bad', 'That email couldn’t be confirmed. Try again.');
+      raw = String(got).trim().toLowerCase(); const em = cleanEmail(raw);
+      if (!em || em.bad) return bad(res, 400, 'bad_email', 'Bad email.');
+      eid = h('email|' + em.id, 32); acct = await readJ(`acct/${eid}.json`);
+    }
+    if (!acct) return bad(res, 404, 'no_account', 'There’s no account with that email.');
+    if (acct.dk) return bad(res, 409, 'use_oauth', 'This account signs in with Google or Apple — use that button. It has no password to reset.');
+    if (!acct.pk) return bad(res, 409, 'no_backup', 'This account has no password backup yet, so its work can’t be unlocked without the old password. Sign in once with your password on any device to turn the backup on.');
+    const sid = syncIdOf(raw);
+    let stoken;
+    if (acct.totp) {
+      if (!body.code) return res.status(200).json({ need2fa: true, ptoken: signToken({ p: eid, e: raw, exp: Date.now() + 10 * 60e3 }) });
+      if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
+      const c = String(body.code).trim().toLowerCase().replace(/[\s-]/g, ''); let ok = false;
+      if (/^\d{6}$/.test(c)) { const st = totpCheck(unseal(acct.totp), c, acct.tstep); if (st >= 0) { acct.tstep = st; ok = true; } }
+      else { const i = (acct.rc || []).indexOf(h('rc|' + c)); if (i >= 0) { acct.rc.splice(i, 1); ok = true; } }
+      if (!ok) { acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; } await writeJ(`acct/${eid}.json`, acct); await wait(600); return bad(res, 401, 'bad_2fa', 'That code didn’t work.'); }
+      acct.tf = 0; await writeJ(`acct/${eid}.json`, acct);
+      stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
+    }
+    return res.status(200).json({ email: raw, sid, pk: unseal(acct.pk), stoken, rtoken: signToken({ r: eid, s: sid, exp: Date.now() + 15 * 60e3 }) });
+  }
+  if (op === 'reset_finish') {
+    const t = readToken(body.rtoken), ver = String(body.ver || ''), pk = String(body.pk || '');
+    if (!t || !t.r) return bad(res, 401, 'expired', 'That took too long. Start again.');
+    if (!/^[a-f0-9]{64}$/.test(ver) || !/^[A-Za-z0-9+/]{43}=$/.test(pk)) return bad(res, 400, 'bad_request', 'Bad request.');
+    if (crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(pk, 'base64').toString('hex')).digest('hex') !== ver) return bad(res, 400, 'bad_key', 'Bad request.');
+    const path = `acct/${t.r}.json`, acct = await readJ(path);
+    if (!acct) return bad(res, 404, 'no_account', 'Account not found.');
+    acct.vh = h('ver|' + ver); acct.pk = seal(pk); await writeJ(path, acct);
+    return res.status(200).json({ ok: true });
+  }
+
   // ---------- Continue with Google / Apple ----------
   // Google or Apple already confirmed the email (through Clerk). These accounts have no password, so their
   // data key is made here and kept encrypted on the server; the browser gets it after each sign-in.
@@ -43,6 +104,7 @@ export default async function handler(req, res) {
     const eid = h('email|' + em.id, 32), path = `acct/${eid}.json`, sid = syncIdOf(raw);
     let acct = await readJ(path);
     if (acct && !acct.dk) return bad(res, 409, 'use_password', 'This email already has an account with a password. Sign in with your email and password instead.');
+    if (!acct && markBlocks(req, eid)) return bad(res, 403, 'device_full', MARKMSG);
     if (!acct) {
       if (await readJ(`sync/${sid}.json`)) return bad(res, 409, 'use_password', 'This email already has an account with a password. Sign in with your email and password instead.');
       const d = deviceKeys(req);
@@ -68,7 +130,7 @@ export default async function handler(req, res) {
       stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
     }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-    return res.status(200).json({ email: raw, sid, dk: unseal(acct.dk), token, stoken, left: await acctLeft(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+    return res.status(200).json({ email: raw, sid, dk: unseal(acct.dk), token, stoken, dmark: newMark(eid), left: await acctLeft(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   // ---------- two-step verification ----------
@@ -206,6 +268,7 @@ export default async function handler(req, res) {
     const eid = h('email|' + em.id, 32), acctPath = `acct/${eid}.json`;
     let acct = await readJ(acctPath);
     const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, ((a1 && a1.a) || 0) >= e.acctsPerDevice || ((b1 && b1.a) || 0) >= HW_CAP]; };
+    if (!acct && markBlocks(req, eid)) return bad(res, 403, 'device_full', MARKMSG);
     if (op === 'precheck') {
       if (acct && acct.dk) return bad(res, 409, 'use_oauth', 'This email signs in with Google or Apple. Use that button instead.');
       if (!acct && !isOwnerId(eid) && (await full())[2]) return bad(res, 403, 'device_full', 'This device already has a free account. Sign in with that email instead — only one account per device.');
@@ -225,7 +288,7 @@ export default async function handler(req, res) {
       await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
     } else if (ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-    return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+    return res.status(200).json({ token, dmark: newMark(eid), email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   if (op !== 'start' && op !== 'verify') return bad(res, 400, 'bad_op', 'Bad request.');
@@ -249,6 +312,7 @@ export default async function handler(req, res) {
     const recent = (otp.sent || []).filter(t => now - t < 3600e3);
     if (recent.length >= 3) return bad(res, 429, 'too_many', 'Too many codes for this email. Wait an hour and try again.');
     const existing = await readJ(acctPath);
+    if (!existing && markBlocks(req, eid)) return bad(res, 403, 'device_full', MARKMSG);
     if (!existing && !isOwnerId(eid)) {
       const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
       if (((a && a.a) || 0) >= e.acctsPerDevice || ((b && b.a) || 0) >= HW_CAP)
@@ -291,5 +355,5 @@ export default async function handler(req, res) {
     await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
   }
   const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-  return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+  return res.status(200).json({ token, dmark: newMark(eid), email: em.shown, left: await acctLeft(acct), msgs: e.freeMsgs, plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
 }

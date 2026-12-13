@@ -600,6 +600,7 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .gpill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 10px 0 7px;border:0;border-radius:13px;background:#fef7e0;color:#7a4f01;font:500 12px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}.gpill.free{background:#e6f4ea;color:#0d652d}.gpill.need{background:#fce8e6;color:#b3261e}.gpill.own{background:#e8def8;color:#4a148c}.gpill:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .gbox.codehide .gin,.gbox.codehide .grow,.gbox.codehide #gerr{display:none}
 .gate.cprompt{z-index:10050}
+.agforgot{margin:10px 0 0!important;text-align:right;font-size:14px}
 .agsso{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px}.agssob{display:flex;align-items:center;justify-content:center;gap:12px;height:48px;border:1px solid #c4c7c5;border-radius:24px;background:#fff;color:#1f1f1f;font:500 15px/1 inherit;font-family:inherit;cursor:pointer}.agssob:hover:not(:disabled){background:#f1f3f4}.agssob img{width:20px;height:20px;flex:none}html.dark .aglogo-apple{filter:invert(1)}.agssob:disabled{opacity:.6;cursor:default}.agssob:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .agor{display:flex;align-items:center;gap:10px;margin:14px 0 8px;color:#5f6368;font-size:13px}.agor:before,.agor:after{content:'';flex:1;height:1px;background:#dadce0}
 
@@ -3127,10 +3128,14 @@ function emailFlow(box,done,back){let email='';
  const post=async b=>{try{const r=await fetch('/api/acct',{method:'POST',headers:{'content-type':'application/json','x-dev':devHdr()},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
    return r.ok?Object.assign({ok:true},j):{ok:false,msg:(j.error&&j.error.message)||'Something went wrong. Try again.'}}catch(_){return {ok:false,msg:'Couldn’t reach the server. Check your internet.'}}};
  step1()}
+async function kidOf(ak){const v=await aiVer(ak);return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('k|'+v)))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function sealK(ak,z){return Object.assign(await seal(ak,z),{k:await kidOf(ak)})}
+/* Password backup: an encrypted copy of your data key on the server, so "Forgot password?" can keep your work. */
+async function escrowKey(email,ak){try{if(!(await aiReady()))return;await acctPost({op:'escrow',email,ver:await aiVer(ak),pk:b64(await crypto.subtle.exportKey('raw',ak))})}catch(_){}}
 async function aiVer(ak){const raw=new Uint8Array(await crypto.subtle.exportKey('raw',ak)),hx=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
  return hx(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cc-ai-ver:v1:'+hx(raw)))))}
-async function acctPost(b,tok){try{const h={'content-type':'application/json','x-dev':devHdr()};if(tok)h.authorization='Bearer '+tok;
- const r=await fetch('/api/acct',{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
+async function acctPost(b,tok){try{const h={'content-type':'application/json','x-dev':devHdr()};if(tok)h.authorization='Bearer '+tok;try{const m=localStorage.getItem('ccdm');if(m)h['x-dmark']=m}catch(_){}
+ const r=await fetch('/api/acct',{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(j&&j.dmark){try{localStorage.setItem('ccdm',j.dmark)}catch(_){}}
  return r.ok?Object.assign({ok:true},j):{ok:false,status:r.status,type:j.error&&j.error.type,msg:(j.error&&j.error.message)||'Something went wrong. Try again.'}}catch(_){return {ok:false,status:0,msg:'Couldn’t reach the server. Check your internet.'}}}
 let AIREADY=null,CLERKPK='',CLERKP=null;function aiReady(){if(location.protocol==='file:'||inClaude())return Promise.resolve(false);
  if(!AIREADY)AIREADY=fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{if(j.clerk)CLERKPK=j.clerk;return !!(j.proxy&&j.accounts)}).catch(()=>false);return AIREADY}
@@ -3160,7 +3165,7 @@ function codeUI(email,host,ready){const w=codeBox(email,host,ready),f=w.querySel
  i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'').slice(0,6);if(i.value.length===6&&!ok.disabled)f.requestSubmit()});
  if(ready)setTimeout(()=>i.focus(),30);return U}
 function clerkPrompt(email,ver,purpose,host){return new Promise(async(res,rej)=>{
- if(purpose!=='delete'){const pc=await acctPost({op:'precheck',email});if(!pc.ok)return rej({msg:pc.msg})}
+ if(purpose!=='delete'&&purpose!=='reset'){const pc=await acctPost({op:'precheck',email});if(!pc.ok)return rej({msg:pc.msg})}
  let C;try{C=await clerkLoad()}catch(_){return rej({msg:'Couldn’t load the sign-in service. Check your internet and try again.'})}
  const U=codeUI(email,host,false),cancel=()=>{U.end();rej('cancel')};
  U.w.querySelector('#cpx').onclick=cancel;U.w.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();cancel()}});
@@ -3178,7 +3183,7 @@ function clerkPrompt(email,ver,purpose,host){return new Promise(async(res,rej)=>
   try{const r=mode==='up'?await C.client.signUp.attemptEmailAddressVerification({code}):await si.attemptFirstFactor({strategy:'email_code',code});
    if(r.status!=='complete')throw {errors:[{longMessage:'That code didn’t work. Try again.'}]};
    await C.setActive({session:r.createdSessionId});const tok=await C.session.getToken();
-   if(purpose==='delete'){U.end();res({clerkToken:tok});C.signOut().catch(()=>{});return}
+   if(purpose==='delete'||purpose==='reset'){U.end();res({clerkToken:tok});C.signOut().catch(()=>{});return}
    const j=await acctPost({op:'clerk',email,token:tok,ver});C.signOut().catch(()=>{});
    if(!j.ok){U.ok.disabled=false;U.ok.textContent='Continue';return U.bad(j.msg)}U.end();res(j)}
   catch(err){U.ok.disabled=false;U.ok.textContent='Continue';U.i.value='';U.i.focus();U.bad(clerkMsg(err))}}})}
@@ -3533,7 +3538,7 @@ function syncSoon(){if(!SY.mode||!SY.ready)return;clearTimeout(syncTimer);syncTi
 async function pushNow(){if(!SY.mode||!SY.ready)return;if(SY.busy){syncSoon();return}SY.busy=true;paintSync();
  try{let z=await gz(payload());if(z.byteLength>2.2e6)z=await gz(payload(true));if(z.byteLength>2.2e6)throw {big:1};
   if(SY.mode==='claude'){await syncDoc.set({d:b64(z),t:S.t||Date.now()})}
-  else{const r=await fetch('/api/sync?id='+syncMat.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(syncMat.ak,z))});if(r.status===413)throw {big:1};if(!r.ok)throw new Error('http '+r.status)}
+  else{const r=await fetch('/api/sync?id='+syncMat.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(syncMat.ak,z))});if(r.status===413)throw {big:1};if(r.status===409){const em=SY.who;SY.busy=false;leaveClean();window.__leaving=false;toast('Your password was changed on another device — sign in again');authGate('in',{e:em});return}if(!r.ok)throw new Error('http '+r.status)}
   SY.last=Date.now();SY.err='';SY.fails=0}catch(e){if(e&&e.big)SY.err='Too much to sync — remove some pictures you attached to your work';else{SY.fails=(SY.fails||0)+1;SY.err='Couldn’t sync just now — trying again soon';setTimeout(syncSoon,Math.min(600000,20000*2**Math.min(5,SY.fails-1)))}}
  SY.busy=false;paintSync()}
 function applyState(st){if(!st||!Array.isArray(st.classes))return;if(tut.classList.contains('open'))closeTutor();if(typeof vaultLock==='function')vaultLock();S=st;fixCounts();try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){}
@@ -3554,7 +3559,7 @@ async function initSync(){
   return}
  const s=loadSession();if(!s){paintSync();return}
  try{
-  if(s.v===2){const ak=await crypto.subtle.importKey('raw',unb64(s.k),{name:'AES-GCM'},true,['encrypt','decrypt']);syncMat={id:s.id,ak,email:s.email};SY.mode='key';SY.who=s.email||'';
+  if(s.v===2){const ak=await crypto.subtle.importKey('raw',unb64(s.k),{name:'AES-GCM'},true,['encrypt','decrypt']);syncMat={id:s.id,ak,email:s.email};SY.mode='key';SY.who=s.email||'';if(!s.oauth)setTimeout(()=>escrowKey(s.email,ak),3000);
    const r=await fetch('/api/sync?id='+s.id,{cache:'no-store'});if(r.status===404)throw 'nf';if(r.status===401)throw 'tfa';if(!r.ok)throw 'net';const o=await r.json();let st;try{st=await unseal(ak,o)}catch(e){throw 'bad'}reconcile(st,o.t||0)}
   else{await keyLogin(s.key,false)}
  }catch(e){if(e==='tfa'){SY.mode=null;SY.ready=false;syncMat=null;SY.who='';try{localStorage.removeItem('clone.sync')}catch(_){}SYNCTOK='';if(!inClaude())authGate('in',{e:s.email||''});return}if(e==='nf'||e==='bad'){SY.mode=null;SY.ready=false;syncMat=null;SY.who='';try{localStorage.removeItem('clone.sync')}catch(_){}SY.err=e==='bad'?'Your saved sign-in is out of date — please sign in again':'That account no longer exists — sign in or create one'}else SY.err='Couldn’t reach your account right now';paintSync()}}
@@ -3576,7 +3581,7 @@ async function emailLogin(email,pw,create,host){
   let ai=null;if(typeof aiReady==='function'&&await aiReady())ai=await codePrompt(mat.email,await aiVer(mat.ak),undefined,host);
   if(ai)sessSet({t:ai.token,email:ai.email});
   syncMat=mat;SY.mode='key';SY.who=mat.email;if(!S.t)S.t=Date.now();
-  const c=await fetch('/api/sync?id='+mat.id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(mat.ak))});if(!c.ok)throw (c.status===409?'exists':'net');
+  const c=await fetch('/api/sync?id='+mat.id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(mat.ak))});if(!c.ok)throw (c.status===409?'exists':'net');
   saveSession(sess);SY.ready=true;SY.last=Date.now();SY.err='';paintSync();return}
  if(!r.ok)throw 'net';if(create)throw 'exists';
  const o=await r.json();let st;try{st=await unseal(mat.ak,o)}catch(e){throw 'bad'}
@@ -3605,8 +3610,8 @@ function keyChangePw(){if(!syncMat||!SY.who)return;modal(`<h2>Change password</h
   fd=>{const pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Saving…';
    (async()=>{const mat=await emailMat(SY.who,pw),rk=b64(await crypto.subtle.exportKey('raw',mat.ak));
-    const r=await fetch('/api/sync?id='+mat.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(mat.ak))});if(!r.ok)throw 0;
-    syncMat=mat;saveSession({v:2,email:SY.who,id:mat.id,k:rk});const ss=sessGet();if(ss)acctPost({op:'setver',ver:await aiVer(mat.ak)},ss.t).catch(()=>{})})().then(()=>{$('layer').innerHTML='';toast('Password changed')}).catch(()=>{btn.disabled=false;btn.textContent='Change password';toast('Couldn’t change the password — try again')});return false},'Change password')}
+    const oldVer=await aiVer(syncMat.ak);const r=await fetch('/api/sync?id='+mat.id,{method:'PUT',headers:{'content-type':'application/json','x-rekey':oldVer},body:JSON.stringify(await sealK(mat.ak))});if(!r.ok)throw 0;
+    syncMat=mat;saveSession({v:2,email:SY.who,id:mat.id,k:rk});const ss=sessGet();if(ss)await acctPost({op:'setver',ver:await aiVer(mat.ak)},ss.t).catch(()=>{});escrowKey(SY.who,mat.ak)})().then(()=>{$('layer').innerHTML='';toast('Password changed')}).catch(()=>{btn.disabled=false;btn.textContent='Change password';toast('Couldn’t change the password — try again')});return false},'Change password')}
 function keyCreate(){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
  modal(`<h2>Create your account</h2><p class="gnote">Pick an email and a password just for this app. If you forget the password it can’t be recovered — your work stays saved in this browser either way.</p><label>Email<input type="email" name="e" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label><label>Password<input type="password" name="p" autocomplete="new-password" placeholder="At least 8 characters" required></label><label>Confirm password<input type="password" name="p2" autocomplete="new-password" required></label><p class="synote" style="margin:0">Not affiliated with Google. Don’t use your Google or school password here.</p>`,
   fd=>{const em=normEmail(fd.get('e')),pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');
@@ -3636,8 +3641,8 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   <form id="agf" novalidate><label>Email<input type="email" name="e" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" value="${esc(P.e||'')}" required></label>
   <label>Password<span class="agpw"><input type="password" name="p" autocomplete="${create?'new-password':'current-password'}" ${create?'placeholder="At least 8 characters"':''} required><button type="button" class="agpeek" id="agpeek" aria-label="Show password" title="Show password">${ms('visibility')}</button></span></label>
   <p class="agerr" id="agerr" role="alert" aria-live="polite"></p>
-  <div class="agrow"><button type="button" class="lnk" id="agsw">${create?'I already have an account':'Create an account'}</button><button class="agbtn" id="agok">${create?'Continue':'Sign in'}</button></div></form>
-  <p class="agnote">Not affiliated with Google. Make up a new password just for this site. It can’t be recovered if you forget it, because it’s what keeps your work private.</p></div></div>`;
+  <div class="agrow"><button type="button" class="lnk" id="agsw">${create?'I already have an account':'Create an account'}</button><button class="agbtn" id="agok">${create?'Continue':'Sign in'}</button></div>${create?'':'<p class="agforgot"><button type="button" class="lnk inl" id="agfp">Forgot password?</button></p>'}</form>
+  <p class="agnote">Not affiliated with Google. Make up a new password just for this site — never your Google or school password.</p></div></div>`;
  const body=$('agbody'),f=$('agf'),er=$('agerr'),ok=$('agok'),pwI=f.querySelector('[name=p]');
  setTimeout(()=>(P.e?pwI:f.querySelector('input')).focus(),30);
  $('agpeek').onclick=()=>{const s=pwI.type==='password';pwI.type=s?'text':'password';$('agpeek').innerHTML=ms(s?'visibility_off':'visibility');$('agpeek').setAttribute('aria-label',s?'Hide password':'Show password');pwI.focus()};
@@ -3662,7 +3667,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   SYNCTOK=j.stoken||'';saveSession({v:2,email:j.email,id:j.sid,k:j.dk,oauth:1,st:j.stoken||undefined});sessSet({t:j.token,email:j.email});
   syncMat={id:j.sid,ak,email:j.email};SY.mode='key';SY.who=j.email;SY.err='';
   const r=await fetch('/api/sync?id='+j.sid,{cache:'no-store'});
-  if(r.status===404){if(!S.t)S.t=Date.now();const c=await fetch('/api/sync?id='+j.sid,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await seal(ak))});if(!c.ok&&c.status!==409)throw {msg:'Couldn’t create your account — try again.'};SY.ready=true;SY.last=Date.now();paintSync()}
+  if(r.status===404){if(!S.t)S.t=Date.now();const c=await fetch('/api/sync?id='+j.sid,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(ak))});if(!c.ok&&c.status!==409)throw {msg:'Couldn’t create your account — try again.'};SY.ready=true;SY.last=Date.now();paintSync()}
   else if(r.ok){const o=await r.json();let st;try{st=await unseal(ak,o)}catch(_){throw {msg:'Couldn’t open your saved work.'}}S.t=0;reconcile(st,o.t||1)}else throw {msg:'Couldn’t reach your account — try again.'};
   if(!S.ai.pinHash)lockStep(msg);else done(msg)};
  const ssoResume=async()=>{body.innerHTML='<h1>Signing you in…</h1><p class="agsub">One moment.</p><div id="clerk-captcha"></div>';
@@ -3677,6 +3682,35 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   C.signOut().catch(()=>{});
   if(!j.ok)return ssoFail(j.msg);
   try{await ssoFinish(j,'Signed in')}catch(err){ssoFail((err&&err.msg)||'Something went wrong — try again.')}};
+ const fp=$('agfp');if(fp)fp.onclick=()=>resetFlow(f.querySelector('[name=e]').value.trim());
+ // Forgot password: email code -> (authenticator code if on) -> new password. Your work is re-locked with the new password.
+ const resetFlow=em0=>{body.innerHTML=`<h1>Reset your password</h1><p class="agsub">We’ll email you a code to prove it’s you. Your classes and work are kept.</p>
+   <form id="agrf" novalidate><label>Email<input type="email" name="e" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" value="${esc(em0||'')}" required></label>
+   <p class="agerr" id="agre" role="alert" aria-live="polite"></p><div class="agrow"><button type="button" class="lnk" id="agrb">Back to sign in</button><button class="agbtn" id="agrok">Send code</button></div></form>`;
+  const F=$('agrf'),E=$('agre');setTimeout(()=>F.querySelector('input').focus(),30);$('agrb').onclick=()=>authGate('in',{e:F.querySelector('input').value});
+  F.onsubmit=async ev=>{ev.preventDefault();const em=normEmail(F.querySelector('input').value);if(!emailOk(em)){E.textContent='Enter a valid email.';return}
+   $('agrok').disabled=true;if(!(await aiReady())||!CLERKPK){E.textContent='Password reset isn’t set up yet.';$('agrok').disabled=false;return}
+   const card=document.createElement('div');body.innerHTML='';body.append(card);
+   let v;try{v=await codePrompt(em,undefined,'reset',card)}catch(err){authGate('in',{e:em});const e2=$('agerr');if(e2&&err!=='cancel')e2.textContent=(err&&err.msg)||'Something went wrong — try again.';return}
+   let j=await acctPost({op:'reset_begin',token:v.clerkToken});
+   if(j.ok&&j.need2fa){const pt=j.ptoken;j=await new Promise(res=>{body.innerHTML=`<h1>Two-step verification</h1><p class="agsub">Enter the 6-digit code from your authenticator app, or a recovery code.</p><form id="agrf2" novalidate autocomplete="off"><label>Code<input id="agrc" inputmode="text" autocomplete="one-time-code" maxlength="12" placeholder="123456"></label><p class="agerr" id="agre2" role="alert"></p><div class="agrow"><span></span><button class="agbtn" id="agrok2">Verify</button></div></form>`;
+     const F2=$('agrf2'),I=$('agrc');setTimeout(()=>I.focus(),30);I.addEventListener('input',()=>{if(/^\d{6}$/.test(I.value))F2.requestSubmit()});
+     F2.onsubmit=async e2=>{e2.preventDefault();$('agrok2').disabled=true;const k=await acctPost({op:'reset_begin',ptoken:pt,code:I.value});$('agrok2').disabled=false;if(k.ok)res(k);else{I.value='';$('agre2').textContent=k.msg}}})}
+   if(!j.ok){authGate('in',{e:em});const e2=$('agerr');if(e2)e2.textContent=j.msg;return}
+   const R1=j;body.innerHTML=`<h1>Choose a new password</h1><p class="agsub">For <b>${esc(R1.email)}</b>. At least 8 characters.</p>
+    <form id="agnp" novalidate><label>New password<span class="agpw"><input type="password" name="p" autocomplete="new-password" placeholder="At least 8 characters" required><button type="button" class="agpeek" id="agpeek3" aria-label="Show password">${ms('visibility')}</button></span></label>
+    <p class="agerr" id="agne" role="alert"></p><div class="agrow"><span></span><button class="agbtn" id="agnok">Save and sign in</button></div></form>`;
+   const N=$('agnp'),P=N.querySelector('input'),NE=$('agne');setTimeout(()=>P.focus(),30);
+   $('agpeek3').onclick=()=>{const s=P.type==='password';P.type=s?'text':'password';$('agpeek3').innerHTML=ms(s?'visibility_off':'visibility');P.focus()};
+   N.onsubmit=async e3=>{e3.preventDefault();const pw=P.value;if(pw.length<8){NE.textContent='Use at least 8 characters.';return}$('agnok').disabled=true;$('agnok').textContent='Saving…';
+    try{const oldAk=await crypto.subtle.importKey('raw',unb64(R1.pk),{name:'AES-GCM'},true,['encrypt','decrypt']);SYNCTOK=R1.stoken||SYNCTOK;
+     const g1=await fetch('/api/sync?id='+R1.sid,{cache:'no-store'});let st=null;if(g1.ok){try{st=await unseal(oldAk,await g1.json())}catch(_){throw {msg:'Couldn’t unlock your saved work.'}}}
+     const mat=await emailMat(R1.email,pw);if(mat.id!==R1.sid)throw {msg:'Something didn’t match — try again.'};
+     if(st){const keep=S;S=st;const body2=await sealK(mat.ak);S=keep;const p1=await fetch('/api/sync?id='+R1.sid,{method:'PUT',headers:{'content-type':'application/json','x-rekey-token':R1.rtoken},body:JSON.stringify(body2)});if(!p1.ok)throw {msg:'Couldn’t save your work with the new password — try again.'}}
+     const fin=await acctPost({op:'reset_finish',rtoken:R1.rtoken,ver:await aiVer(mat.ak),pk:b64(await crypto.subtle.exportKey('raw',mat.ak))});if(!fin.ok)throw {msg:fin.msg};
+     toast('Password changed');const card2=document.createElement('div');body.innerHTML='';body.append(card2);
+     await emailLogin(R1.email,pw,false,card2);if(!S.ai.pinHash)lockStep('Signed in');else done('Signed in')}
+    catch(err){$('agnok').disabled=false;$('agnok').textContent='Save and sign in';NE.textContent=(err&&err.msg)||'Something went wrong — try again.'}}}};
  if(SSOQ)ssoResume();
  f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),em=normEmail(fd.get('e')),pw=String(fd.get('p')||'');er.textContent='';
   if(!emailOk(em)){er.textContent='Enter a valid email.';return}
@@ -3686,7 +3720,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   const card=document.createElement('div');card.id='agcodestep';
   const show=()=>{if(!card.isConnected){body.innerHTML=create?'<ol class="agsteps"><li class="ok">Account</li><li class="on">Email code</li><li>Lock code</li></ol>':'';body.append(card)}};
   if(card){const mo=new MutationObserver(()=>{if(card.childElementCount){show();mo.disconnect()}});mo.observe(card,{childList:true})}
-  emailLogin(em,pw,create,card).then(()=>{if(!S.ai.pinHash)lockStep(create?'Account created — you’re in':'Signed in');else done(create?'Account created — you’re in':'Signed in')})
+  emailLogin(em,pw,create,card).then(()=>{if(syncMat&&syncMat.ak)escrowKey(syncMat.email||em,syncMat.ak);if(!S.ai.pinHash)lockStep(create?'Account created — you’re in':'Signed in');else done(create?'Account created — you’re in':'Signed in')})
    .catch(err=>{if(card.isConnected){authGate(mode,{e:em});const e2=$('agerr');if(e2&&err!=='cancel')e2.textContent=(err&&err.msg)||'Something went wrong — try again.';return}
     ok.disabled=false;ok.textContent=create?'Continue':'Sign in';if(err==='cancel'){er.textContent='';return}
     er.textContent=err&&err.msg?err.msg:err==='nf'?'No account with that email. Create one instead?':err==='bad'?'Wrong password — try again.':err==='exists'?'That email already has an account. Sign in instead.':'Couldn’t connect — check your internet and try again.'})}}

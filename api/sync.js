@@ -2,6 +2,7 @@
 // The browser encrypts everything with the account key before sending it,
 // so this function only ever sees scrambled data and a hashed account id.
 import { put, get } from '@vercel/blob';
+import crypto from 'node:crypto';
 import { readToken } from '../lib/core.js';
 
 const MAX_BYTES = 3_000_000;
@@ -39,11 +40,21 @@ export default async function handler(req, res) {
       if (typeof body.d !== 'string' || typeof body.iv !== 'string' || typeof body.t !== 'number') {
         return res.status(400).json({ error: 'bad_body' });
       }
-      if (req.method === 'POST') {
-        const existing = await get(path, { access: 'private', useCache: false }).catch(() => null);
-        if (existing && existing.statusCode === 200) return res.status(409).json({ error: 'exists' });
+      const existing = await get(path, { access: 'private', useCache: false }).catch(() => null);
+      let old = null;
+      if (existing && existing.statusCode === 200) {
+        if (req.method === 'POST') return res.status(409).json({ error: 'exists' });
+        try { old = JSON.parse(await new Response(existing.stream).text()); } catch { old = null; }
       }
-      await put(path, JSON.stringify({ d: body.d, iv: body.iv, t: body.t }), {
+      // Each copy is tagged with which key encrypted it. After a password change or reset, an old device
+      // still holding the old key must not overwrite the new copy — it has to sign in again.
+      if (old && old.k && body.k !== old.k) {
+        const rk = String(req.headers['x-rekey'] || ''), rt = readToken(req.headers['x-rekey-token']);
+        const okVer = /^[a-f0-9]{64}$/.test(rk) && crypto.createHash('sha256').update('k|' + rk).digest('hex') === old.k;
+        const okTok = rt && rt.r && rt.s === id;
+        if (!okVer && !okTok) return res.status(409).json({ error: 'stale_key' });
+      }
+      await put(path, JSON.stringify({ d: body.d, iv: body.iv, t: body.t, k: typeof body.k === 'string' ? body.k.slice(0, 64) : undefined }), {
         access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json',
       });
       return res.status(200).json({ ok: true, t: body.t });
