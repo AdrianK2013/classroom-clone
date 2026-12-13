@@ -1251,9 +1251,9 @@ html.dark .wimgb{background:repeating-conic-gradient(#2a2a2a 0 25%,#222 0 50%) 5
  window.themeIsDark=()=>H.classList.contains('dark');
  window.paintThemeBtn=function(){const d=themeIsDark();document.querySelectorAll('.thm').forEach(b=>{b.setAttribute('aria-pressed',String(d));b.title=d?'Light mode':'Dark mode';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')})};
  window.setTheme=function(dark,from){if(dark===themeIsDark())return;buildDarkCSS();
-  const apply=()=>{H.classList.toggle('dark',dark);try{localStorage.setItem('clone.theme',dark?'dark':'light')}catch(e){}paintThemeBtn()};
+  const apply=()=>{H.classList.toggle('dark',dark);try{localStorage.setItem('clone.theme',dark?'dark':'light')}catch(e){}paintThemeBtn();if(!from||from!=='sync'){try{window.__onTheme&&window.__onTheme(dark)}catch(_){}}};
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!from||reduce||!document.startViewTransition){H.classList.add('thmfade');apply();setTimeout(()=>H.classList.remove('thmfade'),450);return}
+  if(!from||from==='sync'||reduce||!document.startViewTransition){H.classList.add('thmfade');apply();setTimeout(()=>H.classList.remove('thmfade'),450);return}
   const r=from.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
   H.classList.add('thmvt');let t;try{t=document.startViewTransition(apply)}catch(e){H.classList.remove('thmvt');apply();return}
   t.ready.then(()=>H.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
@@ -3534,16 +3534,30 @@ async function keyMat(k){const enc=new TextEncoder();const id=[...new Uint8Array
  const ak=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('classroom-clone-sync-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);return {id,ak}}
 async function seal(ak,z){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ak,z||await gz(payload()));return {d:b64(ct),iv:b64(iv),t:S.t||Date.now()}}
 async function unseal(ak,o){return JSON.parse(await gunz(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},ak,unb64(o.d))))}
-function syncSoon(){if(!SY.mode||!SY.ready)return;clearTimeout(syncTimer);syncTimer=setTimeout(pushNow,1500)}
-async function pushNow(){if(!SY.mode||!SY.ready)return;if(SY.busy){syncSoon();return}SY.busy=true;paintSync();
+function syncSoon(){if(!SY.mode||!SY.ready)return;SY.dirty=true;SY.rev=(SY.rev||0)+1;clearTimeout(syncTimer);syncTimer=setTimeout(pushNow,1500)}
+async function pushNow(){if(!SY.mode||!SY.ready)return;if(SY.busy){syncSoon();return}SY.busy=true;paintSync();const rev0=SY.rev||0;
  try{let z=await gz(payload());if(z.byteLength>2.2e6)z=await gz(payload(true));if(z.byteLength>2.2e6)throw {big:1};
   if(SY.mode==='claude'){await syncDoc.set({d:b64(z),t:S.t||Date.now()})}
   else{const r=await fetch('/api/sync?id='+syncMat.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(syncMat.ak,z))});if(r.status===413)throw {big:1};if(r.status===409){const em=SY.who;SY.busy=false;leaveClean();window.__leaving=false;toast('Your password was changed on another device — sign in again');authGate('in',{e:em});return}if(!r.ok)throw new Error('http '+r.status)}
-  SY.last=Date.now();SY.err='';SY.fails=0}catch(e){if(e&&e.big)SY.err='Too much to sync — remove some pictures you attached to your work';else{SY.fails=(SY.fails||0)+1;SY.err='Couldn’t sync just now — trying again soon';setTimeout(syncSoon,Math.min(600000,20000*2**Math.min(5,SY.fails-1)))}}
+  SY.last=Date.now();SY.err='';SY.fails=0;if((SY.rev||0)===rev0)SY.dirty=false}catch(e){if(e&&e.big)SY.err='Too much to sync — remove some pictures you attached to your work';else{SY.fails=(SY.fails||0)+1;SY.err='Couldn’t sync just now — trying again soon';setTimeout(syncSoon,Math.min(600000,20000*2**Math.min(5,SY.fails-1)))}}
  SY.busy=false;paintSync()}
-function applyState(st){if(!st||!Array.isArray(st.classes))return;if(tut.classList.contains('open'))closeTutor();if(typeof vaultLock==='function')vaultLock();S=st;fixCounts();try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){}
+function applyState(st){if(!st||!Array.isArray(st.classes))return;try{if(st.theme&&window.setTheme&&(st.theme==='dark')!==document.documentElement.classList.contains('dark'))window.setTheme(st.theme==='dark','sync')}catch(_){}if(tut.classList.contains('open'))closeTutor();if(typeof vaultLock==='function')vaultLock();S=st;fixCounts();try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){}
  if(Array.isArray(S.kids)&&S.kids.length)KIDS=S.kids;cur=null;paintMe();applyPersona();paintModel();
  const v=view&&view.name&&view.name!=='set'?view:{name:'home'};try{go(v)}catch(e){go({name:'home'})}if(!$('acct').classList.contains('hide'))renderAcct()}
+/* Changes made in your other browsers: check when you come back to this tab and every 20 seconds.
+   Never while you're typing, in Settings or in the AI, or while this browser has unsaved changes. */
+let PULLING=false,PULLWAIT=null;
+function pullSafe(){const a=document.activeElement;return !tut.classList.contains('open')&&!(view&&view.name==='set')&&!$('layer').innerHTML&&!(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))&&!document.getElementById('authgate')}
+async function pullNow(){if(SY.mode!=='key'||!SY.ready||SY.busy||SY.dirty||PULLING||!syncMat||document.visibilityState!=='visible')return;PULLING=true;
+ try{const r=await fetch('/api/sync?id='+syncMat.id,{cache:'no-store'});if(!r.ok)return;const o=await r.json();if(!((o.t||0)>(S.t||0)))return;
+  let st;try{st=await unseal(syncMat.ak,o)}catch(_){return}
+  if(SY.dirty)return;if(pullSafe()){applyState(st);SY.last=Date.now();paintSync();toast('Updated with changes from your other browser')}else PULLWAIT={st,t:o.t}}
+ finally{PULLING=false}}
+function pullFlush(){if(PULLWAIT&&pullSafe()&&!SY.dirty&&(PULLWAIT.t>(S.t||0))){const w=PULLWAIT;PULLWAIT=null;applyState(w.st);SY.last=Date.now();paintSync();toast('Updated with changes from your other browser')}}
+setInterval(()=>{pullFlush();pullNow()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pullNow,300)});
+addEventListener('focus',()=>setTimeout(pullNow,300));
+window.__onTheme=dark=>{if(!S)return;const v=dark?'dark':'light';if(S.theme!==v){S.theme=v;save()}};
 function reconcile(remote,t){SY.ready=true;if(syncMat&&S.acc&&S.acc!==syncMat.id&&remote)S.t=0;if(remote&&t>(S.t||0)){applyState(remote);SY.last=Date.now()}if(syncMat)S.acc=syncMat.id;else if(!remote||(S.t||0)>t){if(!S.t)S.t=Date.now();syncSoon()}else SY.last=Date.now();paintSync()}
 async function initSync(){
  if(inClaude()){let db=null,user=null;try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
