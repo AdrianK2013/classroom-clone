@@ -2,6 +2,7 @@
 // The browser encrypts everything with the account key before sending it,
 // so this function only ever sees scrambled data and a hashed account id.
 import { put, get } from '@vercel/blob';
+import { readToken } from '../lib/core.js';
 
 const MAX_BYTES = 3_000_000;
 
@@ -10,6 +11,16 @@ export default async function handler(req, res) {
   const id = String((req.query && req.query.id) || '');
   if (!/^[a-f0-9]{64}$/.test(id)) return res.status(400).json({ error: 'bad_id' });
   const path = `sync/${id}.json`;
+
+  // Two-step verification: if it's on for this account, only devices that passed it get the data.
+  try {
+    const m = await get(`sync2fa/${id}.json`, { access: 'private', useCache: false });
+    if (m && m.statusCode === 200) {
+      const mark = JSON.parse(await new Response(m.stream).text());
+      const t = readToken(req.headers['x-sync-token']);
+      if (!t || t.s !== id || t.tv !== mark.tv) return res.status(401).json({ error: 'need_2fa' });
+    }
+  } catch (e) { if (e && e.name !== 'BlobNotFoundError') return res.status(500).json({ error: 'server' }); }
 
   try {
     if (req.method === 'GET') {

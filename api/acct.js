@@ -4,7 +4,7 @@
 // Limits: codes expire in 10 minutes, 5 wrong tries per code, a few codes per email per hour,
 // a few sign-up codes per network per day, and only ONE account per device (in any browser).
 import crypto from 'node:crypto';
-import { env, delJ, clerkDeleteEmail, mailReady, clerkReady, clerkEmail, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today } from '../lib/core.js';
+import { env, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, clerkReady, clerkEmail, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today } from '../lib/core.js';
 
 const ipTries = new Map();
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -28,6 +28,58 @@ export default async function handler(req, res) {
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { return bad(res, 400, 'bad_json', 'Bad request.'); }
   const op = String(body.op || '');
 
+  // ---------- two-step verification ----------
+  if (['2fa_status', '2fa_begin', '2fa_confirm', '2fa_disable', 'sync2fa'].includes(op)) {
+    const ip = ipOf(req), it = ipTries.get(ip) || { n: 0, until: 0 };
+    if (it.until > Date.now()) return bad(res, 429, 'locked', 'Too many tries. Wait a while and try again.');
+    const raw = String(body.email || '').trim().toLowerCase(), em = cleanEmail(raw), ver = String(body.ver || '');
+    if (!em || em.bad || !/^[a-f0-9]{64}$/.test(ver)) return bad(res, 400, 'bad_request', 'Bad request.');
+    const eid = h('email|' + em.id, 32), path = `acct/${eid}.json`, acct = await readJ(path), sid = syncIdOf(raw);
+    const fail = async (msg, type) => { it.n++; if (it.n >= 10) it.until = Date.now() + 30 * 60e3; ipTries.set(ip, it); await wait(600); return bad(res, 401, type || 'bad_2fa', msg); };
+    if (!acct || !acct.vh) return bad(res, 404, 'need_verify', 'Confirm your email first (open the AI once), then try again.');
+    if (acct.vh !== h('ver|' + ver)) return fail('Wrong password.', 'bad_password');
+    const token = () => signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
+    // a 6-digit app code, or one of the one-time recovery codes
+    const second = code => {
+      if (!acct.totp) return false;
+      if ((acct.tlock || 0) > Date.now()) return 'locked';
+      const c = String(code || '').trim().toLowerCase().replace(/[\s-]/g, '');
+      if (/^\d{6}$/.test(c)) { const st = totpCheck(unseal(acct.totp), c, acct.tstep); if (st >= 0) { acct.tstep = st; return true; } }
+      else if (c.length >= 8) { const hc = h('rc|' + c), i = (acct.rc || []).indexOf(hc); if (i >= 0) { acct.rc.splice(i, 1); return true; } }
+      acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; }
+      return false;
+    };
+    if (op === '2fa_status') return res.status(200).json({ on: !!acct.totp, codesLeft: (acct.rc || []).length });
+    if (op === '2fa_begin') {
+      if (acct.totp) return bad(res, 409, 'already_on', 'Two-step verification is already on.');
+      const sec = b32(crypto.randomBytes(20));
+      acct.totpPending = seal(sec); acct.pendingAt = Date.now(); await writeJ(path, acct);
+      const label = encodeURIComponent('Classroom Clone:' + raw);
+      return res.status(200).json({ secret: sec, uri: `otpauth://totp/${label}?secret=${sec}&issuer=Classroom%20Clone&algorithm=SHA1&digits=6&period=30` });
+    }
+    if (op === '2fa_confirm') {
+      if (!acct.totpPending || Date.now() - (acct.pendingAt || 0) > 20 * 60e3) return bad(res, 400, 'expired', 'Setup timed out. Start again.');
+      const st = totpCheck(unseal(acct.totpPending), body.code, 0);
+      if (st < 0) return fail('That code didn’t match. Check the time on your phone and try the newest code.');
+      const codes = Array.from({ length: 8 }, () => { const s = b32(crypto.randomBytes(6)).toLowerCase().slice(0, 10); return s.slice(0, 5) + '-' + s.slice(5); });
+      acct.totp = acct.totpPending; delete acct.totpPending; delete acct.pendingAt;
+      acct.tstep = st; acct.tv = (acct.tv || 0) + 1; acct.rc = codes.map(x => h('rc|' + x.replace('-', ''))); acct.tf = 0;
+      await writeJ(path, acct); await writeJ(`sync2fa/${sid}.json`, { tv: acct.tv });
+      return res.status(200).json({ ok: true, codes, stoken: token() });
+    }
+    // turning it off, or signing in on a new device: need the second step
+    const ok = second(body.code);
+    await writeJ(path, acct);
+    if (ok === 'locked') return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
+    if (!ok) return fail(acct.totp ? 'That code didn’t work. Use the newest code from your authenticator app, or a recovery code.' : 'Two-step verification isn’t on.');
+    ipTries.delete(ip); acct.tf = 0;
+    if (op === 'sync2fa') { await writeJ(path, acct); return res.status(200).json({ stoken: token(), codesLeft: (acct.rc || []).length }); }
+    // 2fa_disable
+    delete acct.totp; delete acct.tstep; delete acct.rc; acct.tv = (acct.tv || 0) + 1;
+    await writeJ(path, acct); await delJ(`sync2fa/${sid}.json`);
+    return res.status(200).json({ ok: true });
+  }
+
   if (op === 'delete') {
     // Delete an account for good: its saved classes/work (sync), its AI account and its Clerk user.
     // Proof it's really you: the check value made from your password (the same one sign-in uses).
@@ -50,9 +102,10 @@ export default async function handler(req, res) {
       await wait(700);
       return bad(res, 401, 'need_verify', 'Confirm your email first.');
     }
+    if (acct && acct.totp && !proven) { const st = readToken(body.stoken); if (!st || st.tv !== (acct.tv || 0)) return bad(res, 401, 'need_2fa', 'Two-step verification needed.'); }
     const syncId = crypto.createHash('sha256').update('cc-sync-id:v2:' + raw).digest('hex');
     // The device keeps its "one account" slot, so deleting can't be used to get a fresh free account.
-    await Promise.all([delJ(`sync/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), clerkDeleteEmail(raw)]);
+    await Promise.all([delJ(`sync/${syncId}.json`), delJ(`sync2fa/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), clerkDeleteEmail(raw)]);
     return res.status(200).json({ ok: true });
   }
 
@@ -77,6 +130,7 @@ export default async function handler(req, res) {
     const eid = h('email|' + em.id, 32);
     const acct = await readJ(`acct/${eid}.json`);
     if (!acct || !acct.vh) return bad(res, 404, 'need_verify', 'Confirm your email once to use the AI.');
+    if (acct.totp) { const st = readToken(body.stoken); if (!st || st.s !== syncIdOf(String(body.email || '').trim().toLowerCase()) || st.tv !== (acct.tv || 0)) return bad(res, 401, 'need_2fa', 'Two-step verification needed.'); }
     if (acct.vh !== h('ver|' + ver)) {
       it.n++; if (it.n >= 10) it.until = Date.now() + 30 * 60e3; ipTries.set(ip, it);
       await wait(700);
