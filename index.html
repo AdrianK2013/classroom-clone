@@ -3148,6 +3148,10 @@ let AIREADY=null,CLERKPK='',CLERKP=null;function aiReady(){if(location.protocol=
 async function aiLogin(mat){if(!(await aiReady()))return false;const j=await acctPost({op:'login',email:mat.email,ver:await aiVer(mat.ak),stoken:SYNCTOK});if(j.ok){sessSet({t:j.token,email:j.email});return true}return false}
 /* The 6-digit email code, shown above everything (used when creating an account and when confirming an existing one). */
 /* Clerk sends the email code. Loaded only when needed, from the site's own Clerk address. */
+/* A password can't contain your email or the name part of it (before the @), in any capitals, with or without dots. */
+function pwHasEmail(pw,email){const p=String(pw||'').toLowerCase(),q=p.replace(/[.\s_-]/g,''),e=String(email||'').trim().toLowerCase();if(!e)return false;const u=e.split('@')[0].split('+')[0],u2=u.replace(/[._-]/g,'');
+ return p.includes(e)||(u.length>=3&&p.includes(u))||(u2.length>=3&&q.includes(u2))}
+const PWMAIL='Your password can’t contain your email or its username part.';
 function clerkLoad(){if(CLERKP)return CLERKP;CLERKP=new Promise((ok,no)=>{let host='';try{host=atob(CLERKPK.split('_')[2]).replace(/\$$/,'')}catch(_){}
  if(!/^[a-z0-9.-]+$/i.test(host))return no(new Error('bad key'));
  const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.setAttribute('data-clerk-publishable-key',CLERKPK);
@@ -3627,7 +3631,7 @@ function keyDelete(){if(!syncMat||!SY.who)return;const OA=!!(loadSession()||{}).
     leaveClean();toast('Account deleted');setTimeout(()=>location.replace(location.pathname),800)})()
    .catch(err=>{btn.disabled=false;btn.textContent='Delete account';if(err!=='cancel')toast((err&&err.msg)||'Couldn’t delete the account — try again')});return false},'Delete account');{const f=$('layer').querySelector('.f');if(f){f.style.background='#b3261e';f.style.color='#fff'}}}
 function keyChangePw(){if(!syncMat||!SY.who)return;modal(`<h2>Change password</h2><p class="gnote">Set a new password for <b>${esc(SY.who)}</b>. If you forget it, it can’t be recovered — your work still stays saved in this browser.</p><label>New password<input type="password" name="p" autocomplete="new-password" placeholder="At least 8 characters" required></label><label>Confirm new password<input type="password" name="p2" autocomplete="new-password" required></label>`,
-  fd=>{const pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
+  fd=>{const pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pwHasEmail(pw,SY.who))return (toast(PWMAIL),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Saving…';
    (async()=>{const mat=await emailMat(SY.who,pw),rk=b64(await crypto.subtle.exportKey('raw',mat.ak));
     const oldVer=await aiVer(syncMat.ak);const r=await fetch('/api/sync?id='+mat.id,{method:'PUT',headers:{'content-type':'application/json','x-rekey':oldVer},body:JSON.stringify(await sealK(mat.ak))});if(!r.ok)throw 0;
@@ -3635,7 +3639,7 @@ function keyChangePw(){if(!syncMat||!SY.who)return;modal(`<h2>Change password</h
 function keyCreate(){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
  modal(`<h2>Create your account</h2><p class="gnote">Pick an email and a password just for this app. If you forget the password it can’t be recovered — your work stays saved in this browser either way.</p><label>Email<input type="email" name="e" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label><label>Password<input type="password" name="p" autocomplete="new-password" placeholder="At least 8 characters" required></label><label>Confirm password<input type="password" name="p2" autocomplete="new-password" required></label><p class="synote" style="margin:0">Not affiliated with Google. Don’t use your Google or school password here.</p>`,
   fd=>{const em=normEmail(fd.get('e')),pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');
-   if(!emailOk(em))return (toast('Enter a valid email'),false);if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
+   if(!emailOk(em))return (toast('Enter a valid email'),false);if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pwHasEmail(pw,em))return (toast(PWMAIL),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Creating…';
    emailLogin(em,pw,true).then(()=>{$('layer').innerHTML='';toast('Account created — you’re signed in');if(!$('acct').classList.contains('hide'))renderAcct()}).catch(err=>{btn.disabled=false;btn.textContent='Create account';if(err==='cancel')return;toast(err&&err.msg?err.msg:err==='exists'?'That email already has an account — sign in instead':err==='web'?'Accounts work on the website version':'Couldn’t create the account — check your connection')});return false},'Create account')}
 function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
@@ -3743,7 +3747,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
     <p class="agerr" id="agne" role="alert"></p><div class="agrow"><span></span><button class="agbtn" id="agnok">Save and sign in</button></div></form>`;
    const N=$('agnp'),P=N.querySelector('input'),NE=$('agne');setTimeout(()=>P.focus(),30);
    $('agpeek3').onclick=()=>{const s=P.type==='password';P.type=s?'text':'password';$('agpeek3').innerHTML=ms(s?'visibility_off':'visibility');P.focus()};
-   N.onsubmit=async e3=>{e3.preventDefault();const pw=P.value;if(pw.length<8){NE.textContent='Use at least 8 characters.';return}$('agnok').disabled=true;$('agnok').textContent='Saving…';
+   N.onsubmit=async e3=>{e3.preventDefault();const pw=P.value;if(pw.length<8){NE.textContent='Use at least 8 characters.';return}if(pwHasEmail(pw,R1.email)){NE.textContent=PWMAIL;return}$('agnok').disabled=true;$('agnok').textContent='Saving…';
     try{const oldAk=await crypto.subtle.importKey('raw',unb64(R1.pk),{name:'AES-GCM'},true,['encrypt','decrypt']);SYNCTOK=R1.stoken||SYNCTOK;
      const g1=await fetch('/api/sync?id='+R1.sid,{cache:'no-store'});let st=null;if(g1.ok){try{st=await unseal(oldAk,await g1.json())}catch(_){throw {msg:'Couldn’t unlock your saved work.'}}}
      const mat=await emailMat(R1.email,pw);if(mat.id!==R1.sid)throw {msg:'Something didn’t match — try again.'};
@@ -3756,7 +3760,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
  f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),em=normEmail(fd.get('e')),pw=String(fd.get('p')||'');er.textContent='';
   if(!emailOk(em)){er.textContent='Enter a valid email.';return}
   if(!pw){er.textContent='Enter your password.';return}
-  if(create&&pw.length<8){er.textContent='Use at least 8 characters for your password.';return}
+  if(create&&pw.length<8){er.textContent='Use at least 8 characters for your password.';return}   if(create&&pwHasEmail(pw,em)){er.textContent=PWMAIL;return}
   ok.disabled=true;ok.textContent=create?'Checking…':'Signing in…';
   const card=document.createElement('div');card.id='agcodestep';
   const show=()=>{if(!card.isConnected){body.innerHTML=create?'<ol class="agsteps"><li class="ok">Account</li><li class="on">Email code</li><li>Profile</li><li>Lock code</li></ol>':'';body.append(card)}};
