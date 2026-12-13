@@ -12,16 +12,26 @@ const ipTries = new Map();
 const HW_CAP = 3;
 // A browser that made an account keeps a signed marker (it survives sign-out and deleting the account),
 // so that browser can never make a second account, on any network.
-// Markers made before this rule have no month; they count as December 2026.
-const markBlocks = (req, eid) => { const m = readToken(req.headers['x-dmark']); return !!(m && m.m && m.a && m.a !== eid && !isOwnerId(eid) && (m.mo || '2026-12') === month()); };
-// Accounts made on a device this month (counts from earlier months don't count), and adding one.
-const cnt = r => (r && (r.mo || '2026-12') === month() ? r.a || 0 : 0);
-const bump = r => { r.a = cnt(r) + 1; r.mo = month(); };
-const DEVMSG = () => `This device already made an account this month. Sign in to that one instead — you can make a new account on ${nextMonthDay()}.`;
+// One account per device, for good. Only a DELETED account frees the device — and only from the 1st of next month.
+// Device records keep the ids of the accounts made on them; older records only have a count, which counts as live accounts.
+const goneThisMonth = async id => { const g = await readJ(`gone/${id}.json`); return !!(g && g.mo === month()); };
+const devState = async r => {
+  const st = { live: 0, gone: false };
+  if (r && !r.ids) { st.live = r.a || 0; return st; }
+  for (const id of (r && r.ids) || []) { if (await readJ(`acct/${id}.json`)) st.live++; else if (await goneThisMonth(id)) st.gone = true; }
+  return st;
+};
+const DEVMSG = 'This device already made an account. Sign in to that one instead — only one account per device.';
+const DEVGONE = () => `An account made on this device was deleted this month. You can make a new account on ${nextMonthDay()}.`;
+// Why this device can't make a new account (or null if it can). A = this device on this network, B = this kind of device anywhere.
+const devBlock = async (A, B) => { const [a, b] = await Promise.all([devState(A), devState(B)]); if (a.live >= env().acctsPerDevice || b.live >= HW_CAP) return DEVMSG; if (a.gone) return DEVGONE(); return null; };
+const bump = (r, eid) => { if (!r.ids) r.ids = []; if (!r.ids.includes(eid)) r.ids.push(eid); r.a = r.ids.length; };
+// The browser's marker names the account it made: blocked while that account exists, or this month if it was deleted.
+const markBlocks = async (req, eid) => { const m = readToken(req.headers['x-dmark']); if (!(m && m.m && m.a && m.a !== eid) || isOwnerId(eid)) return null; if (await readJ(`acct/${m.a}.json`)) return MARKMSG; return (await goneThisMonth(m.a)) ? DEVGONE() : null; };
 // An email whose account was deleted can't make a new account until next month (so deleting can't reset free messages).
-const goneBlocks = async eid => { if (isOwnerId(eid)) return false; const g = await readJ(`gone/${eid}.json`); return !!(g && g.mo === month()); };
+const goneBlocks = async eid => !isOwnerId(eid) && goneThisMonth(eid);
 const GONEMSG = () => `This email’s account was deleted this month. You can make a new account with it on ${nextMonthDay()}.`;
-const MARKMSG = 'This browser already made an account this month. Sign in to that account instead.';
+const MARKMSG = 'This browser already made an account. Sign in to that account instead — only one account per device.';
 const newMark = eid => signToken({ m: 1, a: eid, mo: month(), exp: Date.now() + 5 * 365 * 864e5 });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const bad = (res, s, type, message) => res.status(s).json({ error: { type, message } });
@@ -112,18 +122,18 @@ export default async function handler(req, res) {
     const eid = h('email|' + em.id, 32), path = `acct/${eid}.json`, sid = syncIdOf(raw);
     let acct = await readJ(path);
     if (acct && !acct.dk) return bad(res, 409, 'use_password', 'This email already has an account with a password. Sign in with your email and password instead.');
-    if (!acct && markBlocks(req, eid)) return bad(res, 403, 'device_full', MARKMSG);
+    if (!acct) { const why = await markBlocks(req, eid); if (why) return bad(res, 403, 'device_full', why); }
     if (!acct && await goneBlocks(eid)) return bad(res, 403, 'deleted_recently', GONEMSG());
     if (!acct) {
       if (await readJ(`sync/${sid}.json`)) return bad(res, 409, 'use_password', 'This email already has an account with a password. Sign in with your email and password instead.');
       const d = deviceKeys(req);
       if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
       const [A0, B0] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); const A = A0 || {}, B = B0 || {};
-      if (!isOwnerId(eid) && (cnt(A) >= e.acctsPerDevice || cnt(B) >= HW_CAP)) return bad(res, 403, 'device_full', DEVMSG());
+      if (!isOwnerId(eid)) { const why = await devBlock(A, B); if (why) return bad(res, 403, 'device_full', why); }
       const dk = crypto.randomBytes(32).toString('base64');
       acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, dk: seal(dk), via: 'oauth' };
       acct.vh = h('ver|' + crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(dk, 'base64').toString('hex')).digest('hex'));
-      bump(A); bump(B);
+      bump(A, eid); bump(B, eid);
       await Promise.all([writeJ(path, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
     }
     let stoken;
@@ -218,7 +228,7 @@ export default async function handler(req, res) {
     }
     if (acct && acct.totp && !proven) { const st = readToken(body.stoken); if (!st || st.tv !== (acct.tv || 0)) return bad(res, 401, 'need_2fa', 'Two-step verification needed.'); }
     const syncId = crypto.createHash('sha256').update('cc-sync-id:v2:' + raw).digest('hex');
-    // The device keeps this month's account slot, so deleting can't be used to get a fresh free account.
+    // The device stays used until next month, so deleting can't be used to get a fresh free account.
     await writeJ(`gone/${eid}.json`, { mo: month() });   // can't be made again until next month
     await Promise.all([delJ(`sync/${syncId}.json`), delJ(`sync2fa/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), clerkDeleteEmail(raw)]);
     return res.status(200).json({ ok: true });
@@ -278,12 +288,12 @@ export default async function handler(req, res) {
     if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
     const eid = h('email|' + em.id, 32), acctPath = `acct/${eid}.json`;
     let acct = await readJ(acctPath);
-    const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, cnt(a1) >= e.acctsPerDevice || cnt(b1) >= HW_CAP]; };
-    if (!acct && markBlocks(req, eid)) return bad(res, 403, 'device_full', MARKMSG);
+    const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, await devBlock(a1, b1)]; };
+    if (!acct) { const why = await markBlocks(req, eid); if (why) return bad(res, 403, 'device_full', why); }
     if (!acct && await goneBlocks(eid)) return bad(res, 403, 'deleted_recently', GONEMSG());
     if (op === 'precheck') {
       if (acct && acct.dk) return bad(res, 409, 'use_oauth', 'This email signs in with Google or Apple. Use that button instead.');
-      if (!acct && !isOwnerId(eid) && (await full())[2]) return bad(res, 403, 'device_full', DEVMSG());
+      if (!acct && !isOwnerId(eid)) { const why = (await full())[2]; if (why) return bad(res, 403, 'device_full', why); }
       return res.status(200).json({ ok: true, isNew: !acct });
     }
     let got = null;
@@ -293,10 +303,10 @@ export default async function handler(req, res) {
     const ver = /^[a-f0-9]{64}$/.test(String(body.ver || '')) ? String(body.ver) : '';
     if (!acct) {
       const [A, B, isFull] = await full();
-      if (isFull && !isOwnerId(eid)) return bad(res, 403, 'device_full', DEVMSG());
+      if (isFull && !isOwnerId(eid)) return bad(res, 403, 'device_full', isFull);
       acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0 };
       if (ver) acct.vh = h('ver|' + ver);
-      bump(A); bump(B);
+      bump(A, eid); bump(B, eid);
       await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
     } else if (ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
@@ -324,12 +334,12 @@ export default async function handler(req, res) {
     const recent = (otp.sent || []).filter(t => now - t < 3600e3);
     if (recent.length >= 3) return bad(res, 429, 'too_many', 'Too many codes for this email. Wait an hour and try again.');
     const existing = await readJ(acctPath);
-    if (!existing && markBlocks(req, eid)) return bad(res, 403, 'device_full', MARKMSG);
+    if (!existing) { const why = await markBlocks(req, eid); if (why) return bad(res, 403, 'device_full', why); }
     if (!existing && await goneBlocks(eid)) return bad(res, 403, 'deleted_recently', GONEMSG());
     if (!existing && !isOwnerId(eid)) {
       const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
-      if (cnt(a) >= e.acctsPerDevice || cnt(b) >= HW_CAP)
-        return bad(res, 403, 'device_full', DEVMSG());
+      const why = await devBlock(a, b);
+      if (why) return bad(res, 403, 'device_full', why);
     }
     const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
     try { await sendCode(em.shown, code); } catch { return bad(res, 502, 'mail_failed', 'Couldn’t send the email. Check the address and try again.'); }
@@ -363,9 +373,8 @@ export default async function handler(req, res) {
     if (ver) acct.vh = h('ver|' + ver);
     const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
     const A = a || {}, B = b || {};
-    if (!isOwnerId(eid) && (cnt(A) >= e.acctsPerDevice || cnt(B) >= HW_CAP))
-      return bad(res, 403, 'device_full', DEVMSG());
-    bump(A); bump(B);
+    if (!isOwnerId(eid)) { const why = await devBlock(A, B); if (why) return bad(res, 403, 'device_full', why); }
+    bump(A, eid); bump(B, eid);
     await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
   }
   const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
