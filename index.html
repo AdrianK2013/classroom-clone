@@ -124,6 +124,7 @@ a{cursor:pointer}
 .pm{position:absolute;right:96px;top:52px;background:#fff;border-radius:4px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);padding:8px 0;min-width:180px;z-index:30}
 .pm button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 24px;font-size:14px;color:var(--ink)}
 .pm button:hover{background:var(--hover)}
+.whob{border:0;background:none;padding:4px 6px 4px 4px;margin:0;border-radius:24px;cursor:pointer;color:inherit;font:inherit;text-align:left}.whob:hover{background:var(--hover)}.whob .whoc{font-size:20px;color:var(--mute);margin-left:2px}
 .bell{position:relative}.bell .bdg{position:absolute;top:3px;left:21px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c5221f;color:#fff;font:500 11px/18px var(--hd);text-align:center;box-shadow:0 0 0 2px var(--pg);pointer-events:none;box-sizing:border-box}
 .bellp{position:fixed;top:58px;right:12px;width:min(380px,calc(100vw - 24px));max-height:min(72vh,560px);overflow:auto;background:#fff;border-radius:12px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);z-index:62;padding:6px 0 8px}
 .bellh{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 6px 16px}.bellh h2{margin:0;font:500 16px/24px var(--hd)}
@@ -1108,7 +1109,7 @@ html.needauth body>*:not(#authgate):not(.cprompt){display:none!important}
 .tmain{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 .thead{display:flex;align-items:center;gap:6px;padding:10px 6px 10px 12px;border-bottom:1px solid #eef0f3;flex:none}
 .thead .who{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
-.thead .who>div{min-width:0}
+.thead .who>div,.who>.whot{min-width:0}.whot{display:block;flex:1}
 .thead b{display:block;font:500 15px/20px var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thead small{display:block;font:12px/16px var(--hd);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thead .ib{width:36px;height:36px}
@@ -1401,7 +1402,7 @@ html.dark .wimgb{background:repeating-conic-gradient(#2a2a2a 0 25%,#222 0 50%) 5
  <div class="tmain">
   <div class="thead">
    <button class="ib" id="tlist" title="Saved chats" aria-label="Saved chats"><span class="ms">menu</span></button>
-   <div class="who"><span id="thAv"></span><div><b id="thName">AI</b><small id="tctx"></small></div></div>
+   <button type="button" class="who whob" id="tper" aria-haspopup="menu" aria-expanded="false" title="Change personality"><span id="thAv"></span><span class="whot"><b id="thName">AI</b><small id="tctx"></small></span><span class="ms whoc" aria-hidden="true">expand_more</span></button>
    <button type="button" class="gpill hide" id="gpill" title="Your plan"><span class="ms">person</span><span id="gpillt">Guest</span></button>
    <button class="ib" id="tsave" title="Save chat" aria-label="Save this chat"><span class="ms">bookmark</span></button>
    <button class="ib" id="tbig" title="Expand" aria-label="Expand chat"><span class="ms">open_in_full</span></button>
@@ -1724,11 +1725,19 @@ function archCard(c){return `<article class="card arch" data-aid="${esc(c.id)}">
  <div class="cf"><button class="ib" title="Class options" aria-label="Options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" data-amenu="${esc(c.id)}">${ms('more_vert')}</button></div></article>`}
 function renderArchived(){setHeader(null,false,'Archived classes');const UN=Array.isArray(S.unen)?S.unen.filter(u=>u&&u.c):[];
  main.innerHTML=`<section class="sec"><div class="sech"><h2>Archived classes</h2></div>${UN.length?`<div class="cards">${UN.map(u=>archCard(u.c)).join('')}</div>`:`<div class="arch0">${ms('archive')}<p>No archived classes</p><small>Classes you unenroll from show up here. You can restore them anytime.</small></div>`}</section>`}
+/* Delete an archived class for good: your password (Google/Apple accounts don't have one) and DELETE, like deleting your account. */
+function deleteClass(id){const L=Array.isArray(S.unen)?S.unen:[],u=L.find(x=>x.c&&x.c.id===id);if(!u)return;const PW=!!(syncMat&&SY.who&&!(loadSession()||{}).oauth);
+ modal(`<h2>Delete ${esc(u.c.name)} forever?</h2><p class="gnote">This deletes the class and your work in it from this account on every device. <b>It can’t be undone</b> and you can’t restore it later.</p>${PW?'<label>Type your password to confirm<input type="password" name="p" autocomplete="current-password" required></label>':''}<label>Type DELETE<input type="text" name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE" required></label>`,
+  fd=>{const pw=String(fd.get('p')||''),cf=String(fd.get('c')||'').trim();mErr('');if(PW&&!pw)return (mErr('Type your password.'),false);if(cf!=='DELETE')return (mErr('Type DELETE in capital letters to confirm.'),false);
+   const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Deleting…';
+   (async()=>{if(PW){let ok=false;try{const m=await emailMat(SY.who,pw);ok=(await aiVer(m.ak))===(await aiVer(syncMat.ak))}catch(_){}if(!ok){btn.disabled=false;btn.textContent='Delete forever';mErr('That password isn’t right. Try again.');return}}
+    const k=L.indexOf(u);if(k>=0)L.splice(k,1);(u.c.work||[]).forEach(w=>{if(S.subs)delete S.subs[w.id]});save();$('layer').querySelector('.modal').remove();toast(`${u.c.name} was deleted forever`);
+    if(view.name==='arch'){renderArchived();const f=main.querySelector('[data-amenu]')||main.querySelector('h2');if(f){if(f.tagName==='H2')f.tabIndex=-1;f.focus()}}})();return false},'Delete forever')}
 function restoreClass(id){const L=Array.isArray(S.unen)?S.unen:[],k=L.findIndex(u=>u.c&&u.c.id===id);if(k<0)return;const [u]=L.splice(k,1);
  if(!S.classes.some(x=>x.id===u.c.id))S.classes.splice(Math.min(u.i,S.classes.length),0,u.c);save();renderRail();toast(`${u.c.name} is back on your home page`);if(view.name==='arch'){renderArchived();const f=main.querySelector('[data-amenu]')||main.querySelector('h2');if(f){if(f.tagName==='H2')f.tabIndex=-1;f.focus()}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cmenu],[data-pmenu],[data-amenu]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(POP&&POP.btn===b)return closePop(true);
- if(b.dataset.amenu){const id=b.dataset.amenu;return popMenu(b,[{label:'Restore',icon:'unarchive',keep:1,act:()=>restoreClass(id)}])}
+ if(b.dataset.amenu){const id=b.dataset.amenu;return popMenu(b,[{label:'Restore',icon:'unarchive',keep:1,act:()=>restoreClass(id)},{label:'Delete forever',icon:'delete_forever',danger:1,keep:1,act:()=>deleteClass(id)}])}
  if(b.dataset.cmenu){const id=b.dataset.cmenu,c=S.classes.find(x=>x.id===id);if(!c)return;const i=S.classes.indexOf(c),n=S.classes.length,one=cardCols()===1,it=[];
   if(i>0)it.push({label:one?'Move up':'Move left',icon:one?'arrow_upward':'arrow_back',act:()=>moveClass(id,-1)});
   if(i<n-1)it.push({label:one?'Move down':'Move right',icon:one?'arrow_downward':'arrow_forward',act:()=>moveClass(id,1)});
@@ -1783,7 +1792,7 @@ function renderClass(){
  setHeader(c,true);
  const t=view.tab||'stream';let h='';
  if(t==='stream'){
-  const feed=[...c.posts.map(p=>({...p,k:'p'})),...c.work.map(a=>({k:'a',a,when:a.posted||a.due||''}))].sort((x,y)=>(y.when||'').localeCompare(x.when||'')||((y.ts||0)-(x.ts||0)));
+  const feed=[...c.posts.map(p=>({...p,k:'p'})),...c.work.map(a=>({k:'a',a,when:a.posted||a.due||''}))].sort((x,y)=>(x.k===y.k?0:x.k==='p'?-1:1)||(y.when||'').localeCompare(x.when||'')||((y.ts||0)-(x.ts||0)));   // announcements at the very top
   const up=c.work.filter(a=>isWork(a)&&!isDone(a)&&a.due&&pD(a.due)>=pD(d(0))).sort((x,y)=>x.due.localeCompare(y.due)).slice(0,3);
   const inf=[c.section?esc(c.section):'',c.desc?esc(c.desc):'',c.subject?`<b>Subject</b> ${esc(c.subject)}`:'',c.room?`<b>Room</b> ${esc(c.room)}`:''].filter(Boolean);
   h=`<div class="cw"><div class="banwrap ${view.info&&inf.length?'iopen':''}" id="banwrap"><div class="ban ${c.light?'lightb':''}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<h1>${esc(c.name)}</h1>${inf.length?`<button type="button" class="ib binfo" id="binfo" aria-pressed="${view.info?'true':'false'}" aria-controls="cinfo" title="${view.info?'Hide':'View'} class information" aria-label="${view.info?'Hide':'View'} class information">${ms('info')}</button>`:''}</div>
@@ -1804,7 +1813,7 @@ function renderClass(){
     ${o?`<div class="cwd"><div class="pd"><span>${a.posted?'Posted '+esc(fD(a.posted)):''}</span>${a.type==='mat'?'':`<span class="st ${cl}">${st}</span>`}</div>${a.desc?`<p>${esc(a.desc)}</p>`:''}${attGrid(a.att,a.id)}${a.type==='mat'?'':`<h3>Your work</h3>${s&&s.files.length?`<div class="atts">${s.files.map((f,i)=>`<div class="att">${fileName(f,a.id,i)}${fileThumb(f,a.id,i)}</div>`).join('')}</div>`:'<p style="color:var(--mute);margin:0">Nothing attached yet.</p>'}`}</div><div class="cwfoot"><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${a.type==='mat'?'View material':'View instructions'}</a></div>`:''}</div>`}).join(''):'<p style="color:var(--mute);padding:12px 20px">Nothing here yet.</p>'}</section>`}).join('')}</div>`;
  }else{
   h=`<div class="cw ppl"><h2 style="margin-top:0">Teachers</h2>${(c.teachers||[c.teacher]).map(n=>`<div class="pr">${avP('n:'+n,32)}${esc(n)}</div>`).join('')}
-  <h2>Classmates<span style="display:flex;align-items:center;gap:4px"><small>${(n=>n+' student'+(n===1?'':'s'))(Math.max(+c.n||0,kidsOf(c).length+1))}</small><button class="ib" id="editKids" title="Edit classmates and groups" aria-label="Edit classmates and groups">${ms('edit')}</button></span></h2>${(()=>{const gs=groupsOf(c),ks=kidsOf(c);return ks.length?ks.map(k=>`<div class="pr">${avP('k:'+k.name,32)}<span class="prn">${esc(k.name)}</span>${gs.length>1?`<span class="gtag">${esc(k.g.name)}</span>`:''}</div>`).join(''):`<p class="pempty">No classmate groups are in this class yet. Tap the pencil to add one.</p>`})()}<div class="pr"><div class="av meav" style="background:#7b1fa2">${meFace()}</div>You</div></div>`;
+  <h2>Classmates<span style="display:flex;align-items:center;gap:4px"><small>${(n=>n+' student'+(n===1?'':'s'))(kidsOf(c).length+1)}</small><button class="ib" id="editKids" title="Edit classmates and groups" aria-label="Edit classmates and groups">${ms('edit')}</button></span></h2>${(()=>{const gs=groupsOf(c),ks=kidsOf(c);return ks.length?ks.map(k=>`<div class="pr">${avP('k:'+k.name,32)}<span class="prn">${esc(k.name)}</span>${gs.length>1?`<span class="gtag">${esc(k.g.name)}</span>`:''}</div>`).join(''):`<p class="pempty">No classmate groups are in this class yet. Tap the pencil to add one.</p>`})()}<div class="pr"><div class="av meav" style="background:#7b1fa2">${meFace()}</div>You</div></div>`;
  }
  main.innerHTML=h;
  if($('ann'))annWire(c);
@@ -1924,6 +1933,18 @@ async function nameClaim(f,l){const s=sessGet();if(!s||!s.t||!PROXY)return 'ok';
 /* People who signed up before names were checked: quietly claim their name once, if it's free. */
 setTimeout(function nameOnce(){if(!PROXY){nameOnce.n=(nameOnce.n||0)+1;if(nameOnce.n<8)setTimeout(nameOnce,3000);return}
  const f=S.myFirst,l=S.myLast;if(f&&l&&NAME_OK.test(f)&&NAME_OK.test(l)&&S.nmOK!==f+'|'+l)nameClaim(f,l).then(()=>{if(S.nmOK===f+'|'+l)save()}).catch(()=>{})},3000);
+/* Rude words: swearing, slurs, sexual words, insults, threats. Letters may repeat ("fuuuck"), look-alike numbers count
+   (sh1t), accents are ignored and spaced-out letters ("f u c k") are joined. Same list as the server's (lib/core.js). */
+const RUDE_STEMS=['fuck','fuk','fck','phuck','shit','sht','bitch','biatch','bastard','cunt','dickhead','pussy','slut','whore','nigg','niga','faggot','fagg','retard','wank','twat','porn','penis','vagin','boob','horny','motherf','asshole','dumbass','jackass','bullshit','dipshit','douche','tranny','rape'];
+const RUDE_WORDS=['dick','dicks','cock','cocks','ass','asses','arse','damn','crap','piss','hell','sex','sexy','nude','nudes','hoe','hoes','tit','tits','fag','fags','dumb','stupid','idiot','idiots','moron','morons','loser','losers','stfu','gtfo','kys','wtf','die','pedo','dildo','cum','anal','scum'];
+const RUDE_PHRASES=['shut up','kill yourself','kill urself','kill your self','go die','drop dead','screw you','f off','piss off','hate you','son of a'];
+const RUDE_RE=[...RUDE_STEMS.map(w=>new RegExp('^'+[...w].map(c=>c+'+').join(''))),...RUDE_WORDS.map(w=>new RegExp('^'+[...w].map(c=>c+'+').join('')+'$'))];
+const RUDE_LEET={0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',8:'b','@':'a','$':'s','!':'i','|':'i','+':'t'};
+function rudeText(t){const low=String(t||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[01345789@$!|+]/g,c=>RUDE_LEET[c]||c),flat=' '+low.replace(/[^a-z]+/g,' ').trim()+' ';
+ if(RUDE_PHRASES.some(p=>flat.includes(' '+p+' ')||flat.includes(' '+p.replace(/ /g,'')+' ')))return true;
+ const w=flat.trim().split(' ').filter(Boolean),runs=[];for(let i=0;i<w.length;i++)if(w[i].length===1){let j=i;while(j<w.length&&w[j].length===1)j++;if(j-i>=3)runs.push(w.slice(i,j).join(''));i=j}
+ return [...w,...runs].some(x=>RUDE_RE.some(r=>r.test(x)))}
+const RUDE_POST='Your announcement can’t have rude or inappropriate words. Please change it.';
 function renderAcct(){$('acct').innerHTML=`<button class="av big pfp" id="bigAv" type="button" title="Upload profile photo" aria-label="Upload profile photo">${meFace()}<span class="cam">${ms('photo_camera')}</span></button><input type="file" id="pfpIn" accept="image/*" hidden>${S.myPhoto?`<button class="lnk rmp" id="rmPfp" type="button">Remove photo</button>`:''}<h3 class="hi">Hi, <input id="nmIn" class="nmi" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="your name" aria-label="Your name" value="${esc(S.myName||'')}"><span style="margin-left:-3px">!</span></h3>
  <div class="syncbox"></div>
  <div class="panel"><div class="ph2">${ms('smart_toy')}<span>Hidden AI chat<small>Choose a person — clicking their profile picture opens the AI assistant (after your lock code).</small></span></div>${pickHTML()}
@@ -1959,10 +1980,10 @@ function renderSettings(){setHeader(null,false,'Settings');
  main.innerHTML=`<div style="max-width:760px;margin:0 auto"><details class="sgrp" data-sec="access"${SETOPEN.has('access')?' open':''}><summary><span class="ms">lock</span><span><b>Access &amp; security</b><small>Who opens the AI, lock code</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Who opens the AI</h2><p>There's no AI button on screen. Pick a teacher or classmate — clicking their profile picture opens the AI assistant.</p>${pickHTML()}${whereHTML()}</div>
  <div class="bx setbx"><h2>Lock code</h2><p>${S.ai.pinHash?'The AI chat asks for your lock code every time it opens. It locks when you close it, or after 10 minutes of no activity.':'No code yet — you’ll create one the first time you open the AI chat.'}</p><p style="font-size:12px">The code is stored scrambled${SY.mode?' and synced with your account':' in this browser only'}. It keeps casual snoopers out, but it isn't bank-level security.</p>${S.ai.pinHash?'<button class="btn" id="chgCode">Change lock code</button>':''}</div>
  </div></details><details class="sgrp" data-sec="ai"${SETOPEN.has('ai')?' open':''}><summary><span class="ms">auto_awesome</span><span><b>AI assistant</b><small>Personality, personalize, memory, model &amp; effort</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>{const lk=persLocked(q.id),on=persona().id===q.id;return `<button type="button" class="pick ${on?'on':''}${lk?' locked':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}${lk?' <em class="dflt">Upgrade</em>':''}<small>${esc(q.role)}</small></span><span class="ms rad">${lk?'lock':on?'radio_button_checked':'radio_button_unchecked'}</span></button>`}).join('')}</div></div>
- <div class="bx setbx"><h2>Personalize the AI</h2><p>Tell the AI a bit about you so its answers fit. This is saved with your classes and synced to your account.</p>
+ <div class="bx setbx"><h2>Personalize the AI</h2>${freeAI()?`<p>Tell the AI about you and how you like answers, so it fits you. <b>This comes with the upgrade</b> (coming soon).</p><button type="button" class="pill memlock" id="aiPLock">${ms('lock')}Personalize the AI — upgrade</button></div>`:`<p>Tell the AI a bit about you so its answers fit. This is saved with your classes and synced to your account.</p>
  <label class="plab">What should the AI know about you?<textarea id="aiAbout" maxlength="600" rows="3" placeholder="Example: I love soccer and drawing. Fractions are tricky for me.">${esc(S.ai.about||'')}</textarea></label>
  <label class="plab">How should it answer?<textarea id="aiHow" maxlength="600" rows="3" placeholder="Example: Keep it short, use sports examples and quiz me at the end.">${esc(S.ai.how||'')}</textarea></label>
- <button class="btn" id="aiPSave" type="button">Save</button></div>
+ <button class="btn" id="aiPSave" type="button">Save</button></div>`}
 
  <div class="bx setbx"><h2>Memory</h2><p>The AI can remember things you tell it — like your interests, goals or what you find tricky — and use them in every chat, like ChatGPT’s memory. It saves things by itself, or say “remember that…”.${freeAI()?` <b>Free plan:</b> up to ${FREE_MEM} things, saved by the AI. Typing your own comes with the upgrade (coming soon).`:''}</p>
  <label class="swrow"><input type="checkbox" id="memOn" ${S.ai.memOn!==false?'checked':''}><span class="sw" aria-hidden="true"></span><span>Let the AI remember things across chats</span></label>
@@ -1987,6 +2008,7 @@ function renderSettings(){setHeader(null,false,'Settings');
  const cc=$('chgCode');if(cc)cc.onclick=()=>changeCode(renderSettings);
  paintSync();
  const eg=$('edGrp');if(eg)eg.onclick=()=>editGroups(null);
+ {const pl=$('aiPLock');if(pl)pl.onclick=upgradeSoon}
  const ps=$('aiPSave');if(ps)ps.onclick=()=>{S.ai.about=$('aiAbout').value.trim().slice(0,600);S.ai.how=$('aiHow').value.trim().slice(0,600);save();toast('Saved — the AI will use this from your next message')};
  const mo=$('memOn');if(mo)mo.onchange=()=>{S.ai.memOn=mo.checked;save();toast(mo.checked?'Memory on — the AI can remember things across chats':'Memory off — the AI won’t use or save memories')};
  const msb=$('memSet');if(msb)msb.onclick=e=>{const b=e.target.closest('[data-mdel]');if(!b)return;S.ai.mem=memList().filter(x=>x.id!==b.dataset.mdel);save();renderSettings();toast('Forgotten')};
@@ -2082,11 +2104,11 @@ function openPostDlg(c){const L=$('layer');L.innerHTML=`<div class="modal pmodal
   else if(k==='link')subDlg('Add link','Link',v=>httpUrl(v)||'Enter a valid link',u=>{atts.push({name:u.hostname.replace(/^www\./,'')+(u.pathname.length>1?u.pathname:''),kind:'Link',href:u.href});paintAtt()});
   else subDlg('Add video','YouTube link',v=>{const m=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/i.exec(v);return m?{id:m[1]}:'Paste a YouTube video link'},r=>{atts.push({name:'YouTube video',kind:'YouTube',href:'https://www.youtube.com/watch?v='+r.id});paintAtt()})});
  fi.onchange=async()=>{const fs=[...fi.files];fi.value='';for(const x of fs){if(atts.length>=20){toast('You can attach up to 20 files');break}let u='';if(/^image\//.test(x.type)){if(x.size>40e6){toast(x.name+' is too big (40 MB max)');continue}try{u=await shrinkImg(x,1600,.82)}catch(e){u=''}}atts.push({name:x.name,type:x.type||'file',url:u})}paintAtt()};
- f.onsubmit=e=>{e.preventDefault();if(post.disabled)return;const text=ed.innerText.replace(/\n{3,}/g,'\n\n').trim();if(!text)return;
+ f.onsubmit=e=>{e.preventDefault();if(post.disabled)return;const text=ed.innerText.replace(/\n{3,}/g,'\n\n').trim();if(!text)return;if(rudeText(text)){toast(RUDE_POST);ed.focus();return}
   const html=cleanHTML(ed.innerHTML),p={id:uid(),who:'You',when:d(0),ts:Date.now(),text,html};if(atts.length)p.att=atts.slice();
   c.posts.push(p);if(!save(1)){c.posts.pop();save(1);toast('Not enough storage space — remove a picture first');return}close();renderClass()};
  setTimeout(()=>ed.focus(),40)}
-const composePost=c=>modal(`<h2>Announcement</h2><textarea name="t" required placeholder="Announce something to your class"></textarea>`,fd=>{const t=String(fd.get('t')||'').trim();if(!t){toast('Write something first');return false}c.posts.push({id:uid(),who:'You',when:d(0),text:t});save();renderClass()},'Post');
+const composePost=c=>modal(`<h2>Announcement</h2><textarea name="t" required placeholder="Announce something to your class"></textarea>`,fd=>{const t=String(fd.get('t')||'').trim();if(!t){toast('Write something first');return false}if(rudeText(t)){mErr(RUDE_POST);return false}c.posts.push({id:uid(),who:'You',when:d(0),text:t});save();renderClass()},'Post');
 const newAssignment=c=>modal(`<h2>Assignment</h2><label>Title<input type="text" name="ti" required></label><label>Instructions (optional)<textarea name="de"></textarea></label><label>Topic<input type="text" name="to" list="tl" value="${esc(c.topics[0]||'')}"><datalist id="tl">${c.topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label><label>Due<input type="date" name="du" value="${d(7)}"></label><label>Points<input type="text" name="pt" value="100" inputmode="numeric"></label>`,fd=>{const ti=String(fd.get('ti')||'').trim(),to=String(fd.get('to')||'').trim();if(!ti){toast('Add a title first');return false}if(to&&!c.topics.includes(to))c.topics.push(to);c.work.push({id:uid(),topic:to,title:ti,desc:String(fd.get('de')||'').trim(),due:fd.get('du'),pts:+fd.get('pt')||0,posted:d(0)});save();renderClass();toast('Assignment posted')},'Assign');
 
 document.addEventListener('click',e=>{
@@ -2249,8 +2271,8 @@ function sysPrompt(o){o=o||{};const P=persona(),me=(S.myName||'').trim(),A=S.ai|
  if(A.memOn!==false){const M=memList();
   L.push(`MEMORY (shared across all of their chats): ${M.length?`what you remember about the student —\n${M.slice(0,freeAI()?FREE_MEM:40).map(x=>'- '+x.t).join('\n')}\nUse these naturally when they are relevant; don’t list them back or bring them up for no reason.`:'you don’t remember anything about the student yet.'}
 To remember something new that will help in future chats — their interests, goals, favourite things, subjects they find hard, how they like answers, projects they’re working on, or anything they ask you to remember — add a hidden line at the very end of your reply: <<remember: one short fact written in third person>>. Save only lasting, useful facts, not one-off questions or things already listed. Never save passwords, addresses, phone numbers, emails, or private health or family details. If they ask you to forget something, add <<forget: that fact>>. If they ask what you remember, tell them.`)}
- if(A.about)L.push(`ABOUT THE STUDENT (written by them): ${String(A.about).slice(0,600)}`);
- if(A.how)L.push(`HOW THEY LIKE ANSWERS (written by them): ${String(A.how).slice(0,600)}`);
+ if(A.about&&!freeAI())L.push(`ABOUT THE STUDENT (written by them): ${String(A.about).slice(0,600)}`);
+ if(A.how&&!freeAI())L.push(`HOW THEY LIKE ANSWERS (written by them): ${String(A.how).slice(0,600)}`);
  [projPrompt(),cvPrompt(),pastPrompt()].filter(Boolean).forEach(t=>L.push(t));
  if(mode!=='general'&&!voice)L.push(`CURRENT MODE — ${MODES[mode].l}: ${MODES[mode].p}`);
  L.push(`BACKGROUND (use only when they ask about school, classes or due dates — don’t steer conversations toward schoolwork) — their classes: ${S.classes.map(c=>c.name+' ('+c.teacher+')').join(', ')}.\nOutstanding classwork:\n${workSummary()}${ctx.cls?`\nThey opened this chat from ${ctx.cls.name}.`:''}${ctx.asg?`\nThey are looking at “${ctx.asg.title}”${ctx.asg.due?', due '+fDw(ctx.asg.due):''}.${ctx.asg.att&&ctx.asg.att.length?' Its attachments (titles only — you can’t open them): '+ctx.asg.att.map(x=>x[1]+' ('+x[0]+')').join('; ')+'.':''}`:''}`);
@@ -2301,8 +2323,10 @@ $('tsave').onclick=()=>{if(!cur||!cur.msgs.length){toast('Send a message first, 
 function startNew(){if(busy)ctrl?.abort();newChat();pend=[];renderPend();renderMsgs();applyPersona();renderSide();syncSaveBtn();tq.focus()}
 
 /* ----- header, modes, layout ----- */
-function applyPersona(){const P=persona();$('thAv').innerHTML=pav(P,34);$('thName').textContent=P.name;$('tctx').textContent='All-in-one AI'+((cur&&cur.msgs.length?cur.ctx:labelOf(ctx))?' · '+(cur&&cur.msgs.length?cur.ctx:labelOf(ctx)):'')}
+function applyPersona(){const P=persona();$('thAv').innerHTML=pav(P,34);$('thName').textContent=P.name;$('tper').setAttribute('aria-label',`Personality: ${P.name}. Change personality`);$('tctx').textContent='All-in-one AI'+((cur&&cur.msgs.length?cur.ctx:labelOf(ctx))?' · '+(cur&&cur.msgs.length?cur.ctx:labelOf(ctx)):'')}
 function setMode(m){mode=MODES[m]?m:'general';$('tmodeIco').textContent=MODES[mode].i;$('tmodeLbl').textContent=MODES[mode].l;$('tmenu').classList.add('hide');$('tmode').setAttribute('aria-expanded','false')}
+$('tper').onclick=e=>{e.stopPropagation();const b=$('tper');if(POP&&POP.btn===b)return closePop(true);const cur=persona().id;
+ popMenu(b,PERS.map(p=>{const lk=persLocked(p.id);return {label:`${p.name} — ${p.role}${lk?' (upgrade)':''}`,icon:lk?'lock':p.id===cur?'check':p.icon,act:()=>{setStyle(p.id);if(!lk)applyPersona()}}}))};
 $('tmode').onclick=e=>{e.stopPropagation();const mn=$('tmenu');if(!mn.classList.contains('hide')){mn.classList.add('hide');$('tmode').setAttribute('aria-expanded','false');return}
  mn.innerHTML=Object.entries(MODES).map(([k,v])=>`<button type="button" role="menuitemradio" aria-checked="${k===mode}" class="${k===mode?'on':''}" data-mode="${k}"><span class="ms">${v.i}</span><span>${esc(v.l)}<small>${esc(v.d)}</small></span></button>`).join('');mn.classList.remove('hide');$('tmode').setAttribute('aria-expanded','true')};
 $('tmenu').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){setMode(b.dataset.mode);tq.focus()}};
@@ -3373,7 +3397,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('#bellBtn');if(b)
  const p=$('bellP');if(p&&!p.classList.contains('hide')&&!p.contains(e.target))bellClose()});
 document.addEventListener('keydown',e=>{const p=$('bellP');if(e.key==='Escape'&&p&&!p.classList.contains('hide')){e.stopPropagation();bellClose(true)}},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)bellPoll()});
-setInterval(bellPoll,60000);setTimeout(function bellStart(){if(!PROXY){bellStart.n=(bellStart.n||0)+1;if(bellStart.n<10)setTimeout(bellStart,2000);return}bellPoll()},1500);
+setInterval(bellPoll,60000);setTimeout(function bellStart(){if(!PROXY){bellStart.n=(bellStart.n||0)+1;if(bellStart.n<10)setTimeout(bellStart,2000);return}planCheck().then(bellPoll)},1500);
+/* Who you are (owner or free) comes from your account, as soon as the page loads. */
+async function planCheck(){const s=sessGet();if(!s||!s.t||!PROXY||inClaude())return;const j=await acctPost({op:'me'},s.t);if(!j.ok||!j.plan)return;
+ let was='';try{was=localStorage.getItem('clone.ai.plan')||'';localStorage.setItem('clone.ai.plan',j.plan)}catch(_){}
+ if(was!==j.plan&&view&&view.name==='set')renderSettings()}
 async function devPost(b){const ss=sessGet();if(!ss)return {ok:false,msg:'Sign in first.'};
  try{const h={'content-type':'application/json',authorization:'Bearer '+ss.t};if(DP)h['x-panel']=DP;const r=await fetch('/api/admin',{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
   if(r.ok)return Object.assign({ok:true},j);if(j.error&&j.error.type==='panel_locked'){DP=null;devLock(j.error.message)}return {ok:false,type:j.error&&j.error.type,msg:(j.error&&j.error.message)||'Something went wrong.'}}
@@ -4191,7 +4219,7 @@ function urlJoin(){try{const u=new URL(location.href);if(!u.searchParams.has('in
 function needAuth(){return location.protocol!=='file:'&&!inClaude()&&!loadSession()}
 function authGate(mode,prefill){const H=document.documentElement;H.classList.add('needauth');let g=$('authgate');if(!g){g=document.createElement('div');g.id='authgate';document.body.append(g)}
  const create=mode==='new',P=prefill||{};
- g.innerHTML=`<div class="agcard"><div class="agbrand"><span>Classroom Clone</span></div><div id="agbody">
+ g.innerHTML=`<div class="agcard"><div class="agbrand"><span>Classroom</span></div><div id="agbody">
   ${create?joinBar(0):''}
   <h1>${create?'Create your account':'Sign in'}</h1><p class="agsub">${create?(P.note?'Almost there: finish signing up below.':'New accounts need the site owner’s OK. Fill this in and press Continue to send your request.'):'Welcome back.'}</p>
   ${create&&NOTE[P.note]?`<div class="agaskw ${NOTE[P.note][0]}" role="status">${ms(NOTE[P.note][1])}<p>${NOTE[P.note][2](P.e||'',P.via||'')}</p></div>`:''}
