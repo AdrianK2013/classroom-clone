@@ -122,9 +122,7 @@ export default async function handler(req, res) {
     }
     if (acct.day !== today()) { acct.day = today(); acct.n = 0; }
     const lim = msgsFor(acct);
-    if ((acct.n || 0) >= lim) return bad(res, 429, 'free_limit', lim < e.freeMsgs
-      ? `New accounts get ${lim} free message a day for their first week, then ${e.freeMsgs}. You get another at midnight (Toronto time). ${UPGRADE}`
-      : `You’ve used today’s ${lim} free messages. You get ${lim} more at midnight (Toronto time). ${UPGRADE}`);
+    if ((acct.n || 0) >= lim) return bad(res, 429, 'free_limit', `You’ve used today’s ${lim} free messages. You get ${lim} more at midnight (Toronto time). ${UPGRADE}`);
     if (!await useDaily('free', e.freeDaily)) return bad(res, 429, 'free_full', `The free plan is busy today — try again tomorrow. ${UPGRADE}`);
     acct.n = (acct.n || 0) + 1;
     await writeJ(path, acct);

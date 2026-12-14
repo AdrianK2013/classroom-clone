@@ -1,43 +1,14 @@
 // AI accounts = the site accounts. New accounts confirm their email once with a 6-digit code.
 // After that, signing into the site (email + password) also signs into the AI: the browser sends a
 // one-way "check value" made from the password — never the password itself — and the server compares it.
-// Limits: codes expire in 10 minutes, 5 wrong tries per code, a few codes per email per hour,
-// a few sign-up codes per network per day, and only ONE account per device (in any browser).
+// New accounts need an invite code from the site owner (each code works once). Other limits: email codes
+// expire in 10 minutes, 5 wrong tries per code, a few codes per email per hour.
 import crypto from 'node:crypto';
-import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, clerkReady, clerkEmail, emailProof, banInfo, banMsg, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, deviceKeys, ipOf, cleanEmail, sendCode, today, month, nextMonthDay, knownProvider, msgsFor } from '../lib/core.js';
+import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor } from '../lib/core.js';
 
 const ipTries = new Map();
-// One account per device = same computer traits on the same network. The traits alone (any network)
-// get a small allowance: enough for classmates with the same laptop model, not for VPN-hopping.
-const HW_CAP = 3;
-// A browser that made an account keeps a signed marker (it survives sign-out and deleting the account),
-// so that browser can never make a second account, on any network.
-// Deleting an account: that browser and that email wait 7 days before making a new one.
-const WAIT = 7 * 864e5;
-const goneRec = id => readJ(`gone/${id}.json`);
-const recent = g => !!(g && g.at && Date.now() - g.at < WAIT);
-const openOn = g => new Date(g.at + WAIT).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
-const DEVWAIT = g => `An account made in this browser was deleted recently. You can make a new one on ${openOn(g)}.`;
-// Device records remember which accounts were made on each device (kept for the record; they don't block anyone).
-const bump = (r, eid) => { if (!r.ids) r.ids = []; if (!r.ids.includes(eid)) r.ids.push(eid); r.a = r.ids.length; };
-// New accounts (each window starts with its first new account):
-// at most 20 per Wi-Fi (internet address) per 24 hours, and 100 for the whole site per 72 hours.
-const NET_MAX = 20, NET_WIN = 864e5, ALL_MAX = 100, ALL_WIN = 3 * 864e5;
-const netKey = req => `net/${h('ip|' + ipOf(req), 32)}.json`, ALL_KEY = 'net/_all.json';
-const until = (r, win) => new Date(r.start + win).toLocaleString('en-US', { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Toronto' });
-const atMax = (r, max, win) => r && Date.now() - r.start < win && r.n >= max;
-const netBlock = async req => {
-  const [a, n] = await Promise.all([readJ(ALL_KEY), readJ(netKey(req))]);
-  if (atMax(a, ALL_MAX, ALL_WIN)) return `Lots of people joined recently, so new accounts are paused. Try again after ${until(a, ALL_WIN)}.`;
-  if (atMax(n, NET_MAX, NET_WIN)) return `Too many new accounts were made on this Wi-Fi recently. Try again after ${until(n, NET_WIN)}.`;
-  return null;
-};
-const add = async (k, win) => { let r = await readJ(k); if (!r || Date.now() - r.start >= win) r = { start: Date.now(), n: 0 }; r.n++; await writeJ(k, r); };
-const netBump = req => Promise.all([add(netKey(req), NET_WIN), add(ALL_KEY, ALL_WIN)]);
-// The browser's marker names the account MADE in it (signing in never marks a browser): one account per browser.
-const markBlocks = async (req, eid) => { const m = readToken(req.headers['x-dmark']); if (!(m && m.m && m.c && m.a && m.a !== eid) || isOwnerId(eid)) return null; if (await readJ(`acct/${m.a}.json`)) return MARKMSG; if (await readJ(`pban/${m.a}.json`)) return 'This browser can’t make an account on this site.'; const g = await goneRec(m.a); return recent(g) ? DEVWAIT(g) : null; };
-// An email whose account was deleted waits 7 days too.
-const goneBlocks = async eid => { if (isOwnerId(eid)) return null; if (await readJ(`pban/${eid}.json`)) return PBANMSG; const g = await goneRec(eid); return recent(g) ? `This email’s account was deleted recently. You can make a new account with it on ${openOn(g)}.` : null; };
+// A permanently banned email can never make an account again.
+const pbanBlocks = async eid => (!isOwnerId(eid) && await readJ(`pban/${eid}.json`)) ? PBANMSG : null;
 // ---------- invite codes ----------
 // Sign-up is invite-only. Only the owner makes codes (in the dev panel), and each code works for ONE email.
 // The owner never needs a code.
@@ -73,10 +44,6 @@ const newTrust = (acct, eid, days) => {
   acct.trust = [...(acct.trust || []).slice(-9), n];               // the last 10 trusted browsers
   return signToken({ k: 'trust', a: eid, tv: acct.tv || 0, n, exp: Date.now() + Number(days) * 864e5 });
 };
-const PROVMSG = 'Please use an email from a well-known provider (like Gmail, Outlook, iCloud or Yahoo) or your school email.';
-const MARKMSG = 'This browser already has an account. Sign in to that account instead — only one account per device.';
-// c:1 = 'this browser made this account'. Older markers were also handed out on plain sign-ins, so they're ignored.
-const newMark = eid => signToken({ m: 1, c: 1, a: eid, exp: Date.now() + 5 * 365 * 864e5 });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const bad = (res, s, type, message) => res.status(s).json({ error: { type, message } });
 
@@ -167,26 +134,18 @@ export default async function handler(req, res) {
     const raw = String(got).trim().toLowerCase(), em = cleanEmail(raw);
     if (!em || em.bad) return bad(res, 400, 'bad_email', 'That account’s email can’t be used here.');
     const eid = h('email|' + em.id, 32), path = `acct/${eid}.json`, sid = syncIdOf(raw);
-    let acct = await readJ(path), made = false;
+    let acct = await readJ(path);
     if (acct && !acct.dk) return bad(res, 409, 'use_password', 'This email already has an account with a password. Sign in with your email and password instead.');
     if (pre && (!acct || pre.o !== eid)) return bad(res, 401, 'expired', 'That took too long. Sign in again.');
-    if (!acct) { const why = await markBlocks(req, eid); if (why) return bad(res, 403, 'device_full', why); }
-    { const w = !acct && await goneBlocks(eid); if (w) return bad(res, 403, 'deleted_recently', w); }
+    { const w = !acct && await pbanBlocks(eid); if (w) return bad(res, 403, 'banned', w); }
     if (!acct) {
       if (await readJ(`sync/${sid}.json`)) return bad(res, 409, 'use_password', 'This email already has an account with a password. Sign in with your email and password instead.');
-      const d = deviceKeys(req);
-      if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
-      const [A0, B0] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); const A = A0 || {}, B = B0 || {};
-      if (!isOwnerId(eid)) { const why = await netBlock(req); if (why) return bad(res, 403, 'device_full', why); }
       const [ie, inv] = await invCheck(eid, body.invite, em.id); if (ie) return bad(res, 403, ie[0], ie[1]);
       const dk = crypto.randomBytes(32).toString('base64');
-      acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, dk: seal(dk), via: 'oauth', em: raw }; made = true;
+      acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, dk: seal(dk), via: 'oauth', em: raw };
       acct.vh = h('ver|' + crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(dk, 'base64').toString('hex')).digest('hex'));
-      if (!isOwnerId(eid)) acct.ramp = 1;
       if (inv) acct.by = await invUse(inv, eid);
-      bump(A, eid); bump(B, eid);
-      if (!isOwnerId(eid)) await netBump(req);
-      await Promise.all([writeJ(path, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
+      await writeJ(path, acct);
     }
     let stoken, trust;
     if (acct.totp && isTrusted(acct, eid, body.trust)) stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
@@ -204,7 +163,7 @@ export default async function handler(req, res) {
     }
     if (acct.em !== raw) { acct.em = raw; await writeJ(path, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-    return res.status(200).json({ email: raw, sid, dk: unseal(acct.dk), token, stoken, trust, dmark: made ? newMark(eid) : undefined, left: await acctLeft(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+    return res.status(200).json({ email: raw, sid, dk: unseal(acct.dk), token, stoken, trust, left: await acctLeft(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   // ---------- two-step verification ----------
@@ -285,8 +244,6 @@ export default async function handler(req, res) {
     }
     if (acct && acct.totp && !proven) { const st = readToken(body.stoken); if (!st || st.tv !== (acct.tv || 0)) return bad(res, 401, 'need_2fa', 'Two-step verification needed.'); }
     const syncId = crypto.createHash('sha256').update('cc-sync-id:v2:' + raw).digest('hex');
-    // Remember the deletion: that email (and the browser that made it) waits 7 days.
-    await writeJ(`gone/${eid}.json`, { at: Date.now() });
     await Promise.all([delJ(`sync/${syncId}.json`), delJ(`sync2fa/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), clerkDeleteEmail(raw)]);
     return res.status(200).json({ ok: true });
   }
@@ -362,18 +319,11 @@ export default async function handler(req, res) {
     if (em.bad) return bad(res, 400, 'disposable', 'Please use a real email address, not a throwaway one.');
     if (await isTempLive(em.dom)) return bad(res, 400, 'disposable', 'Please use a real email address, not a throwaway one.');
     if (!await canReceiveMail(em.dom)) return bad(res, 400, 'no_mx', 'That email address can’t receive mail. Check for typos.');
-    const d = deviceKeys(req);
-    const isNewProv = !knownProvider(em.dom) && !isOwnerId(h('email|' + em.id, 32));
-    if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
     const eid = h('email|' + em.id, 32), acctPath = `acct/${eid}.json`;
-    let acct = await readJ(acctPath), made = false;
-    if (!acct && isNewProv) return bad(res, 400, 'provider', PROVMSG);
-    const full = async () => { const [a1, b1] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]); return [a1 || {}, b1 || {}, await netBlock(req)]; };
-    if (!acct) { const why = await markBlocks(req, eid); if (why) return bad(res, 403, 'device_full', why); }
-    { const w = !acct && await goneBlocks(eid); if (w) return bad(res, 403, 'deleted_recently', w); }
+    let acct = await readJ(acctPath);
+    { const w = !acct && await pbanBlocks(eid); if (w) return bad(res, 403, 'banned', w); }
     if (op === 'precheck') {
       if (acct && acct.dk) return bad(res, 409, 'use_oauth', 'This email signs in with Google or Apple. Use that button instead.');
-      if (!acct && !isOwnerId(eid)) { const why = (await full())[2]; if (why) return bad(res, 403, 'device_full', why); }
       if (!acct) { const [ie] = await invCheck(eid, body.invite, em.id); if (ie) return bad(res, 403, ie[0], ie[1]); }
       return res.status(200).json({ ok: true, isNew: !acct });
     }
@@ -383,20 +333,15 @@ export default async function handler(req, res) {
     if (!ge || ge.bad || ge.id !== em.id) return bad(res, 401, 'clerk_bad', 'That email couldn’t be confirmed. Try again.');
     const ver = /^[a-f0-9]{64}$/.test(String(body.ver || '')) ? String(body.ver) : '';
     if (!acct) {
-      const [A, B, isFull] = await full();
-      if (isFull && !isOwnerId(eid)) return bad(res, 403, 'device_full', isFull);
       const [ie, inv] = await invCheck(eid, body.invite, em.id); if (ie) return bad(res, 403, ie[0], ie[1]);
-      acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, em: em.shown }; made = true;
+      acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, em: em.shown };
       if (ver) acct.vh = h('ver|' + ver);
-      if (!isOwnerId(eid)) acct.ramp = 1;
       if (inv) acct.by = await invUse(inv, eid);
-      bump(A, eid); bump(B, eid);
-      if (!isOwnerId(eid)) await netBump(req);
-      await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
+      await writeJ(acctPath, acct);
     } else if (ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
     if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-    return res.status(200).json({ token, dmark: made ? newMark(eid) : undefined, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+    return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   if (op !== 'start' && op !== 'verify') return bad(res, 400, 'bad_op', 'Something went wrong. Refresh the page and try again.');
@@ -406,30 +351,21 @@ export default async function handler(req, res) {
   if (em.bad) return bad(res, 400, 'disposable', 'Please use a real email address, not a throwaway one.');
   if (await isTempLive(em.dom)) return bad(res, 400, 'disposable', 'Please use a real email address, not a throwaway one.');
     if (!await canReceiveMail(em.dom)) return bad(res, 400, 'no_mx', 'That email address can’t receive mail. Check for typos.');
-  const d = deviceKeys(req);
-  if (!d.ok) return bad(res, 400, 'no_device', 'Your browser didn’t send enough info. Turn off strict privacy blocking for this site and try again.');
   const ip = ipOf(req), eid = h('email|' + em.id, 32);
-  if (!knownProvider(em.dom) && !isOwnerId(eid) && !(await readJ(`acct/${eid}.json`))) return bad(res, 400, 'provider', PROVMSG);
   const otpPath = `otp/${eid}.json`, acctPath = `acct/${eid}.json`;
 
   if (op === 'start') {
     const now = Date.now();
     const daily = (await readJ(`day/${today()}.json`)) || {};
     const ipk = h('ip|' + ip, 16), ipCodes = (daily.codes || {})[ipk] || 0;
-    // Generous, so a whole class on school Wi-Fi can sign in; new accounts are limited separately (20 per Wi-Fi per 24 h).
+    // Generous, so a whole class on school Wi-Fi can sign in.
     if (ipCodes >= 60 && !isOwnerId(eid)) return bad(res, 429, 'too_many', 'Too many sign-in codes from this network today. Try again tomorrow.');
     const otp = (await readJ(otpPath)) || {};
     const recent = (otp.sent || []).filter(t => now - t < 3600e3);
     if (recent.length >= 3) return bad(res, 429, 'too_many', 'Too many codes for this email. Wait an hour and try again.');
     const existing = await readJ(acctPath);
-    if (!existing) { const why = await markBlocks(req, eid); if (why) return bad(res, 403, 'device_full', why); }
-    { const w = !existing && await goneBlocks(eid); if (w) return bad(res, 403, 'deleted_recently', w); }
-    if (!existing && !isOwnerId(eid)) {
-      const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
-      const why = await netBlock(req);
-      if (why) return bad(res, 403, 'device_full', why);
-      const [ie] = await invCheck(eid, body.invite, em.id); if (ie) return bad(res, 403, ie[0], ie[1]);
-    }
+    { const w = !existing && await pbanBlocks(eid); if (w) return bad(res, 403, 'banned', w); }
+    if (!existing && !isOwnerId(eid)) { const [ie] = await invCheck(eid, body.invite, em.id); if (ie) return bad(res, 403, ie[0], ie[1]); }
     const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
     try { await sendCode(em.shown, code); } catch { return bad(res, 502, 'mail_failed', 'Couldn’t send the email. Check the address and try again.'); }
     await writeJ(otpPath, { c: h('otp|' + eid + '|' + code), exp: now + 10 * 60e3, tries: 0, sent: [...recent, now] });
@@ -454,23 +390,17 @@ export default async function handler(req, res) {
   ipTries.delete(ip);
   await writeJ(otpPath, { sent: otp.sent || [] });
   const ver = /^[a-f0-9]{64}$/.test(String(body.ver || '')) ? String(body.ver) : '';
-  let acct = await readJ(acctPath), made = false;
+  let acct = await readJ(acctPath);
   if (acct && ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
-  { const w = !acct && await goneBlocks(eid); if (w) return bad(res, 403, 'deleted_recently', w); }
+  { const w = !acct && await pbanBlocks(eid); if (w) return bad(res, 403, 'banned', w); }
   if (!acct) {
-    acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, em: em.shown }; made = true;
+    acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, em: em.shown };
     if (ver) acct.vh = h('ver|' + ver);
-    const [a, b] = await Promise.all([readJ(`dev/${d.dev}.json`), readJ(`dev/${d.hw}.json`)]);
-    const A = a || {}, B = b || {};
-    if (!isOwnerId(eid)) { const why = await netBlock(req); if (why) return bad(res, 403, 'device_full', why); }
     const [ie, inv] = await invCheck(eid, body.invite, em.id); if (ie) return bad(res, 403, ie[0], ie[1]);
-    if (!isOwnerId(eid)) acct.ramp = 1;
     if (inv) acct.by = await invUse(inv, eid);
-    bump(A, eid); bump(B, eid);
-    if (!isOwnerId(eid)) await netBump(req);
-    await Promise.all([writeJ(acctPath, acct), writeJ(`dev/${d.dev}.json`, A), writeJ(`dev/${d.hw}.json`, B)]);
+    await writeJ(acctPath, acct);
   }
   if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }
   const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
-  return res.status(200).json({ token, dmark: made ? newMark(eid) : undefined, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+  return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
 }

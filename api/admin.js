@@ -92,16 +92,15 @@ export default async function handler(req, res) {
 
   if (op === 'stats') {
     const e = env();
-    const [accts, invs, win, day] = await Promise.all([all('acct/'), all('inv/'), readJ('net/_all.json'), readJ(`day/${today()}.json`)]);
+    const [accts, invs, day] = await Promise.all([all('acct/'), all('inv/'), readJ(`day/${today()}.json`)]);
     const recs = await Promise.all(accts.map(readJ));
     const codes = await Promise.all(invs.map(readJ));
-    const open72 = win && Date.now() - win.start < 3 * 864e5;
     return res.status(200).json({
       accounts: recs.filter(Boolean).length,
       banned: recs.filter(a => a && banInfo(a)).length,
       permBanned: (await all('pban/')).length,
       newToday: recs.filter(a => a && Date.now() - (a.created || 0) < 864e5).length,
-      signups: { n: open72 ? win.n : 0, max: 100, resets: open72 ? win.start + 3 * 864e5 : null },
+      newWeek: recs.filter(a => a && Date.now() - (a.created || 0) < 7 * 864e5).length,
       ai: { used: (day && day.free) || 0, cap: e.freeDaily, perAccount: e.freeMsgs },
       appeals: (await Promise.all((await all('acct/')).map(readJ))).filter(x => x && x.appeal && x.appeal.status === 'pending' && banInfo(x)).length,
       invites: { unused: codes.filter(c => c && (c.email || c.open) && !c.used && !c.off).length, used: codes.filter(c => c && c.used).length },
