@@ -155,9 +155,9 @@ export default async function handler(req, res) {
   }
 
   if (op === 'appeals') {
-    const recs = (await Promise.all((await all('acct/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1] && x[1].appeal && banInfo(x[1]) && x[1].appeal.ban === x[1].ban.at);
+    const recs = (await Promise.all((await all('acct/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1] && x[1].appeal && x[1].appeal.status === 'pending' && banInfo(x[1]) && x[1].appeal.ban === x[1].ban.at);   // only ones still waiting: handled appeals disappear
     const rows = recs.map(([id, a]) => ({ id, email: a.em || '', text: a.appeal.text, at: a.appeal.at, status: a.appeal.status, until: banInfo(a).until || 0 }))
-      .sort((x, y) => (x.status === 'pending' ? 0 : 1) - (y.status === 'pending' ? 0 : 1) || y.at - x.at);
+      .sort((x, y) => x.at - y.at);   // oldest first
     return res.status(200).json({ appeals: rows, pending: rows.filter(r => r.status === 'pending').length });
   }
   if (op === 'appeal_deny') {

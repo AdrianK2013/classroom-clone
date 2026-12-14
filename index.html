@@ -479,32 +479,64 @@ a.att:hover,a.att:focus-visible{border-color:#747775;background:#f8fafd}
 .mcard.on{border-color:#0b57d0;background:#e8f0fe;box-shadow:0 0 0 1px #0b57d0 inset}
 .mcard.locked,.seg button.locked{opacity:.55}
 .aginv{margin-bottom:6px}
-#banscr{position:fixed;inset:0;z-index:90;background:var(--pg,#f8fafd);display:grid;place-items:center;padding:20px;overflow:auto}body.isbanned{overflow:hidden}
+</style><style data-nodark>/* Dev panel: dark mode comes from the colour variables, so the automatic dark-mode copier skips this block. */
+/* text on the light-blue 'selected' colour */:root{--selink:#001d35}html.dark{--selink:#c2e7ff}
+#devp{position:fixed;inset:0;z-index:55;background:var(--pg,#f8fafd);color:var(--ink,#1f1f1f);overflow:auto;font-size:14px}
+.dptop{position:sticky;top:0;z-index:2;background:var(--pg,#f8fafd);max-width:960px;margin:0 auto;padding:0 20px}
+.dph{display:flex;align-items:center;gap:12px;padding:14px 0 4px}.dph h1{flex:1;margin:0;font:400 22px var(--hd)}
+.dptabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.dptabs::-webkit-scrollbar{display:none}
+.dptabs button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mute);font:500 14px var(--hd);padding:10px 12px 9px;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;transition:none;flex:none}.dptabs .dpsh{display:none}
+.dptabs button .ms{font-size:18px}.dptabs button:hover{background:var(--hover)}.dptabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.dpcnt{font-style:normal;font-size:12px;line-height:18px;padding:0 7px;border-radius:9px;background:var(--fill);color:var(--mute)}.dpcnt:empty{display:none}.dpcnt.hot{background:#b3261e;color:#fff}
+.dpb{max-width:960px;margin:0 auto;padding:16px 20px 48px}.dpload{color:var(--mute)}
+.dpbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--blue);font:500 13.5px var(--hd);cursor:pointer;white-space:nowrap;flex:none}
+.dpbtn .ms{font-size:18px}.dpbtn:hover{background:var(--hover)}.dpbtn:disabled{opacity:.5;cursor:default}
+.dpbtn.pri{background:var(--blue);border-color:var(--blue);color:#fff}html.dark .dpbtn.pri{color:#062e6f}
+.dpbtn.red{color:#b3261e}html.dark .dpbtn.red{color:#f2b8b5}
+.dpico{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer;padding:0}.dpico:hover{background:var(--hover);color:var(--ink)}.dpico .ms{font-size:18px}
+.dptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.dptile{box-sizing:border-box;display:grid;gap:2px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:default}
+.dptile[data-go]{cursor:pointer}.dptile[data-go]:hover{background:var(--hover)}.dptile span{font-size:12.5px;color:var(--mute)}.dptile b{font:400 24px var(--hd)}.dptile b i{font-style:normal;font-size:15px;color:var(--mute)}.dptile small{font-size:12px;color:var(--mute)}
+.dplim{margin-top:14px;font-size:13px;color:var(--mute)}.dplim summary{cursor:pointer;width:max-content}.dplim ul{margin:8px 0 0;padding-left:18px;line-height:1.7}
+.dptool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.dpsearch{display:flex;align-items:center;gap:8px;flex:1;min-width:200px;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;color:var(--mute)}.dpsearch .ms{font-size:20px}
+.dpsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:14px var(--hd)}
+.dpacc,.dpaps,.dpcodes,.dplog,.dpbk{list-style:none;margin:0;padding:0}
+.dpacc li{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}.dpacc li:last-child{border-bottom:0}.dpacc li[hidden]{display:none}
+.dpav{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--selbg);color:var(--selink);font-weight:500}.dpacc li.isban .dpav{background:#fce8e6;color:#b3261e}html.dark .dpacc li.isban .dpav{background:#601410;color:#f2b8b5}
+.dpwho{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.dpwho b{font-weight:500;overflow-wrap:anywhere}.dpwho small{flex-basis:100%;color:var(--mute);font-size:12.5px}
+.dpchip{font-style:normal;font-size:11.5px;line-height:18px;padding:0 8px;border-radius:9px;background:var(--fill);color:var(--mute);white-space:nowrap}.dpchip.red{background:#fce8e6;color:#b3261e}html.dark .dpchip.red{background:#601410;color:#f2b8b5}
+.dpnone{display:grid;justify-items:center;gap:6px;color:var(--mute);padding:32px 12px;text-align:center}.dpnone .ms{font-size:32px;opacity:.6}.dpnone[hidden]{display:none}
+.dpaps{display:grid;gap:10px}.dpaps li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}.dpaph{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.dpaph small{color:var(--mute);font-size:12.5px}
+.dpaps p{margin:0;white-space:pre-wrap;line-height:1.45;overflow-wrap:anywhere}.dpapb{display:flex;gap:8px;margin-top:2px}
+.dpone{display:flex;gap:6px;flex:1;min-width:240px}.dpone input{flex:1;min-width:0;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:16px;padding:0 14px;background:transparent;color:inherit;font:14px var(--hd)}
+.dpnew{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 6px 6px 12px;border-radius:10px;background:var(--selbg);color:var(--selink);margin-bottom:12px;font-size:13.5px}.dpnew code{font-size:16px;letter-spacing:.06em}.dpnew .dpico{color:inherit}
+.dpcodes-h{display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px}.dpcodes-h h3{margin:0;font:500 14px var(--hd)}
+.dpcodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.dpcodes li{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:5px 4px 5px 12px}
+.dpcodes li>div{flex:1;min-width:0;display:grid}.dpcodes code{font-size:14.5px;letter-spacing:.06em}.dpcodes small{font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dpcodes li.dpnolist{grid-column:1/-1;border:0;padding:0;display:block}
+.dplog li{display:flex;gap:16px;justify-content:space-between;align-items:baseline;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.dplog li:last-child{border-bottom:0}.dplog time{flex:none;color:var(--mute);font-size:12.5px}.dpmore{margin-top:10px}
+.dplab{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.dpban{width:min(440px,100%)}.dpban h2{overflow-wrap:anywhere}
+.dpdurs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dpdurs button{height:36px;border-radius:18px;border:1px solid var(--line);background:transparent;color:inherit;font:500 13.5px var(--hd);cursor:pointer;padding:0}
+.dpdurs button:hover{background:var(--hover)}.dpdurs button.on{background:var(--selbg);border-color:transparent;color:var(--selink)}.dpdurs button.perm{color:#b3261e}html.dark .dpdurs button.perm{color:#f2b8b5}.dpdurs button.perm.on,html.dark .dpdurs button.perm.on{background:#b3261e;color:#fff}
+.dpinfo{display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-size:13px;color:var(--mute);line-height:1.4}.dpinfo .ms{font-size:18px;flex:none}.dpinfo.warn{color:#b3261e}html.dark .dpinfo.warn{color:#f2b8b5}
+.dlg .dpchk{display:flex!important;flex-direction:row;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);margin-top:8px;cursor:pointer}.dlg .dpchk input{width:auto!important;height:auto!important;margin:0!important;padding:0!important;accent-color:var(--blue)}
+.dlg .row button.f.dpgo.dpgo{background:#b3261e;color:#fff}.dlg .row button.f.dpgo.dpgo:disabled{opacity:.6}
+.dpmkw{width:min(460px,100%)}
+.dpnums{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:14px}.dpnums button{min-width:0;height:36px;border-radius:18px;border:1px solid var(--line);background:transparent;color:inherit;font:500 14px var(--hd);cursor:pointer;padding:0}.dpnums button:hover{background:var(--hover)}.dpnums button.on{background:var(--selbg);border-color:transparent;color:var(--selink)}
+.dpbk{counter-reset:bk;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;max-height:300px;overflow:auto}
+.dpbk li{counter-increment:bk;display:flex;align-items:center;gap:4px}.dpbk li::before{content:counter(bk)'.';color:var(--mute);min-width:22px;font-size:12.5px}.dpbk code{font-size:15px;letter-spacing:.06em;flex:1}
+@media (max-width:600px){.dptop{padding:0 12px}.dpb{padding:12px 12px 40px}.dptabs button{padding:10px 9px 9px;gap:5px}.dptabs button .ms{display:none}.dptabs .dplg{display:none}.dptabs .dpsh{display:inline}.dpacc li{flex-wrap:wrap}.dpacc li>.dpbtn{margin-left:44px}.dpnums{grid-template-columns:repeat(5,1fr)}.dpbk{grid-template-columns:1fr}}
+@media (max-width:420px){.dptabs button{padding:10px 6px 9px;font-size:13px;gap:4px}.dpcnt{padding:0 5px}}
+</style><style>#banscr{position:fixed;inset:0;z-index:90;background:var(--pg,#f8fafd);display:grid;place-items:center;padding:20px;overflow:auto}body.isbanned{overflow:hidden}
 .banbox{width:min(520px,100%);text-align:center;display:grid;gap:12px;justify-items:center}.banbox h1{font:400 28px var(--hd);margin:0}.banbox p{margin:0;color:var(--ink);line-height:1.5}
 .banic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#fce8e6;color:#b3261e}.banic .ms{font-size:38px}html.dark .banic{background:#601410;color:#f2b8b5}
 .banleft{color:var(--mute)!important;font-size:14px}.banap{display:grid;gap:8px;width:100%;text-align:left;margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:14px 16px}.banap label{font-size:14px;line-height:1.45}
 .banap textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:15px var(--hd);background:transparent;color:inherit;resize:vertical}.banap .agbtn{justify-self:end}
 .banst{display:flex;gap:8px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--mute)!important;font-size:14px}.banbox #banout{display:inline-flex;align-items:center;gap:4px;margin-top:6px}
 .trustchk{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:10px 0 2px;grid-template-columns:none}.trustchk input{width:auto!important;height:auto!important;margin:0!important;padding:0!important;accent-color:var(--blue)}.trustchk select{height:32px;width:auto!important;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:transparent;color:inherit;font:inherit}
-#devp{position:fixed;inset:0;z-index:55;background:var(--pg,#f8fafd);color:var(--ink,#1f1f1f);overflow:auto}
-.dpw{max-width:1100px;margin:0 auto;padding:16px 20px 40px}
-.dph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dph h1{display:flex;align-items:center;gap:8px;font:400 24px var(--hd);margin:0;flex:1}.dpt{color:var(--mute);font-size:14px}
-.dptabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 16px;overflow-x:auto}.dptabs button{border:0;background:none;color:var(--mute);font:500 14px var(--hd);padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}.dptabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
-.dpcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}.dpcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px}.dpcard span{color:var(--mute);font-size:13px}.dpcard b{font:400 28px var(--hd)}.dpcard small{color:var(--mute)}
-.dpscroll{overflow-x:auto}.dptbl{border-collapse:collapse;width:100%;font-size:14px}.dptbl th{text-align:left;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.dptbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.dptbl tr.dpbanned td{opacity:.7}.dptbl code{letter-spacing:.05em}
-.dpown{font-style:normal;font-size:12px;color:var(--blue);border:1px solid currentColor;border-radius:8px;padding:0 6px;margin-left:4px}.dpbad,.dpred{color:#b3261e}html.dark .dpbad,html.dark .dpred{color:#f2b8b5}
-.dpmk{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.dpmk label{display:grid;gap:4px;font-size:14px;flex:1;min-width:220px}.dpmk input{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:transparent;color:inherit;font:inherit}
-.dpnewc{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--blue);border-radius:12px;padding:12px 16px;margin:4px 0 16px}.dpnewc code{font-size:20px;letter-spacing:.08em}
-.dplog{list-style:none;margin:0;padding:0}.dplog li{display:flex;gap:16px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.dplog time{color:var(--mute);min-width:130px}
-.dpchk{display:flex!important;gap:8px;align-items:center;margin-top:8px}
-.dpaps{display:grid;gap:12px}.dpap{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.dpap.pending{border-color:var(--blue)}.dpaph{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.dpaph span{color:var(--mute);font-size:13px}.dpap p{margin:8px 0;white-space:pre-wrap;line-height:1.45}.dpapb{display:flex;gap:14px;align-items:center}
-.dpbk2{display:grid;gap:10px;margin:4px 0 6px}.dlg .dpopt input,.dlg .dpchk input{width:auto!important;flex:none;height:auto!important;margin:3px 0 0!important;padding:0!important;accent-color:var(--blue)}.dlg .dpchk{justify-content:flex-start;font-size:14px}.dpopt{display:flex!important;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.dpopt span{display:grid;gap:2px}.dpopt small{color:var(--mute);font-size:12.5px;line-height:1.35}.dpopt:has(input:checked){border-color:var(--blue)}.dpperm:has(input:checked){border-color:#b3261e}
-.dpdur[hidden]{display:none!important}.dpdur{display:grid!important;gap:4px;font-size:14px;margin:-2px 0 2px 34px}.dpdur select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:transparent;color:inherit;font:inherit}
-.dpextra{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
-.dpnums{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:14px}.dpnums button{min-width:0;height:38px;border-radius:20px;border:1px solid var(--line);background:transparent;color:inherit;font:500 15px var(--hd);cursor:pointer}.dpnums button.on{background:var(--selbg,#c2e7ff);border-color:transparent;color:inherit}
-.dpbk{list-style:none;counter-reset:bk;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;max-height:320px;overflow:auto}.dpbk li{counter-increment:bk;display:flex;align-items:center;gap:6px}.dpbk li::before{content:counter(bk)'.';color:var(--mute);min-width:22px;font-size:13px}.dpbk code{font-size:16px;letter-spacing:.06em}.dpbk .lnk{padding:2px;min-width:0}
-.dpmkw{width:min(460px,100%)}
-@media (max-width:420px){.dpbk{grid-template-columns:1fr}.dpnums{grid-template-columns:repeat(5,1fr)}}.dph3{font:500 15px var(--hd);margin:0 0 8px}.mcard.on>.ms{color:#0b57d0}
+.mcard.on>.ms{color:#0b57d0}
 .keyrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .keyrow input{flex:1 1 220px;border:1px solid #747775;border-radius:8px;padding:10px 12px;font:16px var(--hd);background:#fff;color:var(--ink)}
 .keyrow input:focus{outline:2px solid #0b57d0;outline-offset:-1px}
@@ -957,7 +989,7 @@ html.needauth body>*:not(#authgate):not(.cprompt){display:none!important}
 .agcard label{display:block;margin:0 0 14px;font-size:14px;color:#444746}
 .agcard input{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:52px;padding:0 14px;border:1px solid #747775;border-radius:8px;font:16px var(--bd,inherit);color:#1f1f1f;background:#fff}
 .agcard input:focus{outline:none;border:2px solid #0b57d0;padding:0 13px}
-.agerr{min-height:20px;margin:0 0 8px;color:#b3261e;font-size:14px}
+.agerr{min-height:20px;margin:0 0 8px;color:#b3261e;font-size:14px}.dlg .mderr{min-height:0;margin:6px 0 0;font-size:13.5px;line-height:1.4}.dlg .mderr:empty{margin:0}html.dark .agerr{color:#f2b8b5}
 .agrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 .agrow .lnk{padding:8px 0}
 .agbtn{background:#0b57d0;color:#fff;border:0;border-radius:20px;height:40px;padding:0 24px;font:500 14px var(--hd);cursor:pointer}.agbtn:hover{background:#0842a0}.agbtn:disabled{opacity:.6;cursor:default}
@@ -1263,7 +1295,7 @@ body:has(.tutor.open) .toast{bottom:auto;top:76px;left:50%;transform:translateX(
   return o}
  let built=false;
  window.buildDarkCSS=function(){if(built)return;built=true;let css='';
-  document.querySelectorAll('style:not(#darkcss)').forEach(st=>{try{css+=walk(st.textContent.replace(/\/\*[\s\S]*?\*\//g,''))}catch(e){}});
+  document.querySelectorAll('style:not(#darkcss):not([data-nodark])').forEach(st=>{try{css+=walk(st.textContent.replace(/\/\*[\s\S]*?\*\//g,''))}catch(e){}});
   const el=document.createElement('style');el.id='darkcss';el.textContent=css+DARK_EXTRA;document.head.append(el)};
  const DARK_EXTRA=`
 html.dark{--pg:#131313;--ink:#e3e3e3;--ink2:#e3e3e3;--mute:#c5c7c6;--line:#454746;--blue:#a8c7fa;--sel:#004a77;--selbg:#004a77;--fill:#1f1f1f;--fill2:#282828;--hover:rgba(227,227,227,.08);color-scheme:dark;background:#131313}
@@ -1473,7 +1505,7 @@ if(!S.v3){const add=(cid,m)=>{const c=S.classes.find(x=>x.id===cid);if(c&&!c.wor
  S.v3=1}
 {const p=S.classes[0]&&S.classes[0].posts.find(x=>x.id==='p1');if(p&&/AI tutor/.test(p.text))p.text=p.text.replace(/\n?Stuck on practice problems\?.*$/,'\nStuck on practice problems? Come see me at lunch or ask a classmate.')}
 const SY={mode:null,ready:false,busy:false,last:0,err:'',who:'',state:''};
-const save=q=>{if(SY.ready)S.t=Date.now();let ok=true;try{localStorage.setItem('clone.v5',JSON.stringify(vStrip(S)))}catch(e){ok=false;if(q!==1&&!save.warned){save.warned=1;setTimeout(()=>toast('This browser’s storage is full — remove some pictures you attached so changes are kept'),0)}}syncSoon();if(typeof VK!=='undefined'&&VK)vSealSoon();return ok};
+const save=q=>{if(window.__leaving)return true;if(SY.ready)S.t=Date.now();let ok=true;try{localStorage.setItem('clone.v5',JSON.stringify(vStrip(S)))}catch(e){ok=false;if(q!==1&&!save.warned){save.warned=1;setTimeout(()=>toast('This browser’s storage is full — remove some pictures you attached so changes are kept'),0)}}syncSoon();if(typeof VK!=='undefined'&&VK)vSealSoon();return ok};
 if(!S.v6){SEED.classes.forEach(sc=>{const c=S.classes.find(x=>x.id===sc.id);if(!c)return;if(sc.teachers)c.teachers=sc.teachers;sc.work.forEach(sw=>{const w=c.work.find(x=>x.id===sw.id);if(w&&sw.att)w.att=sw.att})});Object.entries(SEED.subs).forEach(([id,s])=>{const u=S.subs[id];if(!u)S.subs[id]=structuredClone(s);else if(!u.files.length&&s.files.length)u.files=structuredClone(s.files)});S.v6=1}
 if(/^t:/.test(S.ai.opener||'')){const oc=S.classes.find(x=>x.id===S.ai.opener.slice(2));S.ai.opener='n:'+(oc?oc.teacher:'derek cordick')}
 if(!person(S.ai.opener))S.ai.opener='n:derek cordick';
@@ -1593,7 +1625,7 @@ function renderClass(){
   h=`<div class="cw"><div class="cwtop"><div class="tf"><label for="tfil">Topic filter</label><select id="tfil"><option value="all">All topics</option>${tops.filter(x=>x).map(x=>`<option value="${esc(x)}" ${cwFilter===x?'selected':''}>${esc(x)}</option>`).join('')}</select>${ms('arrow_drop_down')}</div><div class="sp"></div>
   ${c.teacher==='You'?`<button class="pillf" id="newAsg">${ms('add')}Create</button>`:''}<button class="pillo" data-go="todo">${ms('assignment_ind')}View your work</button>${named.length?`<button class="lnk" id="colAll">${ms(allC?'expand_all':'collapse_all')}${allC?'Expand all':'Collapse all'}</button>`:''}</div>
   ${shown.map(tp=>{const k=c.id+'|'+tp,ws=c.work.filter(a=>(a.topic||'')===tp),shut=tp&&collapsed[k];return `<section${tp?'':' class="notopic"'}>${tp?`<div class="tph"><h2>${esc(tp)}</h2><button class="ib" data-col="${esc(k)}" aria-label="${shut?'Expand':'Collapse'} topic">${ms(shut?'expand_more':'expand_less')}</button><button class="ib" aria-label="Topic options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>`:''}
-   ${shut?'':ws.length?ws.map(a=>{const o=openItem===a.id,[st,cl]=stat(a),s=S.subs[a.id];return `<div class="cwi ${o?'open':''}"><div class="cwr" data-open="${esc(a.id)}"><span class="ic ${a.type==='mat'?'mat':''}">${ms(icoFor(a))}</span><span class="tt">${esc(a.title)}</span><span class="rt">${a.type==='mat'?'Posted '+esc(fD(a.posted)):a.due?(a.due===d(0)?'Due Today':'Due '+esc(fD(a.due)))+(a.tm?', '+esc(a.tm):''):'No due date'}</span><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>
+   ${shut?'':ws.length?ws.map(a=>{const o=openItem===a.id,[st,cl]=stat(a),s=S.subs[a.id];return `<div class="cwi ${o?'open':''}"><div class="cwr" data-open="${esc(a.id)}"><span class="ic ${a.type==='mat'?'mat':''}">${ms(icoFor(a))}</span><span class="tt" data-open="${esc(a.id)}" aria-expanded="${o}">${esc(a.title)}</span><span class="rt">${a.type==='mat'?'Posted '+esc(fD(a.posted)):a.due?(a.due===d(0)?'Due Today':'Due '+esc(fD(a.due)))+(a.tm?', '+esc(a.tm):''):'No due date'}</span><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>
     ${o?`<div class="cwd"><div class="pd"><span>${a.posted?'Posted '+esc(fD(a.posted)):''}</span>${a.type==='mat'?'':`<span class="st ${cl}">${st}</span>`}</div>${a.desc?`<p>${esc(a.desc)}</p>`:''}${attGrid(a.att,a.id)}${a.type==='mat'?'':`<h3>Your work</h3>${s&&s.files.length?`<div class="atts">${s.files.map((f,i)=>`<div class="att">${fileName(f,a.id,i)}${fileThumb(f,a.id,i)}</div>`).join('')}</div>`:'<p style="color:var(--mute);margin:0">Nothing attached yet.</p>'}`}</div><div class="cwfoot"><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${a.type==='mat'?'View material':'View instructions'}</a></div>`:''}</div>`}).join(''):'<p style="color:var(--mute);padding:12px 20px">Nothing here yet.</p>'}</section>`}).join('')}</div>`;
  }else{
   h=`<div class="cw ppl"><h2 style="margin-top:0">Teachers</h2>${(c.teachers||[c.teacher]).map(n=>`<div class="pr">${avP('n:'+n,32)}${esc(n)}</div>`).join('')}
@@ -1791,8 +1823,10 @@ function viewOf(hs){const x=String(hs||'').replace(/^#/,'');let m;if(!x||x==='ho
 addEventListener('hashchange',()=>{if(go.last&&location.hash===go.last){go.last=null;return}go.last=null;const v=viewOf(location.hash);if(v)go(v,{fromHash:1})});
 function setTitle(){const c=view.cls&&S.classes.find(x=>x.id===view.cls),a=c&&view.asg&&c.work.find(x=>x.id===view.asg);let t='Home';if(view.name==='cls'&&c)t=view.tab==='work'?'Classwork for '+c.name:view.tab==='people'?'People for '+c.name:c.name;else if(view.name==='asg'&&a)t=a.title;else if(view.name==='todo')t='To-do';else if(view.name==='cal')t='Calendar';else if(view.name==='set')t='Settings';document.title=t+' - Classroom'}
 
+/* A dialog's own error line (falls back to a toast when no dialog is open). */
+function mErr(m){const e=document.querySelector('#layer .mderr');if(e)e.textContent=m;else toast(m)}
 function modal(html,ok,okLabel){
- const L=$('layer');L.innerHTML=`<div class="modal"><form class="dlg">${html}<div class="row"><button type="button" id="mx">Cancel</button><button class="f">${esc(okLabel||'OK')}</button></div></form></div>`;
+ const L=$('layer');L.innerHTML=`<div class="modal"><form class="dlg">${html}<p class="agerr mderr" role="alert"></p><div class="row"><button type="button" id="mx">Cancel</button><button class="f">${esc(okLabel||'OK')}</button></div></form></div>`;
  const f=L.querySelector('form'),md=L.querySelector('.modal');(f.querySelector('input,textarea')||f.querySelector('.f')).focus();
  const close=()=>{if(!md.isConnected)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){md.remove();return}md.classList.add('closing');setTimeout(()=>md.remove(),210)};
  $('mx').onclick=close;
@@ -1872,8 +1906,8 @@ document.addEventListener('click',e=>{
  if(t.dataset.prof){e.stopPropagation();openTutor(profCtx(t.dataset.prof));return}
  if(t.dataset.toast){toast(t.dataset.toast);return}
  if(t.dataset.act){drawer(false);t.dataset.act==='create'?createClass():joinClass();return}
- if(t.dataset.open){openItem=openItem===t.dataset.open?null:t.dataset.open;renderClass();return}
- if(t.dataset.col!==undefined){collapsed[t.dataset.col]=!collapsed[t.dataset.col];renderClass();return}
+ if(t.dataset.open){const kb=document.activeElement===t;openItem=openItem===t.dataset.open?null:t.dataset.open;renderClass();if(kb)refocus('.tt[data-open="'+CSS.escape(t.dataset.open)+'"]');return}
+ if(t.dataset.col!==undefined){const kb=document.activeElement===t;collapsed[t.dataset.col]=!collapsed[t.dataset.col];renderClass();if(kb)refocus('[data-col="'+CSS.escape(t.dataset.col)+'"]');return}
  if(t.dataset.tt){todoTab=t.dataset.tt;renderTodo();return}
  if(t.dataset.asg){go({name:'asg',cls:t.dataset.c,asg:t.dataset.asg});return}
  if(t.dataset.cls){go({name:'cls',cls:t.dataset.cls,tab:t.dataset.tab});return}
@@ -1895,7 +1929,9 @@ rail.addEventListener('click',e=>{const b=e.target.closest('[data-enr]');if(!b)r
 addEventListener('resize',()=>{if(wideNav()){rail.classList.remove('open');$('scrim').classList.add('hide')}else document.body.classList.remove('hov')});
 {let ht=null;rail.addEventListener('mouseenter',()=>{if(!wideNav()||document.body.classList.contains('railx'))return;clearTimeout(ht);ht=setTimeout(()=>document.body.classList.add('hov'),250)});rail.addEventListener('mouseleave',()=>{clearTimeout(ht);document.body.classList.remove('hov')})}
 $('scrim').onclick=()=>drawer(false);
-const KBSEL='[data-asg]:not(button):not(a[href]),[data-cls]:not(button):not(a[href]),[data-open]:not(button),[data-go]:not(button):not(a[href]),[data-col]:not(button),[data-tt]:not(button),[data-toast]:not(button):not(a[href])';
+const KBSEL='[data-asg]:not(button):not(a[href]),[data-cls]:not(button):not(a[href]),[data-open]:not(button):not(.cwr),[data-go]:not(button):not(a[href]),[data-col]:not(button),[data-tt]:not(button),[data-toast]:not(button):not(a[href])';
+/* After a redraw from the keyboard, put focus back on the same control. */
+function refocus(sel){kbFix(main);const n=main.querySelector(sel);if(n)n.focus()}
 function kbFix(root){root.querySelectorAll(KBSEL).forEach(el=>{if(!el.hasAttribute('tabindex'))el.tabIndex=0;if(!el.hasAttribute('role'))el.setAttribute('role',el.dataset.open||el.dataset.toast!==undefined||el.dataset.col!==undefined?'button':'link')})}
 [main,$('crumb')].forEach(r=>{kbFix(r);new MutationObserver(()=>kbFix(r)).observe(r,{childList:true,subtree:true})});
 
@@ -3133,66 +3169,87 @@ async function devPanel(){
  f.onsubmit=async e=>{e.preventDefault();if(I.value.length!==6)return E.textContent='Enter the 6-digit code, or use “Email me a code”.';$('dpo').disabled=true;DP=null;const j=await devPost({op:'open',code:I.value,remember:trustDays(f)});$('dpo').disabled=false;
   if(!j.ok){I.value='';I.focus();E.textContent=j.msg;return}{const ss=sessGet();if(ss)trustSet(ss.email,j.trust)}DP=j.panel;close();devShow(j.until)}}
 function devShow(until){
- clearInterval(DPT);{const old=$('devp');if(old)old.remove()}let o=document.createElement('div');o.id='devp';o.setAttribute('role','dialog');o.setAttribute('aria-label','Dev panel');document.body.append(o);
- o.innerHTML=`<div class="dpw"><header class="dph"><h1>${ms('admin_panel_settings')}Dev panel</h1><button type="button" class="pill" id="dpx">${ms('lock')}Lock</button></header>
-  <nav class="dptabs" role="tablist">${[['ov','Overview'],['ac','Accounts'],['ap','Appeals'],['iv','Invite codes'],['lg','Activity']].map((t,i)=>`<button type="button" role="tab" data-dpt="${t[0]}" aria-selected="${!i}" class="${i?'':'on'}">${t[1]}</button>`).join('')}</nav><div class="dpb" id="dpb"></div></div>`;
+ clearInterval(DPT);{const old=$('devp');if(old)old.remove()}const o=document.createElement('div');o.id='devp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Dev panel');document.body.append(o);
+ const TABS=[['ov','Overview','space_dashboard'],['ac','Accounts','group'],['ap','Appeals','gavel'],['iv','Invite codes','key','Codes'],['lg','Activity','history']];
+ o.innerHTML=`<div class="dptop"><div class="dph"><h1>Dev panel</h1><button type="button" class="dpbtn" id="dpx">${ms('lock')}Lock</button></div>
+  <nav class="dptabs" role="tablist" aria-label="Dev panel sections">${TABS.map((t,i)=>`<button type="button" role="tab" data-dpt="${t[0]}" aria-selected="${!i}" class="${i?'':'on'}">${ms(t[2])}${t[3]?`<span class="dplg">${t[1]}</span><span class="dpsh">${t[3]}</span>`:`<span>${t[1]}</span>`}<em class="dpcnt" data-cnt="${t[0]}"></em></button>`).join('')}</nav></div>
+  <section class="dpb" id="dpb" role="tabpanel" aria-live="polite"></section>`;
  $('dpx').onclick=async()=>{await devPost({op:'close'});devLock()};
  o.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('layer').children.length){devPost({op:'close'});devLock()}});
  DPT=setInterval(()=>{if(Date.now()>until)devLock('The dev panel locked.')},30000);
- const tabs=o.querySelectorAll('[data-dpt]');tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});devTab(b.dataset.dpt)});
+ const tabs=o.querySelectorAll('[data-dpt]');tabs.forEach(b=>b.onclick=()=>devGo(b.dataset.dpt));
  devTab('ov');setTimeout(()=>{const x=$('dpx');if(x)x.focus()},30)}
+function devGo(t){document.querySelectorAll('#devp [data-dpt]').forEach(x=>{const on=x.dataset.dpt===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);if(on)x.scrollIntoView({block:'nearest',inline:'nearest'})});devTab(t)}
+/* The numbers on the tabs (accounts, appeals waiting, unused codes). Returns the stats. */
+async function devCounts(){const j=await devPost({op:'stats'});if(!j.ok||!$('devp'))return null;
+ const set=(k,v,hot)=>{const e=document.querySelector(`#devp [data-cnt="${k}"]`);if(e){e.textContent=v?String(v):'';e.classList.toggle('hot',!!(hot&&v))}};
+ set('ac',j.accounts);set('ap',j.appeals,true);set('iv',j.invites.unused);return j}
 const dpDate=t=>t?new Date(t).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—';
-async function devTab(t){const B=$('dpb');if(!B)return;B.innerHTML='<p class="small">Loading…</p>';
- if(t==='ov'){const j=await devPost({op:'stats'});if(!$('dpb'))return;if(!j.ok)return B.textContent=j.msg;
-  const card=(k,v,sub)=>`<div class="dpcard"><span>${k}</span><b>${v}</b><small>${sub}</small></div>`;
-  B.innerHTML=`<div class="dpcards">${card('Accounts',j.accounts,`${j.banned} banned now · ${j.permBanned||0} banned forever · ${j.newToday} new in the last day`)}${card('New accounts (72 h)',`${j.signups.n} / ${j.signups.max}`,j.signups.resets?'Resets '+dpDate(j.signups.resets):'Nobody signed up recently')}${card('Free AI messages today',`${j.ai.used} / ${j.ai.cap}`,`All free accounts together · ${j.ai.perAccount} each per day`)}${card('Appeals',(j.appeals||0)+' waiting',j.appeals?'Open the Appeals tab':'Nothing to review')}${card('Invite codes',j.invites.unused+' unused',j.invites.used+' used')}</div>
-  <p class="small">Other limits: 20 new accounts per Wi-Fi per 24 hours · new accounts get 1 AI message a day for their first week · deleted emails wait 7 days.</p>`}
- if(t==='ac'){const j=await devPost({op:'accounts'});if(!$('dpb'))return;if(!j.ok)return B.textContent=j.msg;
-  B.innerHTML=`<div class="dpscroll"><table class="dptbl"><thead><tr><th>Email</th><th>Joined</th><th>Sign-in</th><th>Invited by</th><th>AI today</th><th>2-step</th><th>Status</th><th></th></tr></thead><tbody>${j.accounts.map(a=>`<tr class="${a.banned?'dpbanned':''}"><td>${esc(a.email||'(shows after their next sign-in)')}${a.owner?' <em class="dpown">Owner</em>':''}</td><td>${dpDate(a.created)}</td><td>${esc(a.via)}</td><td>${esc(a.invitedBy||'—')}</td><td>${a.owner?'Unlimited':`${a.usedToday} / ${a.perDay}`}</td><td>${a.twoStep?'On':'Off'}</td><td>${a.banned?`<b class="dpbad">Banned</b>${a.banUntil?'<br><small>until '+dpDate(a.banUntil)+'</small>':''}`:'Active'}</td><td>${a.owner?'':a.banned?`<button type="button" class="lnk" data-dpunban="${a.id}">Unban</button>`:`<button type="button" class="lnk dpred" data-dpban="${a.id}" data-em="${esc(a.email)}">Ban</button>`}</td></tr>`).join('')}</tbody></table></div>`;
-  const TIMES=[[1,'1 hour'],[6,'6 hours'],[24,'1 day'],[72,'3 days'],[168,'1 week'],[336,'2 weeks'],[720,'30 days'],[2160,'90 days']];
-  B.querySelectorAll('[data-dpban]').forEach(b=>b.onclick=()=>{const who=esc(b.dataset.em||'this account');
-   modal(`<h2>Ban ${who}</h2><div class="dpbk2" role="radiogroup" aria-label="Kind of ban"><label class="dpopt"><input type="radio" name="kind" value="temp" checked><span><b>Temporary ban</b><small>They stay signed in but see a ban screen until the time is up, and can’t save work or use the AI. They can send you an appeal, and you can unban them early.</small></span></label>
-     <label class="dpdur">How long<select name="hours">${TIMES.map(t=>`<option value="${t[0]}"${t[0]===24?' selected':''}>${t[1]}</option>`).join('')}</select></label>
-     <label class="dpopt dpperm"><input type="radio" name="kind" value="perm"><span><b>Permanent ban</b><small>Deletes their account and saved work, signs them out everywhere, and that email can never make an account again. This can’t be undone.</small></span></label></div>
-     <label class="dpchk"><input type="checkbox" name="tree"> Also ban everyone they invited</label>`,fd=>{const perm=fd.get('kind')==='perm',tree=!!fd.get('tree'),hours=+fd.get('hours');
-     const go=()=>devPost(perm?{op:'ban_perm',id:b.dataset.dpban,tree}:{op:'ban',id:b.dataset.dpban,tree,hours}).then(r=>{toast(r.ok?`${perm?'Permanently banned':'Banned'} ${r.count} account${r.count===1?'':'s'}`:r.msg);devTab('ac')});
-     if(perm)setTimeout(()=>modal(`<h2>Permanently ban ${who}?</h2><p class="gnote">Their account and saved work will be deleted and they’ll be removed from the list. There’s no unban.</p>`,()=>{go()},'Ban forever'),230);else go()},'Ban');
-   const L=$('layer'),dur=L.querySelector('.dpdur');L.querySelectorAll('[name=kind]').forEach(r=>r.onchange=()=>{dur.hidden=L.querySelector('[name=kind]:checked').value!=='temp'})});
-  B.querySelectorAll('[data-dpunban]').forEach(b=>b.onclick=async()=>{const r=await devPost({op:'unban',id:b.dataset.dpunban});toast(r.ok?'Unbanned':r.msg);devTab('ac')})}
- if(t==='iv'){B.innerHTML=`<div class="dpextra"><button type="button" class="pill dpprime" id="dpxo">${ms('add')}Make invite codes</button><small>One-time codes for any email. Each one lets one person sign up.</small></div>
-  <h3 class="dph3">Code for one email</h3><form class="dpmk" id="dpmk" novalidate><label>Only this email can use it<input type="email" id="dpme" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="friend@gmail.com"></label><button class="pill" id="dpmb">${ms('add')}Make code</button></form><p class="agerr" id="dpme2" role="alert"></p><div id="dpnew"></div><div id="dpil"><p class="small">Loading…</p></div>`;
-  const cp=(v,msg)=>navigator.clipboard.writeText(v).then(()=>toast(msg||'Code copied')).catch(()=>toast(v));
+const dpDay=t=>t?new Date(t).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'—';
+const dpAgo=t=>{const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':dpDay(t)};
+const dpEmpty=(icon,txt)=>`<div class="dpnone">${ms(icon)}<span>${txt}</span></div>`;
+const dpCopy=(v,msg)=>navigator.clipboard.writeText(v).then(()=>toast(msg||'Code copied')).catch(()=>toast(v));
+async function devTab(t){const B=$('dpb');if(!B)return;B.dataset.tab=t;B.innerHTML='<p class="dpload">Loading…</p>';const live=()=>$('dpb')&&$('dpb').dataset.tab===t;
+ if(t==='ov'){const j=await devCounts();if(!live())return;if(!j)return B.innerHTML=dpEmpty('error','Couldn’t load the numbers. Try again.');
+  const tile=(k,v,sub,go)=>`<button type="button" class="dptile"${go?` data-go="${go}"`:' tabindex="-1"'}><span>${k}</span><b>${v}</b><small>${sub}</small></button>`;
+  B.innerHTML=`<div class="dptiles">${tile('Accounts',j.accounts,j.banned?`${j.banned} banned`:'none banned','ac')}${tile('Appeals',j.appeals||0,j.appeals?'waiting for you':'none waiting','ap')}${tile('Invite codes',j.invites.unused,'unused','iv')}${tile('New accounts',`${j.signups.n}<i> / ${j.signups.max}</i>`,j.signups.resets?'resets '+dpDate(j.signups.resets):'last 72 hours')}${tile('Free AI today',`${j.ai.used}<i> / ${j.ai.cap}</i>`,'messages, all free accounts')}</div>
+   <details class="dplim"><summary>Site limits</summary><ul><li>New accounts: 20 per Wi-Fi every 24 hours, 100 for the whole site every 72 hours</li><li>Free AI: ${j.ai.perAccount} messages a day per account (1 a day in an account’s first week)</li><li>A deleted email waits 7 days before it can make a new account</li></ul></details>`;
+  B.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>devGo(b.dataset.go))}
+ if(t==='ac'){const j=await devPost({op:'accounts'});if(!live())return;if(!j.ok)return B.innerHTML=dpEmpty('error',esc(j.msg));
+  const row=a=>{const meta=['Joined '+dpDay(a.created),a.via,a.invitedBy?'invited by '+a.invitedBy:'',a.owner?'unlimited AI':`AI ${a.usedToday}/${a.perDay} today`,a.twoStep?'2-step on':''].filter(Boolean).join(' · ');
+   return `<li class="${a.banned?'isban':''}" data-em="${esc((a.email||'').toLowerCase())}"><span class="dpav" aria-hidden="true">${esc((a.email||'?')[0].toUpperCase())}</span><div class="dpwho"><b>${esc(a.email||'Email shows after their next sign-in')}</b>${a.owner?'<em class="dpchip">Owner</em>':''}${a.banned?`<em class="dpchip red">${a.banUntil?'Banned until '+dpDate(a.banUntil):'Banned'}</em>`:''}<small>${esc(meta)}</small></div>${a.owner?'':a.banned?`<button type="button" class="dpbtn" data-unban="${a.id}" data-em="${esc(a.email)}">${ms('lock_open')}Unban</button>`:`<button type="button" class="dpbtn red" data-ban="${a.id}" data-em="${esc(a.email)}">${ms('block')}Ban</button>`}</li>`};
+  B.innerHTML=`<div class="dptool"><label class="dpsearch">${ms('search')}<input type="search" id="dpq" placeholder="Search by email" aria-label="Search accounts by email"></label></div><ul class="dpacc" id="dpacc">${j.accounts.map(row).join('')}</ul>${j.accounts.length?'':dpEmpty('group','No accounts yet.')}<p class="dpnone" id="dpnomatch" hidden>No accounts match.</p>`;
+  const L=$('dpacc');$('dpq').oninput=()=>{const q=$('dpq').value.trim().toLowerCase();let n=0;L.querySelectorAll('li').forEach(li=>{li.hidden=!!q&&!li.dataset.em.includes(q);if(!li.hidden)n++});$('dpnomatch').hidden=!!n||!q};
+  L.querySelectorAll('[data-ban]').forEach(b=>b.onclick=()=>banDialog(b.dataset.ban,b.dataset.em));
+  L.querySelectorAll('[data-unban]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await devPost({op:'unban',id:b.dataset.unban});toast(r.ok?`Unbanned ${b.dataset.em||'the account'}`:r.msg);devTab('ac');devCounts()})}
+ if(t==='ap'){const j=await devPost({op:'appeals'});if(!live())return;if(!j.ok)return B.innerHTML=dpEmpty('error',esc(j.msg));
+  const none=()=>dpEmpty('gavel','No appeals waiting. When someone you banned asks to be unbanned early, it shows up here.');
+  B.innerHTML=j.appeals.length?`<ul class="dpaps">${j.appeals.map(a=>`<li><div class="dpaph"><b>${esc(a.email||'An account')}</b><small>sent ${dpDate(a.at)}${a.until?' · ban ends '+dpDate(a.until):''}</small></div><p>${esc(a.text)}</p><div class="dpapb"><button type="button" class="dpbtn pri" data-apok="${a.id}">${ms('lock_open')}Unban</button><button type="button" class="dpbtn" data-apno="${a.id}">Deny</button></div></li>`).join('')}</ul>`:none();
+  const done=(li,msg)=>{toast(msg);li.remove();devCounts();if(!B.querySelector('.dpaps li'))B.innerHTML=none()};
+  B.querySelectorAll('[data-apok]').forEach(b=>b.onclick=async()=>{const li=b.closest('li');li.querySelectorAll('button').forEach(x=>x.disabled=true);const r=await devPost({op:'unban',id:b.dataset.apok});r.ok?done(li,'Unbanned'):(toast(r.msg),li.querySelectorAll('button').forEach(x=>x.disabled=false))});
+  B.querySelectorAll('[data-apno]').forEach(b=>b.onclick=async()=>{const li=b.closest('li');li.querySelectorAll('button').forEach(x=>x.disabled=true);const r=await devPost({op:'appeal_deny',id:b.dataset.apno});r.ok?done(li,'Appeal denied'):(toast(r.msg),li.querySelectorAll('button').forEach(x=>x.disabled=false))})}
+ if(t==='iv'){B.innerHTML=`<div class="dptool"><button type="button" class="dpbtn pri" id="dpxo">${ms('add')}Make codes</button><form class="dpone" id="dpmk" novalidate><input type="email" id="dpme" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Or a code for one email…" aria-label="Make a code that only works for this email"><button class="dpbtn" id="dpmb">Make</button></form></div><p class="agerr" id="dpme2" role="alert"></p><div id="dpnew"></div>
+   <div class="dpcodes-h"><h3 id="dpilh">Working codes</h3><button type="button" class="lnk" id="dpcpall" hidden>Copy all</button></div><ul class="dpcodes" id="dpil"></ul>`;
+  const listInv=async()=>{const j=await devPost({op:'invites'});const D=$('dpil');if(!D)return;if(!j.ok){D.innerHTML='';$('dpilh').textContent=j.msg;return}
+   const codes=j.invites.filter(v=>v.status==='unused');$('dpilh').textContent=`Working codes (${codes.length})`;const all=$('dpcpall');all.hidden=codes.length<2;all.onclick=()=>dpCopy(codes.map(v=>v.code).join('\n'),`Copied ${codes.length} codes`);
+   D.innerHTML=codes.map(v=>`<li><div><code>${esc(v.code)}</code><small title="${v.any?'Works for any email':'Only works for '+esc(v.email)}">${v.any?'Any email':esc(v.email)}</small></div><button type="button" class="dpico" data-cp="${esc(v.code)}" aria-label="Copy ${esc(v.code)}" title="Copy">${ms('content_copy')}</button><button type="button" class="dpico" data-off="${esc(v.code)}" aria-label="Cancel ${esc(v.code)}" title="Cancel this code">${ms('close')}</button></li>`).join('');
+   if(!codes.length)D.innerHTML=`<li class="dpnolist">${dpEmpty('key','No working codes. Make some above.')}</li>`;
+   D.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>dpCopy(b.dataset.cp));
+   D.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await devPost({op:'invite_off',code:b.dataset.off});toast(r.ok?'Code cancelled':r.msg);listInv();devCounts()})};
   $('dpmk').onsubmit=async e=>{e.preventDefault();const em=$('dpme').value.trim();$('dpme2').textContent='';if(!em)return $('dpme2').textContent='Type the email this code is for.';$('dpmb').disabled=true;const r=await devPost({op:'invite_make',email:em});$('dpmb').disabled=false;
-   if(!r.ok)return $('dpme2').textContent=r.msg;$('dpme').value='';$('dpnew').innerHTML=`<div class="dpnewc"><span>Code for <b>${esc(r.email)}</b></span><code>${esc(r.code)}</code><button type="button" class="pill" id="dpcp">${ms('content_copy')}Copy</button></div>`;
-   $('dpcp').onclick=()=>cp(r.code);listInv()};
-  /* the code maker: its own window, pick how many, codes lined up like backup codes */
+   if(!r.ok)return $('dpme2').textContent=r.msg;$('dpme').value='';$('dpnew').innerHTML=`<div class="dpnew">${ms('check_circle')}<span>Code for <b>${esc(r.email)}</b></span><code>${esc(r.code)}</code><button type="button" class="dpico" id="dpcp" aria-label="Copy code" title="Copy">${ms('content_copy')}</button></div>`;
+   $('dpcp').onclick=()=>dpCopy(r.code);listInv();devCounts()};
+  /* the code maker: pick how many (1-20); the new codes line up like backup codes */
   $('dpxo').onclick=()=>{const L=$('layer');let n=4;
-   L.innerHTML=`<div class="modal"><div class="dlg dpmkw" role="dialog" aria-label="Make invite codes"><h2>Make invite codes</h2><p class="gnote" style="margin:0 0 10px">How many? Each code works once, for any email.</p>
+   L.innerHTML=`<div class="modal"><div class="dlg dpmkw" role="dialog" aria-modal="true" aria-labelledby="dpmkh"><h2 id="dpmkh">Make invite codes</h2><p class="dplab">How many? Each code works once, for any email.</p>
     <div class="dpnums" role="radiogroup" aria-label="How many codes">${Array.from({length:20},(_,i)=>i+1).map(k=>`<button type="button" role="radio" aria-checked="${k===n}" class="${k===n?'on':''}" data-dpn="${k}">${k}</button>`).join('')}</div>
     <div id="dpout"></div><div class="row"><button type="button" id="mx">Close</button><button type="button" class="f" id="dpgo">Make 4 codes</button></div></div></div>`;
-   const md=L.querySelector('.modal'),go=$('dpgo'),close=()=>{md.remove();listInv()};$('mx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
+   const md=L.querySelector('.modal'),go=$('dpgo'),close=()=>{md.remove();listInv();devCounts()};$('mx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
    md.querySelectorAll('[data-dpn]').forEach(b=>b.onclick=()=>{n=+b.dataset.dpn;md.querySelectorAll('[data-dpn]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});go.textContent=`Make ${n} code${n===1?'':'s'}`});
    go.onclick=async()=>{go.disabled=true;go.textContent='Making…';const r=await devPost({op:'invite_open',count:n});go.disabled=false;go.textContent=`Make ${n} more`;if(!r.ok)return toast(r.msg);
-    $('dpout').innerHTML=`<ol class="dpbk">${r.codes.map(c=>`<li><code>${esc(c)}</code><button type="button" class="lnk" data-dpc1="${esc(c)}" aria-label="Copy ${esc(c)}">${ms('content_copy')}</button></li>`).join('')}</ol><button type="button" class="pill" id="dpall">${ms('content_copy')}Copy all ${r.codes.length}</button>`;
-    $('dpall').onclick=()=>cp(r.codes.join('\n'),`Copied ${r.codes.length} code${r.codes.length===1?'':'s'}`);
-    $('dpout').querySelectorAll('[data-dpc1]').forEach(b=>b.onclick=()=>cp(b.dataset.dpc1))};setTimeout(()=>go.focus(),30)};
-  /* the list: only codes that still work */
-  const listInv=async()=>{const j=await devPost({op:'invites'});const D=$('dpil');if(!D)return;if(!j.ok)return D.textContent=j.msg;
-   const live=j.invites.filter(v=>v.status==='unused');
-   const row=v=>`<tr><td><code>${esc(v.code)}</code></td><td>${v.any?'Any email':esc(v.email)}</td><td>${dpDate(v.made)}</td><td>${v.status==='used'?'Used'+(v.usedBy?' by '+esc(v.usedBy):'')+' · '+dpDate(v.usedAt):v.status==='cancelled'?'Cancelled':'Not used yet'}</td><td>${v.status==='unused'?`<button type="button" class="lnk" data-dpcopy="${esc(v.code)}">Copy</button> <button type="button" class="lnk dpred" data-dpoff="${esc(v.code)}">Cancel</button>`:''}</td></tr>`;
-   const tbl=rows=>`<div class="dpscroll"><table class="dptbl"><thead><tr><th>Code</th><th>For</th><th>Made</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;
-   D.innerHTML=`<h3 class="dph3">Codes that still work (${live.length})</h3>${live.length?tbl(live):'<p class="small">None right now. Make some above.</p>'}
-`;
-   D.querySelectorAll('[data-dpcopy]').forEach(b=>b.onclick=()=>cp(b.dataset.dpcopy));
-   D.querySelectorAll('[data-dpoff]').forEach(b=>b.onclick=async()=>{const r=await devPost({op:'invite_off',code:b.dataset.dpoff});toast(r.ok?'Code cancelled':r.msg);listInv()});
-};
+    $('dpout').innerHTML=`<ol class="dpbk">${r.codes.map(c=>`<li><code>${esc(c)}</code><button type="button" class="dpico" data-dpc1="${esc(c)}" aria-label="Copy ${esc(c)}" title="Copy">${ms('content_copy')}</button></li>`).join('')}</ol><button type="button" class="dpbtn" id="dpall">${ms('content_copy')}Copy all ${r.codes.length}</button>`;
+    $('dpall').onclick=()=>dpCopy(r.codes.join('\n'),`Copied ${r.codes.length} code${r.codes.length===1?'':'s'}`);
+    $('dpout').querySelectorAll('[data-dpc1]').forEach(b=>b.onclick=()=>dpCopy(b.dataset.dpc1))};setTimeout(()=>go.focus(),30)};
   listInv()}
- if(t==='ap'){const j=await devPost({op:'appeals'});if(!$('dpb'))return;if(!j.ok)return B.textContent=j.msg;
-  B.innerHTML=j.appeals.length?`<div class="dpaps">${j.appeals.map(a=>`<div class="dpap ${a.status}"><div class="dpaph"><b>${esc(a.email||'An account')}</b><span>${a.status==='pending'?'Waiting for you':a.status==='denied'?'Denied':'Accepted'} · sent ${dpDate(a.at)}${a.until?' · ban ends '+dpDate(a.until):''}</span></div><p>${esc(a.text)}</p>${a.status==='pending'?`<div class="dpapb"><button type="button" class="pill dpprime" data-apok="${a.id}">${ms('lock_open')}Unban early</button><button type="button" class="lnk dpred" data-apno="${a.id}">Deny</button></div>`:''}</div>`).join('')}</div>`:'<p class="small">No appeals right now. When someone you banned sends one, it shows up here.</p>';
-  B.querySelectorAll('[data-apok]').forEach(b=>b.onclick=async()=>{const r=await devPost({op:'unban',id:b.dataset.apok});toast(r.ok?'Unbanned':r.msg);devTab('ap')});
-  B.querySelectorAll('[data-apno]').forEach(b=>b.onclick=async()=>{const r=await devPost({op:'appeal_deny',id:b.dataset.apno});toast(r.ok?'Appeal denied':r.msg);devTab('ap')})}
- if(t==='lg'){const j=await devPost({op:'log'});if(!$('dpb'))return;if(!j.ok)return B.textContent=j.msg;
-  B.innerHTML=j.log.length?`<ul class="dplog">${j.log.map(l=>`<li><time>${dpDate(l.at)}</time><span>${esc(l.what)}</span></li>`).join('')}</ul>`:'<p class="small">Nothing yet.</p>'}}
+ if(t==='lg'){const j=await devPost({op:'log'});if(!live())return;if(!j.ok)return B.innerHTML=dpEmpty('error',esc(j.msg));
+  let n=30;const draw=()=>{B.innerHTML=j.log.length?`<ul class="dplog">${j.log.slice(0,n).map(l=>`<li><span>${esc(l.what)}</span><time datetime="${new Date(l.at).toISOString()}" title="${dpDate(l.at)}">${dpAgo(l.at)}</time></li>`).join('')}</ul>${j.log.length>n?'<button type="button" class="lnk dpmore" id="dpmore">Show more</button>':''}`:dpEmpty('history','Nothing yet.');
+   const m=$('dpmore');if(m)m.onclick=()=>{n+=50;draw()}};draw()}}
+/* Ban someone: how long (or forever), and whether everyone they invited goes too. */
+function banDialog(id,em){const L=$('layer'),who=esc(em||'this account');let h=24,perm=false,armed=false;
+ const T=[[1,'1 hour'],[6,'6 hours'],[24,'1 day'],[72,'3 days'],[168,'1 week'],[336,'2 weeks'],[720,'30 days'],[2160,'90 days'],[0,'Forever']];
+ L.innerHTML=`<div class="modal"><div class="dlg dpban" role="dialog" aria-modal="true" aria-labelledby="dpbh"><h2 id="dpbh">Ban ${who}</h2><p class="dplab">How long?</p>
+  <div class="dpdurs" role="radiogroup" aria-label="How long the ban lasts">${T.map(t=>`<button type="button" role="radio" aria-checked="${t[0]===24}" class="${t[0]===24?'on':''}${t[0]?'':' perm'}" data-h="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <p class="dpinfo" id="dpinfo"></p><label class="dpchk"><input type="checkbox" id="dptree"> Also ban everyone they invited</label>
+  <div class="row"><button type="button" id="mx">Cancel</button><button type="button" class="f dpgo" id="dpbgo"></button></div></div></div>`;
+ const md=L.querySelector('.modal'),go=$('dpbgo'),info=$('dpinfo'),close=()=>md.remove();
+ const paint=()=>{armed=false;go.disabled=false;go.textContent=perm?'Ban forever':'Ban for '+T.find(t=>t[0]===h)[1];info.className='dpinfo'+(perm?' warn':'');
+  info.innerHTML=perm?`${ms('warning')}<span>Deletes their account and saved work, and that email can never make an account again. This can’t be undone.</span>`:`${ms('info')}<span>They stay signed in but see a ban screen until it ends. They can’t save work or use the AI, and they can send you one appeal.</span>`};
+ md.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{h=+b.dataset.h;perm=!h;md.querySelectorAll('[data-h]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});paint()});
+ $('mx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
+ go.onclick=async()=>{if(perm&&!armed){armed=true;go.textContent='Click again to ban forever';setTimeout(()=>{if(armed&&go.isConnected)paint()},5000);return}
+  go.disabled=true;go.textContent='Banning…';const tree=$('dptree').checked;const r=await devPost(perm?{op:'ban_perm',id,tree}:{op:'ban',id,tree,hours:h});close();
+  toast(r.ok?(perm?'Banned forever':'Banned for '+T.find(t=>t[0]===h)[1])+(r.count>1?` (${r.count} accounts)`:''):r.msg);devTab('ac');devCounts()};
+ paint();setTimeout(()=>go.focus(),30)}
 function sessGet(){try{return JSON.parse(localStorage.getItem('clone.ai.sess')||'null')}catch(_){return null}}
 function sessSet(o){try{o?localStorage.setItem('clone.ai.sess',JSON.stringify(o)):localStorage.removeItem('clone.ai.sess')}catch(_){}}
 function acctKey(t){try{return 'clone.ac.'+JSON.parse(atob(String(t).split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).a}catch(_){return 'clone.ac.x'}}
@@ -3703,10 +3760,10 @@ async function keyMat(k){const enc=new TextEncoder();const id=[...new Uint8Array
 async function seal(ak,z){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ak,z||await gz(payload()));return {d:b64(ct),iv:b64(iv),t:S.t||Date.now()}}
 async function unseal(ak,o){return JSON.parse(await gunz(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},ak,unb64(o.d))))}
 function syncSoon(){if(!SY.mode||!SY.ready)return;SY.dirty=true;SY.rev=(SY.rev||0)+1;clearTimeout(syncTimer);syncTimer=setTimeout(pushNow,1500)}
-async function pushNow(){if(!SY.mode||!SY.ready)return;if(SY.busy){syncSoon();return}SY.busy=true;paintSync();const rev0=SY.rev||0;
+async function pushNow(leaving){if(!SY.mode||!SY.ready)return;if(SY.busy){syncSoon();return}SY.busy=true;paintSync();const rev0=SY.rev||0;
  try{let z=await gz(payload());if(z.byteLength>2.2e6)z=await gz(payload(true));if(z.byteLength>2.2e6)throw {big:1};
   if(SY.mode==='claude'){await syncDoc.set({d:b64(z),t:S.t||Date.now()})}
-  else{const r=await fetch('/api/sync?id='+syncMat.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(syncMat.ak,z))});if(r.status===413)throw {big:1};if(r.status===409){const em=SY.who;SY.busy=false;leaveClean();window.__leaving=false;toast('Your password was changed on another device — sign in again');authGate('in',{e:em});return}if(!r.ok)throw new Error('http '+r.status)}
+  else{const body=JSON.stringify(await sealK(syncMat.ak,z));const r=await fetch('/api/sync?id='+syncMat.id,{method:'PUT',headers:{'content-type':'application/json'},body,keepalive:!!leaving&&body.length<60000});if(r.status===413)throw {big:1};if(r.status===409){const em=SY.who;SY.busy=false;leaveClean();window.__leaving=false;toast('Your password was changed on another device — sign in again');authGate('in',{e:em});return}if(!r.ok)throw new Error('http '+r.status)}
   SY.last=Date.now();SY.err='';SY.fails=0;if((SY.rev||0)===rev0)SY.dirty=false}catch(e){if(e&&e.big)SY.err='Too much to sync — remove some pictures you attached to your work';else{SY.fails=(SY.fails||0)+1;SY.err='Couldn’t sync just now — trying again soon';setTimeout(syncSoon,Math.min(600000,20000*2**Math.min(5,SY.fails-1)))}}
  SY.busy=false;paintSync()}
 function applyState(st){if(!st||!Array.isArray(st.classes))return;try{if(st.theme&&window.setTheme&&(st.theme==='dark')!==document.documentElement.classList.contains('dark'))window.setTheme(st.theme==='dark','sync')}catch(_){}if(tut.classList.contains('open'))closeTutor();if(typeof vaultLock==='function')vaultLock();S=st;fixCounts();try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){}
@@ -3723,6 +3780,9 @@ async function pullNow(){if(SY.mode!=='key'||!SY.ready||SY.busy||SY.dirty||PULLI
  finally{PULLING=false}}
 function pullFlush(){if(PULLWAIT&&pullSafe()&&!SY.dirty&&(PULLWAIT.t>(S.t||0))){const w=PULLWAIT;PULLWAIT=null;applyState(w.st);SY.last=Date.now();paintSync();toast('Updated with changes from your other browser')}}
 setInterval(()=>{pullFlush();pullNow()},20000);
+/* Hiding or closing the page (switching tabs, closing the lid or the tab): send unsaved changes right away instead of after the 1.5-second pause. */
+const flushSync=()=>{if(SY.mode&&SY.ready&&SY.dirty&&!SY.busy){clearTimeout(syncTimer);pushNow(true)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSync()});addEventListener('pagehide',flushSync);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pullNow,300)});
 addEventListener('focus',()=>setTimeout(pullNow,300));
 window.__onTheme=dark=>{if(!S)return;const v=dark?'dark':'light';if(S.theme!==v){S.theme=v;save()}};
@@ -3778,18 +3838,18 @@ function paintSync(){if(SY.mode==='key'&&TFA===null&&!inClaude()){TFA=false;setT
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sy]');if(!b)return;e.stopPropagation();const a=b.dataset.sy;
  if(a==='new')keyCreate();else if(a==='in')keySignIn();else if(a==='pw')keyChangePw();else if(a==='out')keySignOut();else if(a==='del')keyDelete();else if(a==='2fa'){TFA&&TFA.on?tfaOff():tfaSetup()}else if(a==='untrust')modal('<h2>Forget trusted browsers?</h2><p class="gnote">Every browser you trusted, including this one, will need a code again next time.</p>',()=>{(async()=>{const j=await acctPost({op:'untrust',email:SY.who,ver:await aiVer(syncMat.ak)});trustDrop(SY.who);toast(j.ok?'Trusted browsers forgotten':j.msg)})()},'Forget')},true);
 function keyDelete(){if(!syncMat||!SY.who)return;const OA=!!(loadSession()||{}).oauth;
- modal(`<h2>Delete your account?</h2><p class="gnote">This permanently deletes <b>${esc(SY.who)}</b>: your saved classes, work, AI chats, memories and settings on every device, and your AI account. <b>It can’t be undone.</b> This device can’t make another free account afterwards.</p>${OA?'':'<label>Type your password to confirm<input type="password" name="p" autocomplete="current-password" required></label>'}<label>Type DELETE<input type="text" name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE" required></label>`,
-  fd=>{const pw=String(fd.get('p')||''),c=String(fd.get('c')||'').trim();if(c!=='DELETE')return (toast('Type DELETE to confirm'),false);if(!pw&&!OA)return (toast('Enter your password'),false);
+ modal(`<h2>Delete your account?</h2><p class="gnote">This permanently deletes <b>${esc(SY.who)}</b>: your saved classes, work, AI chats, memories and settings on every device, and your AI account. <b>It can’t be undone.</b> This email, and this browser, then have to wait 7 days before making a new account.</p>${OA?'':'<label>Type your password to confirm<input type="password" name="p" autocomplete="current-password" required></label>'}<label>Type DELETE<input type="text" name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE" required></label>`,
+  fd=>{const pw=String(fd.get('p')||''),c=String(fd.get('c')||'').trim();mErr('');if(!pw&&!OA)return (mErr('Type your password.'),false);if(c!=='DELETE')return (mErr('Type DELETE in capital letters to confirm.'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Deleting…';
    (async()=>{const mat=OA?{id:syncMat.id,ak:syncMat.ak}:await emailMat(SY.who,pw);
-    const r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'});if(r.ok){try{await unseal(mat.ak,await r.json())}catch(_){throw {msg:'Wrong password'}}}else if(r.status!==404)throw {msg:'Couldn’t reach your account — check your internet'};
+    const r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'});if(r.ok){try{await unseal(mat.ak,await r.json())}catch(_){throw {msg:'That password isn’t right. Try again.'}}}else if(r.status!==404)throw {msg:'Couldn’t reach your account — check your internet'};
     const ver=await aiVer(mat.ak);let j=await acctPost({op:'delete',email:SY.who,ver,stoken:SYNCTOK});
     if(!j.ok&&j.status!==429){const v=await codePrompt(SY.who,ver,'delete');j=await acctPost({op:'delete',email:SY.who,ver,token:v.clerkToken,stoken:SYNCTOK})}
     if(!j.ok)throw {msg:j.msg};
     leaveClean();toast('Account deleted');setTimeout(()=>location.replace(location.pathname),800)})()
-   .catch(err=>{btn.disabled=false;btn.textContent='Delete account';if(err!=='cancel')toast((err&&err.msg)||'Couldn’t delete the account — try again')});return false},'Delete account');{const f=$('layer').querySelector('.f');if(f){f.style.background='#b3261e';f.style.color='#fff'}}}
+   .catch(err=>{btn.disabled=false;btn.textContent='Delete account';if(err!=='cancel')mErr((err&&err.msg)||'Couldn’t delete the account. Try again.')});return false},'Delete account');{const f=$('layer').querySelector('.f');if(f){f.style.background='#b3261e';f.style.color='#fff'}}}
 function keyChangePw(){if(!syncMat||!SY.who)return;modal(`<h2>Change password</h2><p class="gnote">Set a new password for <b>${esc(SY.who)}</b>. If you forget it, it can’t be recovered — your work still stays saved in this browser.</p><label>New password<input type="password" name="p" autocomplete="new-password" placeholder="At least 8 characters" required></label><label>Confirm new password<input type="password" name="p2" autocomplete="new-password" required></label>`,
-  fd=>{const pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pwHasEmail(pw,SY.who))return (toast(PWMAIL),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
+  fd=>{const pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');if(pw.length<8)return (mErr('Use at least 8 characters'),false);if(pwHasEmail(pw,SY.who))return (mErr(PWMAIL),false);if(pw!==p2)return (mErr('The passwords don’t match'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Saving…';
    (async()=>{const mat=await emailMat(SY.who,pw),rk=b64(await crypto.subtle.exportKey('raw',mat.ak));
     const oldVer=await aiVer(syncMat.ak);if(await aiVer(mat.ak)===oldVer)throw 'same';const r=await fetch('/api/sync?id='+mat.id,{method:'PUT',headers:{'content-type':'application/json','x-rekey':oldVer},body:JSON.stringify(await sealK(mat.ak))});if(!r.ok)throw 0;
@@ -3797,12 +3857,12 @@ function keyChangePw(){if(!syncMat||!SY.who)return;modal(`<h2>Change password</h
 function keyCreate(){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
  modal(`<h2>Create your account</h2><p class="gnote">Pick an email and a password just for this app. If you forget the password it can’t be recovered — your work stays saved in this browser either way.</p><label>Email<input type="email" name="e" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label><label>Password<input type="password" name="p" autocomplete="new-password" placeholder="At least 8 characters" required></label><label>Confirm password<input type="password" name="p2" autocomplete="new-password" required></label><p class="synote" style="margin:0">Not affiliated with Google. Don’t use your Google or school password here.</p>`,
   fd=>{const em=normEmail(fd.get('e')),pw=String(fd.get('p')||''),p2=String(fd.get('p2')||'');
-   if(!emailOk(em))return (toast('Enter a valid email'),false);if(pw.length<8)return (toast('Use at least 8 characters'),false);if(pwHasEmail(pw,em))return (toast(PWMAIL),false);if(pw!==p2)return (toast('The passwords don’t match'),false);
+   if(!emailOk(em))return (mErr('Enter a valid email'),false);if(pw.length<8)return (mErr('Use at least 8 characters'),false);if(pwHasEmail(pw,em))return (mErr(PWMAIL),false);if(pw!==p2)return (mErr('The passwords don’t match'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Creating…';
    emailLogin(em,pw,true).then(()=>{$('layer').innerHTML='';toast('Account created — you’re signed in');if(!$('acct').classList.contains('hide'))renderAcct()}).catch(err=>{btn.disabled=false;btn.textContent='Create account';if(err==='cancel')return;toast(err&&err.msg?err.msg:err==='exists'?'That email already has an account — sign in instead':err==='web'?'Accounts work on the website version':'Couldn’t create the account — check your connection')});return false},'Create account')}
 function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work on the website version');return}
  modal(`<h2>Sign in</h2><p class="gnote">Sign in with the email and password you made for this app. Your classes, work, chats and settings will load on this device.</p><label>Email<input type="email" name="e" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label><label>Password<input type="password" name="p" autocomplete="off" required></label><p class="synote" style="margin:0">Not affiliated with Google. Never type your Google or school password here.</p>`,
-  fd=>{const em=normEmail(fd.get('e')),pw=String(fd.get('p')||'');if(!em||!pw)return (toast('Enter your email and password'),false);
+  fd=>{const em=normEmail(fd.get('e')),pw=String(fd.get('p')||'');if(!em||!pw)return (mErr('Enter your email and password'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Signing in…';
    emailLogin(em,pw,false).then(()=>{$('layer').innerHTML='';toast('Signed in — your work is synced');if(after)after();else if(!$('acct').classList.contains('hide'))renderAcct()})
     .catch(err=>{btn.disabled=false;btn.textContent='Sign in';toast(err==='bad'?'Wrong email or password':err==='nf'?'No account found for that email':err==='web'?'Accounts work on the website version':'Couldn’t sign in — check your connection')});return false},'Sign in')}
@@ -3828,6 +3888,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   ${create?'<p class="agnote">To prevent abuse, we check basic device info (screen size, time zone, device type) and your network when you sign up. Use Gmail, Outlook, iCloud, Yahoo or your school email.</p>':''}<p class="agnote">Not affiliated with Google. ${create?'Make up a new password just for this site — never your Google or school password.':'Use the password you made for this site, not your Google or school password.'}</p></div></div>`;
  const body=$('agbody'),f=$('agf'),er=$('agerr'),ok=$('agok'),pwI=f.querySelector('[name=p]'),invI=$('aginv');
  if(invI){invI.addEventListener('input',()=>{let v=invI.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(v.length>4)v=v.slice(0,4)+'-'+v.slice(4);invI.value=v;invSet(v)});
+  invI.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;ev.preventDefault();const eI=f.querySelector('[name=e]');if(eI.value.trim()&&pwI.value)f.requestSubmit();else eI.focus()});
   f.addEventListener('submit',ev=>{invSet(invI.value);if(!invI.value.trim()){ev.preventDefault();ev.stopImmediatePropagation();er.textContent='Enter your invite code first. Only the site owner gives them out.';invI.focus()}},true)}
  setTimeout(()=>(invI&&!invI.value?invI:P.e?pwI:f.querySelector('input')).focus(),30);
  $('agpeek').onclick=()=>{const s=pwI.type==='password';pwI.type=s?'text':'password';$('agpeek').innerHTML=ms(s?'visibility_off':'visibility');$('agpeek').setAttribute('aria-label',s?'Hide password':'Show password');pwI.focus()};
