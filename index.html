@@ -2487,7 +2487,7 @@ function dodge(el){el.style.right='';if(!tut.classList.contains('open')||innerWi
 function undodge(){const a=$('acct'),m=$('appsMenu');if(a.classList.contains('hide')&&m.classList.contains('hide')){tut.classList.remove('away');a.style.right='';m.style.right=''}}
 new MutationObserver(undodge).observe($('acct'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(undodge).observe($('appsMenu'),{attributes:true,attributeFilter:['class']});
-function closeTutor(){if(typeof acctHome==='function')acctHome();if(typeof vaultLock==='function'&&!(view&&view.name==='set'))setTimeout(vaultLock,0);if(typeof V!=='undefined'&&V&&V.on)voiceStop();if(typeof closePreview==='function')closePreview();if(typeof closeViewer==='function')closeViewer();if(typeof cvHide==='function')cvHide();document.body.classList.remove('tfs');tut.classList.remove('open','showlist');tut.inert=true;clearTimeout(idleT);$('tmenu').classList.add('hide');if(tts&&speaking>=0)tts.stop();if(dict&&$('tmic').classList.contains('rec'))dict.stop().catch(()=>{});stopWebRec()}
+function closeTutor(){if(typeof acctHome==='function')acctHome();document.querySelectorAll('.cprompt[data-ai="1"]').forEach(w=>{const x=w.querySelector('#cpx');if(x)x.click();else w.remove()});if(typeof vaultLock==='function'&&!(view&&view.name==='set'))setTimeout(vaultLock,0);if(typeof V!=='undefined'&&V&&V.on)voiceStop();if(typeof closePreview==='function')closePreview();if(typeof closeViewer==='function')closeViewer();if(typeof cvHide==='function')cvHide();document.body.classList.remove('tfs');tut.classList.remove('open','showlist');tut.inert=true;clearTimeout(idleT);$('tmenu').classList.add('hide');if(tts&&speaking>=0)tts.stop();if(dict&&$('tmic').classList.contains('rec'))dict.stop().catch(()=>{});stopWebRec()}
 function resetIdle(){clearTimeout(idleT);idleT=null}
 ['pointerdown','keydown'].forEach(ev=>tut.addEventListener(ev,resetIdle,{passive:true}));
 
@@ -3581,7 +3581,7 @@ async function aiAttach(){if(!PROXY&&!(await aiReady()))return;if(ACCT||!VK)retu
   if(!j.ok&&ACCTOK){try{j=await codePrompt(SY.who,ver)}catch(err){j={ok:false};why=err==='cancel'?'You closed the email code box.':(err.msg||'Couldn’t confirm your email.')}}
   if(j.ok){sessSet({t:j.token,email:j.email},j.plan);me={t:j.token,email:j.email,left:j.left,plan:j.plan}}}
  if(!VK)return;
- if(me){ACCT=me;GLEFT=me.plan==='owner'?null:me.left;NOAI='';try{localStorage.setItem('clone.ai.plan',me.plan||'free')}catch(_){}setTimeout(bellPoll,0)}else{ACCT=null;NOAI=!ACCTOK?'The AI isn’t open for accounts yet.':!(SY.mode==='key'&&SY.who)?'Sign in to your Classroom account first (Settings → Account).':(why||'Your account isn’t connected to the AI yet.');toast(NOAI+' Tap “Connect account” at the top to try again.')}
+ if(me){ACCT=me;GLEFT=me.plan==='owner'?null:me.left;NOAI='';try{localStorage.setItem('clone.ai.plan',me.plan||'free')}catch(_){}setTimeout(bellPoll,0)}else{ACCT=null;NOAI=!ACCTOK?'The AI isn’t open for accounts yet.':!(SY.mode==='key'&&SY.who)?'Sign in to your Classroom account first (Settings → Account).':(why||'Your account isn’t connected to the AI yet.');if($('tutor').classList.contains('open'))toast(NOAI+' Tap “Connect account” at the top to try again.')}
  paintGuest();paintWeb();paintModel()}
 var NOAI='';
 function enterTier(kind,sess){if(VK||GUEST||ACCT)vaultLock();GUEST=kind==='guest';ACCT=kind==='acct'?sess:null;GLEFT=sess&&sess.left!=null?sess.left:null;
@@ -3682,7 +3682,7 @@ function codeBox(email,host,ready){
    <form class="cpf" novalidate autocomplete="off"><label>6-digit code<input id="cpc" class="agcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"${ready?'':' disabled'}></label><div id="clerk-captcha"></div>
    <p class="agerr" id="cpe" role="alert" aria-live="polite"></p><div class="agrow"><button type="button" class="lnk" id="cpx">Back</button><button class="agbtn" id="cpo"${ready?'':' disabled'}>Continue</button></div>
    <p class="agnote">No email? Check spam, or <button type="button" class="lnk inl" id="cpr">send a new code</button>.</p></form>`;return host}
- const w=document.createElement('div');w.className='gate cprompt';w.innerHTML=`<form class="gbox cpf" novalidate autocomplete="off"><div class="lk">${ms('mail')}</div><h2>Check your email</h2><p class="cpm">${ready?`Enter the 6-digit code we sent to <b>${esc(email)}</b>.`:`Sending a 6-digit code to <b>${esc(email)}</b>…`}</p>
+ const w=document.createElement('div');w.className='gate cprompt';if($('tutor').classList.contains('open'))w.dataset.ai='1';w.innerHTML=`<form class="gbox cpf" novalidate autocomplete="off"><div class="lk">${ms('mail')}</div><h2>Check your email</h2><p class="cpm">${ready?`Enter the 6-digit code we sent to <b>${esc(email)}</b>.`:`Sending a 6-digit code to <b>${esc(email)}</b>…`}</p>
   <div class="gin"><input id="cpc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" placeholder="123456" style="letter-spacing:6px;text-align:center"${ready?'':' disabled'}></div>
   <div id="clerk-captcha"></div><div class="gerr" id="cpe" role="alert"></div><div class="grow"><button type="button" id="cpx">Cancel</button><button class="gp" id="cpo"${ready?'':' disabled'}>Confirm</button></div><button type="button" class="gforgot" id="cpr">Send a new code</button></form>`;
  document.body.appendChild(w);return w}
@@ -3691,9 +3691,10 @@ function codeUI(email,host,ready){const w=codeBox(email,host,ready),f=w.querySel
   ready:()=>{msg.innerHTML=`Enter the 6-digit code we sent to <b>${esc(email)}</b>. It works for 10 minutes.`;i.disabled=false;ok.disabled=false;setTimeout(()=>i.focus(),30)}};
  i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'').slice(0,6);if(i.value.length===6&&!ok.disabled)f.requestSubmit()});
  if(ready)setTimeout(()=>i.focus(),30);return U}
-function clerkPrompt(email,ver,purpose,host){return new Promise(async(res,rej)=>{
+function clerkPrompt(email,ver,purpose,host){return new Promise(async(res,rej)=>{const ai0=!host&&$('tutor').classList.contains('open'),left=()=>ai0&&!$('tutor').classList.contains('open');
  if(purpose!=='delete'&&purpose!=='reset'){const pc=await acctPost({op:'precheck',email});if(!pc.ok)return rej({msg:pc.msg})}
  let C;try{C=await clerkLoad()}catch(_){return rej({msg:'Couldn’t load the sign-in service. Check your internet and try again.'})}
+ if(left())return rej('cancel');
  const U=codeUI(email,host,false),cancel=()=>{U.end();rej('cancel')};
  U.w.querySelector('#cpx').onclick=cancel;U.w.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();cancel()}});
  let mode='up',si=null;
@@ -3714,8 +3715,8 @@ function clerkPrompt(email,ver,purpose,host){return new Promise(async(res,rej)=>
    const j=await acctPost({op:'clerk',email,token:tok,ver});clerkOut(C).catch(()=>{});
    if(!j.ok){U.ok.disabled=false;U.ok.textContent='Continue';return U.bad(j.msg)}U.end();res(j)}
   catch(err){U.ok.disabled=false;U.ok.textContent='Continue';U.i.value='';U.i.focus();U.bad(clerkMsg(err))}}})}
-function gmailPrompt(email,ver,host){return new Promise(async(res,rej)=>{
- const st=await acctPost({op:'start',email});if(!st.ok)return rej({msg:st.msg,type:st.type});
+function gmailPrompt(email,ver,host){return new Promise(async(res,rej)=>{const ai0=!host&&$('tutor').classList.contains('open');
+ const st=await acctPost({op:'start',email});if(ai0&&!$('tutor').classList.contains('open'))return rej('cancel');if(!st.ok)return rej({msg:st.msg,type:st.type});
  const U=codeUI(email,host,true),cancel=()=>{U.end();rej('cancel')};
  U.w.querySelector('#cpx').onclick=cancel;U.w.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();cancel()}});
  U.w.querySelector('#cpr').onclick=async()=>{const j=await acctPost({op:'start',email});j.ok?toast('New code sent'):U.bad(j.msg)};
