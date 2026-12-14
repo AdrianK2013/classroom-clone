@@ -109,6 +109,9 @@ a{cursor:pointer}
 
 <style>
 .top{position:sticky;top:0;z-index:20;background:var(--pg)}
+/* Mac trackpads: no rubber-band bounce past the top/bottom of the page, so the top bar can't slide away from the
+   pinned left rail (Edge/Chrome). Phones (coarse pointer) keep pull-to-refresh. */
+@media (pointer:fine){html{overscroll-behavior-y:none}}
 .bar{display:flex;align-items:center;height:64px;padding:0 12px 0 12px;gap:4px;position:relative}
 .brand{display:flex;align-items:center;gap:12px;border:0;background:none;padding:0 4px 0 8px;font:400 24px/32px var(--hd);color:var(--mute);white-space:nowrap}
 .brand:hover span{text-decoration:underline}
