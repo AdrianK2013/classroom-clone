@@ -3,15 +3,13 @@
 // Security:
 //  - Only the owner's account (OWNER_EMAIL) can use it. Every request needs the owner's sign-in token AND a
 //    dev-panel token, and both are checked here on the server, so nothing in the browser can fake it.
-//  - Opening the panel needs the owner's password (an email code if the account signs in with Google/Apple and
-//    has no password), unless this browser is trusted. The browser closes the panel after 5 minutes away or idle,
-//    and on refresh.
-//  - Invite codes are never sent to the browser as text unless asked for: it gets a private id for each one. The
-//    browser asks for the owner's lock code before it shows them.
+//  - Opening the panel needs the owner's password every time (an email code if the account signs in with
+//    Google/Apple and has no password). The browser locks the panel after 5 minutes away or idle, and on refresh.
+//  - Invite codes are never sent to the browser as text unless you press Reveal: it gets a private id for each one.
 //  - Wrong passwords and codes count towards a lock (5 wrong = 15 minutes), plus a per-network limit.
 //  - Everything done in the panel is written to an activity log.
 import { list } from '@vercel/blob';
-import { invNewCode, isTrusted, newTrust } from './acct.js';
+import { invNewCode } from './acct.js';
 import { env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor } from '../lib/core.js';
 
 const PANEL_MS = 12 * 3600e3;   // the browser also locks it after 5 minutes away or idle, and on refresh
@@ -65,11 +63,6 @@ export default async function handler(req, res) {
     const { acct, path, eid } = own;
     if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong tries. Wait 15 minutes and try again.');
     const hasPassword = !acct.dk;                 // Google/Apple accounts don't have a password
-    if (body.code === 'trust') {                  // a trusted browser opens it without the password
-      if (!isTrusted(acct, eid, body.trust)) return bad(res, 401, 'untrusted', 'This browser isn’t trusted anymore. Enter your password.');
-      await logIt('Opened the dev panel (trusted browser)');
-      return res.status(200).json({ panel: signToken({ k: 'panel', a: eid, v: acct.v, exp: Date.now() + PANEL_MS }), until: Date.now() + PANEL_MS, password: hasPassword });
-    }
     let ok = false;
     if (hasPassword) {
       if (body.code !== 'password') return bad(res, 400, 'use_password', 'Enter your password to open the dev panel.');
@@ -88,10 +81,9 @@ export default async function handler(req, res) {
       await wait(600);
       return bad(res, 401, hasPassword ? 'bad_password' : 'bad_2fa', hasPassword ? 'That password isn’t right.' : 'That email code didn’t work. Try again.');
     }
-    const trust = newTrust(acct, eid, body.remember);   // "Trust this browser" (1, 7 or 30 days), if ticked
     acct.tf = 0; await writeJ(path, acct); tries.delete(ip);
     await logIt('Opened the dev panel');
-    return res.status(200).json({ trust, panel: signToken({ k: 'panel', a: eid, v: acct.v, exp: Date.now() + PANEL_MS }), until: Date.now() + PANEL_MS, password: hasPassword });
+    return res.status(200).json({ panel: signToken({ k: 'panel', a: eid, v: acct.v, exp: Date.now() + PANEL_MS }), until: Date.now() + PANEL_MS, password: hasPassword });
   }
 
   // ----- everything else needs the 15-minute panel token too -----
@@ -210,7 +202,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ invites: rows.sort((x, y) => y.made - x.made) });
   }
 
-  // The real codes for some ids (the browser asks for the owner's lock code first).
+  // The real codes for some ids (when you press Reveal).
   if (op === 'invite_reveal') {
     const want = new Set((Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 200));
     const recs = (await Promise.all((await all('inv/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1] && (x[1].email || x[1].open) && want.has(hid(x[0])));
@@ -254,7 +246,7 @@ export default async function handler(req, res) {
 
   if (op === 'log') return res.status(200).json({ log: ((await readJ(LOG)) || []).map(l => ({ at: l.at, what: String(l.what || '').replace(DOTS, '••••-••••') })) });
 
-  if (op === 'close') { await logIt(body.trusted ? 'Closed the dev panel' : 'Locked the dev panel'); return res.status(200).json({ ok: true }); }
+  if (op === 'close') { await logIt('Locked the dev panel'); return res.status(200).json({ ok: true }); }
 
   return bad(res, 400, 'bad_op', 'Unknown action.');
 }
