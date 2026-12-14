@@ -207,6 +207,30 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
+  // Cancel every code that hasn't been used yet.
+  if (op === 'invite_off_all') {
+    const recs = (await Promise.all((await all('inv/')).map(async pth => [idOf(pth), await readJ(pth)])))
+      .filter(x => x[1] && (x[1].email || x[1].open) && !x[1].used && !x[1].off);
+    for (let i = 0; i < recs.length; i += 10)   // 10 at a time
+      await Promise.all(recs.slice(i, i + 10).map(([c, r]) => writeJ(`inv/${c}.json`, Object.assign(r, { off: true }))));
+    if (recs.length) await logIt(`Cancelled all ${recs.length} unused invite code${recs.length === 1 ? '' : 's'}`);
+    return res.status(200).json({ ok: true, count: recs.length });
+  }
+
+  // Remove an old account that has no email saved (made before emails were stored). Ban and unban can't
+  // reach its saved work or sign-in without the email, so the only useful thing is to delete its record.
+  if (op === 'remove') {
+    const id = String(body.id || ''), path = `acct/${id}.json`;
+    if (!/^[a-f0-9]{32}$/.test(id)) return bad(res, 400, 'bad_id', 'Pick an account.');
+    if (isOwnerId(id)) return bad(res, 400, 'owner', 'You can’t remove your own owner account.');
+    const a = await readJ(path);
+    if (!a) return bad(res, 404, 'gone', 'That account doesn’t exist anymore.');
+    if (a.em) return bad(res, 400, 'has_email', 'This account has an email, so use Ban or Ban forever instead.');
+    await delJ(path);
+    await logIt('Removed an old account with no email saved');
+    return res.status(200).json({ ok: true });
+  }
+
   if (op === 'log') return res.status(200).json({ log: (await readJ(LOG)) || [] });
 
   if (op === 'close') { await logIt('Locked the dev panel'); return res.status(200).json({ ok: true }); }
