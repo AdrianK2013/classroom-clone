@@ -6,7 +6,7 @@
 // it waits 30 minutes. Other limits: email codes expire in 10 minutes, 5 wrong tries per code, a few codes per
 // email per hour.
 import crypto from 'node:crypto';
-import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor } from '../lib/core.js';
+import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor, nameOk, nameKey, nameFree } from '../lib/core.js';
 
 const ipTries = new Map();
 // A permanently banned email can never make an account again.
@@ -241,6 +241,7 @@ export default async function handler(req, res) {
     }
     if (acct && acct.totp && !proven) { const st = readToken(body.stoken); if (!st || st.tv !== (acct.tv || 0)) return bad(res, 401, 'need_2fa', 'Two-step verification needed.'); }
     const syncId = crypto.createHash('sha256').update('cc-sync-id:v2:' + raw).digest('hex');
+    if (acct) await nameFree(Object.assign({ id: eid }, acct)).catch(() => {});
     await Promise.all([delJ(`sync/${syncId}.json`), delJ(`sync2fa/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), clerkDeleteEmail(raw)]);
     return res.status(200).json({ ok: true });
   }
@@ -281,6 +282,24 @@ export default async function handler(req, res) {
   }
 
   // A banned account stays signed in and sees a ban screen. It can ask how long is left and send one appeal per ban.
+  // ---------- your name: letters only, and nobody else can have the same first + last name ----------
+  if (op === 'name_set') {
+    const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+    if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    const path = `acct/${t.a}.json`, acct = await readJ(path);
+    if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    const first = String(body.first || '').normalize('NFC').trim(), last = String(body.last || '').normalize('NFC').trim();
+    if (!nameOk(first) || !nameOk(last)) return bad(res, 400, 'bad_name', 'Use letters only for your first and last name (A–Z; accents like é are OK).');
+    const k = nameKey(first, last), np = `name/${k}.json`, cur = await readJ(np);
+    if (cur && cur.a !== t.a) {                       // someone has it — unless that account is gone or renamed since
+      const other = await readJ(`acct/${cur.a}.json`);
+      if (other && other.nm === k) return bad(res, 409, 'name_taken', 'That name is already taken.');
+    }
+    if (!cur || cur.a !== t.a) await writeJ(np, { a: t.a, at: Date.now() });
+    if (acct.nm !== k) { if (acct.nm) await nameFree(Object.assign({ id: t.a }, acct)).catch(() => {}); acct.nm = k; await writeJ(path, acct); }
+    return res.status(200).json({ ok: true });
+  }
+
   if (op === 'ban_status' || op === 'appeal') {
     const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
     if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');

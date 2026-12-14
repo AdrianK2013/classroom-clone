@@ -9,7 +9,7 @@
 //  - Everything done in the panel is written to an activity log.
 //  - New sign-ups send a request to join; they show up here to accept or decline (there are no invite codes).
 import { list } from '@vercel/blob';
-import { env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendWelcome, sendTest } from '../lib/core.js';
+import { nameFree, env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendWelcome, sendTest } from '../lib/core.js';
 
 const PANEL_MS = 12 * 3600e3;   // the browser also locks it after 5 minutes away or idle, and on refresh
 const bad = (res, status, type, message) => res.status(status).json({ error: { type, message } });
@@ -146,6 +146,7 @@ export default async function handler(req, res) {
       } else {
         await writeJ(`pban/${cid}.json`, { at: Date.now(), em });
         if (sid) { await writeJ(`ban/${sid}.json`, { perm: true }); await delJ(`sync/${sid}.json`); await delJ(`sync2fa/${sid}.json`); }
+        await nameFree(Object.assign({ id: cid }, a)).catch(() => {});
         await delJ(path);
         if (em) await clerkDeleteEmail(em).catch(() => {});
       }
@@ -220,6 +221,7 @@ export default async function handler(req, res) {
     const a = await readJ(path);
     if (!a) return bad(res, 404, 'gone', 'That account doesn’t exist anymore.');
     if (a.em) return bad(res, 400, 'has_email', 'This account has an email, so use Ban or Ban forever instead.');
+    await nameFree(Object.assign({ id }, a)).catch(() => {});
     await delJ(path);
     await logIt('Removed an old account with no email saved');
     return res.status(200).json({ ok: true });

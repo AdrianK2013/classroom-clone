@@ -1898,13 +1898,32 @@ function renderCal(){
  $('ccls').onchange=e=>{todoCls=e.target.value;renderCal()};
 }
 
+/* Names: letters only — A–Z and accented letters like é or ü (no numbers, symbols, spaces, - or ').
+   Nobody else can have the same first + last name (the server keeps the list). */
+const NAME_OK=/^(?:(?=\p{L})\p{Script=Latin}){1,20}$/u,NAME_CH=/(?=\p{L})\p{Script=Latin}/u;
+const NAME_HINT='Names can only use letters (A–Z; accents like é are OK).';
+const nameClean=(v,space)=>[...String(v||'').normalize('NFC')].filter(ch=>NAME_CH.test(ch)||(space&&ch===' ')).join('');
+/* Strip anything that isn't a letter as they type (but not mid-accent: Mac accent keys type in two steps). */
+function nameGuard(el,onBad,space){const fix=()=>{const v=el.value;let c=nameClean(v,space);if(space)c=c.replace(/^ +/,'').replace(/ {2,}/g,' ').replace(/^(\S+ \S*) .*$/,'$1');if(c===v)return;
+  const pos=el.selectionStart==null?v.length:el.selectionStart,keep=Math.min(c.length,nameClean(v.slice(0,pos),space).length);el.value=c;try{el.setSelectionRange(keep,keep)}catch(_){}if(onBad)onBad()};
+ el.addEventListener('input',e=>{if(!e.isComposing)fix()});el.addEventListener('compositionend',()=>setTimeout(fix,0))}
+/* Ask the server for the name. 'taken' / 'bad' / 'ok'; 'ok' too when there's no account or the server can't be reached. */
+async function nameClaim(f,l){const s=sessGet();if(!s||!s.t||!PROXY)return 'ok';const j=await acctPost({op:'name_set',first:f,last:l},s.t);
+ if(j.ok){S.nmOK=f+'|'+l;return 'ok'}return j.type==='name_taken'?'taken':j.type==='bad_name'?'bad':'ok'}
+/* People who signed up before names were checked: quietly claim their name once, if it's free. */
+setTimeout(function nameOnce(){if(!PROXY){nameOnce.n=(nameOnce.n||0)+1;if(nameOnce.n<8)setTimeout(nameOnce,3000);return}
+ const f=S.myFirst,l=S.myLast;if(f&&l&&NAME_OK.test(f)&&NAME_OK.test(l)&&S.nmOK!==f+'|'+l)nameClaim(f,l).then(()=>{if(S.nmOK===f+'|'+l)save()}).catch(()=>{})},3000);
 function renderAcct(){$('acct').innerHTML=`<button class="av big pfp" id="bigAv" type="button" title="Upload profile photo" aria-label="Upload profile photo">${meFace()}<span class="cam">${ms('photo_camera')}</span></button><input type="file" id="pfpIn" accept="image/*" hidden>${S.myPhoto?`<button class="lnk rmp" id="rmPfp" type="button">Remove photo</button>`:''}<h3 class="hi">Hi, <input id="nmIn" class="nmi" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="your name" aria-label="Your name" value="${esc(S.myName||'')}"><span style="margin-left:-3px">!</span></h3>
  <div class="syncbox"></div>
  <div class="panel"><div class="ph2">${ms('smart_toy')}<span>Hidden AI chat<small>Choose a person — clicking their profile picture opens the AI assistant (after your lock code).</small></span></div>${pickHTML()}
  <div class="glab" style="margin-top:14px">AI personality</div>${styleHTML()}${whereHTML()}</div>
  <div class="acts"><button class="pill" data-go="set">${ms('settings')}All settings</button></div>`;
  paintSync();const ni=$('nmIn');const fit=()=>{ni.style.width=Math.max(5,Math.min(28,(ni.value||ni.placeholder).length+1))+'ch'};fit();
- ni.oninput=()=>{S.myName=ni.value.trim();const p=S.myName.split(/\s+/);S.myFirst=p[0]||'';S.myLast=p.slice(1).join(' ');save();fit();paintMe()};ni.onkeydown=e=>{if(e.key==='Enter')ni.blur()};
+ nameGuard(ni,()=>toast(NAME_HINT),true);ni.addEventListener('input',fit);ni.onkeydown=e=>{if(e.key==='Enter')ni.blur();else if(e.key==='Escape'){ni.value=S.myName||'';fit();ni.blur()}};
+ ni.onchange=async()=>{const was=S.myName||'',p=ni.value.trim().split(/\s+/).filter(Boolean),back=m=>{ni.value=was;fit();if(m)toast(m)};
+  if(p.join(' ')===was.trim())return;if(p.length!==2||!NAME_OK.test(p[0])||!NAME_OK.test(p[1]))return back('Type your first and last name, like “Adrian Kwok”. '+NAME_HINT);
+  ni.disabled=true;const r=await nameClaim(p[0],p[1]);ni.disabled=false;if(r==='taken')return back('That name is already taken.');if(r==='bad')return back(NAME_HINT);
+  S.myFirst=p[0];S.myLast=p[1];S.myName=p.join(' ');save();paintMe();toast('Name saved')};
  const pi=$('pfpIn');$('bigAv').onclick=()=>pi.click();
  pi.onchange=async()=>{const f=pi.files[0];pi.value='';if(!f)return;
   if(!/^image\//.test(f.type)&&!/\.(png|jpe?g|gif|webp|bmp|avif|heic)$/i.test(f.name)){toast('Pick an image file');return}
@@ -4169,12 +4188,17 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
    <div class="agnames"><label>First name<input name="f" autocomplete="given-name" maxlength="20" value="${esc(fn0)}" required></label><label>Last name<input name="l" autocomplete="family-name" maxlength="20" value="${esc(ln0)}" required></label></div>
    <p class="agerr" id="agpe" role="alert" aria-live="polite"></p><div class="agrow"><span></span><button class="agbtn" id="agpok">Continue</button></div></form>`;
   const F=$('agpf'),E=$('agpe'),fi=F.querySelector('[name=f]'),li=F.querySelector('[name=l]'),inp=$('agavin');setTimeout(()=>(fn0?li:fi).focus(),30);
+  fi.value=nameClean(fi.value).slice(0,20);li.value=nameClean(li.value).slice(0,20);[fi,li].forEach(x=>nameGuard(x,()=>{E.textContent=NAME_HINT}));
   $('agav').onclick=()=>inp.click();
   inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;if(!/^image\//.test(f.type)&&!/\.(png|jpe?g|gif|webp|bmp|avif|heic)$/i.test(f.name)){E.textContent='Pick an image file.';return}
    try{photo=await squarePhoto(f);$('agav').innerHTML=`<img src="${esc(photo)}" alt="">`;$('agavt').textContent='Looks good — tap to change';E.textContent=''}catch(_){E.textContent='Couldn’t read that image — try a JPG or PNG.'}};
-  F.onsubmit=e=>{e.preventDefault();const fn=fi.value.trim(),ln=li.value.trim();
+  F.onsubmit=async e=>{e.preventDefault();const fn=fi.value.trim(),ln=li.value.trim();
    if(!fn||!ln){E.textContent='Enter your first and last name.';(fn?li:fi).focus();return}
+   if(!NAME_OK.test(fn)||!NAME_OK.test(ln)){E.textContent=NAME_HINT;(NAME_OK.test(fn)?li:fi).focus();return}
    if(!photo){E.textContent='Add a profile picture to continue.';return}
+   const ok=$('agpok');ok.disabled=true;const r=await nameClaim(fn,ln);ok.disabled=false;
+   if(r==='taken'){E.textContent='That name is already taken. Try a different spelling or a nickname.';fi.focus();return}
+   if(r==='bad'){E.textContent=NAME_HINT;return}
    S.myFirst=fn;S.myLast=ln;S.myName=(fn+' '+ln).slice(0,40);S.myPhoto=photo;
    if(!save(1)){E.textContent='That photo is too big — try a smaller one.';return}paintMe();next()}};
  // After signing in or up: profile (if missing), then lock code (always for new accounts), then in.
