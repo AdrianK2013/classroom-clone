@@ -6,7 +6,7 @@
 // it waits 30 minutes. Other limits: email codes expire in 10 minutes, 5 wrong tries per code, a few codes per
 // email per hour.
 import crypto from 'node:crypto';
-import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor, nameOk, nameKey, nameFree } from '../lib/core.js';
+import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor, nameOk, nameKey, nameFree, note, rudeText } from '../lib/core.js';
 
 const ipTries = new Map();
 // A permanently banned email can never make an account again.
@@ -142,7 +142,7 @@ export default async function handler(req, res) {
       acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, dk: seal(dk), via: 'oauth', em: raw };
       acct.vh = h('ver|' + crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(dk, 'base64').toString('hex')).digest('hex'));
       if (jr) acct.by = await joinUse(eid, jr);
-      await writeJ(path, acct);
+      await Promise.all([writeJ(path, acct), !isOwnerId(eid) && note('acct', `${raw} finished signing up (with ${/icloud|privaterelay|me\.com/.test(raw) ? 'Apple' : 'Google or Apple'})`)]);
     }
     let stoken, trust;
     if (acct.totp && isTrusted(acct, eid, body.trust)) stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
@@ -242,6 +242,7 @@ export default async function handler(req, res) {
     if (acct && acct.totp && !proven) { const st = readToken(body.stoken); if (!st || st.tv !== (acct.tv || 0)) return bad(res, 401, 'need_2fa', 'Two-step verification needed.'); }
     const syncId = crypto.createHash('sha256').update('cc-sync-id:v2:' + raw).digest('hex');
     if (acct) await nameFree(Object.assign({ id: eid }, acct)).catch(() => {});
+    if (acct && !isOwnerId(eid)) await note('del', `${raw} deleted their account`);
     await Promise.all([delJ(`sync/${syncId}.json`), delJ(`sync2fa/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), clerkDeleteEmail(raw)]);
     return res.status(200).json({ ok: true });
   }
@@ -311,10 +312,11 @@ export default async function handler(req, res) {
       if (acct.appeal && acct.appeal.ban === acct.ban.at) return bad(res, 400, 'already', acct.appeal.status === 'denied' ? 'Your appeal was denied. Wait until your ban ends.' : 'You already sent an appeal for this ban.');
       const text = String(body.text || '').trim().slice(0, 600);
       if (text.length < 5) return bad(res, 400, 'too_short', 'Write a little about why you should be unbanned early.');
+      if (rudeText(text)) { await note('appeal', `${acct.em || 'Someone'} tried to send a rude ban appeal (it was blocked)`, 10 * 60e3); return bad(res, 400, 'rude', 'Your appeal can’t have rude or inappropriate words. Please rewrite it.'); }
       acct.appeal = { text, at: Date.now(), status: 'pending', ban: acct.ban.at };
-      await writeJ(path, acct);
+      await Promise.all([writeJ(path, acct), note('appeal', `${acct.em || 'Someone'} sent a ban appeal`)]);
     }
-    const ap = acct.appeal && b && acct.appeal.ban === (acct.ban && acct.ban.at) ? { status: acct.appeal.status, at: acct.appeal.at } : null;
+    const ap = acct.appeal && b && acct.appeal.ban === (acct.ban && acct.ban.at) ? { status: acct.appeal.status, at: acct.appeal.at, reason: acct.appeal.reason || '' } : null;
     return res.status(200).json({ banned: !!b, until: (b && b.until) || 0, appeal: ap });
   }
 
@@ -353,7 +355,7 @@ export default async function handler(req, res) {
       acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, em: em.shown };
       if (ver) acct.vh = h('ver|' + ver);
       if (jr) acct.by = await joinUse(eid, jr);
-      await writeJ(acctPath, acct);
+      await Promise.all([writeJ(acctPath, acct), !isOwnerId(eid) && note('acct', `${em.shown} finished signing up`)]);
     } else if (ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
     if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
@@ -387,7 +389,7 @@ export default async function handler(req, res) {
     if (!given) {
       if (r && (r.waitUntil || 0) > now) return tooMany(res, r.waitUntil - now);
       tries = ((r && r.tries) || []).filter(t => now - t < TRY_WIN);
-      if (r && tries.length >= TRY_N) { r.tries = []; r.waitUntil = now + TRY_WAIT; await writeJ(path, r); return tooMany(res, TRY_WAIT); }
+      if (r && tries.length >= TRY_N) { r.tries = []; r.waitUntil = now + TRY_WAIT; await Promise.all([writeJ(path, r), note('spam', `${em.shown} sent too many sign-up requests and has to wait 30 minutes`)]); return tooMany(res, TRY_WAIT); }
       tries.push(now);
     }
     // The owner said no: they can ask again after a day.
@@ -395,11 +397,12 @@ export default async function handler(req, res) {
       r.tries = tries; delete r.waitUntil; await writeJ(path, r);
       return res.status(200).json({ status: 'declined', mail: siteMailReady() });
     }
-    if (!r || r.status === 'declined' || r.status === 'joined') r = { em: em.shown, id: em.id, at: now, n: 0, rids: [], status: 'pending' };   // joined = that account was deleted since
+    const fresh = !r || r.status === 'declined' || r.status === 'joined';
+    if (fresh) r = { em: em.shown, id: em.id, at: now, n: 0, rids: [], status: 'pending' };   // joined = that account was deleted since
     const rid = crypto.randomBytes(16).toString('hex');
     r.rids = [...(r.rids || []).slice(-4), rid]; r.n = (r.n || 0) + 1; r.last = now; r.em = em.shown;
     if (!given) { r.tries = tries; delete r.waitUntil; r.via = ['google', 'apple', 'sso'].includes(body.via) ? body.via : ''; }   // asked with Google/Apple or email
-    await writeJ(path, r);
+    await Promise.all([writeJ(path, r), fresh && note('req', `${em.shown} wants to join`)]);
     return res.status(200).json(Object.assign({ rid, mail: siteMailReady() }, reqView(r)));
   }
 
@@ -426,7 +429,7 @@ export default async function handler(req, res) {
     { const w = !existing && await pbanBlocks(eid); if (w) return bad(res, 403, 'banned', w); }
     if (!existing) { const [ie] = await joinCheck(eid); if (ie) return bad(res, 403, ie[0], ie[1]); }
     const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
-    try { await sendCode(em.shown, code); } catch { return bad(res, 502, 'mail_failed', 'Couldn’t send the email. Check the address and try again.'); }
+    try { await sendCode(em.shown, code); } catch (e) { await note('mail', `Sign-up code emails aren’t sending (tried ${em.shown}): ${String((e && e.message) || e).slice(0, 90)}`, 3600e3); return bad(res, 502, 'mail_failed', 'Couldn’t send the email. Check the address and try again.'); }
     await writeJ(otpPath, { c: h('otp|' + eid + '|' + code), exp: now + 10 * 60e3, tries: 0, sent: [...recent, now] });
     daily.codes = daily.codes || {}; daily.codes[ipk] = ipCodes + 1;
     await writeJ(`day/${today()}.json`, daily).catch(() => {});
@@ -457,7 +460,7 @@ export default async function handler(req, res) {
     if (ver) acct.vh = h('ver|' + ver);
     const [ie, jr] = await joinCheck(eid); if (ie) return bad(res, 403, ie[0], ie[1]);
     if (jr) acct.by = await joinUse(eid, jr);
-    await writeJ(acctPath, acct);
+    await Promise.all([writeJ(acctPath, acct), !isOwnerId(eid) && note('acct', `${em.shown} finished signing up`)]);
   }
   if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }
   const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });

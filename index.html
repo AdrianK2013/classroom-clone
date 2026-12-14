@@ -124,6 +124,15 @@ a{cursor:pointer}
 .pm{position:absolute;right:96px;top:52px;background:#fff;border-radius:4px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);padding:8px 0;min-width:180px;z-index:30}
 .pm button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 24px;font-size:14px;color:var(--ink)}
 .pm button:hover{background:var(--hover)}
+.bell{position:relative}.bell .bdg{position:absolute;top:3px;left:21px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c5221f;color:#fff;font:500 11px/18px var(--hd);text-align:center;box-shadow:0 0 0 2px var(--pg);pointer-events:none;box-sizing:border-box}
+.bellp{position:fixed;top:58px;right:12px;width:min(380px,calc(100vw - 24px));max-height:min(72vh,560px);overflow:auto;background:#fff;border-radius:12px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);z-index:62;padding:6px 0 8px}
+.bellh{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 6px 16px}.bellh h2{margin:0;font:500 16px/24px var(--hd)}
+.bnote{display:flex;gap:12px;align-items:flex-start;width:100%;border:0;background:none;text-align:left;padding:10px 16px;cursor:pointer;color:var(--ink);font:400 14px/20px var(--hd)}
+.bnote:hover{background:var(--hover)}.bnote:focus-visible{outline:2px solid #0b57d0;outline-offset:-2px}.bnote.new{background:#e8f0fe}
+.bnote>.ms{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#f1f3f4;color:#444746;flex:none}
+.bnote span.bt{flex:1;min-width:0;overflow-wrap:anywhere}.bnote small{display:block;color:var(--mute);font-size:12px;line-height:16px;margin-top:2px}
+.bnote .bdot{width:8px;height:8px;border-radius:50%;background:#0b57d0;flex:none;margin-top:12px}
+.bempty{display:grid;justify-items:center;gap:6px;padding:28px 16px 32px;color:var(--mute);text-align:center}.bempty .ms{font-size:40px;width:40px;height:40px;color:#747775}
 .arch0{display:grid;justify-items:center;gap:4px;padding:48px 16px 56px;text-align:center;color:var(--mute)}.arch0 .ms{font-size:56px;width:56px;height:56px;color:#747775;margin-bottom:8px}.arch0 p{margin:0;font:400 22px/28px var(--hd);color:var(--ink)}.arch0 small{font-size:14px;max-width:360px}
 .cards .card.arch .ch{cursor:default}
 .cmenu{position:fixed;z-index:80;background:#fff;border-radius:4px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);padding:8px 0;min-width:180px}
@@ -151,6 +160,8 @@ html.cdragging{cursor:grabbing}
   <div class="crumb hide" id="crumb"></div>
   <div class="sp"></div>
   <button class="ib thm" id="themeBtn" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode"><svg class="thmi" viewBox="0 0 24 24" aria-hidden="true"><mask id="thmMask"><rect x="-2" y="-2" width="28" height="28" fill="#fff"/><circle class="thmcut" cx="31" cy="-2" r="7.5" fill="#000"/></mask><circle class="thmcore" cx="12" cy="12" r="5" fill="currentColor" mask="url(#thmMask)"/><g class="thmrays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/><line x1="4.6" y1="4.6" x2="6" y2="6"/><line x1="18" y1="18" x2="19.4" y2="19.4"/><line x1="4.6" y1="19.4" x2="6" y2="18"/><line x1="18" y1="6" x2="19.4" y2="4.6"/></g></svg></button>
+  <button class="ib bell hide" id="bellBtn" type="button" aria-label="Notifications" title="Notifications" aria-haspopup="dialog" aria-expanded="false"><span class="ms">notifications</span><span class="bdg" id="bellN" aria-hidden="true" hidden></span></button>
+  <div class="bellp hide" id="bellP" role="dialog" aria-label="Notifications"></div>
   <button class="ib" id="plusBtn" aria-label="Create or join class" title="Create or join class"><span class="ms">add</span></button>
   <div class="pm hide" id="plusMenu"><button data-act="join">Join class</button></div>
   <button class="ib" id="appsBtn" aria-label="Google apps" title="Google apps" aria-haspopup="true" aria-expanded="false"><span class="ms">apps</span></button>
@@ -3338,6 +3349,31 @@ function tierEffort(){const P=tierPlan();if(!P)return S.ai.effort;return P.effor
    The server checks everything: owner sign-in + your password (or an email code for a Google/Apple account), then a panel token.
    The panel token is kept only in memory (never saved), so closing or reloading the page locks it. */
 let DP=null,DPT=0;
+/* ===== The bell (only for you, the owner): anything dev-related — people asking to join or finishing sign-up,
+   appeals, deleted accounts, spam, emails failing, the free AI running out, wrong dev panel passwords.
+   The red number counts what you haven't read; opening the bell marks it all read. 100 or more shows 99+. ===== */
+let BELL={n:0,seen:0,poll:0};
+const BICO={req:'person_add',acct:'how_to_reg',appeal:'gavel',del:'person_remove',spam:'report',mail:'mail',ai:'smart_toy',sec:'shield'};
+const BTAB={req:'rq',appeal:'ap',acct:'ac',del:'ac',spam:'ac',mail:'ov',ai:'ov',sec:'lg'};
+function ownerHere(){if(!PROXY||inClaude())return false;const s=sessGet();if(!s||!s.t)return false;if(ACCT)return ACCT.plan==='owner';try{return localStorage.getItem('clone.ai.plan')==='owner'}catch(_){return false}}
+function bellPaint(){const b=$('bellBtn');if(!b)return;const on=ownerHere();b.classList.toggle('hide',!on);if(!on){bellClose();return}
+ const n=BELL.n,lab=n>99?'99+':String(n),d=$('bellN');d.hidden=!n;d.textContent=lab;b.setAttribute('aria-label',n?`Notifications, ${lab} unread`:'Notifications')}
+async function bellPoll(){if(!ownerHere()){bellPaint();return}if(document.hidden)return;const j=await devPost({op:'notes',count:1});if(j.ok){BELL.n=j.unread;BELL.seen=j.seen}bellPaint()}
+function bellClose(back){const p=$('bellP');if(!p||p.classList.contains('hide'))return;p.classList.add('hide');$('bellBtn').setAttribute('aria-expanded','false');if(back)$('bellBtn').focus()}
+async function bellOpen(){const p=$('bellP'),b=$('bellBtn');p.innerHTML=`<div class="bellh"><h2>Notifications</h2></div><p class="bempty">Loading…</p>`;p.classList.remove('hide');b.setAttribute('aria-expanded','true');
+ const j=await devPost({op:'notes'});if(p.classList.contains('hide'))return;
+ if(!j.ok){p.innerHTML=`<div class="bellh"><h2>Notifications</h2></div><p class="bempty">${esc(j.msg)}</p>`;return}
+ const was=j.seen||0,L=j.notes||[];
+ p.innerHTML=`<div class="bellh"><h2>Notifications</h2><button type="button" class="ib" id="bellX" aria-label="Close notifications">${ms('close')}</button></div>`+(L.length?L.map((x,i)=>`<button type="button" class="bnote${x.t>was?' new':''}" data-bi="${i}">${ms(BICO[x.k]||'notifications')}<span class="bt">${esc(x.x)}<small>${esc(dpAgo(x.t))}${x.t>was?' · new':''}</small></span>${x.t>was?'<span class="bdot" aria-hidden="true"></span>':''}</button>`).join(''):`<div class="bempty">${ms('notifications_none')}<span>You’re all caught up.</span></div>`);
+ $('bellX').onclick=()=>bellClose(true);
+ p.querySelectorAll('[data-bi]').forEach(x=>x.onclick=()=>{const n=L[+x.dataset.bi];bellClose();window.DPGOTO=BTAB[n.k]||'ov';if($('devp')&&DP){devGo(window.DPGOTO);window.DPGOTO=null}else devPanel()});
+ const f=p.querySelector('.bnote')||$('bellX');if(f)f.focus();
+ if(j.unread){const k=await devPost({op:'notes_seen'});if(k.ok){BELL.n=0;BELL.seen=k.seen}}else BELL.n=0;bellPaint()}
+document.addEventListener('click',e=>{const b=e.target.closest('#bellBtn');if(b){e.stopPropagation();$('bellP').classList.contains('hide')?bellOpen():bellClose(true);return}
+ const p=$('bellP');if(p&&!p.classList.contains('hide')&&!p.contains(e.target))bellClose()});
+document.addEventListener('keydown',e=>{const p=$('bellP');if(e.key==='Escape'&&p&&!p.classList.contains('hide')){e.stopPropagation();bellClose(true)}},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bellPoll()});
+setInterval(bellPoll,60000);setTimeout(function bellStart(){if(!PROXY){bellStart.n=(bellStart.n||0)+1;if(bellStart.n<10)setTimeout(bellStart,2000);return}bellPoll()},1500);
 async function devPost(b){const ss=sessGet();if(!ss)return {ok:false,msg:'Sign in first.'};
  try{const h={'content-type':'application/json',authorization:'Bearer '+ss.t};if(DP)h['x-panel']=DP;const r=await fetch('/api/admin',{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
   if(r.ok)return Object.assign({ok:true},j);if(j.error&&j.error.type==='panel_locked'){DP=null;devLock(j.error.message)}return {ok:false,type:j.error&&j.error.type,msg:(j.error&&j.error.message)||'Something went wrong.'}}
@@ -3374,13 +3410,22 @@ function devShow(until){
   const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[n].focus();devGo(tabs[n].dataset.dpt)});
  if(window.ResizeObserver){const ro=new ResizeObserver(()=>dpInd());tabs.forEach(b=>ro.observe(b))}
  dpInd(true);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>dpInd(true));
- devTab('ov');setTimeout(()=>{const x=$('dpx');if(x)x.focus()},30)}
+ {const g=window.DPGOTO;window.DPGOTO=null;if(g&&g!=='ov')devGo(g);else devTab('ov')}setTimeout(()=>{const x=$('dpx');if(x)x.focus()},30)}
 /* The blue line under the tabs glides to the open tab. */
 function dpInd(now){const nav=document.querySelector('#devp .dptabs'),on=nav&&nav.querySelector('.on'),bar=nav&&nav.querySelector('.dpbar');if(!on||!bar)return;
  if(now)bar.style.transition='none';bar.style.width=on.offsetWidth+'px';bar.style.transform=`translateX(${on.offsetLeft}px)`;if(now){void bar.offsetWidth;bar.style.transition=''}}
 function devGo(t){const B=$('dpb');if(B&&B.dataset.tab===t)return;
  document.querySelectorAll('#devp [data-dpt]').forEach(x=>{const on=x.dataset.dpt===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;if(on)x.scrollIntoView({block:'nearest',inline:'nearest',behavior:noMotion()?'auto':'smooth'})});dpInd();devTab(t)}
 /* The numbers on the tabs (accounts, appeals and requests to join waiting). Returns the stats. */
+/* Ban / unban: change that one row right away. until: a time = banned, 0 = not banned, -1 = banned forever (gone). */
+function dpRowBan(id,until){const li=document.querySelector(`#dpacc li[data-k="${CSS.escape(id)}"]`);if(!li)return;
+ if(until===-1){moRemove(li);return}const old=li.querySelector('[data-ban],[data-unban]'),email=(old&&old.dataset.em)||'',who=li.querySelector('.dpwho');
+ li.classList.toggle('isban',!!until);who.querySelectorAll('.dpchip.red').forEach(x=>x.remove());
+ if(until){const c=document.createElement('em');c.className='dpchip red';c.textContent='Banned until '+dpDate(until);who.insertBefore(c,who.querySelector('small'))}
+ const nb=document.createElement('button');nb.type='button';nb.className='dpbtn'+(until?'':' red');nb.dataset[until?'unban':'ban']=id;nb.dataset.em=email;nb.innerHTML=(until?ms('lock_open')+'Unban':ms('block')+'Ban');
+ if(old)old.replaceWith(nb);nb.onclick=until?()=>dpUnban(nb):()=>banDialog(id,email);if(!noMotion())moFadeIn(li,220)}
+async function dpUnban(b){b.disabled=true;const id=b.dataset.unban;let r=await devPost({op:'unban',id});if(!r.ok&&!r.type)r=await devPost({op:'unban',id});
+ toast(r.ok?`Unbanned ${b.dataset.em||'the account'}`:r.msg);if(!r.ok){b.disabled=false;return}dpRowBan(id,0);const nb=document.querySelector(`#dpacc [data-ban="${CSS.escape(id)}"]`);if(nb)nb.focus();devCounts()}
 async function devCounts(){const j=await devPost({op:'stats'});if(!j.ok||!$('devp'))return null;
  const set=(k,v,hot)=>{const e=document.querySelector(`#devp [data-cnt="${k}"]`);if(!e)return;const t=v?String(v):'';
   if(e.textContent!==t){e.textContent=t;if(t&&!noMotion())e.animate([{transform:'scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:MOE.dec})}e.classList.toggle('hot',!!(hot&&v))};
@@ -3424,7 +3469,7 @@ async function devTab(t){const B=$('dpb');if(!B)return;B.dataset.tab=t;const liv
    anim?moFlip(L,run):run();back.forEach(li=>moFadeIn(li,220));$('dpnomatch').hidden=!!n||!q};
   if(q0){Q.value=q0;filter(false)}Q.oninput=()=>filter(true);
   L.querySelectorAll('[data-ban]').forEach(b=>b.onclick=()=>banDialog(b.dataset.ban,b.dataset.em));
-  L.querySelectorAll('[data-unban]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await devPost({op:'unban',id:b.dataset.unban});toast(r.ok?`Unbanned ${b.dataset.em||'the account'}`:r.msg);devTab('ac');devCounts()});
+  L.querySelectorAll('[data-unban]').forEach(b=>b.onclick=()=>dpUnban(b));
   L.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{
    if(!await dpAsk('Remove this old account?','It was made before emails were saved, so it can’t be banned or contacted. Removing it deletes it from the site for good. This can’t be undone.','Remove','Keep it'))return;
    b.disabled=true;const r=await devPost({op:'remove',id:b.dataset.rm});if(!r.ok){b.disabled=false;return toast(r.msg)}toast('Account removed');await moRemove(b.closest('li'));devCounts()})}
@@ -3433,7 +3478,10 @@ async function devTab(t){const B=$('dpb');if(!B)return;B.dataset.tab=t;const liv
   if(!paint(j.appeals.length?`<ul class="dpaps" id="dpaps">${j.appeals.map(a=>`<li data-k="ap${a.id}"><div class="dpaph"><b>${esc(a.email||'An account')}</b><small>sent ${dpDate(a.at)}${a.until?' · ban ends '+dpDate(a.until):''}</small></div><p>${esc(a.text)}</p><div class="dpapb"><button type="button" class="dpbtn pri" data-apok="${a.id}">${ms('lock_open')}Unban</button><button type="button" class="dpbtn" data-apno="${a.id}">Deny</button></div></li>`).join('')}</ul>`:none()))return;
   const done=async(li,msg)=>{toast(msg);await moRemove(li);devCounts();if(live()&&!B.querySelector('.dpaps li')){B.innerHTML=none();moFadeIn(B,260)}};
   const act=(b,op,msg)=>b.onclick=async()=>{const li=b.closest('li');li.querySelectorAll('button').forEach(x=>x.disabled=true);const r=await devPost({op,id:b.dataset.apok||b.dataset.apno});r.ok?done(li,msg):(toast(r.msg),li.querySelectorAll('button').forEach(x=>x.disabled=false))};
-  B.querySelectorAll('[data-apok]').forEach(b=>act(b,'unban','Unbanned'));B.querySelectorAll('[data-apno]').forEach(b=>act(b,'appeal_deny','Appeal denied'))}
+  B.querySelectorAll('[data-apok]').forEach(b=>act(b,'unban','Unbanned'));B.querySelectorAll('[data-apno]').forEach(b=>{b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Deny this appeal: pick a reason');
+   b.onclick=e=>{e.stopPropagation();if(POP&&POP.btn===b)return closePop(true);const li=b.closest('li'),deny=reason=>async()=>{li.querySelectorAll('button').forEach(x=>x.disabled=true);const r=await devPost({op:'appeal_deny',id:b.dataset.apno,reason});
+     r.ok?done(li,'Appeal denied'+(reason==='none'?'':reason==='no'?': No':': Inappropriate')):(toast(r.msg),li.querySelectorAll('button').forEach(x=>x.disabled=false))};
+    popMenu(b,[{label:'Inappropriate',icon:'report',keep:1,act:deny('inappropriate')},{label:'No',icon:'do_not_disturb_on',keep:1,act:deny('no')},{label:'No reason',icon:'remove',keep:1,act:deny('none')}])}})}
  if(t==='rq'){const j=await devPost({op:'requests'});if(!j.ok)return paint(dpEmpty('error',esc(j.msg)));
   const own=['brevo','resend','gmail'].includes(j.mail),waiting=j.requests.filter(r=>r.status==='pending'),answered=j.requests.filter(r=>r.status!=='pending');
   const none=()=>dpEmpty('person_add','Nobody is waiting. When someone signs up, their request shows up here for you to accept or decline.');
@@ -3463,11 +3511,11 @@ function banDialog(id,em){const L=$('layer'),who=esc(em||'this account');let h=2
  md.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{h=+b.dataset.h;perm=!h;md.querySelectorAll('[data-h]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});paint()});
  $('mx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
  go.onclick=async()=>{if(perm&&!armed){armed=true;go.textContent='Click again to ban forever';moFadeIn(go,180);setTimeout(()=>{if(armed&&go.isConnected)paint()},5000);return}
-  go.disabled=true;go.textContent='Banning…';const r=await devPost(perm?{op:'ban_perm',id}:{op:'ban',id,hours:h});close();
-  toast(r.ok?(perm?'Banned forever':'Banned for '+T.find(t=>t[0]===h)[1])+(r.count>1?` (${r.count} accounts)`:''):r.msg);devTab('ac');devCounts()};
+  go.disabled=true;go.textContent='Banning…';const body=perm?{op:'ban_perm',id}:{op:'ban',id,hours:h};let r=await devPost(body);if(!r.ok&&!r.type)r=await devPost(body);close();
+  toast(r.ok?(perm?'Banned forever':'Banned for '+T.find(t=>t[0]===h)[1])+(r.count>1?` (${r.count} accounts)`:''):r.msg);if(r.ok){dpRowBan(id,perm?-1:r.until||Date.now()+h*36e5);devCounts()}};
  paint();setTimeout(()=>go.focus(),30)}
 function sessGet(){try{return JSON.parse(localStorage.getItem('clone.ai.sess')||'null')}catch(_){return null}}
-function sessSet(o){try{o?localStorage.setItem('clone.ai.sess',JSON.stringify(o)):localStorage.removeItem('clone.ai.sess')}catch(_){}}
+function sessSet(o,plan){try{if(plan)localStorage.setItem('clone.ai.plan',plan);o?localStorage.setItem('clone.ai.sess',JSON.stringify(o)):localStorage.removeItem('clone.ai.sess')}catch(_){}}
 function acctKey(t){try{return 'clone.ac.'+JSON.parse(atob(String(t).split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).a}catch(_){return 'clone.ac.x'}}
 function acctPersist(){if(!ACCT)return;try{localStorage.setItem(acctKey(ACCT.t),JSON.stringify({chats:S.chats.slice(-40),mem:S.ai.mem||[],projects:S.ai.projects||[]}))}catch(_){}}
 /* On the website the AI runs on your account: the owner's account gets everything, other accounts get the free plan.
@@ -3477,9 +3525,9 @@ async function aiAttach(){if(!PROXY&&!(await aiReady()))return;if(ACCT||!VK)retu
  if(s){const j=await acctPost({op:'me'},s.t);if(j.ok)me={t:s.t,email:s.email,left:j.left,plan:j.plan};else if(j.status===401){sessSet(null);s=null}}
  if(!me&&SY.mode==='key'&&syncMat&&syncMat.ak){const ver=await aiVer(syncMat.ak);let j=await acctPost({op:'login',email:SY.who,ver,stoken:SYNCTOK});
   if(!j.ok&&ACCTOK){try{j=await codePrompt(SY.who,ver)}catch(err){j={ok:false};why=err==='cancel'?'You closed the email code box.':(err.msg||'Couldn’t confirm your email.')}}
-  if(j.ok){sessSet({t:j.token,email:j.email});me={t:j.token,email:j.email,left:j.left,plan:j.plan}}}
+  if(j.ok){sessSet({t:j.token,email:j.email},j.plan);me={t:j.token,email:j.email,left:j.left,plan:j.plan}}}
  if(!VK)return;
- if(me){ACCT=me;GLEFT=me.plan==='owner'?null:me.left;NOAI='';try{localStorage.setItem('clone.ai.plan',me.plan||'free')}catch(_){}}else{ACCT=null;NOAI=!ACCTOK?'The AI isn’t open for accounts yet.':!(SY.mode==='key'&&SY.who)?'Sign in to your Classroom account first (Settings → Account).':(why||'Your account isn’t connected to the AI yet.');toast(NOAI+' Tap “Connect account” at the top to try again.')}
+ if(me){ACCT=me;GLEFT=me.plan==='owner'?null:me.left;NOAI='';try{localStorage.setItem('clone.ai.plan',me.plan||'free')}catch(_){}setTimeout(bellPoll,0)}else{ACCT=null;NOAI=!ACCTOK?'The AI isn’t open for accounts yet.':!(SY.mode==='key'&&SY.who)?'Sign in to your Classroom account first (Settings → Account).':(why||'Your account isn’t connected to the AI yet.');toast(NOAI+' Tap “Connect account” at the top to try again.')}
  paintGuest();paintWeb();paintModel()}
 var NOAI='';
 function enterTier(kind,sess){if(VK||GUEST||ACCT)vaultLock();GUEST=kind==='guest';ACCT=kind==='acct'?sess:null;GLEFT=sess&&sess.left!=null?sess.left:null;
@@ -3498,7 +3546,7 @@ function tierButtons(el,box,done,back){let s=sessGet();const P=PLANS||{},fm=(P.f
  const go=$('gtmail'),co=$('gtcont'),ot=$('gtother'),gs=$('gtsite');
  if(gs)gs.onclick=async()=>{gs.disabled=true;const ver=await aiVer(syncMat.ak);let j=await acctPost({op:'login',email:SY.who,ver,stoken:SYNCTOK});
   if(!j.ok){try{j=await codePrompt(SY.who,ver)}catch(err){gs.disabled=false;if(err!=='cancel')toast(err.msg||'Couldn’t confirm your email');return}}
-  sessSet({t:j.token,email:j.email});enterTier('acct',{t:j.token,email:j.email,left:j.left});toast('Signed in — free plan');done()};
+  sessSet({t:j.token,email:j.email},j.plan);enterTier('acct',{t:j.token,email:j.email,left:j.left});toast('Signed in — free plan');done()};
  if(go)go.onclick=()=>emailFlow(box,done,back);
  if(ot)ot.onclick=()=>{sessSet(null);emailFlow(box,done,back)};
  if(co)co.onclick=async()=>{co.disabled=true;let r=null;try{r=await fetch('/api/acct',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+s.t},body:'{"op":"me"}'})}catch(_){}
@@ -3518,7 +3566,7 @@ function emailFlow(box,done,back){let email='';
   box.onsubmit=async e=>{e.preventDefault();const code=i.value.replace(/\D/g,'');if(code.length!==6)return gfail(box,'Enter the 6-digit code.');
    $('gok').disabled=true;const j=await post({op:'verify',email,code});$('gok').disabled=false;
    if(!j.ok){i.value='';i.focus();return gfail(box,j.msg)}
-   sessSet({t:j.token,email:j.email});enterTier('acct',{t:j.token,email:j.email,left:j.left});toast('Signed in — free plan');done()}};
+   sessSet({t:j.token,email:j.email},j.plan);enterTier('acct',{t:j.token,email:j.email,left:j.left});toast('Signed in — free plan');done()}};
  const post=async b=>{try{const r=await fetch('/api/acct',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
    return r.ok?Object.assign({ok:true},j):{ok:false,msg:(j.error&&j.error.message)||'Something went wrong. Try again.'}}catch(_){return {ok:false,msg:'Couldn’t reach the server. Check your internet.'}}};
  step1()}
@@ -3533,7 +3581,7 @@ async function acctPost(b,tok){try{const h={'content-type':'application/json'};i
  return r.ok?Object.assign({ok:true},j):{ok:false,status:r.status,type:j.error&&j.error.type,ptoken:j.ptoken,email:j.email,msg:(j.error&&j.error.message)||'Something went wrong. Try again.'}}catch(_){return {ok:false,status:0,msg:'Couldn’t reach the server. Check your internet.'}}}
 let AIREADY=null,CLERKPK='',CLERKP=null,SITEMAIL=false;function aiReady(){if(location.protocol==='file:'||inClaude())return Promise.resolve(false);
  if(!AIREADY)AIREADY=fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{if(j.clerk)CLERKPK=j.clerk;SITEMAIL=!!j.sitemail;return !!(j.proxy&&j.accounts)}).catch(()=>false);return AIREADY}
-async function aiLogin(mat){if(!(await aiReady()))return false;const j=await acctPost({op:'login',email:mat.email,ver:await aiVer(mat.ak),stoken:SYNCTOK});if(j.ok){sessSet({t:j.token,email:j.email});return true}return false}
+async function aiLogin(mat){if(!(await aiReady()))return false;const j=await acctPost({op:'login',email:mat.email,ver:await aiVer(mat.ak),stoken:SYNCTOK});if(j.ok){sessSet({t:j.token,email:j.email},j.plan);return true}return false}
 /* The 6-digit email code, shown above everything (used when creating an account and when confirming an existing one). */
 /* Clerk sends the email code. Loaded only when needed, from the site's own Clerk address. */
 /* A password can't contain your email or the name part of it (before the @), in any capitals, with or without dots. */
@@ -3945,7 +3993,7 @@ var SYNCTOK='';
 try{localStorage.removeItem('ccdm');sessionStorage.removeItem('ccinv')}catch(_){}   /* old markers (one account per browser, invite codes): not used any more */
 function leaveClean(){window.__leaving=true;try{localStorage.removeItem('cctrust');Object.keys(localStorage).filter(k=>k.startsWith('clone.')&&k!=='clone.theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(_){}}try{const _s=JSON.parse(localStorage.getItem('clone.sync')||'null');SYNCTOK=(_s&&_s.st)||''}catch(_){}
 {const _f=window.fetch.bind(window);window.fetch=(u,o)=>{const sy=typeof u==='string'&&u.startsWith('/api/sync');if(SYNCTOK&&sy){o=Object.assign({},o||{});o.headers=Object.assign({},o.headers||{},{'x-sync-token':SYNCTOK})}
- const p=_f(u,o);if(sy)p.then(r=>{if(r.status===403)r.clone().json().then(j=>{if(j&&j.error==='banned'){if(!j.perm){banCheck();return}}if(j&&j.error==='banned')bannedOut(j.perm?'This account was permanently banned from the site.':j.until?('This account is banned until '+new Date(j.until).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.').replace('..','.'):'This account has been banned from the site.')}).catch(()=>{})}).catch(()=>{});return p}}
+ const p=_f(u,o);if(sy)p.then(r=>{const bu=+(r.headers.get('x-ban-until')||0);try{if(bu>Date.now()&&!BANUNTIL)banCheck()}catch(_){}if(r.status===403)r.clone().json().then(j=>{if(j&&j.error==='banned'){if(!j.perm){banCheck();return}}if(j&&j.error==='banned')bannedOut(j.perm?'This account was permanently banned from the site.':j.until?('This account is banned until '+new Date(j.until).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.').replace('..','.'):'This account has been banned from the site.')}).catch(()=>{})}).catch(()=>{});return p}}
 /* Banned: sign this browser out, wipe the account's copy here, and show why. */
 /* Temporary ban: you stay signed in, but a ban screen covers the site until the ban ends. One appeal per ban. */
 let BANUNTIL=0,BANT=null;
@@ -3954,12 +4002,12 @@ function hideBan(){const b=$('banscr');if(!b)return;b.removeAttribute('id');if(n
 function showBan(until,appeal){BANUNTIL=until;let b=$('banscr');if(!b){b=document.createElement('div');b.id='banscr';b.className='banscr';b.setAttribute('role','alertdialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-labelledby','banh');document.body.append(b);document.body.classList.add('isbanned')}
  const when=until?new Date(until).toLocaleString('en-CA',{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(/\.$/,''):'';
  const ap=!appeal?`<form id="banf" class="banap" novalidate><label for="bant"><b>Think this is a mistake?</b> Ask the site owner to unban you early. You can send one appeal.</label><textarea id="bant" maxlength="600" rows="4" placeholder="Explain why you should be unbanned early…"></textarea><p class="agerr" id="bane" role="alert"></p><button class="agbtn" id="bans">Send appeal</button></form>`
-  :appeal.status==='denied'?`<p class="banst">${ms('block')}Your appeal was denied. You’ll be able to use the site again when your ban ends.</p>`
+  :appeal.status==='denied'?`<p class="banst">${ms('block')}<span>Your appeal was denied${appeal.reason==='inappropriate'?' because it was inappropriate':appeal.reason==='no'?'. The site owner said no':''}. You’ll be able to use the site again when your ban ends.</span></p>`
   :`<p class="banst">${ms('schedule_send')}Appeal sent ${new Date(appeal.at).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(/\.$/,'')}. The site owner will look at it.</p>`;
  b.innerHTML=`<div class="banbox"><div class="banic">${ms('gavel')}</div><h1 id="banh">Your account is banned</h1>
   <p>${until?`Your ban ends <b>${esc(when)}</b>. When the time is up, you can use Classroom again.`:'Your ban lasts until the site owner lifts it.'}</p>${until?'<p class="banleft" id="banleft"></p>':''}${ap}
   <button type="button" class="lnk" id="banout">${ms('logout')}Sign out</button></div>`;
- const tick=()=>{const l=$('banleft');if(!l)return;const ms_=Math.max(0,until-Date.now()),dd=Math.floor(ms_/864e5),hh=Math.floor(ms_%864e5/36e5),mm=Math.ceil(ms_%36e5/6e4);l.textContent='Time left: '+(dd?dd+' day'+(dd===1?'':'s')+' ':'')+(hh?hh+' hour'+(hh===1?'':'s')+' ':'')+(dd?'':mm+' minute'+(mm===1?'':'s'));if(!ms_)banCheck()};
+ const tick=()=>{const l=$('banleft');if(!l)return;const ms_=Math.max(0,until-Date.now()),tm=Math.ceil(ms_/6e4),dd=Math.floor(tm/1440),hh=Math.floor(tm%1440/60),mm=tm%60;l.textContent='Time left: '+(dd?dd+' day'+(dd===1?'':'s')+' ':'')+(hh?hh+' hour'+(hh===1?'':'s')+' ':'')+(dd?'':mm+' minute'+(mm===1?'':'s'));if(!ms_)banCheck()};
  clearInterval(BANT);tick();BANT=setInterval(tick,30000);
  $('banout').onclick=()=>{try{leaveClean()}catch(_){}try{sessSet(null)}catch(_){}location.reload()};
  const f=$('banf');if(f)f.onsubmit=async e=>{e.preventDefault();const t=$('bant').value.trim();if(t.length<5)return $('bane').textContent='Write a little about why you should be unbanned early.';$('bans').disabled=true;
@@ -4042,7 +4090,7 @@ async function emailLogin(email,pw,create,host){
  if(r.status===401&&!create){const t=await tfaPrompt(mat.email,await aiVer(mat.ak),host);setSyncTok(t);r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'})}
  if(r.status===404){if(!create)throw 'nf';
   let ai=null;if(typeof aiReady==='function'&&await aiReady())ai=await codePrompt(mat.email,await aiVer(mat.ak),undefined,host);
-  if(ai)sessSet({t:ai.token,email:ai.email});
+  if(ai)sessSet({t:ai.token,email:ai.email},ai.plan);
   syncMat=mat;SY.mode='key';SY.who=mat.email;if(!S.t)S.t=Date.now();
   const c=await fetch('/api/sync?id='+mat.id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(mat.ak))});if(!c.ok)throw (c.status===409?'exists':'net');
   saveSession(sess);SY.ready=true;SY.last=Date.now();SY.err='';paintSync();return}
@@ -4170,7 +4218,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
  $('agpeek').onclick=()=>{const s=pwI.type==='password';pwI.type=s?'text':'password';$('agpeek').innerHTML=ms(s?'visibility_off':'visibility');$('agpeek').setAttribute('aria-label',s?'Hide password':'Show password');pwI.focus()};
  $('agsw').onclick=()=>authGate(create?'in':'new',{e:f.querySelector('[name=e]').value});
  const SSOQ=new URLSearchParams(location.search).get('sso');
- const done=msg=>{reqSet(null);clearTimeout(REQT);JW=null;if(SSOQ)history.replaceState(null,'',location.pathname);if(noMotion())g.remove();else{g.id='authgatex';setTimeout(()=>g.remove(),270)}H.classList.remove('needauth');paintSync();paintMe();try{go(view&&view.name?view:spotView(),{replace:1})}catch(_){}toast(msg)};
+ const done=msg=>{setTimeout(bellPoll,800);reqSet(null);clearTimeout(REQT);JW=null;if(SSOQ)history.replaceState(null,'',location.pathname);if(noMotion())g.remove();else{g.id='authgatex';setTimeout(()=>g.remove(),270)}H.classList.remove('needauth');paintSync();paintMe();try{go(view&&view.name?view:spotView(),{replace:1})}catch(_){}toast(msg)};
  const steps=n=>{const o=g.querySelector('.agsteps');if(o)[...o.children].forEach((li,k)=>{li.classList.toggle('on',k===n);li.classList.toggle('ok',k<n)})};
  // Step 3: the personal lock code (AI, profile and settings). Changeable later in Settings.
  let STEPS=null;const bar=on=>STEPS?`<ol class="agsteps">${STEPS.map((s,k)=>`<li class="${k<on?'ok':k===on?'on':''}">${s}</li>`).join('')}</ol>`:'';
@@ -4212,7 +4260,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   catch(err){b.disabled=false;b.querySelector('span').textContent=b.dataset.sso==='oauth_apple'?'Continue with Apple':'Continue with Google';er.textContent=(err&&err.msg)||clerkMsg(err)}});
  const ssoFail=(t,j)=>{history.replaceState(null,'',location.pathname);authGate(mode,{});const e2=$('agerr');if(e2){if(j&&j.red)e2.innerHTML=redBox(j);else e2.textContent=t}};
  const ssoFinish=async(j,msg,pre)=>{let created=false;const ak=await crypto.subtle.importKey('raw',unb64(j.dk),{name:'AES-GCM'},true,['encrypt','decrypt']);
-  SYNCTOK=j.stoken||'';saveSession({v:2,email:j.email,id:j.sid,k:j.dk,oauth:1,st:j.stoken||undefined});sessSet({t:j.token,email:j.email});
+  SYNCTOK=j.stoken||'';saveSession({v:2,email:j.email,id:j.sid,k:j.dk,oauth:1,st:j.stoken||undefined});sessSet({t:j.token,email:j.email},j.plan);
   syncMat={id:j.sid,ak,email:j.email};SY.mode='key';SY.who=j.email;SY.err='';
   const r=await fetch('/api/sync?id='+j.sid,{cache:'no-store'});
   if(r.status===404){created=true;if(!S.t)S.t=Date.now();const c=await fetch('/api/sync?id='+j.sid,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(ak))});if(!c.ok&&c.status!==409)throw {msg:'Couldn’t create your account — try again.'};SY.ready=true;SY.last=Date.now();paintSync()}

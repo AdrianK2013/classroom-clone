@@ -20,6 +20,8 @@ export default async function handler(req, res) {
       const ban = JSON.parse(await new Response(b.stream).text());
       // permanent: nothing; temporary: they can still load their work (to see the ban screen) but not save changes
       if (ban.perm || (ban.until > Date.now() && req.method !== 'GET')) return res.status(403).json({ error: 'banned', perm: !!ban.perm, until: ban.until || 0 });
+      // still loading their work while banned: tell the page, so the ban screen shows within one check (about 20 s)
+      if (ban.until > Date.now()) { res.setHeader('x-ban-until', String(ban.until)); res.setHeader('Access-Control-Expose-Headers', 'x-ban-until'); }
     }
   } catch (e) { if (e && e.name !== 'BlobNotFoundError') return res.status(500).json({ error: 'server' }); }
 

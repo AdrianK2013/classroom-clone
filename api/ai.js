@@ -5,7 +5,7 @@
 //   • Free account (signed in by email code, one per device) — 3 messages a day on the smallest
 //     model at the lowest effort with short answers, plus a daily total for all accounts.
 // Anything more is the $35/month upgrade — coming soon.
-import { env, PLANS, PRICE, planInfo, mailReady, siteMailReady, clerkReady, isOwnerId, readJ, writeJ, readToken, ipOf, same, today, msgsFor, banInfo, banMsg } from '../lib/core.js';
+import { note, env, PLANS, PRICE, planInfo, mailReady, siteMailReady, clerkReady, isOwnerId, readJ, writeJ, readToken, ipOf, same, today, msgsFor, banInfo, banMsg } from '../lib/core.js';
 import { acctLeft } from './acct.js';
 
 const fails = new Map(); // ip -> { n, until }
@@ -155,7 +155,7 @@ export default async function handler(req, res) {
     if (acct.day !== today()) { acct.day = today(); acct.n = 0; }
     const lim = msgsFor(acct);
     if ((acct.n || 0) >= lim) return bad(res, 429, 'free_limit', `You’ve used today’s ${lim} free messages. You get ${lim} more at midnight (Toronto time). ${UPGRADE}`);
-    if (!await useDaily('free', e.freeDaily)) return bad(res, 429, 'free_full', `The free plan is busy today — try again tomorrow. ${UPGRADE}`);
+    if (!await useDaily('free', e.freeDaily)) { await note('ai', `Free AI hit today’s limit for the whole site (${e.freeDaily} messages)`, 12 * 3600e3); return bad(res, 429, 'free_full', `The free plan is busy today — try again tomorrow. ${UPGRADE}`); }
     acct.n = (acct.n || 0) + 1;
     await writeJ(path, acct);
     const st = await relay(res, e.key, planBody(body, 'free'), { 'x-ai-left': String(await acctLeft(acct)), 'Access-Control-Expose-Headers': 'x-ai-left' }, true);

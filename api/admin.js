@@ -9,7 +9,7 @@
 //  - Everything done in the panel is written to an activity log.
 //  - New sign-ups send a request to join; they show up here to accept or decline (there are no invite codes).
 import { list } from '@vercel/blob';
-import { nameFree, env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendWelcome, sendTest } from '../lib/core.js';
+import { note, notesRead, notesSeen, nameFree, env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendWelcome, sendTest } from '../lib/core.js';
 
 const PANEL_MS = 12 * 3600e3;   // the browser also locks it after 5 minutes away or idle, and on refresh
 const bad = (res, status, type, message) => res.status(status).json({ error: { type, message } });
@@ -76,13 +76,19 @@ export default async function handler(req, res) {
       acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; }
       await writeJ(path, acct);
       it.n++; if (it.n >= 10) it.until = Date.now() + 30 * 60e3; tries.set(ip, it);
-      await logIt(hasPassword ? 'Wrong password when opening the dev panel' : 'Wrong code when opening the dev panel');
+      await Promise.all([logIt(hasPassword ? 'Wrong password when opening the dev panel' : 'Wrong code when opening the dev panel'), note('sec', hasPassword ? 'Someone typed a wrong dev panel password' : 'Someone typed a wrong dev panel code')]);
       await wait(600);
       return bad(res, 401, hasPassword ? 'bad_password' : 'bad_2fa', hasPassword ? 'That password isn’t right.' : 'That email code didn’t work. Try again.');
     }
     acct.tf = 0; await writeJ(path, acct); tries.delete(ip);
     await logIt('Opened the dev panel');
     return res.status(200).json({ panel: signToken({ k: 'panel', a: eid, v: acct.v, exp: Date.now() + PANEL_MS }), until: Date.now() + PANEL_MS, password: hasPassword });
+  }
+
+  // ----- the bell: your notifications (your normal sign-in is enough; no dev panel password) -----
+  if (op === 'notes' || op === 'notes_seen') {
+    const d = op === 'notes_seen' ? await notesSeen() : await notesRead(), seen = d.seen || 0;
+    return res.status(200).json({ notes: body.count ? [] : d.n.slice(0, 100), unread: d.n.filter(e => e.t > seen).length, seen });
   }
 
   // ----- everything else needs the 15-minute panel token too -----
@@ -132,30 +138,28 @@ export default async function handler(req, res) {
       const recs = (await Promise.all((await all('acct/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1]);
       for (let i = 0; i < ids.length; i++) for (const [cid, a] of recs) if (a.by === ids[i] && !ids.includes(cid) && !isOwnerId(cid)) ids.push(cid);
     }
-    const names = [];
+    const names = [];let banUntil = 0;
     for (const cid of ids) {
       const path = `acct/${cid}.json`, a = await readJ(path); if (!a) continue;
       const em = a.em || '', sid = em ? syncIdOf(em) : null;
       if (op === 'ban') {
         const until = Date.now() + hours * 3600e3;
         a.ban = { until, at: Date.now() };                            // they stay signed in and see a ban screen
-        await writeJ(path, a); if (sid) await writeJ(`ban/${sid}.json`, { until });
+        await Promise.all([writeJ(path, a), sid && writeJ(`ban/${sid}.json`, { until })]);
+        banUntil = until;
       } else if (op === 'unban') {
         if (a.appeal && a.appeal.status === 'pending') a.appeal.status = 'accepted';
-        delete a.ban; await writeJ(path, a); if (sid) await delJ(`ban/${sid}.json`);
+        delete a.ban; await Promise.all([writeJ(path, a), sid && delJ(`ban/${sid}.json`)]);
       } else {
-        await writeJ(`pban/${cid}.json`, { at: Date.now(), em });
-        if (sid) { await writeJ(`ban/${sid}.json`, { perm: true }); await delJ(`sync/${sid}.json`); await delJ(`sync2fa/${sid}.json`); }
-        await nameFree(Object.assign({ id: cid }, a)).catch(() => {});
-        await delJ(path);
-        if (em) await clerkDeleteEmail(em).catch(() => {});
+        await Promise.all([writeJ(`pban/${cid}.json`, { at: Date.now(), em }), sid && writeJ(`ban/${sid}.json`, { perm: true })]);
+        await Promise.all([sid && delJ(`sync/${sid}.json`), sid && delJ(`sync2fa/${sid}.json`), nameFree(Object.assign({ id: cid }, a)).catch(() => {}), delJ(path), em && clerkDeleteEmail(em).catch(() => {})]);
       }
       names.push(em || 'an account');
     }
     if (!names.length) return bad(res, 404, 'gone', 'That account doesn’t exist anymore.');
     const len = hours < 24 ? `${hours} hour${hours === 1 ? '' : 's'}` : `${Math.round(hours / 24)} day${Math.round(hours / 24) === 1 ? '' : 's'}`;
     await logIt(op === 'ban' ? `Banned ${names.join(', ')} for ${len}` : op === 'unban' ? `Unbanned ${names.join(', ')}` : `Permanently banned ${names.join(', ')}`);
-    return res.status(200).json({ ok: true, count: names.length });
+    return res.status(200).json({ ok: true, count: names.length, until: banUntil });
   }
 
   if (op === 'appeals') {
@@ -167,8 +171,9 @@ export default async function handler(req, res) {
   if (op === 'appeal_deny') {
     const id = String(body.id || ''), path = `acct/${id}.json`, a = /^[a-f0-9]{32}$/.test(id) && await readJ(path);
     if (!a || !a.appeal) return bad(res, 404, 'none', 'That appeal is gone.');
-    a.appeal.status = 'denied'; await writeJ(path, a);
-    await logIt(`Denied the appeal from ${a.em || 'an account'}`);
+    const reason = ['inappropriate', 'no', 'none'].includes(body.reason) ? body.reason : 'none';
+    a.appeal.status = 'denied'; a.appeal.reason = reason;
+    await Promise.all([writeJ(path, a), logIt(`Denied the appeal from ${a.em || 'an account'}${reason === 'none' ? '' : ` (${reason === 'no' ? 'No' : 'Inappropriate'})`}`)]);
     return res.status(200).json({ ok: true });
   }
 
