@@ -1,10 +1,11 @@
 // AI accounts = the site accounts. New accounts confirm their email once with a 6-digit code.
 // After that, signing into the site (email + password) also signs into the AI: the browser sends a
 // one-way "check value" made from the password — never the password itself — and the server compares it.
-// New accounts need an invite code from the site owner (each code works once). Other limits: email codes
-// expire in 10 minutes, 5 wrong tries per code, a few codes per email per hour.
+// New accounts need an invite code from the site owner (each code works once); people without one can ask
+// for one (the owner answers in the dev panel). Other limits: email codes expire in 10 minutes, 5 wrong
+// tries per code, a few codes per email per hour.
 import crypto from 'node:crypto';
-import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor } from '../lib/core.js';
+import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor } from '../lib/core.js';
 
 const ipTries = new Map();
 // A permanently banned email can never make an account again.
@@ -24,6 +25,15 @@ const invCheck = async (eid, raw, emId) => {
   if (r.email && r.email !== emId) return [['wrong_invite', 'That invite code is for a different email. Use the email it was made for.'], null];
   return [null, c];
 };
+// What a browser that asked for a code sees: still waiting, the code (once the owner gives one), or no.
+const fmtCode = c => c.slice(0, 4) + '-' + c.slice(4);
+async function reqView(r) {
+  if (r.status !== 'given') return { status: r.status === 'declined' ? 'declined' : 'pending' };
+  const inv = r.code ? await readJ(`inv/${r.code}.json`) : null;
+  if (!inv || inv.off) return { status: 'declined' };
+  if (inv.used) return { status: 'joined' };
+  return { status: 'given', code: fmtCode(r.code) };
+}
 // Mark a code used.
 const INV_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export { isTrusted, newTrust };
@@ -57,7 +67,7 @@ export default async function handler(req, res) {
   if (!e.key) return bad(res, 503, 'not_configured', 'The AI server isn’t set up yet.');
 
   if (req.method === 'GET') {
-    return res.status(200).json({ accounts: mailReady(), clerk: clerkReady() ? env().clerkPk : '', plans: planInfo() });
+    return res.status(200).json({ accounts: mailReady(), clerk: clerkReady() ? env().clerkPk : '', sitemail: siteMailReady(), plans: planInfo() });
   }
   if (req.method !== 'POST') return bad(res, 405, 'method', 'POST only');
   let body;
@@ -342,6 +352,42 @@ export default async function handler(req, res) {
     if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }
     const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
     return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
+  }
+
+  // ---------- asking the owner for an invite code ----------
+  // Someone without a code can ask for one. The owner sees the request in the dev panel and can give them a
+  // code made for that email. The asking browser gets a random id (rid) to check back with, and the code is
+  // also emailed when the site can send its own emails. A code made for an email still needs that email's
+  // sign-up code, so seeing it is no use to anyone else.
+  if (op === 'inv_ask' || op === 'inv_check') {
+    const em = cleanEmail(body.email);
+    if (!em) return bad(res, 400, 'bad_email', 'Type your email first, then ask for a code.');
+    const eid = h('email|' + em.id, 32), path = `req/${eid}.json`;
+    if (op === 'inv_check') {
+      const rid = String(body.rid || ''), r = /^[a-f0-9]{32}$/.test(rid) ? await readJ(path) : null;
+      if (!r || !(r.rids || []).includes(rid)) return res.status(200).json({ status: 'gone' });
+      return res.status(200).json(await reqView(r));
+    }
+    if (em.bad || await isTempLive(em.dom)) return bad(res, 400, 'disposable', 'Please use a real email address, not a throwaway one.');
+    if (!await canReceiveMail(em.dom)) return bad(res, 400, 'no_mx', 'That email address can’t receive mail. Check for typos.');
+    if (isOwnerId(eid)) return bad(res, 400, 'owner', 'That’s the site owner’s email, so it doesn’t need a code.');
+    if (await readJ(`acct/${eid}.json`)) return bad(res, 409, 'has_account', 'That email already has an account. Sign in instead.');
+    { const w = await pbanBlocks(eid); if (w) return bad(res, 403, 'banned', w); }
+    // Plenty for a whole class on school Wi-Fi, but nobody can flood the dev panel.
+    const daily = (await readJ(`day/${today()}.json`)) || {};
+    const ipk = h('ip|' + ipOf(req), 16), asks = (daily.asks || {})[ipk] || 0;
+    if (asks >= 40) return bad(res, 429, 'too_many', 'Too many code requests from this network today. Try again tomorrow.');
+    const now = Date.now();
+    let r = await readJ(path);
+    // The owner said no: they can ask again after a day.
+    if (r && r.status === 'declined' && now - (r.doneAt || 0) < 864e5) return res.status(200).json({ status: 'declined', mail: siteMailReady() });
+    if (!r || r.status === 'declined' || (r.status === 'given' && (await reqView(r)).status !== 'given')) r = { em: em.shown, id: em.id, at: now, n: 0, rids: [], status: 'pending' };
+    const rid = crypto.randomBytes(16).toString('hex');
+    r.rids = [...(r.rids || []).slice(-4), rid]; r.n = (r.n || 0) + 1; r.last = now; r.em = em.shown;
+    await writeJ(path, r);
+    daily.asks = daily.asks || {}; daily.asks[ipk] = asks + 1;
+    await writeJ(`day/${today()}.json`, daily).catch(() => {});
+    return res.status(200).json(Object.assign({ rid, mail: siteMailReady() }, await reqView(r)));
   }
 
   if (op !== 'start' && op !== 'verify') return bad(res, 400, 'bad_op', 'Something went wrong. Refresh the page and try again.');
