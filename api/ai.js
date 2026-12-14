@@ -5,7 +5,7 @@
 //   • Free account (signed in by email code, one per device) — 3 messages a day on the smallest
 //     model at the lowest effort with short answers, plus a daily total for all accounts.
 // Anything more is the $35/month upgrade — coming soon.
-import { note, env, PLANS, PRICE, planInfo, mailReady, siteMailReady, clerkReady, isOwnerId, readJ, writeJ, readToken, ipOf, same, today, msgsFor, banInfo, banMsg } from '../lib/core.js';
+import { note, env, PLANS, PRICE, planInfo, mailReady, siteMailReady, clerkReady, isOwnerId, readJ, writeJ, readToken, ipOf, same, today, msgsFor, banInfo, banMsg, authAcct } from '../lib/core.js';
 import { acctLeft } from './acct.js';
 
 const fails = new Map(); // ip -> { n, until }
@@ -142,10 +142,8 @@ export default async function handler(req, res) {
 
   // ----- Free account -----
   if (bearer) {
-    const t = readToken(bearer);
-    const path = t && `acct/${t.a}.json`;
-    const acct = t && await readJ(path);
-    if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    const Au = await authAcct(req); if (Au.err) return bad(res, ...Au.err);
+    const { t, path, acct } = Au;
     if (banInfo(acct)) return bad(res, 403, 'banned', banMsg(banInfo(acct)));
     if (isOwnerId(t.a)) {                       // the owner's own account: everything, no limits
       if (!MODEL.test(String(body.model || ''))) return bad(res, 400, 'bad_model', 'That AI model isn’t available.');

@@ -9,7 +9,7 @@
 //  - Everything done in the panel is written to an activity log.
 //  - New sign-ups send a request to join; they show up here to accept or decline (there are no invite codes).
 import { list } from '@vercel/blob';
-import { note, notesRead, notesSeen, nameFree, env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendWelcome, sendTest } from '../lib/core.js';
+import { note, notesRead, notesSeen, nameFree, env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendWelcome, sendTest, authAcct } from '../lib/core.js';
 
 const PANEL_MS = 12 * 3600e3;   // the browser also locks it after 5 minutes away or idle, and on refresh
 const bad = (res, status, type, message) => res.status(status).json({ error: { type, message } });
@@ -36,9 +36,8 @@ const idOf = p => p.split('/').pop().replace(/\.json$/, '');
 async function ownerFrom(req) {
   const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
   if (!t || !t.a || !isOwnerId(t.a)) return null;
-  const acct = await readJ(`acct/${t.a}.json`);
-  if (!acct || acct.v !== t.v) return null;
-  return { eid: t.a, acct, path: `acct/${t.a}.json` };
+  const Au = await authAcct(req); if (Au.err) return null;     // includes: this device was signed out elsewhere
+  return { eid: t.a, acct: Au.acct, path: Au.path };
 }
 
 // This site's address, for links in emails.
@@ -152,7 +151,7 @@ export default async function handler(req, res) {
         delete a.ban; await Promise.all([writeJ(path, a), sid && delJ(`ban/${sid}.json`)]);
       } else {
         await Promise.all([writeJ(`pban/${cid}.json`, { at: Date.now(), em }), sid && writeJ(`ban/${sid}.json`, { perm: true })]);
-        await Promise.all([sid && delJ(`sync/${sid}.json`), sid && delJ(`sync2fa/${sid}.json`), nameFree(Object.assign({ id: cid }, a)).catch(() => {}), delJ(path), em && clerkDeleteEmail(em).catch(() => {})]);
+        await Promise.all([sid && delJ(`sync/${sid}.json`), sid && delJ(`sync2fa/${sid}.json`), nameFree(Object.assign({ id: cid }, a)).catch(() => {}), delJ(path), delJ(`devices/${cid}.json`), em && clerkDeleteEmail(em).catch(() => {})]);
       }
       names.push(em || 'an account');
     }

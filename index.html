@@ -595,8 +595,11 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .syl b{display:block;font:500 14px/20px var(--hd);color:var(--ink)}
 .syl small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
 .syb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0 34px}
-.syb .pill,.dlg .pill,.setbx #devOpen,.setbx .memlock{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:1px solid #747775;background:#fff;color:#0b57d0;font:500 14px var(--hd);cursor:pointer}
-.syb .pill .ms,.dlg .pill .ms{font-size:18px;width:18px;height:18px}
+.syb .pill,.dlg .pill,.setbx #devOpen,.setbx .memlock,.devbox .pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:1px solid #747775;background:#fff;color:#0b57d0;font:500 14px var(--hd);cursor:pointer}
+.syb .pill .ms,.dlg .pill .ms,.devbox .pill .ms{font-size:18px;width:18px;height:18px}
+.devl{list-style:none;margin:0 0 10px;padding:0}.devr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.devr:last-child{border-bottom:0}
+.devr>.ms{color:var(--mute);font-size:22px;width:22px;height:22px}.devt{flex:1;min-width:0}.devt b{display:block;font:500 14px/20px var(--hd);color:var(--ink)}.devt small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
+.devme{color:#137333;font-weight:500}html.dark .devme{color:#6dd58c}.devbox .pill.devo{height:32px;padding:0 12px}#devH:focus{outline:none}#devH:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .syb .pill.pri{background:#0b57d0;border-color:#0b57d0;color:#fff}
 .synote{font-size:11.5px;line-height:16px;color:var(--mute);margin:10px 0 0 34px}
 .keybox{font:600 20px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:14px 10px;border-radius:12px;background:#f0f4f9;color:#041e49;user-select:all;word-break:break-all}
@@ -1997,7 +2000,7 @@ function renderSettings(){setHeader(null,false,'Settings');
  <p class="small" style="margin-top:8px">${esc(effOf(FE)[2])}.</p>
 </div></div></details>${featSecHTML()}<details class="sgrp" data-sec="chats"${SETOPEN.has('chats')?' open':''}><summary><span class="ms">forum</span><span><b>Chats &amp; classmates</b><small>Chat history, classmate groups</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), ${SY.mode?'synced to your account':'stored only in this browser'}.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
  <div class="bx setbx"><h2>Classmate groups</h2><p>${S.groups.map(g=>`<b>${esc(g.name)}</b> (${(g.kids||[]).length})`).join(' · ')}</p><button class="btn" id="edGrp">Edit groups</button></div>
- </div></details><details class="sgrp" data-sec="acct"${SETOPEN.has('acct')?' open':''}><summary><span class="ms">account_circle</span><span><b>Account</b><small>Sign-in, password, two-step verification, ${PROXY?'AI plan':'API key'}</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>
+ </div></details><details class="sgrp" data-sec="acct"${SETOPEN.has('acct')?' open':''}><summary><span class="ms">account_circle</span><span><b>Account</b><small>Sign-in, password, devices, two-step verification, ${PROXY?'AI plan':'API key'}</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>${devBoxHTML()}
  ${PROXY&&sessGet()&&(()=>{try{return localStorage.getItem('clone.ai.plan')==='owner'}catch(_){return false}})()?`<div class="bx setbx"><h2>Dev panel</h2><p class="small" style="margin-top:0">Only you can see this. Accept or decline people who want to join, see every account, ban people, and check the site’s limits. It opens with your password and locks after 5 minutes away.</p><button type="button" class="pill" id="devOpen">${ms('admin_panel_settings')}Open dev panel</button></div>`:''}
  ${PROXY?`${(()=>{let pl='';try{pl=localStorage.getItem('clone.ai.plan')||''}catch(_){}return pl==='owner'})()?`<div class="bx setbx"><h2>AI access</h2><p class="small" style="color:#137333;margin-top:0"><b>Server lock is on.</b> The AI key is kept safely on your Vercel server. Everyone opens the AI with their own personal code; their account decides what they get.</p><p class="small">${SRVOWNER?'<b>Owner account is set</b> — it has full, unlimited AI.':'<b>No owner account yet.</b> Add <code>OWNER_EMAIL</code> in Vercel (your account’s email) and redeploy to give it full, unlimited AI.'}</p><p class="small"><b>Visitors:</b> new accounts need your OK. Accept or decline them in the dev panel (Requests).</p><ul class="small" style="margin:4px 0 8px;padding-left:20px"><li><b>Free</b> ${ACCTOK?`(on): ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} messages a day · Haiku at Low effort · short answers`:'(off — sign-up isn’t set up yet: add <code>CLERK_PUBLISHABLE_KEY</code> and <code>CLERK_SECRET_KEY</code> in Vercel)'}</li></ul><p class="small">Change the daily limit with <code>AI_FREE_MSGS</code> in Vercel.</p>`:`<div class="bx setbx"><h2>Your AI plan</h2><p class="small" style="margin-top:0"><b>Free</b>: ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} AI messages a day with the fastest model. They reset at midnight (Toronto time). The ${(PLANS&&PLANS.price)||'$35/month'} upgrade isn’t open yet. It will add more messages, smarter models, higher effort, web search and files.</p>`}</div>`:`<div class="bx setbx"><h2>Anthropic API key</h2>
  <p class="small">${hasClaude()?'Inside Claude, the AI runs on your Claude account, so no key is needed. Claude pages can’t connect to outside services, so a key only works when this site runs on its own (like your Vercel website).':'The key goes straight from this browser to Anthropic and is saved only in this browser. Get one at console.anthropic.com.'}</p>
@@ -2006,7 +2009,7 @@ function renderSettings(){setHeader(null,false,'Settings');
  <div class="bx setbx"><h2>Where your work is saved</h2><p style="margin:0">Your classes and work are ${SY.mode?'saved to your account and synced to all your devices':'saved only in this browser. Create an account under Account &amp; sync to use them on other devices'}.</p></div></div></details></div>`;
  main.querySelectorAll('details.sgrp').forEach(d=>d.addEventListener('toggle',()=>{d.open?SETOPEN.add(d.dataset.sec):SETOPEN.delete(d.dataset.sec)}));
  const cc=$('chgCode');if(cc)cc.onclick=()=>changeCode(renderSettings);
- paintSync();
+ paintSync();devLoad();
  const eg=$('edGrp');if(eg)eg.onclick=()=>editGroups(null);
  {const pl=$('aiPLock');if(pl)pl.onclick=upgradeSoon}
  const ps=$('aiPSave');if(ps)ps.onclick=()=>{S.ai.about=$('aiAbout').value.trim().slice(0,600);S.ai.how=$('aiHow').value.trim().slice(0,600);save();toast('Saved — the AI will use this from your next message')};
@@ -3399,7 +3402,8 @@ document.addEventListener('keydown',e=>{const p=$('bellP');if(e.key==='Escape'&&
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)bellPoll()});
 setInterval(bellPoll,60000);setTimeout(function bellStart(){if(!PROXY){bellStart.n=(bellStart.n||0)+1;if(bellStart.n<10)setTimeout(bellStart,2000);return}planCheck().then(bellPoll)},1500);
 /* Who you are (owner or free) comes from your account, as soon as the page loads. */
-async function planCheck(){const s=sessGet();if(!s||!s.t||!PROXY||inClaude())return;const j=await acctPost({op:'me'},s.t);if(!j.ok||!j.plan)return;
+function sessTok(t){const s=sessGet();if(!t||!s)return;sessSet(Object.assign({},s,{t}));if(ACCT)ACCT.t=t}
+async function planCheck(){const s=sessGet();if(!s||!s.t||!PROXY||inClaude())return;const j=await acctPost({op:'me'},s.t);if(j.ok&&j.token)sessTok(j.token);if(!j.ok||!j.plan)return;
  let was='';try{was=localStorage.getItem('clone.ai.plan')||'';localStorage.setItem('clone.ai.plan',j.plan)}catch(_){}
  if(was!==j.plan&&view&&view.name==='set')renderSettings()}
 async function devPost(b){const ss=sessGet();if(!ss)return {ok:false,msg:'Sign in first.'};
@@ -3550,7 +3554,7 @@ function acctPersist(){if(!ACCT)return;try{localStorage.setItem(acctKey(ACCT.t),
    Your personal code still locks the AI and keeps your chats encrypted; this only says which plan the messages use. */
 async function aiAttach(){if(!PROXY&&!(await aiReady()))return;if(ACCT||!VK)return;
  let s=sessGet(),me=null,why='';
- if(s){const j=await acctPost({op:'me'},s.t);if(j.ok)me={t:s.t,email:s.email,left:j.left,plan:j.plan};else if(j.status===401){sessSet(null);s=null}}
+ if(s){const j=await acctPost({op:'me'},s.t);if(j.ok&&j.token){sessTok(j.token);s=sessGet()}if(j.ok)me={t:s.t,email:s.email,left:j.left,plan:j.plan};else if(j.status===401){sessSet(null);s=null}}
  if(!me&&SY.mode==='key'&&syncMat&&syncMat.ak){const ver=await aiVer(syncMat.ak);let j=await acctPost({op:'login',email:SY.who,ver,stoken:SYNCTOK});
   if(!j.ok&&ACCTOK){try{j=await codePrompt(SY.who,ver)}catch(err){j={ok:false};why=err==='cancel'?'You closed the email code box.':(err.msg||'Couldn’t confirm your email.')}}
   if(j.ok){sessSet({t:j.token,email:j.email},j.plan);me={t:j.token,email:j.email,left:j.left,plan:j.plan}}}
@@ -3604,8 +3608,18 @@ async function sealK(ak,z){return Object.assign(await seal(ak,z),{k:await kidOf(
 async function escrowKey(email,ak){try{if(!(await aiReady()))return;await acctPost({op:'escrow',email,ver:await aiVer(ak),pk:b64(await crypto.subtle.exportKey('raw',ak))})}catch(_){}}
 async function aiVer(ak){const raw=new Uint8Array(await crypto.subtle.exportKey('raw',ak)),hx=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
  return hx(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cc-ai-ver:v1:'+hx(raw)))))}
-async function acctPost(b,tok){try{const h={'content-type':'application/json'};if(tok)h.authorization='Bearer '+tok;
+/* Devices signed in (Settings → Account): each sign-in names this device, like "Chrome on Windows". */
+function devName(){const u=navigator.userAgent||'',ipad=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
+ const os=/iPhone/.test(u)?'iPhone':ipad?'iPad':/Android/.test(u)?'Android':/CrOS/.test(u)?'Chromebook':/Windows/.test(u)?'Windows':/Mac OS X|Macintosh/.test(u)?'Mac':/Linux/.test(u)?'Linux':'a computer';
+ const br=/Edg(e|A|iOS)?\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox\/|FxiOS/.test(u)?'Firefox':/Chrome\/|CriOS/.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser';
+ return br+' on '+os}
+function tokDev(t){try{return JSON.parse(atob(String(t).split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).d||''}catch(_){return ''}}
+const DEVOPS=new Set(['login','oauth','verify','clerk','me','ban_status','devices','dev_out']);
+let DEVOUT=false;function deviceOut(){if(DEVOUT)return;DEVOUT=true;bannedOut('This device was signed out from another device. Sign in again to keep going.')}
+async function acctPost(b,tok){if(b&&DEVOPS.has(b.op)){b=Object.assign({dn:devName()},b);if(!b.pd){const s0=sessGet();if(s0&&s0.t)b.pd=tokDev(s0.t)}}
+ try{const h={'content-type':'application/json'};if(tok)h.authorization='Bearer '+tok;
  const r=await fetch('/api/acct',{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
+ if(r.status===401&&j.error&&j.error.type==='device_out')setTimeout(deviceOut,0);
  return r.ok?Object.assign({ok:true},j):{ok:false,status:r.status,type:j.error&&j.error.type,ptoken:j.ptoken,email:j.email,msg:(j.error&&j.error.message)||'Something went wrong. Try again.'}}catch(_){return {ok:false,status:0,msg:'Couldn’t reach the server. Check your internet.'}}}
 let AIREADY=null,CLERKPK='',CLERKP=null,SITEMAIL=false;function aiReady(){if(location.protocol==='file:'||inClaude())return Promise.resolve(false);
  if(!AIREADY)AIREADY=fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{if(j.clerk)CLERKPK=j.clerk;SITEMAIL=!!j.sitemail;return !!(j.proxy&&j.accounts)}).catch(()=>false);return AIREADY}
@@ -3629,6 +3643,7 @@ const clerkMsg=e=>(e&&e.errors&&e.errors[0]&&(e.errors[0].longMessage||e.errors[
 function trustAll(){try{return JSON.parse(localStorage.getItem('cctrust')||'{}')}catch(_){return {}}}
 function trustGet(email){return trustAll()[String(email||'').trim().toLowerCase()]||''}
 function trustSet(email,tok){if(!tok||!email)return;const a=trustAll();a[String(email).trim().toLowerCase()]=tok;try{localStorage.setItem('cctrust',JSON.stringify(a))}catch(_){}}
+function trustList(){return Object.values(trustAll()).filter(Boolean).slice(-8)}
 function trustDrop(email){const a=trustAll();delete a[String(email||'').trim().toLowerCase()];try{localStorage.setItem('cctrust',JSON.stringify(a))}catch(_){}}
 const trustBox=()=>`<label class="trustchk"><input type="checkbox" class="trc" checked><span>Trust this browser for</span><select class="trd" aria-label="How long to trust this browser"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></label>`;
 const trustDays=root=>{const c=root&&root.querySelector('.trc'),d=root&&root.querySelector('.trd');return c&&c.checked&&d?+d.value:0};
@@ -3686,7 +3701,7 @@ function gmailPrompt(email,ver,host){return new Promise(async(res,rej)=>{
   U.ok.disabled=true;const j=await acctPost({op:'verify',email,code,ver});U.ok.disabled=false;
   if(!j.ok){U.i.value='';U.i.focus();return U.bad(j.msg)}U.end();res(j)}})}
 function tfaPrompt(email,ver,host){return new Promise(async(res,rej)=>{
- {const tr=trustGet(email);if(tr){const j=await acctPost({op:'sync2fa',email,ver,trust:tr});if(j.ok&&j.stoken)return res(j.stoken);trustDrop(email)}}
+ {const tr=trustGet(email);if(tr){const j=await acctPost({op:'sync2fa',email,ver,trust:tr});if(j.ok&&j.stoken)return res(j.stoken);if(j.status===401)trustDrop(email)}}
  const html=`<h1>Two-step verification</h1><p class="agsub">Enter the 6-digit code from your authenticator app.</p>
    <form class="tff" novalidate autocomplete="off"><label><span id="tfl">Authenticator code</span><input id="tfc" class="agcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
    <p class="agerr" id="tfe" role="alert" aria-live="polite"></p><div class="agrow"><button type="button" class="lnk" id="tfx">Back</button><button class="agbtn" id="tfo">Verify</button></div>
@@ -3881,7 +3896,7 @@ async function callAnthropic(sys,messages,o){o=o||{};const key=getKey(),M=mdl(),
   if(eff&&/effort|output_config/i.test(t)){eff=false;continue}
   if(web&&/web_search|web search|tool/i.test(t)){web=false;webOff=true;continue}
   break}
- if(!r.ok){let e={};try{e=await r.json()}catch(_){}const msg=(e.error&&e.error.message)||'';if(ACCT&&r.status===401){acctSignOut(true)}if(PROXY&&(r.status===400&&(GUEST||ACCT)||r.status===401||r.status===403||r.status===429||r.status===503))throw {code:'proxy',message:msg};
+ if(!r.ok){let e={};try{e=await r.json()}catch(_){}const msg=(e.error&&e.error.message)||'';if(ACCT&&r.status===401){if(e.error&&e.error.type==='device_out')deviceOut();else acctSignOut(true)}if(PROXY&&(r.status===400&&(GUEST||ACCT)||r.status===401||r.status===403||r.status===429||r.status===503))throw {code:'proxy',message:msg};
   throw {code:r.status===401||r.status===403?'bad_key':r.status===429?'rate_limited':r.status===404?'no_model':r.status===529?'overloaded':r.status===413?'prompt_too_large':/credit balance/i.test(msg)?'credit':'api_'+r.status,message:msg}}
  if(GUEST||ACCT){const gl=r.headers.get('x-ai-left');if(gl!=null){GLEFT=+gl;paintGuest()}}const rd=r.body.getReader(),dc=new TextDecoder();let buf='',acc='',model=M.id,stop='';const blk={},res=[],cited=[],seen=new Set(),runs=[];
  const addSrc=(arr,u,t)=>{if(!u||seen.has(arr+u))return;seen.add(arr+u);(arr==='c'?cited:res).push({u,t:t||''});o.onSources&&o.onSources(srcList())};
@@ -4019,7 +4034,7 @@ const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 var SYNCTOK='';
 {const _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__leaving&&String(k).startsWith('clone.')&&k!=='clone.theme')return;return _set.call(this,k,v)}}
 try{localStorage.removeItem('ccdm');sessionStorage.removeItem('ccinv')}catch(_){}   /* old markers (one account per browser, invite codes): not used any more */
-function leaveClean(){window.__leaving=true;try{localStorage.removeItem('cctrust');Object.keys(localStorage).filter(k=>k.startsWith('clone.')&&k!=='clone.theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(_){}}try{const _s=JSON.parse(localStorage.getItem('clone.sync')||'null');SYNCTOK=(_s&&_s.st)||''}catch(_){}
+function leaveClean(keepTrust){window.__leaving=true;try{if(!keepTrust)localStorage.removeItem('cctrust');Object.keys(localStorage).filter(k=>k.startsWith('clone.')&&k!=='clone.theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(_){}}try{const _s=JSON.parse(localStorage.getItem('clone.sync')||'null');SYNCTOK=(_s&&_s.st)||''}catch(_){}
 {const _f=window.fetch.bind(window);window.fetch=(u,o)=>{const sy=typeof u==='string'&&u.startsWith('/api/sync');if(SYNCTOK&&sy){o=Object.assign({},o||{});o.headers=Object.assign({},o.headers||{},{'x-sync-token':SYNCTOK})}
  const p=_f(u,o);if(sy)p.then(r=>{const bu=+(r.headers.get('x-ban-until')||0);try{if(bu>Date.now()&&!BANUNTIL)banCheck()}catch(_){}if(r.status===403)r.clone().json().then(j=>{if(j&&j.error==='banned'){if(!j.perm){banCheck();return}}if(j&&j.error==='banned')bannedOut(j.perm?'This account was permanently banned from the site.':j.until?('This account is banned until '+new Date(j.until).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.').replace('..','.'):'This account has been banned from the site.')}).catch(()=>{})}).catch(()=>{});return p}}
 /* Banned: sign this browser out, wipe the account's copy here, and show why. */
@@ -4073,9 +4088,9 @@ function pullSafe(){const a=document.activeElement;return !tut.classList.contain
 async function pullNow(){if(SY.mode!=='key'||!SY.ready||SY.busy||SY.dirty||PULLING||!syncMat||document.visibilityState!=='visible')return;PULLING=true;
  try{const r=await fetch('/api/sync?id='+syncMat.id,{cache:'no-store'});if(!r.ok)return;const o=await r.json();if(!((o.t||0)>(S.t||0)))return;
   let st;try{st=await unseal(syncMat.ak,o)}catch(_){return}
-  if(SY.dirty)return;if(pullSafe()){applyState(st);SY.last=Date.now();paintSync();toast('Updated with changes from your other browser')}else PULLWAIT={st,t:o.t}}
+  if(SY.dirty)return;if(pullSafe()){applyState(st);SY.last=Date.now();paintSync()}else PULLWAIT={st,t:o.t}}
  finally{PULLING=false}}
-function pullFlush(){if(PULLWAIT&&pullSafe()&&!SY.dirty&&(PULLWAIT.t>(S.t||0))){const w=PULLWAIT;PULLWAIT=null;applyState(w.st);SY.last=Date.now();paintSync();toast('Updated with changes from your other browser')}}
+function pullFlush(){if(PULLWAIT&&pullSafe()&&!SY.dirty&&(PULLWAIT.t>(S.t||0))){const w=PULLWAIT;PULLWAIT=null;applyState(w.st);SY.last=Date.now();paintSync()}}
 setInterval(()=>{pullFlush();pullNow()},20000);
 /* Hiding or closing the page (switching tabs, closing the lid or the tab): send unsaved changes right away instead of after the 1.5-second pause. */
 const flushSync=()=>{if(SY.mode&&SY.ready&&SY.dirty&&!SY.busy){clearTimeout(syncTimer);pushNow(true)}};
@@ -4126,6 +4141,19 @@ async function emailLogin(email,pw,create,host){
  const o=await r.json();let st;try{st=await unseal(mat.ak,o)}catch(e){throw 'bad'}
  syncMat=mat;SY.mode='key';SY.who=mat.email;SY.err='';saveSession(sess);S.t=0;reconcile(st,o.t||1);aiLogin(mat).catch(()=>{})}
 function syncAgo(){if(!SY.last)return '';const s=Math.round((Date.now()-SY.last)/1000);return s<45?'just now':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'}
+function devBoxHTML(){return PROXY&&SY.mode==='key'&&sessGet()&&!inClaude()?`<div class="bx setbx devbox"><h2 id="devH" tabindex="-1">Devices signed in</h2><p class="small" style="margin-top:0">Where your account is signed in. If you see a device you don’t use or don’t know, sign it out.</p><div id="devList" aria-live="polite"><p class="small">Checking…</p></div></div>`:''}
+let DEVS=null;
+async function devLoad(){const s=sessGet();if(!$('devList')||!s)return;const j=await acctPost({op:'devices'},s.t);const el=$('devList');if(!el)return;
+ if(!j.ok){el.innerHTML=`<p class="small">${esc(j.status===401?'Sign in again to see your devices.':j.msg)}</p>`;return}if(j.token)sessTok(j.token);DEVS=j.devices||[];devPaint()}
+function devAgo(t){const m=Math.floor((Date.now()-t)/6e4);if(m<10)return 'Active now';if(m<60)return `Active ${m} minutes ago`;const h=Math.floor(m/60);if(h<24)return `Active ${h} hour${h===1?'':'s'} ago`;const d=Math.floor(h/24);return d===1?'Active yesterday':d<7?`Active ${d} days ago`:'Active '+devDay(t)}
+const devDay=t=>new Date(t).toLocaleDateString('en-CA',Object.assign({month:'short',day:'numeric'},new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})).replace(/\.$/,'');
+const devIcon=n=>/iPhone|Android/.test(n)?'smartphone':/iPad/.test(n)?'tablet':/Chromebook/.test(n)?'laptop_chromebook':'computer';
+function devPaint(){const el=$('devList');if(!el||!DEVS)return;const others=DEVS.filter(x=>!x.cur);
+ el.innerHTML=`<ul class="devl">${DEVS.map(x=>`<li class="devr">${ms(devIcon(x.n))}<span class="devt"><b>${esc(x.n)}</b><small>${x.cur?'<span class="devme">This device</span>':esc(devAgo(x.seen))} · Signed in ${esc(devDay(x.at))}</small></span>${x.cur?'':`<button type="button" class="pill devo" data-devout="${esc(x.d)}" aria-label="Sign out ${esc(x.n)}, ${esc(devAgo(x.seen).toLowerCase())}">Sign out</button>`}</li>`).join('')}</ul>${others.length?`<button type="button" class="pill devall" id="devAll">${ms('logout')}Sign out all other devices</button>`:'<p class="small" style="margin:6px 0 0">No other devices are signed in.</p>'}`;
+ el.querySelectorAll('[data-devout]').forEach(b=>b.onclick=()=>{const x=DEVS.find(y=>y.d===b.dataset.devout);if(!x)return;
+  modal(`<h2>Sign out ${esc(x.n)}?</h2><p class="gnote">That device will be signed out within a minute. To use Classroom there again, it’ll need to sign in.</p>`,()=>{devOut({d:x.d},x.n+' was signed out')},'Sign out')});
+ const a=$('devAll');if(a)a.onclick=()=>modal(`<h2>Sign out all other devices?</h2><p class="gnote">Every device except this one will be signed out within a minute. This device stays signed in.</p>`,()=>{devOut({all:1},'All other devices were signed out')},'Sign out all')}
+async function devOut(b,done){const s=sessGet();if(!s)return;const j=await acctPost(Object.assign({op:'dev_out'},b),s.t);if(!j.ok)return toast(j.msg);if(j.token)sessTok(j.token);DEVS=j.devices||[];devPaint();toast(done);setTimeout(()=>{const h=$('devH');if(h)h.focus()},260)}
 function syncHTML(){
  if(SY.mode==='claude')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in with your Claude account'}</b><small>${esc(SY.state||SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · works on all your devices':'Your work follows your Claude account'))}</small></span></div>`;
  if(SY.mode==='key')return `<div class="syl">${ms(SY.err?'cloud_off':SY.busy?'cloud_sync':'cloud_done')}<span><b>${SY.who?'Signed in as '+esc(SY.who):'Signed in · syncing across devices'}</b><small>${esc(SY.err||(SY.busy?'Syncing…':SY.last?'Synced '+syncAgo()+' · on all your devices':'Connected'))}</small></span></div><div class="syb">${(loadSession()||{}).oauth?'':`<button type="button" class="pill" data-sy="pw">${ms('password')}Change password</button>`}<button type="button" class="pill" data-sy="out">${ms('logout')}Sign out</button><button type="button" class="pill danger" data-sy="del">${ms('delete_forever')}Delete account</button></div>${tfaHTML()}`;
@@ -4163,9 +4191,10 @@ function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work o
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Signing in…';
    emailLogin(em,pw,false).then(()=>{layerOut();toast('Signed in — your work is synced');if(after)after();else if(!$('acct').classList.contains('hide'))renderAcct()})
     .catch(err=>{btn.disabled=false;btn.textContent='Sign in';toast(err==='bad'?'Wrong email or password':err==='nf'?'No account found for that email':err==='web'?'Accounts work on the website version':'Couldn’t sign in — check your connection')});return false},'Sign in')}
-function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work is saved to your account first, then removed from this device. You’ll need to sign in again with your email and password to use the classroom.</p>`,()=>{
+function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work is saved to your account first, then removed from this device. If you trusted this browser, it stays trusted. You’ll need to sign in again with your email and password to use the classroom.</p>`,()=>{
  (async()=>{toast('Saving your work…');if(SY.mode==='key'&&SY.ready){for(let i=0;SY.busy&&i<60;i++)await new Promise(r=>setTimeout(r,250));await pushNow();if(SY.err){toast('Couldn’t save your latest changes, so you’re still signed in. Check your internet and try again.');return}}
-  leaveClean();location.replace(location.pathname)})()},'Sign out')}
+  {const ss=sessGet();if(ss&&ss.t)await Promise.race([acctPost({op:'dev_out',d:'me'},ss.t),new Promise(r=>setTimeout(r,3000))])}
+  leaveClean(true);location.replace(location.pathname)})()},'Sign out')}
 setInterval(()=>{if(SY.mode&&!SY.busy)paintSync()},30000);
 applyPersona();paintMe();
 /* ----- strict sign-in: the website can't be used until you sign in or create an account ----- */
@@ -4311,11 +4340,11 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   if(SSOQ==='cb'){const o=location.origin+location.pathname;try{await C.handleRedirectCallback({signInFallbackRedirectUrl:o+'?sso=done',signUpFallbackRedirectUrl:o+'?sso=done',signInUrl:o+'?sso=err',signUpUrl:o+'?sso=err',continueSignUpUrl:o+'?sso=err'},to=>{location.replace(to);return Promise.resolve()})}catch(err){ssoFail(clerkMsg(err))}return}
   if(SSOQ!=='done'||!C.session)return ssoFail('Sign-in was cancelled. Try again.');
   const sem0=(C.user&&C.user.primaryEmailAddress&&C.user.primaryEmailAddress.emailAddress)||'';
-  const ask=async(code,remember)=>{const tok=await C.session.getToken();const k=await acctPost({op:'oauth',token:tok,code,remember,trust:trustGet(sem0)});if(k.ok&&k.trust)trustSet(sem0,k.trust);return k};
+  const ask=async(code,remember)=>{const tok=await C.session.getToken();const k=await acctPost({op:'oauth',token:tok,code,remember,trust:trustGet(sem0),trusts:trustList()});if(k.ok&&k.trust)trustSet(k.email||sem0,k.trust);return k};
   let j=await ask();
-  if(!j.ok&&j.type==='need_2fa'){const pt=j.ptoken,sem=C.user&&C.user.primaryEmailAddress&&C.user.primaryEmailAddress.emailAddress;j=await new Promise(res=>{body.innerHTML=`<h1>Two-step verification</h1><p class="agsub">Enter the 6-digit code from your authenticator app, or a recovery code.</p><form id="agsf" novalidate autocomplete="off"><label>Code<input id="agsc" inputmode="text" autocomplete="one-time-code" maxlength="12" placeholder="123456"></label><p class="agerr" id="agse" role="alert"></p><div class="agrow"><span></span><button class="agbtn" id="agso">Verify</button></div>${trustBox()}<p class="agnote"><button type="button" class="lnk inl" id="agsm">Email me a code instead</button></p></form>`;
+  if(!j.ok&&j.type==='need_2fa'){const pt=j.ptoken,sem=(C.user&&C.user.primaryEmailAddress&&C.user.primaryEmailAddress.emailAddress)||j.email;j=await new Promise(res=>{body.innerHTML=`<h1>Two-step verification</h1><p class="agsub">Enter the 6-digit code from your authenticator app, or a recovery code.</p><form id="agsf" novalidate autocomplete="off"><label>Code<input id="agsc" inputmode="text" autocomplete="one-time-code" maxlength="12" placeholder="123456"></label><p class="agerr" id="agse" role="alert"></p><div class="agrow"><span></span><button class="agbtn" id="agso">Verify</button></div>${trustBox()}<p class="agnote"><button type="button" class="lnk inl" id="agsm">Email me a code instead</button></p></form>`;
     const F=$('agsf'),I=$('agsc'),E=$('agse');$('agsm').onclick=async()=>{if(!pt||!sem)return E.textContent='Sign in again to use an email code.';let tok;try{tok=await emailProof(sem)}catch(err){if(err!=='cancel')E.textContent=(err&&err.msg)||'Couldn’t send the email code.';return}
-     const k=await acctPost({op:'oauth',ptoken:pt,code:'email',eproof:tok,remember:trustDays(F)});if(k.ok){trustSet(sem,k.trust);res(k)}else E.textContent=k.msg};setTimeout(()=>I.focus(),30);I.addEventListener('input',()=>{if(/^\d{6}$/.test(I.value))F.requestSubmit()});
+     const k=await acctPost({op:'oauth',ptoken:pt,code:'email',eproof:tok,remember:trustDays(F)});if(k.ok){trustSet(k.email||sem,k.trust);res(k)}else E.textContent=k.msg};setTimeout(()=>I.focus(),30);I.addEventListener('input',()=>{if(/^\d{6}$/.test(I.value))F.requestSubmit()});
     F.onsubmit=async ev=>{ev.preventDefault();$('agso').disabled=true;const k=await ask(I.value,trustDays(F));$('agso').disabled=false;if(k.ok)res(k);else{I.value='';I.focus();E.textContent=k.msg}}})}
   if(!j.ok&&j.type==='need_invite'&&(sem0||j.email))j=await ssoJoin(normEmail(sem0||j.email),ask);
   const pre={first:(C.user&&C.user.firstName)||'',last:(C.user&&C.user.lastName)||''};clerkOut(C).catch(()=>{});

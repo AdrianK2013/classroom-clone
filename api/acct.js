@@ -6,7 +6,7 @@
 // it waits 30 minutes. Other limits: email codes expire in 10 minutes, 5 wrong tries per code, a few codes per
 // email per hour.
 import crypto from 'node:crypto';
-import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor, nameOk, nameKey, nameFree, note, rudeText } from '../lib/core.js';
+import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor, nameOk, nameKey, nameFree, note, rudeText, devLabel, devAdd, devSeen, authAcct, acctToken, devRead } from '../lib/core.js';
 
 const ipTries = new Map();
 // A permanently banned email can never make an account again.
@@ -26,15 +26,26 @@ const joinUse = async (eid, r) => { if (!r) return null; Object.assign(r, { stat
 // What a browser that asked to join sees.
 const reqView = r => ({ status: ['given', 'declined', 'joined'].includes(r.status) ? r.status : 'pending' });
 export { isTrusted, newTrust };
+// A signed-in device checking in. Tokens from before devices were listed get a device; tokens with under
+// 23 days left get a fresh one, so a device you keep using stays signed in. Returns a new token or undefined.
+async function devToken(req, body, Au) {
+  const { t, acct, D } = Au, label = devLabel(body.dn, req.headers['user-agent']);
+  if (!t.d) return acctToken(t.a, acct, await devAdd(t.a, label, '', h('olddev|' + String(req.headers.authorization || ''), 12).replace(/[^A-Za-z0-9]/g, 'x')));
+  await devSeen(t.a, t, label, D).catch(() => {});
+  if (t.exp - Date.now() < 23 * 864e5) return acctToken(t.a, acct, t.d);
+}
 // ---------- "Trust this browser" ----------
 // After a second step (email code or authenticator) the browser can be trusted for 1, 7 or 30 days: it then skips
 // the second step on this account. Turning two-step off/on (tv changes) or "Stop trusting" cancels every trusted browser.
 const TRUST_DAYS = [1, 7, 30];
 const isTrusted = (acct, eid, tok) => { const t = readToken(tok); return !!(t && t.k === 'trust' && t.a === eid && t.tv === (acct.tv || 0) && (acct.trust || []).includes(t.n)); };
+// The browser sends every trusted-browser token it has (it may not know the Google/Apple email yet).
+const trustOf = body => [body.trust, ...(Array.isArray(body.trusts) ? body.trusts : [])].filter(x => typeof x === 'string' && x).slice(0, 8);
+const isTrustedAny = (acct, eid, body) => trustOf(body).some(x => isTrusted(acct, eid, x));
 const newTrust = (acct, eid, days) => {
   if (!TRUST_DAYS.includes(Number(days))) return undefined;
   const n = crypto.randomBytes(9).toString('base64url');
-  acct.trust = [...(acct.trust || []).slice(-9), n];               // the last 10 trusted browsers
+  acct.trust = [...(acct.trust || []).slice(-29), n];              // the last 30 trusted browsers
   return signToken({ k: 'trust', a: eid, tv: acct.tv || 0, n, exp: Date.now() + Number(days) * 864e5 });
 };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -93,7 +104,7 @@ export default async function handler(req, res) {
     if (!acct.pk) return bad(res, 409, 'no_backup', 'This account has no password backup yet, so its work can’t be unlocked without the old password. Sign in once with your password on any device to turn the backup on.');
     const sid = syncIdOf(raw);
     let stoken, trust;
-    if (acct.totp && isTrusted(acct, eid, body.trust)) stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
+    if (acct.totp && isTrustedAny(acct, eid, body)) stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
     else if (acct.totp) {
       if (!body.code) return res.status(200).json({ need2fa: true, ptoken: signToken({ p: eid, e: raw, exp: Date.now() + 10 * 60e3 }) });
       if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
@@ -145,10 +156,10 @@ export default async function handler(req, res) {
       await Promise.all([writeJ(path, acct), !isOwnerId(eid) && note('acct', `${raw} finished signing up (with ${/icloud|privaterelay|me\.com/.test(raw) ? 'Apple' : 'Google or Apple'})`)]);
     }
     let stoken, trust;
-    if (acct.totp && isTrusted(acct, eid, body.trust)) stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
+    if (acct.totp && isTrustedAny(acct, eid, body)) stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
     else if (acct.totp) {                          // two-step verification is on for this account
       const c = String(body.code || '').trim().toLowerCase().replace(/[\s-]/g, '');
-      if (!c) return res.status(401).json({ error: { type: 'need_2fa', message: 'Enter the code from your authenticator app.' }, ptoken: signToken({ o: eid, e: raw, exp: Date.now() + 10 * 60e3 }) });
+      if (!c) return res.status(401).json({ error: { type: 'need_2fa', message: 'Enter the code from your authenticator app.' }, email: raw, ptoken: signToken({ o: eid, e: raw, exp: Date.now() + 10 * 60e3 }) });
       if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
       let ok = false;
       if (c === 'email') ok = await emailProof(body.eproof, em.id);
@@ -159,7 +170,7 @@ export default async function handler(req, res) {
       stoken = signToken({ s: sid, tv: acct.tv || 0, exp: Date.now() + 60 * 864e5 });
     }
     if (acct.em !== raw) { acct.em = raw; await writeJ(path, acct); }
-    const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
+    const token = acctToken(eid, acct, await devAdd(eid, devLabel(body.dn, req.headers['user-agent']), body.pd));
     return res.status(200).json({ email: raw, sid, dk: unseal(acct.dk), token, stoken, trust, left: await acctLeft(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
@@ -202,7 +213,7 @@ export default async function handler(req, res) {
       await writeJ(path, acct); await writeJ(`sync2fa/${sid}.json`, { tv: acct.tv });
       return res.status(200).json({ ok: true, codes, stoken: token() });
     }
-    if (op === 'sync2fa' && acct.totp && isTrusted(acct, eid, body.trust)) return res.status(200).json({ stoken: token(), codesLeft: (acct.rc || []).length });
+    if (op === 'sync2fa' && acct.totp && isTrustedAny(acct, eid, body)) return res.status(200).json({ stoken: token(), codesLeft: (acct.rc || []).length });
     if (op === 'untrust') { delete acct.trust; await writeJ(path, acct); return res.status(200).json({ ok: true }); }
     // turning it off, or signing in on a new device: need the second step
     const ok = String(body.code || '') === 'email' && acct.totp ? ((acct.tlock || 0) > Date.now() ? 'locked' : await emailProof(body.eproof, em.id)) : second(body.code);
@@ -243,7 +254,7 @@ export default async function handler(req, res) {
     const syncId = crypto.createHash('sha256').update('cc-sync-id:v2:' + raw).digest('hex');
     if (acct) await nameFree(Object.assign({ id: eid }, acct)).catch(() => {});
     if (acct && !isOwnerId(eid)) await note('del', `${raw} deleted their account`);
-    await Promise.all([delJ(`sync/${syncId}.json`), delJ(`sync2fa/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), clerkDeleteEmail(raw)]);
+    await Promise.all([delJ(`sync/${syncId}.json`), delJ(`sync2fa/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), delJ(`devices/${eid}.json`), clerkDeleteEmail(raw)]);
     return res.status(200).json({ ok: true });
   }
 
@@ -253,11 +264,8 @@ export default async function handler(req, res) {
     if (!/^[a-f0-9]{64}$/.test(ver)) return bad(res, 400, 'bad_ver', 'Something went wrong. Refresh the page and try again.');
     let path;
     if (op === 'setver') {
-      const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
-      if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
-      path = `acct/${t.a}.json`;
-      const acct = await readJ(path);
-      if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+      const Au = await authAcct(req); if (Au.err) return bad(res, ...Au.err);
+      path = Au.path; const acct = Au.acct;
       if (acct.vh && acct.vh !== h('ver|' + String(body.oldVer || ''))) return bad(res, 401, 'bad_password', 'Your old password didn’t match.');
       if (acct.vh === h('ver|' + ver)) return bad(res, 400, 'same_password', 'That’s already your password. Pick a different one.');
       acct.vh = h('ver|' + ver); await writeJ(path, acct);
@@ -278,17 +286,15 @@ export default async function handler(req, res) {
     }
     ipTries.delete(ip);
     if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(`acct/${eid}.json`, acct); }
-    const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
+    const token = acctToken(eid, acct, await devAdd(eid, devLabel(body.dn, req.headers['user-agent']), body.pd));
     return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
   // A banned account stays signed in and sees a ban screen. It can ask how long is left and send one appeal per ban.
   // ---------- your name: letters only, and nobody else can have the same first + last name ----------
   if (op === 'name_set') {
-    const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
-    if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
-    const path = `acct/${t.a}.json`, acct = await readJ(path);
-    if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    const Au = await authAcct(req); if (Au.err) return bad(res, ...Au.err);
+    const { t, acct, path } = Au;
     const first = String(body.first || '').normalize('NFC').trim(), last = String(body.last || '').normalize('NFC').trim();
     if (!nameOk(first) || !nameOk(last)) return bad(res, 400, 'bad_name', 'Use letters only for your first and last name (A–Z; accents like é are OK).');
     const k = nameKey(first, last), np = `name/${k}.json`, cur = await readJ(np);
@@ -302,10 +308,9 @@ export default async function handler(req, res) {
   }
 
   if (op === 'ban_status' || op === 'appeal') {
-    const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
-    if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
-    const path = `acct/${t.a}.json`, acct = await readJ(path);
-    if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
+    const Au = await authAcct(req); if (Au.err) return bad(res, ...Au.err);
+    const { t, acct, path } = Au;
+    if (op === 'ban_status') await devSeen(t.a, t, devLabel(body.dn, req.headers['user-agent']), Au.D).catch(() => {});
     const b = banInfo(acct);
     if (op === 'appeal') {
       if (!b) return bad(res, 400, 'not_banned', 'Your account isn’t banned.');
@@ -320,12 +325,34 @@ export default async function handler(req, res) {
     return res.status(200).json({ banned: !!b, until: (b && b.until) || 0, appeal: ap });
   }
 
+  // ---------- devices signed in to this account (Settings → Account) ----------
+  if (op === 'devices' || op === 'dev_out') {
+    const Au = await authAcct(req); if (Au.err) return bad(res, ...Au.err);
+    const token = await devToken(req, body, Au), t = token ? readToken(token) : Au.t, D = token ? await devRead(t.a) : Au.D;
+    D.l = D.l || [];
+    if (op === 'dev_out') {
+      if (body.all) {                      // every device except this one
+        D.cut = Date.now(); D.keep = t.d;
+        D.out = [...(D.out || []), ...D.l.filter(x => x.d !== t.d).map(x => x.d)].slice(-100);
+        D.l = D.l.filter(x => x.d === t.d);
+      } else {
+        const d = body.d === 'me' ? t.d : String(body.d || '');
+        if (!/^[A-Za-z0-9_-]{12}$/.test(d)) return bad(res, 400, 'bad_request', 'Something went wrong. Refresh the page and try again.');
+        D.l = D.l.filter(x => x.d !== d); D.out = [...(D.out || []).filter(x => x !== d), d].slice(-100);
+      }
+      await writeJ(`devices/${t.a}.json`, D);
+      if (body.d === 'me') return res.status(200).json({ ok: true });
+    }
+    const now = Date.now();
+    const devices = D.l.filter(x => now - x.seen < 31 * 864e5).map(x => ({ d: x.d, n: x.n, at: x.at, seen: x.d === t.d ? now : x.seen, cur: x.d === t.d }))
+      .sort((a, b) => (b.cur - a.cur) || (b.seen - a.seen));
+    return res.status(200).json({ token, devices });
+  }
+
   if (op === 'me') {
-    const t = readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
-    if (!t) return bad(res, 401, 'signed_out', 'Please sign in again.');
-    const acct = await readJ(`acct/${t.a}.json`);
-    if (!acct || acct.v !== t.v) return bad(res, 401, 'signed_out', 'Please sign in again.');
-    return res.status(200).json({ banned: !!banInfo(acct), banUntil: (banInfo(acct) || {}).until || 0, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(t.a) ? 'owner' : (acct.plan || 'free') });
+    const Au = await authAcct(req); if (Au.err) return bad(res, ...Au.err);
+    const { t, acct } = Au, token = await devToken(req, body, Au);
+    return res.status(200).json({ token, banned: !!banInfo(acct), banUntil: (banInfo(acct) || {}).until || 0, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(t.a) ? 'owner' : (acct.plan || 'free') });
   }
 
   if (op === 'precheck' || op === 'clerk') {
@@ -358,7 +385,7 @@ export default async function handler(req, res) {
       await Promise.all([writeJ(acctPath, acct), !isOwnerId(eid) && note('acct', `${em.shown} finished signing up`)]);
     } else if (ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
     if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }
-    const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
+    const token = acctToken(eid, acct, await devAdd(eid, devLabel(body.dn, req.headers['user-agent']), body.pd));
     return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
@@ -463,6 +490,6 @@ export default async function handler(req, res) {
     await Promise.all([writeJ(acctPath, acct), !isOwnerId(eid) && note('acct', `${em.shown} finished signing up`)]);
   }
   if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }
-  const token = signToken({ a: eid, v: acct.v, exp: Date.now() + 30 * 864e5 });
+  const token = acctToken(eid, acct, await devAdd(eid, devLabel(body.dn, req.headers['user-agent']), body.pd));
   return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
 }
