@@ -547,6 +547,9 @@ a.att:hover,a.att:focus-visible{border-color:#747775;background:#f8fafd}
 .dpbk li{counter-increment:bk;display:flex;align-items:center;gap:4px}.dpbk li::before{content:counter(bk)'.';color:var(--mute);min-width:22px;font-size:12.5px}.dpbk code{font-size:15px;letter-spacing:.06em;flex:1}
 @media (max-width:600px){.dptop{padding:0 12px}.dpb{padding:12px 12px 40px}.dptabs button{padding:10px 9px 9px;gap:5px}.dptabs button .ms{display:none}.dptabs .dplg{display:none}.dptabs .dpsh{display:inline}.dpacc li{flex-wrap:wrap}.dpacc li>.dpbtn,.dpacc li>.dprqb{margin-left:44px}#dprq .dpwho{flex-basis:calc(100% - 44px)}.dpnums{grid-template-columns:repeat(5,1fr)}.dpbk{grid-template-columns:1fr}}
 @media (max-width:420px){.dptabs button{padding:10px 6px 9px;font-size:13px;gap:4px}.dpcnt{padding:0 5px}}
+/* Sign-up: "too many sign-up requests" is a solid red box with white text, the same in light and dark mode. */
+.agerr .agred{display:block;margin:2px 0 6px;padding:10px 14px;border-radius:8px;background:#b3261e;color:#fff;font-size:14px;line-height:1.45}
+.agred>span{display:block}.agred .agredh{display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:2px}.agred .ms{font-size:20px;color:#fff}
 </style><style>#banscr,.banscr{position:fixed;inset:0;z-index:90;background:var(--pg,#f8fafd);display:grid;place-items:center;padding:20px;overflow:auto}body.isbanned{overflow:hidden}
 .banbox{width:min(520px,100%);text-align:center;display:grid;gap:12px;justify-items:center}.banbox h1{font:400 28px var(--hd);margin:0}.banbox p{margin:0;color:var(--ink);line-height:1.5}
 .banic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#fce8e6;color:#b3261e}.banic .ms{font-size:38px}html.dark .banic{background:#601410;color:#f2b8b5}
@@ -3972,6 +3975,9 @@ applyPersona();paintMe();
 /* ===== Joining: the site owner says yes first =====
    A new sign-up sends a request to join (dev panel → Requests). Nothing is emailed and no account is made until
    the owner accepts it; then the sign-up carries on by itself. This browser keeps a private request id and checks back. */
+/* Too many sign-up requests: a red box with the error code. The server's message says how long to wait. */
+const redBox=j=>{const m=String(j.msg||'').match(/^(.*?\.)\s+(.+)$/)||[0,String(j.msg||''),''];
+ return `<span class="agred"><span class="agredh"><span class="ms" aria-hidden="true">warning</span>Error ${j.status||429}</span><span>${esc(m[1])}</span>${m[2]?`<span>${esc(m[2])}</span>`:''}</span>`};
 const REQK='ccreq';let REQT=0,REQ0=0,JW=null;   /* JW: the waiting screen that's open ({em, pw} or Google/Apple callbacks) */
 function reqGet(){try{const v=JSON.parse(localStorage.getItem(REQK)||'null');return v&&v.email&&v.rid?v:null}catch(_){return null}}
 function reqSet(v){try{v?localStorage.setItem(REQK,JSON.stringify(v)):localStorage.removeItem(REQK)}catch(_){}}
@@ -4025,7 +4031,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
    if(!emailOk(em))return er.textContent='Enter a valid email.';if(!pw)return er.textContent='Enter your password.';
    if(pw.length<8)return er.textContent='Use at least 8 characters for your password.';if(pwHasEmail(pw,em))return er.textContent=PWMAIL;
    ok.disabled=true;ok.textContent='Sending…';const j=await acctPost({op:'inv_ask',email:em});ok.disabled=false;ok.textContent='Continue';
-   if(!j.ok)return er.textContent=j.type==='has_account'?'That email already has an account. Sign in instead.':j.msg;
+   if(!j.ok){if(j.type==='too_many')return er.innerHTML=redBox(j);return er.textContent=j.type==='has_account'?'That email already has an account. Sign in instead.':j.msg}
    if(j.status==='free'||j.status==='given'){f.dataset.go='1';return f.requestSubmit()}
    if(j.status==='declined')return joinNo(em);
    reqSet({email:em,rid:j.rid,mail:!!j.mail});joinWait(em,pw,!!j.mail)},true);
@@ -4069,7 +4075,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   try{if(!(await aiReady())||!CLERKPK)throw {msg:'Google and Apple sign-in aren’t set up yet.'};const C=await clerkLoad();if(C.user)await clerkOut(C);
    const o=location.origin+location.pathname;await C.client.signIn.authenticateWithRedirect({strategy:b.dataset.sso,redirectUrl:o+'?sso=cb',redirectUrlComplete:o+'?sso=done'})}
   catch(err){b.disabled=false;b.querySelector('span').textContent=b.dataset.sso==='oauth_apple'?'Continue with Apple':'Continue with Google';er.textContent=(err&&err.msg)||clerkMsg(err)}});
- const ssoFail=t=>{history.replaceState(null,'',location.pathname);authGate(mode,{});const e2=$('agerr');if(e2)e2.textContent=t};
+ const ssoFail=(t,j)=>{history.replaceState(null,'',location.pathname);authGate(mode,{});const e2=$('agerr');if(e2){if(j&&j.red)e2.innerHTML=redBox(j);else e2.textContent=t}};
  const ssoFinish=async(j,msg,pre)=>{let created=false;const ak=await crypto.subtle.importKey('raw',unb64(j.dk),{name:'AES-GCM'},true,['encrypt','decrypt']);
   SYNCTOK=j.stoken||'';saveSession({v:2,email:j.email,id:j.sid,k:j.dk,oauth:1,st:j.stoken||undefined});sessSet({t:j.token,email:j.email});
   syncMat={id:j.sid,ak,email:j.email};SY.mode='key';SY.who=j.email;SY.err='';
@@ -4079,7 +4085,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   finishFlow(created,j.email,Object.assign({sso:1},pre||{}))};
  /* Google/Apple sign-up with no OK yet: send the request to join, wait for the owner, then carry on (or use a code). */
  const ssoJoin=(em,ask)=>new Promise(async res=>{const k=await acctPost({op:'inv_ask',email:em});
-  if(!k.ok)return res({ok:false,msg:k.msg});
+  if(!k.ok)return res({ok:false,msg:k.msg,red:k.type==='too_many',status:k.status});
   if(k.status==='free'||k.status==='given')return res(await ask());
   if(k.status==='declined')return res({ok:false,msg:'The site owner didn’t accept your request this time. You can ask again tomorrow.'});
   reqSet({email:em,rid:k.rid,mail:!!k.mail});
@@ -4102,7 +4108,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
     F.onsubmit=async ev=>{ev.preventDefault();$('agso').disabled=true;const k=await ask(I.value,trustDays(F));$('agso').disabled=false;if(k.ok)res(k);else{I.value='';I.focus();E.textContent=k.msg}}})}
   if(!j.ok&&j.type==='need_invite'&&(sem0||j.email))j=await ssoJoin(normEmail(sem0||j.email),ask);
   const pre={first:(C.user&&C.user.firstName)||'',last:(C.user&&C.user.lastName)||''};clerkOut(C).catch(()=>{});
-  if(!j.ok)return ssoFail(j.msg);
+  if(!j.ok)return ssoFail(j.msg,j);
   try{await ssoFinish(j,'Signed in',pre)}catch(err){ssoFail((err&&err.msg)||'Something went wrong — try again.')}};
  const fp=$('agfp');if(fp)fp.onclick=()=>resetFlow(f.querySelector('[name=e]').value.trim());
  // Forgot password: email code -> (authenticator code if on) -> new password. Your work is re-locked with the new password.

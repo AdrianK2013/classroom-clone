@@ -2,8 +2,9 @@
 // After that, signing into the site (email + password) also signs into the AI: the browser sends a
 // one-way "check value" made from the password — never the password itself — and the server compares it.
 // New accounts need the site owner's OK: a sign-up first sends a request to join (dev panel → Requests), and
-// once the owner accepts it the sign-up carries on. Other limits: email codes expire in 10 minutes, 5 wrong
-// tries per code, a few codes per email per hour.
+// once the owner accepts it the sign-up carries on. Each email can send 5 requests to join in 10 minutes, then
+// it waits 30 minutes. Other limits: email codes expire in 10 minutes, 5 wrong tries per code, a few codes per
+// email per hour.
 import crypto from 'node:crypto';
 import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor } from '../lib/core.js';
 
@@ -38,6 +39,9 @@ const newTrust = (acct, eid, days) => {
 };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const bad = (res, s, type, message) => res.status(s).json({ error: { type, message } });
+// Too many sign-up requests: each email gets 5 in 10 minutes, then has to wait 30 minutes.
+const TRY_N = 5, TRY_WIN = 10 * 60e3, TRY_WAIT = 30 * 60e3;
+const tooMany = (res, left) => { const m = Math.max(1, Math.ceil(left / 60e3)); return bad(res, 429, 'too_many', `Too many sign-up requests. Try again in ${m} minute${m === 1 ? '' : 's'}.`); };
 
 export async function acctLeft(acct) {
   return Math.max(0, msgsFor(acct) - (acct.day === today() ? acct.n || 0 : 0));
@@ -357,18 +361,26 @@ export default async function handler(req, res) {
     { const w = await pbanBlocks(eid); if (w) return bad(res, 403, 'banned', w); }
     const now = Date.now();
     let r = await readJ(path);
-    // New requests: plenty for a whole class on school Wi-Fi, but nobody can flood the dev panel.
-    // (Pressing Continue again on a request that's already waiting doesn't count.)
-    const daily = (await readJ(`day/${today()}.json`)) || {};
-    const ipk = h('ip|' + ipOf(req), 16), asks = (daily.asks || {})[ipk] || 0, isNew = !(r && r.status === 'pending');
-    if (isNew && asks >= 40) return bad(res, 429, 'too_many', 'Too many requests to join from this network today. Try again tomorrow.');
+    // Too many sign-up requests: each email gets 5 in 10 minutes, then waits 30 minutes (every press of Continue
+    // counts; checking back on a waiting request doesn't). Someone the owner already accepted is never stopped.
+    const given = !!r && r.status === 'given';
+    let tries = [];
+    if (!given) {
+      if (r && (r.waitUntil || 0) > now) return tooMany(res, r.waitUntil - now);
+      tries = ((r && r.tries) || []).filter(t => now - t < TRY_WIN);
+      if (r && tries.length >= TRY_N) { r.tries = []; r.waitUntil = now + TRY_WAIT; await writeJ(path, r); return tooMany(res, TRY_WAIT); }
+      tries.push(now);
+    }
     // The owner said no: they can ask again after a day.
-    if (r && r.status === 'declined' && now - (r.doneAt || 0) < 864e5) return res.status(200).json({ status: 'declined', mail: siteMailReady() });
+    if (r && r.status === 'declined' && now - (r.doneAt || 0) < 864e5) {
+      r.tries = tries; delete r.waitUntil; await writeJ(path, r);
+      return res.status(200).json({ status: 'declined', mail: siteMailReady() });
+    }
     if (!r || r.status === 'declined' || r.status === 'joined') r = { em: em.shown, id: em.id, at: now, n: 0, rids: [], status: 'pending' };   // joined = that account was deleted since
     const rid = crypto.randomBytes(16).toString('hex');
     r.rids = [...(r.rids || []).slice(-4), rid]; r.n = (r.n || 0) + 1; r.last = now; r.em = em.shown;
+    if (!given) { r.tries = tries; delete r.waitUntil; }
     await writeJ(path, r);
-    if (isNew) { daily.asks = daily.asks || {}; daily.asks[ipk] = asks + 1; await writeJ(`day/${today()}.json`, daily).catch(() => {}); }
     return res.status(200).json(Object.assign({ rid, mail: siteMailReady() }, reqView(r)));
   }
 
