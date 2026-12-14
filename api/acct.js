@@ -1,8 +1,8 @@
 // AI accounts = the site accounts. New accounts confirm their email once with a 6-digit code.
 // After that, signing into the site (email + password) also signs into the AI: the browser sends a
 // one-way "check value" made from the password — never the password itself — and the server compares it.
-// New accounts need an invite code from the site owner (each code works once); people without one can ask
-// for one (the owner answers in the dev panel). Other limits: email codes expire in 10 minutes, 5 wrong
+// New accounts need the site owner's OK: a sign-up first sends a request to join (dev panel → Requests), and
+// once the owner accepts it the sign-up carries on. Other limits: email codes expire in 10 minutes, 5 wrong
 // tries per code, a few codes per email per hour.
 import crypto from 'node:crypto';
 import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor } from '../lib/core.js';
@@ -10,39 +10,21 @@ import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDel
 const ipTries = new Map();
 // A permanently banned email can never make an account again.
 const pbanBlocks = async eid => (!isOwnerId(eid) && await readJ(`pban/${eid}.json`)) ? PBANMSG : null;
-// ---------- invite codes ----------
-// Sign-up is invite-only. Only the owner makes codes (in the dev panel), and each code works for ONE email.
-// The owner never needs a code.
-const invNorm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-// [error, code] for a new account with this cleaned email id
-const invCheck = async (eid, raw, emId) => {
+// ---------- joining: the owner accepts each new account ----------
+// A new sign-up first sends a request to join (req/<email id>.json). Nothing is emailed and no account is made
+// until the owner accepts it in the dev panel; then the sign-up goes through. The owner never needs an OK.
+// [error, request] for a new account
+const joinCheck = async eid => {
   if (isOwnerId(eid)) return [null, null];
-  const c = invNorm(raw);
-  if (!c) return [['need_invite', 'This site is invite-only. You need an invite code from the site owner.'], null];
-  const r = c.length === 8 ? await readJ(`inv/${c}.json`) : null;
-  if (!r || r.off || (!r.email && !r.open)) return [['bad_invite', 'That invite code doesn’t work. Check it and try again.'], null];
-  if (r.used) return [['used_invite', 'That invite code was already used. Ask the site owner for a new one.'], null];
-  if (r.email && r.email !== emId) return [['wrong_invite', 'That invite code is for a different email. Use the email it was made for.'], null];
-  return [null, c];
+  const r = await readJ(`req/${eid}.json`);
+  if (r && r.status === 'given') return [null, r];
+  return [['need_invite', 'The site owner needs to accept you first.'], null];
 };
-// What a browser that asked for a code sees: still waiting, the code (once the owner gives one), or no.
-const fmtCode = c => c.slice(0, 4) + '-' + c.slice(4);
-async function reqView(r) {
-  if (r.status !== 'given') return { status: r.status === 'declined' ? 'declined' : 'pending' };
-  const inv = r.code ? await readJ(`inv/${r.code}.json`) : null;
-  if (!inv || inv.off) return { status: 'declined' };
-  if (inv.used) return { status: 'joined' };
-  return { status: 'given', code: fmtCode(r.code) };
-}
-// Mark a code used.
-const INV_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// The account was made, so the OK is used up: after deleting the account, coming back needs a new OK.
+const joinUse = async (eid, r) => { if (!r) return null; Object.assign(r, { status: 'joined', joinedAt: Date.now() }); await writeJ(`req/${eid}.json`, r); return r.by || null; };
+// What a browser that asked to join sees.
+const reqView = r => ({ status: ['given', 'declined', 'joined'].includes(r.status) ? r.status : 'pending' });
 export { isTrusted, newTrust };
-export const invNewCode = async rec => { for (;;) { let c = ''; for (let i = 0; i < 8; i++) c += INV_ABC[crypto.randomInt(0, INV_ABC.length)]; if (!(await readJ(`inv/${c}.json`))) { await writeJ(`inv/${c}.json`, Object.assign({ at: Date.now() }, rec)); return c; } } };
-const invUse = async (c, eid) => {
-  if (!c) return null; const r = await readJ(`inv/${c}.json`); if (!r || r.used) return null;
-  r.used = eid; r.usedAt = Date.now(); await writeJ(`inv/${c}.json`, r);
-  return r.by;
-};
 // ---------- "Trust this browser" ----------
 // After a second step (email code or authenticator) the browser can be trusted for 1, 7 or 30 days: it then skips
 // the second step on this account. Turning two-step off/on (tv changes) or "Stop trusting" cancels every trusted browser.
@@ -150,11 +132,12 @@ export default async function handler(req, res) {
     { const w = !acct && await pbanBlocks(eid); if (w) return bad(res, 403, 'banned', w); }
     if (!acct) {
       if (await readJ(`sync/${sid}.json`)) return bad(res, 409, 'use_password', 'This email already has an account with a password. Sign in with your email and password instead.');
-      const [ie, inv] = await invCheck(eid, body.invite, em.id); if (ie) return bad(res, 403, ie[0], ie[1]);
+      // No OK yet: tell the page which (Google/Apple-checked) email to send the request to join for.
+      const [ie, jr] = await joinCheck(eid); if (ie) return res.status(403).json({ error: { type: ie[0], message: ie[1] }, email: raw });
       const dk = crypto.randomBytes(32).toString('base64');
       acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, dk: seal(dk), via: 'oauth', em: raw };
       acct.vh = h('ver|' + crypto.createHash('sha256').update('cc-ai-ver:v1:' + Buffer.from(dk, 'base64').toString('hex')).digest('hex'));
-      if (inv) acct.by = await invUse(inv, eid);
+      if (jr) acct.by = await joinUse(eid, jr);
       await writeJ(path, acct);
     }
     let stoken, trust;
@@ -334,7 +317,7 @@ export default async function handler(req, res) {
     { const w = !acct && await pbanBlocks(eid); if (w) return bad(res, 403, 'banned', w); }
     if (op === 'precheck') {
       if (acct && acct.dk) return bad(res, 409, 'use_oauth', 'This email signs in with Google or Apple. Use that button instead.');
-      if (!acct) { const [ie] = await invCheck(eid, body.invite, em.id); if (ie) return bad(res, 403, ie[0], ie[1]); }
+      if (!acct) { const [ie] = await joinCheck(eid); if (ie) return bad(res, 403, ie[0], ie[1]); }
       return res.status(200).json({ ok: true, isNew: !acct });
     }
     let got = null;
@@ -343,10 +326,10 @@ export default async function handler(req, res) {
     if (!ge || ge.bad || ge.id !== em.id) return bad(res, 401, 'clerk_bad', 'That email couldn’t be confirmed. Try again.');
     const ver = /^[a-f0-9]{64}$/.test(String(body.ver || '')) ? String(body.ver) : '';
     if (!acct) {
-      const [ie, inv] = await invCheck(eid, body.invite, em.id); if (ie) return bad(res, 403, ie[0], ie[1]);
+      const [ie, jr] = await joinCheck(eid); if (ie) return bad(res, 403, ie[0], ie[1]);
       acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, em: em.shown };
       if (ver) acct.vh = h('ver|' + ver);
-      if (inv) acct.by = await invUse(inv, eid);
+      if (jr) acct.by = await joinUse(eid, jr);
       await writeJ(acctPath, acct);
     } else if (ver) { acct.vh = h('ver|' + ver); await writeJ(acctPath, acct); }
     if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }
@@ -354,40 +337,39 @@ export default async function handler(req, res) {
     return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
   }
 
-  // ---------- asking the owner for an invite code ----------
-  // Someone without a code can ask for one. The owner sees the request in the dev panel and can give them a
-  // code made for that email. The asking browser gets a random id (rid) to check back with, and the code is
-  // also emailed when the site can send its own emails. A code made for an email still needs that email's
-  // sign-up code, so seeing it is no use to anyone else.
+  // ---------- asking to join ----------
+  // A new sign-up sends a request to join. Nothing is emailed and no account is made until the owner accepts it
+  // in the dev panel. The asking browser gets a random id (rid) to check back with. An accepted email still has
+  // to pass its sign-up code (or Google/Apple), so knowing someone was accepted is no use to anyone else.
   if (op === 'inv_ask' || op === 'inv_check') {
     const em = cleanEmail(body.email);
-    if (!em) return bad(res, 400, 'bad_email', 'Type your email first, then ask for a code.');
+    if (!em) return bad(res, 400, 'bad_email', 'Enter a valid email.');
     const eid = h('email|' + em.id, 32), path = `req/${eid}.json`;
     if (op === 'inv_check') {
       const rid = String(body.rid || ''), r = /^[a-f0-9]{32}$/.test(rid) ? await readJ(path) : null;
       if (!r || !(r.rids || []).includes(rid)) return res.status(200).json({ status: 'gone' });
-      return res.status(200).json(await reqView(r));
+      return res.status(200).json(reqView(r));
     }
     if (em.bad || await isTempLive(em.dom)) return bad(res, 400, 'disposable', 'Please use a real email address, not a throwaway one.');
     if (!await canReceiveMail(em.dom)) return bad(res, 400, 'no_mx', 'That email address can’t receive mail. Check for typos.');
-    if (isOwnerId(eid)) return bad(res, 400, 'owner', 'That’s the site owner’s email, so it doesn’t need a code.');
+    if (isOwnerId(eid)) return res.status(200).json({ status: 'free' });   // the owner never needs an OK
     if (await readJ(`acct/${eid}.json`)) return bad(res, 409, 'has_account', 'That email already has an account. Sign in instead.');
     { const w = await pbanBlocks(eid); if (w) return bad(res, 403, 'banned', w); }
-    // Plenty for a whole class on school Wi-Fi, but nobody can flood the dev panel.
-    const daily = (await readJ(`day/${today()}.json`)) || {};
-    const ipk = h('ip|' + ipOf(req), 16), asks = (daily.asks || {})[ipk] || 0;
-    if (asks >= 40) return bad(res, 429, 'too_many', 'Too many code requests from this network today. Try again tomorrow.');
     const now = Date.now();
     let r = await readJ(path);
+    // New requests: plenty for a whole class on school Wi-Fi, but nobody can flood the dev panel.
+    // (Pressing Continue again on a request that's already waiting doesn't count.)
+    const daily = (await readJ(`day/${today()}.json`)) || {};
+    const ipk = h('ip|' + ipOf(req), 16), asks = (daily.asks || {})[ipk] || 0, isNew = !(r && r.status === 'pending');
+    if (isNew && asks >= 40) return bad(res, 429, 'too_many', 'Too many requests to join from this network today. Try again tomorrow.');
     // The owner said no: they can ask again after a day.
     if (r && r.status === 'declined' && now - (r.doneAt || 0) < 864e5) return res.status(200).json({ status: 'declined', mail: siteMailReady() });
-    if (!r || r.status === 'declined' || (r.status === 'given' && (await reqView(r)).status !== 'given')) r = { em: em.shown, id: em.id, at: now, n: 0, rids: [], status: 'pending' };
+    if (!r || r.status === 'declined' || r.status === 'joined') r = { em: em.shown, id: em.id, at: now, n: 0, rids: [], status: 'pending' };   // joined = that account was deleted since
     const rid = crypto.randomBytes(16).toString('hex');
     r.rids = [...(r.rids || []).slice(-4), rid]; r.n = (r.n || 0) + 1; r.last = now; r.em = em.shown;
     await writeJ(path, r);
-    daily.asks = daily.asks || {}; daily.asks[ipk] = asks + 1;
-    await writeJ(`day/${today()}.json`, daily).catch(() => {});
-    return res.status(200).json(Object.assign({ rid, mail: siteMailReady() }, await reqView(r)));
+    if (isNew) { daily.asks = daily.asks || {}; daily.asks[ipk] = asks + 1; await writeJ(`day/${today()}.json`, daily).catch(() => {}); }
+    return res.status(200).json(Object.assign({ rid, mail: siteMailReady() }, reqView(r)));
   }
 
   if (op !== 'start' && op !== 'verify') return bad(res, 400, 'bad_op', 'Something went wrong. Refresh the page and try again.');
@@ -411,7 +393,7 @@ export default async function handler(req, res) {
     if (recent.length >= 3) return bad(res, 429, 'too_many', 'Too many codes for this email. Wait an hour and try again.');
     const existing = await readJ(acctPath);
     { const w = !existing && await pbanBlocks(eid); if (w) return bad(res, 403, 'banned', w); }
-    if (!existing && !isOwnerId(eid)) { const [ie] = await invCheck(eid, body.invite, em.id); if (ie) return bad(res, 403, ie[0], ie[1]); }
+    if (!existing) { const [ie] = await joinCheck(eid); if (ie) return bad(res, 403, ie[0], ie[1]); }
     const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
     try { await sendCode(em.shown, code); } catch { return bad(res, 502, 'mail_failed', 'Couldn’t send the email. Check the address and try again.'); }
     await writeJ(otpPath, { c: h('otp|' + eid + '|' + code), exp: now + 10 * 60e3, tries: 0, sent: [...recent, now] });
@@ -442,8 +424,8 @@ export default async function handler(req, res) {
   if (!acct) {
     acct = { v: 1, plan: 'free', created: Date.now(), day: today(), n: 0, em: em.shown };
     if (ver) acct.vh = h('ver|' + ver);
-    const [ie, inv] = await invCheck(eid, body.invite, em.id); if (ie) return bad(res, 403, ie[0], ie[1]);
-    if (inv) acct.by = await invUse(inv, eid);
+    const [ie, jr] = await joinCheck(eid); if (ie) return bad(res, 403, ie[0], ie[1]);
+    if (jr) acct.by = await joinUse(eid, jr);
     await writeJ(acctPath, acct);
   }
   if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }

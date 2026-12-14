@@ -478,16 +478,11 @@ a.att:hover,a.att:focus-visible{border-color:#747775;background:#f8fafd}
 .mcard small{display:block;color:var(--mute);font-size:12px;line-height:16px}
 .mcard.on{border-color:#0b57d0;background:#e8f0fe;box-shadow:0 0 0 1px #0b57d0 inset}
 .mcard.locked,.seg button.locked{opacity:.55}
-.aginv{margin-bottom:6px}
-.agask{margin:0 0 18px;font-size:14px}
-.agaskf{border:1px solid #c4c7c5;border-radius:12px;padding:14px 16px 4px;background:#f8fafd}
-.agaskp{margin:0 0 10px;color:#444746;font-size:13.5px;line-height:1.45}
-.agcard .agaskf label{margin-bottom:6px}
+.agcard>#agbody>.agaskw{margin:0 0 18px}
 .agaskw{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 14px;background:#e8f0fe;color:#1f1f1f;font-size:13.5px;line-height:1.45}
 .agaskw p{margin:0}.agaskw .ms{font-size:20px;color:#0b57d0;flex:none}
 .agaskw.ok{background:#e6f4ea}.agaskw.ok .ms{color:#146c2e}.agaskw.no{background:#f1f3f4}.agaskw.no .ms{color:#5f6368}
-.agcard input.agflash{animation:agflash 1.6s ease-out}
-@keyframes agflash{0%,55%{box-shadow:0 0 0 3px #a8c7fa}100%{box-shadow:0 0 0 0 rgba(168,199,250,0)}}
+
 </style><style data-nodark>/* Dev panel: dark mode comes from the colour variables, so the automatic dark-mode copier skips this block. */
 /* text on the light-blue 'selected' colour */:root{--selink:#001d35}html.dark{--selink:#c2e7ff}
 #devp,#devpx{position:fixed;inset:0;z-index:55;background:var(--pg,#f8fafd);color:var(--ink,#1f1f1f);overflow:auto;font-size:14px}
@@ -1851,8 +1846,8 @@ function renderSettings(){setHeader(null,false,'Settings');
 </div></div></details>${featSecHTML()}<details class="sgrp" data-sec="chats"${SETOPEN.has('chats')?' open':''}><summary><span class="ms">forum</span><span><b>Chats &amp; classmates</b><small>Chat history, classmate groups</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), ${SY.mode?'synced to your account':'stored only in this browser'}.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
  <div class="bx setbx"><h2>Classmate groups</h2><p>${S.groups.map(g=>`<b>${esc(g.name)}</b> (${(g.kids||[]).length})`).join(' · ')}</p><button class="btn" id="edGrp">Edit groups</button></div>
  </div></details><details class="sgrp" data-sec="acct"${SETOPEN.has('acct')?' open':''}><summary><span class="ms">account_circle</span><span><b>Account</b><small>Sign-in, password, two-step verification, ${PROXY?'AI plan':'API key'}</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>
- ${PROXY&&sessGet()&&(()=>{try{return localStorage.getItem('clone.ai.plan')==='owner'}catch(_){return false}})()?`<div class="bx setbx"><h2>Dev panel</h2><p class="small" style="margin-top:0">Only you can see this. Make invite codes, see every account, ban people, and check the site’s limits. It opens with your password, invite codes stay hidden as dots until you press Reveal, and it locks after 5 minutes away.</p><button type="button" class="pill" id="devOpen">${ms('admin_panel_settings')}Open dev panel</button></div>`:''}
- ${PROXY?`${(()=>{let pl='';try{pl=localStorage.getItem('clone.ai.plan')||''}catch(_){}return pl==='owner'})()?`<div class="bx setbx"><h2>AI access</h2><p class="small" style="color:#137333;margin-top:0"><b>Server lock is on.</b> The AI key is kept safely on your Vercel server. Everyone opens the AI with their own personal code; their account decides what they get.</p><p class="small">${SRVOWNER?'<b>Owner account is set</b> — it has full, unlimited AI.':'<b>No owner account yet.</b> Add <code>OWNER_EMAIL</code> in Vercel (your account’s email) and redeploy to give it full, unlimited AI.'}</p><p class="small"><b>Visitors:</b> sign-up is invite-only. Make codes in the dev panel. Each one works for one email.</p><ul class="small" style="margin:4px 0 8px;padding-left:20px"><li><b>Free</b> ${ACCTOK?`(on): ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} messages a day · Haiku at Low effort · short answers`:'(off — sign-up isn’t set up yet: add <code>CLERK_PUBLISHABLE_KEY</code> and <code>CLERK_SECRET_KEY</code> in Vercel)'}</li></ul><p class="small">Change the daily limit with <code>AI_FREE_MSGS</code> in Vercel.</p>`:`<div class="bx setbx"><h2>Your AI plan</h2><p class="small" style="margin-top:0"><b>Free</b>: ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} AI messages a day with the fastest model. They reset at midnight (Toronto time). The ${(PLANS&&PLANS.price)||'$35/month'} upgrade isn’t open yet. It will add more messages, smarter models, higher effort, web search and files.</p>`}</div>`:`<div class="bx setbx"><h2>Anthropic API key</h2>
+ ${PROXY&&sessGet()&&(()=>{try{return localStorage.getItem('clone.ai.plan')==='owner'}catch(_){return false}})()?`<div class="bx setbx"><h2>Dev panel</h2><p class="small" style="margin-top:0">Only you can see this. Accept or decline people who want to join, see every account, ban people, and check the site’s limits. It opens with your password and locks after 5 minutes away.</p><button type="button" class="pill" id="devOpen">${ms('admin_panel_settings')}Open dev panel</button></div>`:''}
+ ${PROXY?`${(()=>{let pl='';try{pl=localStorage.getItem('clone.ai.plan')||''}catch(_){}return pl==='owner'})()?`<div class="bx setbx"><h2>AI access</h2><p class="small" style="color:#137333;margin-top:0"><b>Server lock is on.</b> The AI key is kept safely on your Vercel server. Everyone opens the AI with their own personal code; their account decides what they get.</p><p class="small">${SRVOWNER?'<b>Owner account is set</b> — it has full, unlimited AI.':'<b>No owner account yet.</b> Add <code>OWNER_EMAIL</code> in Vercel (your account’s email) and redeploy to give it full, unlimited AI.'}</p><p class="small"><b>Visitors:</b> new accounts need your OK. Accept or decline them in the dev panel (Requests).</p><ul class="small" style="margin:4px 0 8px;padding-left:20px"><li><b>Free</b> ${ACCTOK?`(on): ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} messages a day · Haiku at Low effort · short answers`:'(off — sign-up isn’t set up yet: add <code>CLERK_PUBLISHABLE_KEY</code> and <code>CLERK_SECRET_KEY</code> in Vercel)'}</li></ul><p class="small">Change the daily limit with <code>AI_FREE_MSGS</code> in Vercel.</p>`:`<div class="bx setbx"><h2>Your AI plan</h2><p class="small" style="margin-top:0"><b>Free</b>: ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} AI messages a day with the fastest model. They reset at midnight (Toronto time). The ${(PLANS&&PLANS.price)||'$35/month'} upgrade isn’t open yet. It will add more messages, smarter models, higher effort, web search and files.</p>`}</div>`:`<div class="bx setbx"><h2>Anthropic API key</h2>
  <p class="small">${hasClaude()?'Inside Claude, the AI runs on your Claude account, so no key is needed. Claude pages can’t connect to outside services, so a key only works when this site runs on its own (like your Vercel website).':'The key goes straight from this browser to Anthropic and is saved only in this browser. Get one at console.anthropic.com.'}</p>
  <div class="keyrow"><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="${getKey()?'Saved key ending in …'+esc(getKey().slice(-4)):'sk-ant-…'}" aria-label="Anthropic API key"><button class="btn" id="keySave" type="button">Save key</button>${getKey()?'<button class="lnk" id="keyDel" type="button">Remove</button>':''}</div>
  ${!hasClaude()&&getKey()?'<button class="lnk" id="keyTest" type="button" style="padding-left:0">Test key</button>':''}<p class="small" id="keyStat" aria-live="polite"></p></div>`}
@@ -3247,7 +3242,7 @@ async function devPanel(){const ss=sessGet();if(!ss)return toast('Sign in first.
  draw(!!(loadSession()||{}).oauth)}
 function devShow(until){
  clearInterval(DPT);{const old=$('devp');if(old)old.remove()}const o=document.createElement('div');o.id='devp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Dev panel');document.body.append(o);
- const TABS=[['ov','Overview','space_dashboard'],['ac','Accounts','group'],['ap','Appeals','gavel'],['rq','Requests','person_add'],['iv','Invite codes','key','Codes'],['lg','Activity','history']];
+ const TABS=[['ov','Overview','space_dashboard'],['ac','Accounts','group'],['ap','Appeals','gavel'],['rq','Requests','person_add'],['lg','Activity','history']];
  o.innerHTML=`<div class="dptop"><div class="dph"><h1>Dev panel</h1><button type="button" class="dpbtn" id="dpx" title="Lock the dev panel. It needs your password to open again.">${ms('lock')}Lock</button></div>
   <nav class="dptabs" role="tablist" aria-label="Dev panel sections">${TABS.map((t,i)=>`<button type="button" role="tab" data-dpt="${t[0]}" aria-selected="${!i}" tabindex="${i?-1:0}" class="${i?'':'on'}">${ms(t[2])}${t[3]?`<span class="dplg">${t[1]}</span><span class="dpsh">${t[3]}</span>`:`<span>${t[1]}</span>`}<em class="dpcnt" data-cnt="${t[0]}"></em></button>`).join('')}<span class="dpbar" aria-hidden="true"></span></nav></div>
   <section class="dpb" id="dpb" role="tabpanel" aria-live="polite"></section>`;
@@ -3265,36 +3260,18 @@ function dpInd(now){const nav=document.querySelector('#devp .dptabs'),on=nav&&na
  if(now)bar.style.transition='none';bar.style.width=on.offsetWidth+'px';bar.style.transform=`translateX(${on.offsetLeft}px)`;if(now){void bar.offsetWidth;bar.style.transition=''}}
 function devGo(t){const B=$('dpb');if(B&&B.dataset.tab===t)return;
  document.querySelectorAll('#devp [data-dpt]').forEach(x=>{const on=x.dataset.dpt===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;if(on)x.scrollIntoView({block:'nearest',inline:'nearest',behavior:noMotion()?'auto':'smooth'})});dpInd();devTab(t)}
-/* The numbers on the tabs (accounts, appeals and code requests waiting, unused codes). Returns the stats. */
+/* The numbers on the tabs (accounts, appeals and requests to join waiting). Returns the stats. */
 async function devCounts(){const j=await devPost({op:'stats'});if(!j.ok||!$('devp'))return null;
  const set=(k,v,hot)=>{const e=document.querySelector(`#devp [data-cnt="${k}"]`);if(!e)return;const t=v?String(v):'';
   if(e.textContent!==t){e.textContent=t;if(t&&!noMotion())e.animate([{transform:'scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:MOE.dec})}e.classList.toggle('hot',!!(hot&&v))};
- set('ac',j.accounts);set('ap',j.appeals,true);set('rq',j.requests,true);set('iv',j.invites.unused);return j}
+ set('ac',j.accounts);set('ap',j.appeals,true);set('rq',j.requests,true);return j}
 const dpDate=t=>t?new Date(t).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—';
 const dpDay=t=>t?new Date(t).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'—';
 const dpAgo=t=>{const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':dpDay(t)};
 const dpEmpty=(icon,txt)=>`<div class="dpnone">${ms(icon)}<span>${txt}</span></div>`;
-/* Copy, with a check mark on the button for a moment. */
-const dpCopy=(v,msg,btn)=>navigator.clipboard.writeText(v).then(()=>{toast(msg||'Code copied');const ic=btn&&btn.querySelector('.ms');if(ic&&!btn.classList.contains('ok')){const was=ic.textContent;ic.textContent='check';btn.classList.add('ok');setTimeout(()=>{ic.textContent=was;btn.classList.remove('ok')},1300)}}).catch(()=>toast('Couldn’t copy. Try again.'));
-const DOTS='••••-••••';
-/* The real codes for some ids ({id: code}). The panel only opens with your password, so Reveal asks for nothing more. */
-async function dpReveal(ids){if(!ids.length)return {};const j=await devPost({op:'invite_reveal',ids});if(!j.ok){toast(j.msg);return null}return j.codes}
-/* One code, bigger: hidden as dots until you press Reveal. You can also cancel it here. */
-function dpCode(v,after){const md=document.createElement('div');md.className='modal';
- md.innerHTML=`<div class="dlg dpcd" role="dialog" aria-modal="true" aria-labelledby="dpcdh"><h2 id="dpcdh">Invite code</h2>
-  <div class="dpbig" aria-live="polite"><span aria-hidden="true">${DOTS}</span><span class="vh">Hidden</span></div>
-  <p class="dpcdm">${v.any?'Works once, for any email':`Works once, only for <b>${esc(v.email)}</b>`} · made ${dpDay(v.made)}</p>
-  <div class="row"><button type="button" class="dpred" id="dpcoff">Cancel this code</button><span class="dpgrp"><button type="button" class="dpcx">Close</button><button type="button" class="f" id="dpcrv">${ms('visibility')}Reveal</button></span></div></div>`;
- $('layer').append(md);const big=md.querySelector('.dpbig'),rv=md.querySelector('#dpcrv'),close=()=>moClose(md);let code='';
- md.querySelector('.dpcx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
- rv.onclick=async()=>{if(code)return dpCopy(code,'',rv);rv.disabled=true;const c=await dpReveal([v.id]);if(!rv.isConnected)return;rv.disabled=false;
-  if(c&&c[v.id]){code=c[v.id];big.innerHTML=`<span>${esc(code)}</span>`;big.classList.add('on');moFadeIn(big.firstChild,260);rv.innerHTML=ms('content_copy')+'Copy';rv.focus()}};
- md.querySelector('#dpcoff').onclick=async()=>{if(!await dpAsk('Cancel this code?','Nobody will be able to sign up with it anymore. This can’t be undone.','Cancel the code','Keep it'))return;
-  const r=await devPost({op:'invite_off',id:v.id});if(!r.ok)return toast(r.msg);toast('Code cancelled');close();after&&after()};
- setTimeout(()=>rv.focus(),30)}
 /* Who sends the emails, with a test button once Brevo (or another sender) is set up. */
 function dpMailBox(k){const own=['brevo','resend','gmail'].includes(k);
- const txt={brevo:'<b>Brevo</b> sends the sign-up and invite emails (up to 300 a day).',resend:'<b>Resend</b> sends the sign-up and invite emails.',gmail:'<b>Your Gmail</b> sends the sign-up and invite emails.',
+ const txt={brevo:'<b>Brevo</b> sends the sign-up emails (up to 300 a day).',resend:'<b>Resend</b> sends the sign-up emails.',gmail:'<b>Your Gmail</b> sends the sign-up emails (up to 500 a day).',
   clerk:'<b>Clerk</b> sends the sign-up codes (100 a month). To switch to Brevo, add <code>BREVO_API_KEY</code> and <code>MAIL_FROM</code> in Vercel.'}[k]||'Emails aren’t set up yet.';
  return `<div class="dpmail">${ms('mail')}<p>${txt}</p>${own?'<button type="button" class="dpbtn" id="dpmt">Send a test email</button>':''}<p class="dpmailr" id="dpmtr" role="status" aria-live="polite"></p></div>`}
 function dpMailWire(){const b=$('dpmt'),out=$('dpmtr');if(!b)return;b.onclick=async()=>{b.disabled=true;out.className='dpmailr';out.textContent='Sending…';
@@ -3313,12 +3290,12 @@ async function devTab(t){const B=$('dpb');if(!B)return;B.dataset.tab=t;const liv
   else moSwap(B,html);return true};
  if(t==='ov'){const j=await devCounts();if(!j)return paint(dpEmpty('error','Couldn’t load the numbers. Try again.'));
   const tile=(k,v,sub,go)=>`<button type="button" class="dptile" data-k="${go||k}"${go?` data-dpgo="${go}"`:' tabindex="-1"'}><span>${k}</span><b>${v}</b><small>${sub}</small></button>`;
-  if(!paint(`<div class="dptiles">${tile('Accounts',j.accounts,j.banned?`${j.banned} banned`:'none banned','ac')}${tile('Appeals',j.appeals||0,j.appeals?'waiting for you':'none waiting','ap')}${tile('Code requests',j.requests||0,j.requests?'waiting for you':'none waiting','rq')}${tile('Invite codes',j.invites.unused,'unused','iv')}${tile('New this week',j.newWeek||0,j.newToday?`${j.newToday} today`:'none today')}${tile('Free AI today',`${j.ai.used}<i> / ${j.ai.cap}</i>`,'messages, all free accounts')}</div>
-   ${dpMailBox(j.mail)}<details class="dplim"><summary>${ms('expand_more')}Site limits</summary><ul><li>New accounts need an invite code from you, and each code works once</li><li>Free AI: ${j.ai.perAccount} messages a day per account, ${j.ai.cap} a day for the whole site</li></ul></details>`))return;
+  if(!paint(`<div class="dptiles">${tile('Accounts',j.accounts,j.banned?`${j.banned} banned`:'none banned','ac')}${tile('Appeals',j.appeals||0,j.appeals?'waiting for you':'none waiting','ap')}${tile('Join requests',j.requests||0,j.requests?'waiting for you':'none waiting','rq')}${tile('New this week',j.newWeek||0,j.newToday?`${j.newToday} today`:'none today')}${tile('Free AI today',`${j.ai.used}<i> / ${j.ai.cap}</i>`,'messages, all free accounts')}</div>
+   ${dpMailBox(j.mail)}<details class="dplim"><summary>${ms('expand_more')}Site limits</summary><ul><li>New accounts need your OK (Requests)</li><li>Free AI: ${j.ai.perAccount} messages a day per account, ${j.ai.cap} a day for the whole site</li></ul></details>`))return;
   B.querySelectorAll('[data-dpgo]').forEach(b=>b.onclick=()=>devGo(b.dataset.dpgo));dpMailWire()}
  if(t==='ac'){const j=await devPost({op:'accounts'});if(!j.ok)return paint(dpEmpty('error',esc(j.msg)));
   const row=a=>{if(!a.email&&!a.owner)return `<li data-k="${a.id}" class="dpold" data-em=""><span class="dpav" aria-hidden="true">${ms('person_off')}</span><div class="dpwho"><b>No email saved</b><small>Old account, made before emails were saved · Joined ${dpDay(a.created)}</small></div><button type="button" class="dpbtn red" data-rm="${a.id}">${ms('delete')}Remove</button></li>`;
-   const meta=['Joined '+dpDay(a.created),a.via,a.invitedBy?'invited by '+a.invitedBy:'',a.owner?'unlimited AI':`AI ${a.usedToday}/${a.perDay} today`,a.twoStep?'2-step on':''].filter(Boolean).join(' · ');
+   const meta=['Joined '+dpDay(a.created),a.via,a.owner?'unlimited AI':`AI ${a.usedToday}/${a.perDay} today`,a.twoStep?'2-step on':''].filter(Boolean).join(' · ');
    return `<li data-k="${a.id}" class="${a.banned?'isban':''}" data-em="${esc(a.email.toLowerCase())}"><span class="dpav" aria-hidden="true">${esc(a.email[0].toUpperCase())}</span><div class="dpwho"><b>${esc(a.email)}</b>${a.owner?'<em class="dpchip">Owner</em>':''}${a.banned?`<em class="dpchip red">${a.banUntil?'Banned until '+dpDate(a.banUntil):'Banned'}</em>`:''}<small>${esc(meta)}</small></div>${a.owner?'':a.banned?`<button type="button" class="dpbtn" data-unban="${a.id}" data-em="${esc(a.email)}">${ms('lock_open')}Unban</button>`:`<button type="button" class="dpbtn red" data-ban="${a.id}" data-em="${esc(a.email)}">${ms('block')}Ban</button>`}</li>`};
   const q0=($('dpq')||{}).value||'';
   if(!paint(`<div class="dptool"><label class="dpsearch">${ms('search')}<input type="search" id="dpq" placeholder="Search by email" aria-label="Search accounts by email"></label></div><ul class="dpacc" id="dpacc">${j.accounts.map(row).join('')}</ul>${j.accounts.length?'':dpEmpty('group','No accounts yet.')}<p class="dpnone" id="dpnomatch" hidden>No accounts match.</p>`))return;
@@ -3339,65 +3316,26 @@ async function devTab(t){const B=$('dpb');if(!B)return;B.dataset.tab=t;const liv
   B.querySelectorAll('[data-apok]').forEach(b=>act(b,'unban','Unbanned'));B.querySelectorAll('[data-apno]').forEach(b=>act(b,'appeal_deny','Appeal denied'))}
  if(t==='rq'){const j=await devPost({op:'requests'});if(!j.ok)return paint(dpEmpty('error',esc(j.msg)));
   const own=['brevo','resend','gmail'].includes(j.mail),waiting=j.requests.filter(r=>r.status==='pending'),answered=j.requests.filter(r=>r.status!=='pending');
-  const none=()=>dpEmpty('person_add','Nobody is waiting for a code. When someone without one taps “Ask the site owner” on the sign-up page, they show up here.');
-  const row=r=>`<li data-k="rq${r.id}"><span class="dpav" aria-hidden="true">${esc(r.email[0].toUpperCase())}</span><div class="dpwho"><b>${esc(r.email)}</b><small>asked ${dpAgo(r.last)}${r.n>1?` · ${r.n} times`:''}</small></div><span class="dprqb"><button type="button" class="dpbtn pri" data-rqok="${r.id}" data-em="${esc(r.email)}">${ms('key')}Give code</button><button type="button" class="dpbtn" data-rqno="${r.id}" data-em="${esc(r.email)}">Dismiss</button></span></li>`;
-  const done=r=>`<li data-k="rqd${r.id}" class="dprqd"><span class="dpav" aria-hidden="true">${ms(r.status==='given'?'check':'close')}</span><div class="dpwho"><b>${esc(r.email)}</b><small>${r.status==='given'?`Code given ${dpAgo(r.doneAt)}${r.mailed?' · emailed':''}`:`Dismissed ${dpAgo(r.doneAt)}`}</small></div></li>`;
-  if(!paint(`<p class="dpnote">${own?'When you give a code, it pops up on their screen and is emailed to them.':'When you give a code, it pops up on their screen. (It isn’t emailed until Brevo is set up.)'} It only works with their email.</p>
+  const none=()=>dpEmpty('person_add','Nobody is waiting. When someone signs up, their request shows up here for you to accept or decline.');
+  const row=r=>`<li data-k="rq${r.id}"><span class="dpav" aria-hidden="true">${esc(r.email[0].toUpperCase())}</span><div class="dpwho"><b>${esc(r.email)}</b><small>asked ${dpAgo(r.last)}${r.n>1?` · ${r.n} times`:''}</small></div><span class="dprqb"><button type="button" class="dpbtn pri" data-rqok="${r.id}" data-em="${esc(r.email)}">${ms('check')}Accept</button><button type="button" class="dpbtn" data-rqno="${r.id}" data-em="${esc(r.email)}">Decline</button></span></li>`;
+  const done=r=>`<li data-k="rqd${r.id}" class="dprqd"><span class="dpav" aria-hidden="true">${ms(r.status==='given'?'check':'close')}</span><div class="dpwho"><b>${esc(r.email)}</b><small>${r.status==='given'?`Accepted ${dpAgo(r.doneAt)}${r.mailed?' · emailed':''}`:`Declined ${dpAgo(r.doneAt)}`}</small></div></li>`;
+  if(!paint(`<p class="dpnote">When you accept someone, their sign-up carries on by itself${own?' and they get an email':''}. Nothing is sent or made before you accept.${own?'':' (They won’t get an email until Brevo or Gmail is set up.)'}</p>
    ${waiting.length?`<ul class="dpacc" id="dprq">${waiting.map(row).join('')}</ul>`:none()}${answered.length?`<h3 class="dpsub">Answered this week</h3><ul class="dpacc dprqdone">${answered.map(done).join('')}</ul>`:''}`))return;
   const act=(b,op)=>b.onclick=async()=>{const li=b.closest('li'),em=b.dataset.em;li.querySelectorAll('button').forEach(x=>x.disabled=true);
    const r=await devPost({op,id:b.dataset.rqok||b.dataset.rqno});if(!r.ok){toast(r.msg);li.querySelectorAll('button').forEach(x=>x.disabled=false);return}
-   toast(op==='request_dismiss'?`Dismissed ${em}`:r.mailed?`Code sent to ${em}`:r.mailErr?`Code made for ${em}. It’ll pop up on their screen, but the email didn’t send.`:`Code made for ${em}. It’ll pop up on their screen.`);
+   toast(op==='request_dismiss'?`Declined ${em}`:r.mailed?`Accepted ${em}. They got an email.`:r.mailErr?`Accepted ${em}, but the email didn’t send.`:`Accepted ${em}`);
    if(r.mailErr)console.warn('Invite email failed:',r.mailErr);
    await moRemove(li);devCounts();if(live())devTab('rq')};
   B.querySelectorAll('[data-rqok]').forEach(b=>act(b,'request_give'));B.querySelectorAll('[data-rqno]').forEach(b=>act(b,'request_dismiss'))}
- if(t==='iv'){if(!paint(`<div class="dptool"><button type="button" class="dpbtn pri" id="dpxo">${ms('add')}Make codes</button><form class="dpone" id="dpmk" novalidate><input type="email" id="dpme" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Or a code for one email…" aria-label="Make a code that only works for this email"><button class="dpbtn" id="dpmb">Make</button></form></div><p class="agerr" id="dpme2" role="alert"></p><div id="dpnew"></div>
-   <div class="dpcodes-h"><h3 id="dpilh">Working codes</h3><span class="sp"></span><button type="button" class="lnk" id="dpcpall" hidden>Copy all</button><button type="button" class="lnk dpred" id="dpoffall" hidden>Cancel all</button></div><ul class="dpcodes" id="dpil"></ul>`))return;
-  let codes=[];
-  const head=()=>{const n=codes.length;if(!$('dpilh'))return;$('dpilh').textContent=`Working codes (${n})`;$('dpcpall').hidden=n<2;$('dpoffall').hidden=!n};
-  const emptyList=()=>`<li class="dpnolist">${dpEmpty('key','No working codes. Make some above.')}</li>`;
-  const gone=async id=>{codes=codes.filter(v=>v.id!==id);head();const li=$('dpil')&&$('dpil').querySelector(`[data-k="${id}"]`);await moRemove(li);if(!codes.length&&$('dpil')){$('dpil').innerHTML=emptyList();moFadeIn($('dpil'),260)}devCounts()};
-  const listInv=async()=>{const j=await devPost({op:'invites'});const D=$('dpil');if(!D)return;if(!j.ok){D.innerHTML='';$('dpilh').textContent=j.msg;return}
-   codes=j.invites.filter(v=>v.status==='unused');head();
-   moSwap(D,codes.length?codes.map(v=>`<li data-k="${v.id}"><button type="button" class="dpcc" data-cd="${v.id}" aria-label="Hidden invite code${v.any?'':' for '+esc(v.email)}. Open it to reveal or cancel it">${DOTS}</button></li>`).join(''):emptyList());
-   D.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const v=codes.find(x=>x.id===b.dataset.cd);if(v)dpCode(v,()=>gone(v.id))})};
-  $('dpcpall').onclick=async e=>{const btn=e.currentTarget,c=await dpReveal(codes.map(v=>v.id));if(c)dpCopy(codes.map(v=>c[v.id]).filter(Boolean).join('\n'),`Copied ${codes.length} codes`,btn)};
-  $('dpoffall').onclick=async()=>{const n=codes.length;if(!n)return;
-   if(!await dpAsk(`Cancel all ${n} code${n===1?'':'s'}?`,`Nobody will be able to sign up with ${n===1?'it':'them'} anymore. Codes that were already used aren’t affected. This can’t be undone.`,`Cancel ${n===1?'the code':'all codes'}`,`Keep ${n===1?'it':'them'}`))return;
-   const btn=$('dpoffall');btn.disabled=true;const r=await devPost({op:'invite_off_all'});btn.disabled=false;if(!r.ok)return toast(r.msg);
-   toast(r.count?`Cancelled ${r.count} code${r.count===1?'':'s'}`:'There were no codes to cancel');
-   const D=$('dpil');if(D&&!noMotion())await Promise.all([...D.children].map((li,i)=>li.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92)'}],{duration:180,delay:Math.min(i,12)*22,easing:MOE.acc,fill:'forwards'}).finished.catch(()=>{})));
-   codes=[];head();if($('dpil')){$('dpil').innerHTML=emptyList();moFadeIn($('dpil'),260)}devCounts()};
-  $('dpmk').onsubmit=async e=>{e.preventDefault();const em=$('dpme').value.trim();$('dpme2').textContent='';if(!em)return $('dpme2').textContent='Type the email this code is for.';$('dpmb').disabled=true;const r=await devPost({op:'invite_make',email:em});$('dpmb').disabled=false;
-   if(!r.ok)return $('dpme2').textContent=r.msg;$('dpme').value='';
-   $('dpnew').innerHTML=`<div class="dpnew">${ms('check_circle')}<span>New code for <b>${esc(r.email)}</b></span><code id="dpnc">${DOTS}</code><button type="button" class="dpbtn" id="dpnrv">${ms('visibility')}Reveal</button></div>`;
-   if(!noMotion())$('dpnew').firstChild.animate([{opacity:0,transform:'translateY(-6px) scale(.98)'},{opacity:1,transform:'none'}],{duration:320,easing:MOE.dec});
-   let shown='';$('dpnrv').onclick=async e=>{const btn=e.currentTarget;if(shown)return dpCopy(shown,'',btn);btn.disabled=true;const c=await dpReveal([r.id]);btn.disabled=false;
-    if(c&&c[r.id]){shown=c[r.id];$('dpnc').textContent=shown;moFadeIn($('dpnc'),260);btn.innerHTML=ms('content_copy')+'Copy'}};
-   listInv();devCounts()};
-  /* the code maker: pick how many (1-20); the new codes line up (hidden) like backup codes */
-  $('dpxo').onclick=()=>{const L=$('layer');let n=4;
-   L.innerHTML=`<div class="modal"><div class="dlg dpmkw" role="dialog" aria-modal="true" aria-labelledby="dpmkh"><h2 id="dpmkh">Make invite codes</h2><p class="dplab">How many? Each code works once, for any email.</p>
-    <div class="dpnums" role="radiogroup" aria-label="How many codes">${Array.from({length:20},(_,i)=>i+1).map(k=>`<button type="button" role="radio" aria-checked="${k===n}" class="${k===n?'on':''}" data-dpn="${k}">${k}</button>`).join('')}</div>
-    <div id="dpout"></div><div class="row"><button type="button" id="mx">Close</button><button type="button" class="f" id="dpgo">Make 4 codes</button></div></div></div>`;
-   const md=L.querySelector('.modal'),go=$('dpgo'),close=()=>{moClose(md);listInv();devCounts()};$('mx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
-   md.querySelectorAll('[data-dpn]').forEach(b=>b.onclick=()=>{n=+b.dataset.dpn;md.querySelectorAll('[data-dpn]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});go.textContent=`Make ${n} code${n===1?'':'s'}`});
-   go.onclick=async()=>{go.disabled=true;go.textContent='Making…';const r=await devPost({op:'invite_open',count:n});go.disabled=false;go.textContent=`Make ${n} more`;if(!r.ok)return toast(r.msg);
-    let shown=null;const out=$('dpout'),N=r.ids.length;
-    const draw=()=>{out.innerHTML=`<ol class="dpbk">${r.ids.map(id=>`<li data-k="${id}"><code>${shown?esc(shown[id]||''):DOTS}</code>${shown?`<button type="button" class="dpico" data-dpc1="${esc(shown[id]||'')}" aria-label="Copy ${esc(shown[id]||'')}" title="Copy">${ms('content_copy')}</button>`:''}</li>`).join('')}</ol><button type="button" class="dpbtn" id="dpall">${ms(shown?'content_copy':'visibility')}${shown?`Copy all ${N}`:N===1?'Reveal it':`Reveal all ${N}`}</button>`;
-     out.querySelectorAll('[data-dpc1]').forEach(b=>b.onclick=()=>dpCopy(b.dataset.dpc1,'',b));
-     $('dpall').onclick=async e=>{const btn=e.currentTarget;if(shown)return dpCopy(r.ids.map(id=>shown[id]).filter(Boolean).join('\n'),`Copied ${N} code${N===1?'':'s'}`,btn);
-      btn.disabled=true;const c=await dpReveal(r.ids);if(btn.isConnected)btn.disabled=false;if(c&&out.isConnected){shown=c;draw();out.querySelectorAll('code').forEach(x=>moFadeIn(x,260))}}};
-    draw();moStagger([...out.querySelectorAll('[data-k]')]);moFadeIn($('dpall'),300)};setTimeout(()=>go.focus(),30)};
-  listInv()}
  if(t==='lg'){const j=await devPost({op:'log'});if(!j.ok)return paint(dpEmpty('error',esc(j.msg)));
   let n=30;const html=()=>j.log.length?`<ul class="dplog">${j.log.slice(0,n).map(l=>`<li data-k="${l.at}-${l.what.length}"><span>${esc(l.what)}</span><time datetime="${new Date(l.at).toISOString()}" title="${dpDate(l.at)}">${dpAgo(l.at)}</time></li>`).join('')}</ul>${j.log.length>n?'<button type="button" class="lnk dpmore" id="dpmore">Show more</button>':''}`:dpEmpty('history','Nothing yet.');
   const wire=()=>{const m=$('dpmore');if(m)m.onclick=()=>{n+=50;moSwap(B,html());wire()}};if(paint(html()))wire()}}
-/* Ban someone: how long (or forever), and whether everyone they invited goes too. */
+/* Ban someone: how long (or forever). */
 function banDialog(id,em){const L=$('layer'),who=esc(em||'this account');let h=24,perm=false,armed=false,first=true;
  const T=[[1,'1 hour'],[6,'6 hours'],[24,'1 day'],[72,'3 days'],[168,'1 week'],[336,'2 weeks'],[720,'30 days'],[2160,'90 days'],[0,'Forever']];
  L.innerHTML=`<div class="modal"><div class="dlg dpban" role="dialog" aria-modal="true" aria-labelledby="dpbh"><h2 id="dpbh">Ban ${who}</h2><p class="dplab">How long?</p>
   <div class="dpdurs" role="radiogroup" aria-label="How long the ban lasts">${T.map(t=>`<button type="button" role="radio" aria-checked="${t[0]===24}" class="${t[0]===24?'on':''}${t[0]?'':' perm'}" data-h="${t[0]}">${t[1]}</button>`).join('')}</div>
-  <p class="dpinfo" id="dpinfo"></p><label class="dpchk"><input type="checkbox" id="dptree"> Also ban everyone they invited</label>
+  <p class="dpinfo" id="dpinfo"></p>
   <div class="row"><button type="button" id="mx">Cancel</button><button type="button" class="f dpgo" id="dpbgo"></button></div></div></div>`;
  const md=L.querySelector('.modal'),go=$('dpbgo'),info=$('dpinfo'),close=()=>moClose(md);let wasPerm=null;
  const paint=()=>{armed=false;go.disabled=false;go.textContent=perm?'Ban forever':'Ban for '+T.find(t=>t[0]===h)[1];info.className='dpinfo'+(perm?' warn':'');
@@ -3405,7 +3343,7 @@ function banDialog(id,em){const L=$('layer'),who=esc(em||'this account');let h=2
  md.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{h=+b.dataset.h;perm=!h;md.querySelectorAll('[data-h]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});paint()});
  $('mx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
  go.onclick=async()=>{if(perm&&!armed){armed=true;go.textContent='Click again to ban forever';moFadeIn(go,180);setTimeout(()=>{if(armed&&go.isConnected)paint()},5000);return}
-  go.disabled=true;go.textContent='Banning…';const tree=$('dptree').checked;const r=await devPost(perm?{op:'ban_perm',id,tree}:{op:'ban',id,tree,hours:h});close();
+  go.disabled=true;go.textContent='Banning…';const r=await devPost(perm?{op:'ban_perm',id}:{op:'ban',id,hours:h});close();
   toast(r.ok?(perm?'Banned forever':'Banned for '+T.find(t=>t[0]===h)[1])+(r.count>1?` (${r.count} accounts)`:''):r.msg);devTab('ac');devCounts()};
  paint();setTimeout(()=>go.focus(),30)}
 function sessGet(){try{return JSON.parse(localStorage.getItem('clone.ai.sess')||'null')}catch(_){return null}}
@@ -3470,12 +3408,9 @@ async function sealK(ak,z){return Object.assign(await seal(ak,z),{k:await kidOf(
 async function escrowKey(email,ak){try{if(!(await aiReady()))return;await acctPost({op:'escrow',email,ver:await aiVer(ak),pk:b64(await crypto.subtle.exportKey('raw',ak))})}catch(_){}}
 async function aiVer(ak){const raw=new Uint8Array(await crypto.subtle.exportKey('raw',ak)),hx=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
  return hx(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cc-ai-ver:v1:'+hx(raw)))))}
-/* Invite code typed at sign-up: kept for this tab (it has to survive the Google/Apple redirect) and sent with every sign-up step. */
-function invGet(){try{return sessionStorage.getItem('ccinv')||''}catch(_){return ''}}
-function invSet(v){try{v?sessionStorage.setItem('ccinv',String(v).trim()):sessionStorage.removeItem('ccinv')}catch(_){}}
-async function acctPost(b,tok){try{if(['precheck','clerk','start','verify','oauth'].includes(b&&b.op)&&!b.invite){const v=invGet();if(v)b.invite=v}const h={'content-type':'application/json'};if(tok)h.authorization='Bearer '+tok;
+async function acctPost(b,tok){try{const h={'content-type':'application/json'};if(tok)h.authorization='Bearer '+tok;
  const r=await fetch('/api/acct',{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
- return r.ok?Object.assign({ok:true},j):{ok:false,status:r.status,type:j.error&&j.error.type,ptoken:j.ptoken,msg:(j.error&&j.error.message)||'Something went wrong. Try again.'}}catch(_){return {ok:false,status:0,msg:'Couldn’t reach the server. Check your internet.'}}}
+ return r.ok?Object.assign({ok:true},j):{ok:false,status:r.status,type:j.error&&j.error.type,ptoken:j.ptoken,email:j.email,msg:(j.error&&j.error.message)||'Something went wrong. Try again.'}}catch(_){return {ok:false,status:0,msg:'Couldn’t reach the server. Check your internet.'}}}
 let AIREADY=null,CLERKPK='',CLERKP=null,SITEMAIL=false;function aiReady(){if(location.protocol==='file:'||inClaude())return Promise.resolve(false);
  if(!AIREADY)AIREADY=fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{if(j.clerk)CLERKPK=j.clerk;SITEMAIL=!!j.sitemail;return !!(j.proxy&&j.accounts)}).catch(()=>false);return AIREADY}
 async function aiLogin(mat){if(!(await aiReady()))return false;const j=await acctPost({op:'login',email:mat.email,ver:await aiVer(mat.ak),stoken:SYNCTOK});if(j.ok){sessSet({t:j.token,email:j.email});return true}return false}
@@ -3883,7 +3818,7 @@ const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 /* Two-step verification: a device that passed it carries a token the server checks before sharing your data. */
 var SYNCTOK='';
 {const _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__leaving&&String(k).startsWith('clone.')&&k!=='clone.theme')return;return _set.call(this,k,v)}}
-try{localStorage.removeItem('ccdm')}catch(_){}   /* old "one account per browser" marker: not used any more */
+try{localStorage.removeItem('ccdm');sessionStorage.removeItem('ccinv')}catch(_){}   /* old markers (one account per browser, invite codes): not used any more */
 function leaveClean(){window.__leaving=true;try{localStorage.removeItem('cctrust');Object.keys(localStorage).filter(k=>k.startsWith('clone.')&&k!=='clone.theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(_){}}try{const _s=JSON.parse(localStorage.getItem('clone.sync')||'null');SYNCTOK=(_s&&_s.st)||''}catch(_){}
 {const _f=window.fetch.bind(window);window.fetch=(u,o)=>{const sy=typeof u==='string'&&u.startsWith('/api/sync');if(SYNCTOK&&sy){o=Object.assign({},o||{});o.headers=Object.assign({},o.headers||{},{'x-sync-token':SYNCTOK})}
  const p=_f(u,o);if(sy)p.then(r=>{if(r.status===403)r.clone().json().then(j=>{if(j&&j.error==='banned'){if(!j.perm){banCheck();return}}if(j&&j.error==='banned')bannedOut(j.perm?'This account was permanently banned from the site.':j.until?('This account is banned until '+new Date(j.until).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.').replace('..','.'):'This account has been banned from the site.')}).catch(()=>{})}).catch(()=>{});return p}}
@@ -4000,7 +3935,7 @@ function paintSync(){if(SY.mode==='key'&&TFA===null&&!inClaude()){TFA=false;setT
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sy]');if(!b)return;e.stopPropagation();const a=b.dataset.sy;
  if(a==='new')keyCreate();else if(a==='in')keySignIn();else if(a==='pw')keyChangePw();else if(a==='out')keySignOut();else if(a==='del')keyDelete();else if(a==='2fa'){TFA&&TFA.on?tfaOff():tfaSetup()}else if(a==='untrust')modal('<h2>Forget trusted browsers?</h2><p class="gnote">Every browser you trusted, including this one, will need a code again next time.</p>',()=>{(async()=>{const j=await acctPost({op:'untrust',email:SY.who,ver:await aiVer(syncMat.ak)});trustDrop(SY.who);toast(j.ok?'Trusted browsers forgotten':j.msg)})()},'Forget')},true);
 function keyDelete(){if(!syncMat||!SY.who)return;const OA=!!(loadSession()||{}).oauth;
- modal(`<h2>Delete your account?</h2><p class="gnote">This permanently deletes <b>${esc(SY.who)}</b>: your saved classes, work, AI chats, memories and settings on every device, and your AI account. <b>It can’t be undone.</b> To come back later, you’ll need a new invite code.</p>${OA?'':'<label>Type your password to confirm<input type="password" name="p" autocomplete="current-password" required></label>'}<label>Type DELETE<input type="text" name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE" required></label>`,
+ modal(`<h2>Delete your account?</h2><p class="gnote">This permanently deletes <b>${esc(SY.who)}</b>: your saved classes, work, AI chats, memories and settings on every device, and your AI account. <b>It can’t be undone.</b> To come back later, the site owner will need to accept you again.</p>${OA?'':'<label>Type your password to confirm<input type="password" name="p" autocomplete="current-password" required></label>'}<label>Type DELETE<input type="text" name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE" required></label>`,
   fd=>{const pw=String(fd.get('p')||''),c=String(fd.get('c')||'').trim();mErr('');if(!pw&&!OA)return (mErr('Type your password.'),false);if(c!=='DELETE')return (mErr('Type DELETE in capital letters to confirm.'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Deleting…';
    (async()=>{const mat=OA?{id:syncMat.id,ak:syncMat.ak}:await emailMat(SY.who,pw);
@@ -4034,53 +3969,48 @@ function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Y
 setInterval(()=>{if(SY.mode&&!SY.busy)paintSync()},30000);
 applyPersona();paintMe();
 /* ----- strict sign-in: the website can't be used until you sign in or create an account ----- */
-/* ===== No invite code? Ask the site owner for one =====
-   The sign-up card sends your email to the owner (dev panel → Requests). This browser keeps a private request id
-   and checks back: when the owner gives a code, it fills in by itself (and is emailed too, if the site sends its
-   own emails). The code only works with that email. Invite links (?invite=CODE) fill the code in the same way. */
-const REQK='ccreq';let REQT=0,REQ0=0,REQS=null;
+/* ===== Joining: the site owner says yes first =====
+   A new sign-up sends a request to join (dev panel → Requests). Nothing is emailed and no account is made until
+   the owner accepts it; then the sign-up carries on by itself. This browser keeps a private request id and checks back. */
+const REQK='ccreq';let REQT=0,REQ0=0,JW=null;   /* JW: the waiting screen that's open ({em, pw} or Google/Apple callbacks) */
 function reqGet(){try{const v=JSON.parse(localStorage.getItem(REQK)||'null');return v&&v.email&&v.rid?v:null}catch(_){return null}}
 function reqSet(v){try{v?localStorage.setItem(REQK,JSON.stringify(v)):localStorage.removeItem(REQK)}catch(_){}}
-function reqPaint(focus){const box=$('agask');if(!box)return;const r=reqGet(),Q=REQS;let html;
- if(Q&&Q.s==='form')html=`<div class="agaskf"><p class="agaskp">We’ll send your email to the site owner. When they give you a code, it fills in here by itself${SITEMAIL?', and it’s emailed to you too':''}.</p>
-   <label>Your email<input type="email" id="agaske" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" value="${esc(Q.email||'')}"></label>
-   <p class="agerr" id="agaskr" role="alert" aria-live="polite"></p><div class="agrow"><button type="button" class="lnk" id="agaskx">Cancel</button><button type="button" class="agbtn" id="agasks">Send request</button></div></div>`;
- else if(r)html=`<div class="agaskw" role="status">${ms('hourglass_top')}<p>Request sent for <b>${esc(r.email)}</b>. Your code will fill in here when the site owner sends it${r.mail?', and it’ll be emailed to you':''}. You can leave and come back.</p></div>`;
- else if(Q&&Q.s==='given')html=`<div class="agaskw ok" role="status">${ms('check_circle')}<p>The site owner sent you a code. It’s filled in above, and it only works with <b>${esc(Q.email)}</b>.</p></div>`;
- else if(Q&&Q.s==='declined')html=`<div class="agaskw no" role="status">${ms('info')}<p>The site owner didn’t send you a code this time. You can ask again tomorrow.</p></div>`;
- else html=`<button type="button" class="lnk inl" id="agaskb">No code? Ask the site owner for one</button>`;
- if(box.dataset.h===html)return;const first=!box.dataset.h;box.dataset.h=html;box.innerHTML=html;if(!first)moFadeIn(box.firstElementChild,240);
- if($('agaskb'))$('agaskb').onclick=()=>{const eI=document.querySelector('#agf [name=e]'),v=eI?normEmail(eI.value):'';REQS={s:'form',email:emailOk(v)?v:''};reqPaint(true)};
- if($('agaske')){const I=$('agaske'),send=()=>reqSend(I.value);$('agasks').onclick=send;I.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});
-  $('agaskx').onclick=()=>{REQS=null;reqPaint();setTimeout(()=>$('agaskb')&&$('agaskb').focus(),30)};if(focus)setTimeout(()=>I.focus(),30)}}
-async function reqSend(v){const em=normEmail(v),E=$('agaskr'),B=$('agasks');if(E)E.textContent='';if(!emailOk(em)){if(E)E.textContent='Enter a valid email.';return}
- if(B){B.disabled=true;B.textContent='Sending…'}const j=await acctPost({op:'inv_ask',email:em});if(B&&B.isConnected){B.disabled=false;B.textContent='Send request'}
- if(!j.ok){if($('agaskr'))$('agaskr').textContent=j.msg;return}
- if(j.status==='given'&&j.code)return reqGot(em,j.code);
- if(j.status==='declined'){REQS={s:'declined'};reqPaint();return}
- reqSet({email:em,rid:j.rid,mail:!!j.mail});REQS=null;reqPaint();toast('Request sent to the site owner');REQ0=Date.now();reqPoll()}
-function reqGot(email,code){reqSet(null);clearTimeout(REQT);invSet(code);REQS={s:'given',email};
- const I=$('aginv'),eI=document.querySelector('#agf [name=e]');
- if(I){I.value=code;I.classList.remove('agflash');void I.offsetWidth;I.classList.add('agflash');if(eI&&!eI.value)eI.value=email}
- reqPaint();toast(I?'The site owner sent you an invite code':'The site owner sent you an invite code. Tap “Create an account” — it’s filled in.')}
-async function reqCheck(){const r=reqGet();if(!r)return null;const j=await acctPost({op:'inv_check',email:r.email,rid:r.rid});if(!j.ok)return 'pending';
- if(j.status==='given'&&j.code){reqGot(r.email,j.code);return 'given'}
- if(j.status==='pending')return 'pending';
- reqSet(null);REQS=j.status==='declined'?{s:'declined'}:null;reqPaint();return j.status}
+const NOTE={yes:['ok','check_circle',e=>`You’re in! The site owner accepted ${e?`<b>${esc(e)}</b>`:'you'}. Choose a password and press Continue to finish.`],
+ join:['','mail',()=>'Sign up with the email address the site owner accepted.']};
+const joinBar=n=>`<ol class="agsteps" aria-label="Steps">${['Account','Approval','Email code','Profile','Lock code'].map((x,k)=>`<li class="${k<n?'ok':k===n?'on':''}">${x}</li>`).join('')}</ol>`;
+/* "Waiting for the site owner" (email sign-up). pw stays in memory only, so the sign-up can carry on by itself. */
+function joinWait(em,pw,mail){const body=$('agbody');if(!body)return;JW={em,pw};
+ body.innerHTML=`${joinBar(1)}<h1>Waiting for the site owner</h1><p class="agsub">Your request to join was sent. As soon as the site owner accepts you, this carries on by itself${mail?', and you’ll get an email':''}.</p>
+  <div class="agaskw" role="status">${ms('hourglass_top')}<p>Request sent for <b>${esc(em)}</b>. If you close this page, just sign up again later with the same email.</p></div>
+  <div class="agrow"><button type="button" class="lnk" id="agwb">Back</button><span></span></div>`;
+ $('agwb').onclick=()=>{JW=null;authGate('new',{e:em})};
+ setTimeout(()=>$('agwb')&&$('agwb').focus(),30);REQ0=Date.now();reqPoll()}
+/* The owner said yes / no. */
+function joinYes(em){clearTimeout(REQT);const w=JW&&JW.em===em?JW:null;JW=null;
+ if(w&&w.onYes)return w.onYes();
+ if(!$('authgate'))return toast('The site owner accepted you. Sign up to finish.');
+ if(w&&w.pw){toast('The site owner accepted you');authGate('new',{e:em});const F=$('agf');if(F){F.querySelector('[name=p]').value=w.pw;F.dataset.go='1';F.requestSubmit()}return}
+ authGate('new',{e:em,note:'yes'})}
+function joinNo(em){clearTimeout(REQT);const w=JW&&JW.em===em?JW:null;JW=null;
+ if(w&&w.onNo)return w.onNo();const body=$('agbody');if(!body)return;
+ body.innerHTML=`<h1>Request declined</h1><p class="agsub">The site owner didn’t accept <b>${esc(em)}</b> this time. You can ask again tomorrow.</p><div class="agrow"><button type="button" class="lnk" id="agwb">Back</button><span></span></div>`;
+ $('agwb').onclick=()=>authGate('new',{e:em});setTimeout(()=>$('agwb')&&$('agwb').focus(),30)}
+async function reqCheck(){const r=reqGet();if(!r)return null;const j=await acctPost({op:'inv_check',email:r.email,rid:r.rid});if(!j.ok||j.status==='pending')return 'pending';
+ reqSet(null);if(j.status==='given')joinYes(r.email);else if(j.status==='declined')joinNo(r.email);return j.status}
 /* Check every 15 seconds for 5 minutes, then every minute up to half an hour, and again whenever the page comes back. */
 function reqPoll(){clearTimeout(REQT);if(!reqGet()||!$('authgate'))return;const age=Date.now()-REQ0;if(age>30*60e3)return;
  REQT=setTimeout(async()=>{if(!document.hidden&&await reqCheck()!=='pending')return;reqPoll()},age<5*60e3?15e3:60e3)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&reqGet()&&$('authgate')){REQ0=Date.now();reqCheck().then(st=>{if(st==='pending')reqPoll()})}});
-/* ?invite=ABCD2345 from an invite email: remember the code, then take it out of the address bar. */
-function invFromUrl(){try{const u=new URL(location.href);if(!u.searchParams.has('invite'))return '';const v=(u.searchParams.get('invite')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
- u.searchParams.delete('invite');history.replaceState(null,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams:'')+u.hash);if(v.length!==8)return '';const c=v.slice(0,4)+'-'+v.slice(4);invSet(c);return c}catch(_){return ''}}
+/* ?join=1 (from the "you're in" email; old ?invite= links too): open the sign-up card, then tidy the address bar. */
+function urlJoin(){try{const u=new URL(location.href);if(!u.searchParams.has('invite')&&!u.searchParams.has('join'))return false;
+ u.searchParams.delete('invite');u.searchParams.delete('join');history.replaceState(null,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams:'')+u.hash);return true}catch(_){return false}}
 function needAuth(){return location.protocol!=='file:'&&!inClaude()&&!loadSession()}
 function authGate(mode,prefill){const H=document.documentElement;H.classList.add('needauth');let g=$('authgate');if(!g){g=document.createElement('div');g.id='authgate';document.body.append(g)}
  const create=mode==='new',P=prefill||{};
  g.innerHTML=`<div class="agcard"><div class="agbrand"><span>Classroom Clone</span></div><div id="agbody">
-  ${create?'<ol class="agsteps" aria-label="Steps"><li class="on">Account</li><li>Email code</li><li>Profile</li><li>Lock code</li></ol>':''}
-  <h1>${create?'Create your account':'Sign in'}</h1><p class="agsub">${create?'This site is invite-only. Enter the invite code you were given.':'Welcome back.'}</p>
-  ${create?`<label class="aginv">Invite code<input name="inv" id="aginv" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD-2345" value="${esc(invGet())}"></label><div class="agask" id="agask"></div>`:''}
+  ${create?joinBar(0):''}
+  <h1>${create?'Create your account':'Sign in'}</h1><p class="agsub">${create?(P.note?'Almost there: finish signing up below.':'New accounts need the site owner’s OK. Fill this in and press Continue to send your request.'):'Welcome back.'}</p>
+  ${create&&NOTE[P.note]?`<div class="agaskw ${NOTE[P.note][0]}" role="status">${ms(NOTE[P.note][1])}<p>${NOTE[P.note][2](P.e||'')}</p></div>`:''}
   <div class="agsso"><button type="button" class="agssob" data-sso="oauth_google"><img src="https://img.clerk.com/static/google.svg" alt="" width="20" height="20"><span>Continue with Google</span></button><button type="button" class="agssob" data-sso="oauth_apple"><img class="aglogo-apple" src="https://img.clerk.com/static/apple.svg" alt="" width="20" height="20"><span>Continue with Apple</span></button></div>
   <div class="agor"><span>or use email</span></div><div id="clerk-captcha"></div>
   <form id="agf" novalidate><label>Email<input type="email" name="e" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" value="${esc(P.e||'')}" required></label>
@@ -4088,16 +4018,23 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   <p class="agerr" id="agerr" role="alert" aria-live="polite"></p>
   <div class="agrow"><button type="button" class="lnk" id="agsw">${create?'I already have an account':'Create an account'}</button><button class="agbtn" id="agok">${create?'Continue':'Sign in'}</button></div>${create?'':'<p class="agforgot"><button type="button" class="lnk inl" id="agfp">Forgot password?</button></p>'}</form>
   <p class="agnote">Not affiliated with Google. ${create?'Make up a new password just for this site — never your Google or school password.':'Use the password you made for this site, not your Google or school password.'}</p></div></div>`;
- const body=$('agbody'),f=$('agf'),er=$('agerr'),ok=$('agok'),pwI=f.querySelector('[name=p]'),invI=$('aginv');
- if(invI){invI.addEventListener('input',()=>{let v=invI.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(v.length>4)v=v.slice(0,4)+'-'+v.slice(4);invI.value=v;invSet(v)});
-  invI.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;ev.preventDefault();const eI=f.querySelector('[name=e]');if(eI.value.trim()&&pwI.value)f.requestSubmit();else eI.focus()});
-  f.addEventListener('submit',ev=>{invSet(invI.value);if(!invI.value.trim()){ev.preventDefault();ev.stopImmediatePropagation();er.textContent='Enter your invite code first. Only the site owner gives them out.';invI.focus()}},true)}
- setTimeout(()=>(invI&&!invI.value?invI:P.e?pwI:f.querySelector('input')).focus(),30);
- if(create){reqPaint();if(reqGet()){REQ0=REQ0||Date.now();reqPoll()}}
+ const body=$('agbody'),f=$('agf'),er=$('agerr'),ok=$('agok'),pwI=f.querySelector('[name=p]');
+ /* Create: Continue first sends a request to join (or finds the site owner already said yes), then carries on. */
+ if(create)f.addEventListener('submit',async ev=>{if(f.dataset.go){delete f.dataset.go;return}
+   ev.preventDefault();ev.stopImmediatePropagation();const em=normEmail(f.querySelector('[name=e]').value),pw=pwI.value;er.textContent='';
+   if(!emailOk(em))return er.textContent='Enter a valid email.';if(!pw)return er.textContent='Enter your password.';
+   if(pw.length<8)return er.textContent='Use at least 8 characters for your password.';if(pwHasEmail(pw,em))return er.textContent=PWMAIL;
+   ok.disabled=true;ok.textContent='Sending…';const j=await acctPost({op:'inv_ask',email:em});ok.disabled=false;ok.textContent='Continue';
+   if(!j.ok)return er.textContent=j.type==='has_account'?'That email already has an account. Sign in instead.':j.msg;
+   if(j.status==='free'||j.status==='given'){f.dataset.go='1';return f.requestSubmit()}
+   if(j.status==='declined')return joinNo(em);
+   reqSet({email:em,rid:j.rid,mail:!!j.mail});joinWait(em,pw,!!j.mail)},true);
+ setTimeout(()=>(P.e?pwI:f.querySelector('input')).focus(),30);
+ if(create&&reqGet()&&!JW){REQ0=REQ0||Date.now();reqPoll()}
  $('agpeek').onclick=()=>{const s=pwI.type==='password';pwI.type=s?'text':'password';$('agpeek').innerHTML=ms(s?'visibility_off':'visibility');$('agpeek').setAttribute('aria-label',s?'Hide password':'Show password');pwI.focus()};
  $('agsw').onclick=()=>authGate(create?'in':'new',{e:f.querySelector('[name=e]').value});
  const SSOQ=new URLSearchParams(location.search).get('sso');
- const done=msg=>{reqSet(null);clearTimeout(REQT);REQS=null;if(SSOQ)history.replaceState(null,'',location.pathname);if(noMotion())g.remove();else{g.id='authgatex';setTimeout(()=>g.remove(),270)}H.classList.remove('needauth');paintSync();paintMe();try{go(view&&view.name?view:spotView(),{replace:1})}catch(_){}toast(msg)};
+ const done=msg=>{reqSet(null);clearTimeout(REQT);JW=null;if(SSOQ)history.replaceState(null,'',location.pathname);if(noMotion())g.remove();else{g.id='authgatex';setTimeout(()=>g.remove(),270)}H.classList.remove('needauth');paintSync();paintMe();try{go(view&&view.name?view:spotView(),{replace:1})}catch(_){}toast(msg)};
  const steps=n=>{const o=g.querySelector('.agsteps');if(o)[...o.children].forEach((li,k)=>{li.classList.toggle('on',k===n);li.classList.toggle('ok',k<n)})};
  // Step 3: the personal lock code (AI, profile and settings). Changeable later in Settings.
  let STEPS=null;const bar=on=>STEPS?`<ol class="agsteps">${STEPS.map((s,k)=>`<li class="${k<on?'ok':k===on?'on':''}">${s}</li>`).join('')}</ol>`:'';
@@ -4125,10 +4062,10 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
    if(!save(1)){E.textContent='That photo is too big — try a smaller one.';return}paintMe();next()}};
  // After signing in or up: profile (if missing), then lock code (always for new accounts), then in.
  const finishFlow=(created,email,pre)=>{const msg='Signed in as '+email;const needP=!S.myPhoto||!(S.myFirst||S.myName),needL=created||!S.ai.pinHash;
-  if(created)STEPS=pre&&pre.sso?['Profile','Lock code']:['Account','Email code','Profile','Lock code'];else if(needP||needL)STEPS=[...(needP?['Profile']:[]),...(needL?['Lock code']:[])];
+  if(created)STEPS=pre&&pre.sso?['Profile','Lock code']:['Account','Approval','Email code','Profile','Lock code'];else if(needP||needL)STEPS=[...(needP?['Profile']:[]),...(needL?['Lock code']:[])];
   if(STEPS&&STEPS.length<2&&!created)STEPS=null;
   const L=()=>needL?lockStep(msg):done(msg);if(needP)profStep(L,pre);else L()};
- g.querySelectorAll('[data-sso]').forEach(b=>b.onclick=async()=>{er.textContent='';if(invI){invSet(invI.value);if(!invI.value.trim()){er.textContent='Enter your invite code first. Only the site owner gives them out.';invI.focus();return}}b.disabled=true;b.querySelector('span').textContent='Opening…';
+ g.querySelectorAll('[data-sso]').forEach(b=>b.onclick=async()=>{er.textContent='';b.disabled=true;b.querySelector('span').textContent='Opening…';
   try{if(!(await aiReady())||!CLERKPK)throw {msg:'Google and Apple sign-in aren’t set up yet.'};const C=await clerkLoad();if(C.user)await clerkOut(C);
    const o=location.origin+location.pathname;await C.client.signIn.authenticateWithRedirect({strategy:b.dataset.sso,redirectUrl:o+'?sso=cb',redirectUrlComplete:o+'?sso=done'})}
   catch(err){b.disabled=false;b.querySelector('span').textContent=b.dataset.sso==='oauth_apple'?'Continue with Apple':'Continue with Google';er.textContent=(err&&err.msg)||clerkMsg(err)}});
@@ -4140,6 +4077,18 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   if(r.status===404){created=true;if(!S.t)S.t=Date.now();const c=await fetch('/api/sync?id='+j.sid,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(ak))});if(!c.ok&&c.status!==409)throw {msg:'Couldn’t create your account — try again.'};SY.ready=true;SY.last=Date.now();paintSync()}
   else if(r.ok){const o=await r.json();let st;try{st=await unseal(ak,o)}catch(_){throw {msg:'Couldn’t open your saved work.'}}S.t=0;reconcile(st,o.t||1)}else throw {msg:'Couldn’t reach your account — try again.'};
   finishFlow(created,j.email,Object.assign({sso:1},pre||{}))};
+ /* Google/Apple sign-up with no OK yet: send the request to join, wait for the owner, then carry on (or use a code). */
+ const ssoJoin=(em,ask)=>new Promise(async res=>{const k=await acctPost({op:'inv_ask',email:em});
+  if(!k.ok)return res({ok:false,msg:k.msg});
+  if(k.status==='free'||k.status==='given')return res(await ask());
+  if(k.status==='declined')return res({ok:false,msg:'The site owner didn’t accept your request this time. You can ask again tomorrow.'});
+  reqSet({email:em,rid:k.rid,mail:!!k.mail});
+  body.innerHTML=`<h1>Waiting for the site owner</h1><p class="agsub">Your request to join was sent. As soon as the site owner accepts you, this carries on by itself${k.mail?', and you’ll get an email':''}.</p>
+   <div class="agaskw" role="status">${ms('hourglass_top')}<p>Request sent for <b>${esc(em)}</b>. If you close this page, tap Continue with Google or Apple again later.</p></div>
+   <div class="agrow"><button type="button" class="lnk" id="agwb">Cancel</button><span></span></div>`;
+  JW={em,onYes:async()=>res(await ask()),onNo:()=>res({ok:false,msg:'The site owner didn’t accept your request this time. You can ask again tomorrow.'})};
+  $('agwb').onclick=()=>{JW=null;clearTimeout(REQT);res({ok:false,msg:'You can finish later: tap Continue with Google or Apple again once the site owner accepts you.'})};
+  setTimeout(()=>$('agwb')&&$('agwb').focus(),30);REQ0=Date.now();reqPoll()});
  const ssoResume=async()=>{body.innerHTML='<h1>Signing you in…</h1><p class="agsub">One moment.</p><div id="clerk-captcha"></div>';
   let C;try{await aiReady();C=await clerkLoad()}catch(_){return ssoFail('Couldn’t reach the sign-in service. Try again.')}
   if(SSOQ==='cb'){const o=location.origin+location.pathname;try{await C.handleRedirectCallback({signInFallbackRedirectUrl:o+'?sso=done',signUpFallbackRedirectUrl:o+'?sso=done',signInUrl:o+'?sso=err',signUpUrl:o+'?sso=err',continueSignUpUrl:o+'?sso=err'},to=>{location.replace(to);return Promise.resolve()})}catch(err){ssoFail(clerkMsg(err))}return}
@@ -4151,10 +4100,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
     const F=$('agsf'),I=$('agsc'),E=$('agse');$('agsm').onclick=async()=>{if(!pt||!sem)return E.textContent='Sign in again to use an email code.';let tok;try{tok=await emailProof(sem)}catch(err){if(err!=='cancel')E.textContent=(err&&err.msg)||'Couldn’t send the email code.';return}
      const k=await acctPost({op:'oauth',ptoken:pt,code:'email',eproof:tok,remember:trustDays(F)});if(k.ok){trustSet(sem,k.trust);res(k)}else E.textContent=k.msg};setTimeout(()=>I.focus(),30);I.addEventListener('input',()=>{if(/^\d{6}$/.test(I.value))F.requestSubmit()});
     F.onsubmit=async ev=>{ev.preventDefault();$('agso').disabled=true;const k=await ask(I.value,trustDays(F));$('agso').disabled=false;if(k.ok)res(k);else{I.value='';I.focus();E.textContent=k.msg}}})}
-  if(!j.ok&&/^(need|bad|used)_invite$/.test(j.type||'')){j=await new Promise(res=>{body.innerHTML=`<h1>Invite code</h1><p class="agsub">This site is invite-only. Enter the invite code you were given to finish making your account.</p><form id="agif" novalidate autocomplete="off"><label>Invite code<input id="agic" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD-2345"></label><p class="agerr" id="agie" role="alert">${esc(j.type==='need_invite'?'':j.msg)}</p><div class="agrow"><button type="button" class="lnk" id="agix">Cancel</button><button class="agbtn" id="agio">Continue</button></div></form>`;
-    const F=$('agif'),I=$('agic'),E=$('agie');setTimeout(()=>I.focus(),30);$('agix').onclick=()=>res({ok:false,msg:'You need an invite code to make an account.'});
-    I.addEventListener('input',()=>{let v=I.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(v.length>4)v=v.slice(0,4)+'-'+v.slice(4);I.value=v});
-    F.onsubmit=async ev=>{ev.preventDefault();if(!I.value.trim())return E.textContent='Enter your invite code.';invSet(I.value);$('agio').disabled=true;const k=await ask();$('agio').disabled=false;if(k.ok)res(k);else if(/_invite$/.test(k.type||'')){E.textContent=k.msg;I.select()}else res(k)}})}
+  if(!j.ok&&j.type==='need_invite'&&(sem0||j.email))j=await ssoJoin(normEmail(sem0||j.email),ask);
   const pre={first:(C.user&&C.user.firstName)||'',last:(C.user&&C.user.lastName)||''};clerkOut(C).catch(()=>{});
   if(!j.ok)return ssoFail(j.msg);
   try{await ssoFinish(j,'Signed in',pre)}catch(err){ssoFail((err&&err.msg)||'Something went wrong — try again.')}};
@@ -4195,13 +4141,15 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   if(create&&pw.length<8){er.textContent='Use at least 8 characters for your password.';return}   if(create&&pwHasEmail(pw,em)){er.textContent=PWMAIL;return}
   ok.disabled=true;ok.textContent=create?'Checking…':'Signing in…';
   const card=document.createElement('div');card.id='agcodestep';
-  const show=()=>{if(!card.isConnected){body.innerHTML=create?'<ol class="agsteps"><li class="ok">Account</li><li class="on">Email code</li><li>Profile</li><li>Lock code</li></ol>':'';body.append(card)}};
+  const show=()=>{if(!card.isConnected){body.innerHTML=create?joinBar(2):'';body.append(card)}};
   if(card){const mo=new MutationObserver(()=>{if(card.childElementCount){show();mo.disconnect()}});mo.observe(card,{childList:true})}
   emailLogin(em,pw,create,card).then(()=>{if(syncMat&&syncMat.ak)escrowKey(syncMat.email||em,syncMat.ak);finishFlow(create,em)})
    .catch(err=>{if(card.isConnected){authGate(mode,{e:em});const e2=$('agerr');if(e2&&err!=='cancel')e2.textContent=(err&&err.msg)||'Something went wrong — try again.';return}
     ok.disabled=false;ok.textContent=create?'Continue':'Sign in';if(err==='cancel'){er.textContent='';return}
     er.textContent=err&&err.msg?err.msg:err==='nf'?'No account with that email. Create one instead?':err==='bad'?'Wrong password — try again.':err==='exists'?'That email already has an account. Sign in instead.':'Couldn’t connect — check your internet and try again.'})}}
-{const q=invFromUrl();if(needAuth()){const r=reqGet();authGate(q||r?'new':'in');if(q)toast('Your invite code is filled in');if(r){REQ0=Date.now();reqCheck().then(st=>{if(st==='pending')reqPoll()})}}
+{const q=urlJoin();if(needAuth()){const r=reqGet();
+  if(r){authGate('new',{e:r.email});joinWait(r.email,'',r.mail);reqCheck()}
+  else authGate(q?'new':'in',q?{note:'join'}:{})}
  else if(/[?&]sso=/.test(location.search))history.replaceState(null,'',location.pathname)}document.documentElement.classList.remove('preauth');
 const CINFO={gt:{desc:'2026 -2027',noPost:1},fr:{room:'213'},pe:{subject:'Physical Education and Health',room:'206'},sci:{subject:'Science',room:'206'},dr:{subject:'Drama and Dance',room:'206'},hi:{subject:'History',room:'206'},ma:{subject:'Math',room:'206'},la:{subject:'Language',room:'206'}};
 function fixCounts(){let ch=false;const g=S&&S.classes&&S.classes.find(c=>c.id==='gt');if(g&&+g.n===230){delete g.n;ch=true}

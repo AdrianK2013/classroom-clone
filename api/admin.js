@@ -5,13 +5,11 @@
 //    dev-panel token, and both are checked here on the server, so nothing in the browser can fake it.
 //  - Opening the panel needs the owner's password every time (an email code if the account signs in with
 //    Google/Apple and has no password). The browser locks the panel after 5 minutes away or idle, and on refresh.
-//  - Invite codes are never sent to the browser as text unless you press Reveal: it gets a private id for each one.
 //  - Wrong passwords and codes count towards a lock (5 wrong = 15 minutes), plus a per-network limit.
 //  - Everything done in the panel is written to an activity log.
-//  - People without an invite code can ask for one; their requests show up here (give a code, or dismiss).
+//  - New sign-ups send a request to join; they show up here to accept or decline (there are no invite codes).
 import { list } from '@vercel/blob';
-import { invNewCode } from './acct.js';
-import { env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendInvite, sendTest } from '../lib/core.js';
+import { env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendWelcome, sendTest } from '../lib/core.js';
 
 const PANEL_MS = 12 * 3600e3;   // the browser also locks it after 5 minutes away or idle, and on refresh
 const bad = (res, status, type, message) => res.status(status).json({ error: { type, message } });
@@ -43,11 +41,9 @@ async function ownerFrom(req) {
   return { eid: t.a, acct, path: `acct/${t.a}.json` };
 }
 
-const show = c => c.slice(0, 4) + '-' + c.slice(4);
 // This site's address, for links in emails.
 const siteOf = req => { const x = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim(); return /^[a-z0-9.-]+(:\d+)?$/i.test(x) ? 'https://' + x : 'https://classroom-rep.vercel.app'; };
-const hid = c => h('invh|' + c, 24);              // a code's private id (can't be turned back into the code)
-const DOTS = /\b[A-Z0-9]{4}-[A-Z0-9]{4}\b/g;     // codes in old activity entries are hidden too
+const DOTS = /\b[A-Z0-9]{4}-[A-Z0-9]{4}\b/g;     // invite codes in old activity entries stay hidden
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -95,8 +91,8 @@ export default async function handler(req, res) {
 
   if (op === 'stats') {
     const e = env();
-    const [accts, invs, reqs, day] = await Promise.all([all('acct/'), all('inv/'), all('req/'), readJ(`day/${today()}.json`)]);
-    const [recs, codes, asks] = await Promise.all([Promise.all(accts.map(readJ)), Promise.all(invs.map(readJ)), Promise.all(reqs.map(readJ))]);
+    const [accts, reqs, day] = await Promise.all([all('acct/'), all('req/'), readJ(`day/${today()}.json`)]);
+    const [recs, asks] = await Promise.all([Promise.all(accts.map(readJ)), Promise.all(reqs.map(readJ))]);
     return res.status(200).json({
       accounts: recs.filter(Boolean).length,
       banned: recs.filter(a => a && banInfo(a)).length,
@@ -107,7 +103,6 @@ export default async function handler(req, res) {
       appeals: recs.filter(x => x && x.appeal && x.appeal.status === 'pending' && banInfo(x)).length,
       requests: asks.filter(r => r && r.status === 'pending').length,
       mail: mailKind(),
-      invites: { unused: codes.filter(c => c && (c.email || c.open) && !c.used && !c.off).length, used: codes.filter(c => c && c.used).length },
     });
   }
 
@@ -131,7 +126,7 @@ export default async function handler(req, res) {
     if (isOwnerId(id)) return bad(res, 400, 'owner', 'You can’t ban your own owner account.');
     const hours = Number(body.hours || 0);
     if (op === 'ban' && !(hours >= 1 && hours <= 24 * 366)) return bad(res, 400, 'bad_time', 'Pick how long the ban lasts.');
-    // one account, or it and everyone it invited (and everyone they invited...)
+    // one account (or, for accounts made back when people could invite each other, everyone it invited too)
     const ids = [id];
     if (body.tree && op !== 'unban') {
       const recs = (await Promise.all((await all('acct/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1]);
@@ -176,64 +171,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  if (op === 'invite_make') {
-    const raw = String(body.email || '').trim().toLowerCase(), em = cleanEmail(raw);
-    if (!em) return bad(res, 400, 'bad_email', 'That doesn’t look like an email address.');
-    if (em.bad) return bad(res, 400, 'disposable', 'That’s a throwaway email address.');
-    if (await readJ(`acct/${h('email|' + em.id, 32)}.json`)) return bad(res, 400, 'has_account', 'That email already has an account.');
-    const c = await invNewCode({ by: own.eid, email: em.id, show: em.shown });
-    await logIt(`Made an invite code for ${em.shown}`);
-    return res.status(200).json({ id: hid(c), email: em.shown });
-  }
-
-  // One-time codes for any email, made in a batch (1 to 20 at a time).
-  if (op === 'invite_open') {
-    const n = Number(body.count || 1);
-    if (!Number.isInteger(n) || n < 1 || n > 20) return bad(res, 400, 'bad_count', 'Pick how many codes to make (1 to 20).');
-    const ids = [];
-    for (let i = 0; i < n; i++) ids.push(hid(await invNewCode({ by: own.eid, open: true })));
-    await logIt(`Made ${n} one-time code${n === 1 ? '' : 's'} (any email)`);
-    return res.status(200).json({ ids });
-  }
-
-  if (op === 'invites') {
-    const recs = (await Promise.all((await all('inv/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1] && (x[1].email || x[1].open));
-    const rows = await Promise.all(recs.map(async ([c, r]) => {
-      const u = r.used ? await readJ(`acct/${r.used}.json`) : null;
-      return { id: hid(c), email: r.show || '', any: !!r.open, made: r.at || 0, status: r.used ? 'used' : r.off ? 'cancelled' : 'unused', usedAt: r.usedAt || 0, usedBy: u ? u.em || '' : '' };
-    }));
-    return res.status(200).json({ invites: rows.sort((x, y) => y.made - x.made) });
-  }
-
-  // The real codes for some ids (when you press Reveal).
-  if (op === 'invite_reveal') {
-    const want = new Set((Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 200));
-    const recs = (await Promise.all((await all('inv/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1] && (x[1].email || x[1].open) && want.has(hid(x[0])));
-    return res.status(200).json({ codes: Object.fromEntries(recs.map(([c]) => [hid(c), show(c)])) });
-  }
-
-  if (op === 'invite_off') {
-    const id = String(body.id || '');
-    const hit = /^[a-f0-9]{24}$/.test(id) ? (await all('inv/')).map(idOf).find(c => hid(c) === id) : null;
-    const r = hit ? await readJ(`inv/${hit}.json`) : null;
-    if (!r) return bad(res, 404, 'no_code', 'That code doesn’t exist.');
-    if (r.used) return bad(res, 400, 'used', 'That code was already used.');
-    r.off = true; await writeJ(`inv/${hit}.json`, r);
-    await logIt(`Cancelled an invite code (${r.show || 'any email'})`);
-    return res.status(200).json({ ok: true });
-  }
-
-  // Cancel every code that hasn't been used yet.
-  if (op === 'invite_off_all') {
-    const recs = (await Promise.all((await all('inv/')).map(async pth => [idOf(pth), await readJ(pth)])))
-      .filter(x => x[1] && (x[1].email || x[1].open) && !x[1].used && !x[1].off);
-    for (let i = 0; i < recs.length; i += 10)   // 10 at a time
-      await Promise.all(recs.slice(i, i + 10).map(([c, r]) => writeJ(`inv/${c}.json`, Object.assign(r, { off: true }))));
-    if (recs.length) await logIt(`Cancelled all ${recs.length} unused invite code${recs.length === 1 ? '' : 's'}`);
-    return res.status(200).json({ ok: true, count: recs.length });
-  }
-
-  // ---------- people asking for an invite code ----------
+  // ---------- requests to join (accept / decline) ----------
   if (op === 'requests') {
     const now = Date.now(), out = [];
     for (const [id, r] of await Promise.all((await all('req/')).map(async pth => [idOf(pth), await readJ(pth)]))) {
@@ -249,21 +187,20 @@ export default async function handler(req, res) {
     const id = String(body.id || ''), path = `req/${id}.json`;
     const r = /^[a-f0-9]{32}$/.test(id) ? await readJ(path) : null;
     if (!r) return bad(res, 404, 'gone', 'That request isn’t there anymore.');
-    if (r.status !== 'pending') return bad(res, 400, 'answered', r.status === 'given' ? 'You already gave this person a code.' : 'You already dismissed this request.');
+    if (r.status !== 'pending') return bad(res, 400, 'answered', r.status === 'given' ? 'You already accepted this person.' : 'You already declined this request.');
     if (op === 'request_dismiss') {
       Object.assign(r, { status: 'declined', doneAt: Date.now() }); await writeJ(path, r);
-      await logIt(`Dismissed the code request from ${r.em}`);
+      await logIt(`Declined ${r.em}`);
       return res.status(200).json({ ok: true });
     }
     if (await readJ(`acct/${id}.json`)) { await delJ(path); return bad(res, 400, 'has_account', 'That email already has an account.'); }
     if (await readJ(`pban/${id}.json`)) return bad(res, 400, 'banned', 'That email is permanently banned.');
-    const c = await invNewCode({ by: own.eid, email: r.id, show: r.em });
-    Object.assign(r, { status: 'given', code: c, doneAt: Date.now(), mailed: false });
+    Object.assign(r, { status: 'given', doneAt: Date.now(), mailed: false, by: own.eid });
     let mailErr = '';
-    if (siteMailReady()) { try { await sendInvite(r.em, show(c), siteOf(req)); r.mailed = true; } catch (e) { mailErr = String((e && e.message) || e).slice(0, 200); } }
+    if (siteMailReady()) { try { await sendWelcome(r.em, siteOf(req)); r.mailed = true; } catch (e) { mailErr = String((e && e.message) || e).slice(0, 200); } }
     await writeJ(path, r);
-    await logIt(`Gave an invite code to ${r.em}${r.mailed ? ' (emailed)' : ''}`);
-    return res.status(200).json({ ok: true, id: hid(c), mailed: r.mailed, mailErr, mail: mailKind() });
+    await logIt(`Accepted ${r.em}${r.mailed ? ' (emailed)' : ''}`);
+    return res.status(200).json({ ok: true, mailed: r.mailed, mailErr, mail: mailKind() });
   }
   // Check that Brevo works: a test email to you.
   if (op === 'mail_test') {
