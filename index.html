@@ -124,8 +124,8 @@ a{cursor:pointer}
 .pm{position:absolute;right:96px;top:52px;background:#fff;border-radius:4px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);padding:8px 0;min-width:180px;z-index:30}
 .pm button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 24px;font-size:14px;color:var(--ink)}
 .pm button:hover{background:var(--hover)}
-.unl{display:grid;gap:8px;margin-top:12px}.unrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
-.unc{width:12px;height:36px;border-radius:4px;flex:none}.unn{flex:1;min-width:0;display:grid}.unn b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.unn small{color:var(--mute);font-size:12px}
+.arch0{display:grid;justify-items:center;gap:4px;padding:48px 16px 56px;text-align:center;color:var(--mute)}.arch0 .ms{font-size:56px;width:56px;height:56px;color:#747775;margin-bottom:8px}.arch0 p{margin:0;font:400 22px/28px var(--hd);color:var(--ink)}.arch0 small{font-size:14px;max-width:360px}
+.cards .card.arch .ch{cursor:default}
 .cmenu{position:fixed;z-index:80;background:#fff;border-radius:4px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);padding:8px 0;min-width:180px}
 .cmenu button{display:flex;align-items:center;gap:14px;width:100%;height:40px;border:0;background:none;padding:0 16px;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
 .cmenu button:hover{background:var(--hover)}.cmenu button:focus-visible{background:var(--hover);outline:2px solid #0b57d0;outline-offset:-2px}
@@ -583,7 +583,7 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .syl b{display:block;font:500 14px/20px var(--hd);color:var(--ink)}
 .syl small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
 .syb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0 34px}
-.syb .pill,.dlg .pill,.setbx #devOpen,.unrow .pill,.setbx .memlock{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:1px solid #747775;background:#fff;color:#0b57d0;font:500 14px var(--hd);cursor:pointer}
+.syb .pill,.dlg .pill,.setbx #devOpen,.setbx .memlock{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:1px solid #747775;background:#fff;color:#0b57d0;font:500 14px var(--hd);cursor:pointer}
 .syb .pill .ms,.dlg .pill .ms{font-size:18px;width:18px;height:18px}
 .syb .pill.pri{background:#0b57d0;border-color:#0b57d0;color:#fff}
 .synote{font-size:11.5px;line-height:16px;color:var(--mute);margin:10px 0 0 34px}
@@ -1602,7 +1602,7 @@ const avP=(id,s)=>{const p=person(id);if(!p)return '';const on=S.ai.opener===id;
 function pickHTML(){const one=id=>{const p=person(id);if(!p)return '';const on=S.ai.opener===id;return `<button type="button" class="pp ${on?'on':''}" data-pick="${esc(id)}" aria-pressed="${on}" title="${esc(p.name+' · '+p.role)}"><span class="av" style="background:${esc(p.color)}">${esc(p.ini)}</span>${esc(id.startsWith('k:')?p.name.split(' ')[0]:p.name)}</button>`};return `<div class="glab">Teachers</div><div class="pgrid">${allTeachers().map(n=>one('n:'+n)).join('')}</div>${(()=>{const all=allKids();return S.groups.map(g=>{const ks=all.filter(k=>k.g===g);return ks.length?`<div class="glab">${S.groups.length>1?'Classmates · '+esc(g.name):'Classmates'}</div><div class="pgrid">${ks.map(k=>one('k:'+k.name)).join('')}</div>`:''}).join('')})()}`}
 function styleHTML(){const cur=persona().id;return `<div class="chips">${PERS.map(p=>{const lk=persLocked(p.id);return `<button type="button" class="chp ${cur===p.id?'on':''}${lk?' locked':''}" data-style="${p.id}" title="${esc(p.role)}${lk?' — comes with the upgrade':''}"><span class="ms">${lk?'lock':p.icon}</span>${esc(p.name)}${lk?'<span class="vh"> (upgrade)</span>':''}</button>`}).join('')}</div>`}
 function whereHTML(){const o=person(S.ai.opener);return `<div class="hintline"><span class="ms">info</span><span>${o?`Click <b>${esc(o.name)}</b>'s profile picture ${o.classes?(()=>{const cs=o.classes.filter(c=>c.teacher===o.name);return cs.length>1?`(on any of their ${cs.length} class cards, in Stream or in People)`:cs.length?`(on the ${esc(cs[0].name)} card, in Stream or in People)`:`(in Stream or People for ${esc(o.cls.name)})`})():'(in any class › People)'} to open the AI chat. You’ll need your lock code to get in.`:'Pick a person above.'}</span></div>`}
-function rerender(){({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[view.name]()}
+function rerender(){({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings,arch:renderArchived})[view.name]()}
 function setOpener(id){if(!person(id))return;S.ai.opener=id;save();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast(person(id).name+' now opens the AI chat')}
 function setStyle(id){if(persLocked(id))return upgradeSoon();S.ai.style=id;save();applyPersona();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast(persona().name+' will answer your questions')}
 function profCtx(id){const v=ctxFromView();if(v)return v;const p=person(id);return p&&p.cls?{cls:p.cls}:null}
@@ -1661,7 +1661,7 @@ function renderRail(){
  <div class="rcls ${enrOpen?'':'shut'}"><button class="rl ${on('todo')}" data-go="todo">${ms('checklist')}<span class="lbl">To-do</span></button>
  ${S.classes.map(c=>`<button class="rl ${view.cls===c.id&&(view.name==='cls'||view.name==='asg')?'on':''}" data-cls="${esc(c.id)}"><span class="lt" style="${c.lt?`background:${esc(c.lt[0])};color:${esc(c.lt[1])}`:`background:${esc(c.color)}1f;color:${esc(c.color)}`}">${esc(c.name[0].toUpperCase())}</span><span class="lbl">${esc(c.name)}</span></button>`).join('')}</div>
  <div class="rdiv"></div>
- <button class="rl" data-toast="No archived classes">${ms('archive')}<span class="lbl">Archived classes</span></button>
+ <button class="rl ${on('arch')}" data-go="arch">${ms('archive')}<span class="lbl">Archived classes</span></button>
  <button class="rl ${on('set')}" data-go="set">${ms('settings')}<span class="lbl">Settings</span></button>`;
 }
 
@@ -1704,13 +1704,20 @@ const cardCols=()=>{const L=[...document.querySelectorAll('.cards>.card')];retur
 function moveClass(id,by){const i=S.classes.findIndex(x=>x.id===id),j=i+by;if(i<0||j<0||j>=S.classes.length)return;const [c]=S.classes.splice(i,1);S.classes.splice(j,0,c);save();renderRail();renderHome();
  const b=main.querySelector(`[data-cmenu="${CSS.escape(id)}"]`);if(b)b.focus();toast(`Moved ${c.name} to spot ${j+1} of ${S.classes.length}`)}
 function unenroll(c){const others=S.classes.some(x=>x!==c&&(x.teachers||[x.teacher]).includes(c.teacher)),ai=S.ai.opener==='n:'+c.teacher&&!others;
- modal(`<h2>Unenroll from ${esc(c.name)}?</h2><p style="margin:0;color:var(--mute)">You’ll be removed from this class. You can bring it back in Settings › Classes.${ai?` <b>${esc(c.teacher)} opens your AI</b>, so pick another teacher in Settings › Access &amp; security after this.`:''}</p>`,()=>{
-  const i=S.classes.indexOf(c);if(i<0)return;S.classes.splice(i,1);(S.unen=Array.isArray(S.unen)?S.unen:[]).push({c,i,at:Date.now()});save();renderRail();renderHome();toast(`Unenrolled from ${c.name}`);
+ modal(`<h2>Unenroll from ${esc(c.name)}?</h2><p style="margin:0;color:var(--mute)">You’ll be removed from this class. You can bring it back from Archived classes.${ai?` <b>${esc(c.teacher)} opens your AI</b>, so pick another teacher in Settings › Access &amp; security after this.`:''}</p>`,()=>{
+  const i=S.classes.indexOf(c);if(i<0)return;S.classes.splice(i,1);(S.unen=Array.isArray(S.unen)?S.unen:[]).push({c,i,at:Date.now()});save();renderRail();renderHome();toast(`Unenrolled from ${c.name}. It’s in Archived classes.`);
   const f=main.querySelector('.cards [data-cmenu]');if(f)f.focus()},'Unenroll')}
+/* Archived classes: the ones you unenrolled from. Their ⋮ → Restore puts them back on Home. */
+function archCard(c){return `<article class="card arch" data-aid="${esc(c.id)}"><div class="ch ${c.light?'lightb':''}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<span class="t" title="${esc(c.name)}">${esc(c.name)}</span><span class="tn">${esc(c.teacher||'')}</span></div>
+ <div class="cav" style="background:${esc(tchColor(c.teacher))}">${esc(ini(c.teacher))}</div><div class="cb"></div>
+ <div class="cf"><button class="ib" title="Class options" aria-label="Options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" data-amenu="${esc(c.id)}">${ms('more_vert')}</button></div></article>`}
+function renderArchived(){setHeader(null,false,'Archived classes');const UN=Array.isArray(S.unen)?S.unen.filter(u=>u&&u.c):[];
+ main.innerHTML=`<section class="sec"><div class="sech"><h2>Archived classes</h2></div>${UN.length?`<div class="cards">${UN.map(u=>archCard(u.c)).join('')}</div>`:`<div class="arch0">${ms('archive')}<p>No archived classes</p><small>Classes you unenroll from show up here. You can restore them anytime.</small></div>`}</section>`}
 function restoreClass(id){const L=Array.isArray(S.unen)?S.unen:[],k=L.findIndex(u=>u.c&&u.c.id===id);if(k<0)return;const [u]=L.splice(k,1);
- if(!S.classes.some(x=>x.id===u.c.id))S.classes.splice(Math.min(u.i,S.classes.length),0,u.c);save();renderRail();toast(`${u.c.name} is back on your home page`);renderSettings()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cmenu],[data-pmenu]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(!S.classes.some(x=>x.id===u.c.id))S.classes.splice(Math.min(u.i,S.classes.length),0,u.c);save();renderRail();toast(`${u.c.name} is back on your home page`);if(view.name==='arch'){renderArchived();const f=main.querySelector('[data-amenu]')||main.querySelector('h2');if(f){if(f.tagName==='H2')f.tabIndex=-1;f.focus()}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cmenu],[data-pmenu],[data-amenu]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(POP&&POP.btn===b)return closePop(true);
+ if(b.dataset.amenu){const id=b.dataset.amenu;return popMenu(b,[{label:'Restore',icon:'unarchive',keep:1,act:()=>restoreClass(id)}])}
  if(b.dataset.cmenu){const id=b.dataset.cmenu,c=S.classes.find(x=>x.id===id);if(!c)return;const i=S.classes.indexOf(c),n=S.classes.length,one=cardCols()===1,it=[];
   if(i>0)it.push({label:one?'Move up':'Move left',icon:one?'arrow_upward':'arrow_back',act:()=>moveClass(id,-1)});
   if(i<n-1)it.push({label:one?'Move down':'Move right',icon:one?'arrow_downward':'arrow_forward',act:()=>moveClass(id,1)});
@@ -1736,7 +1743,7 @@ function cdOver(d){const L=[...d.box.children],t=L.find(x=>{if(x===d.card)return
  d.box.insertBefore(d.card,from<to?t.nextSibling:t);cdBase(d);cdPlace(d);
  if(still)L.forEach(x=>{if(x===d.card)return;const a=before.get(x),b=cdLay(x),dx=a.left-b.l,dy=a.top-b.t;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
   x.style.transition='none';x.style.transform=`translate(${dx}px,${dy}px)`;void x.offsetWidth;x.style.transition='transform .2s cubic-bezier(.2,0,0,1)';x.style.transform='';clearTimeout(x._ft);x._ft=setTimeout(()=>{x.style.transition=''},220)})}
-document.addEventListener('pointerdown',e=>{if(CD||e.button!==0||!e.isPrimary)return;const card=e.target.closest('.cards>.card');if(!card||e.target.closest('button,input,textarea,[contenteditable],.cav.opn'))return;
+document.addEventListener('pointerdown',e=>{if(CD||e.button!==0||!e.isPrimary)return;const card=e.target.closest('.cards>.card[data-cid]');if(!card||e.target.closest('button,input,textarea,[contenteditable],.cav.opn'))return;
  const r=card.getBoundingClientRect();CD={card,box:card.parentNode,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,touch:e.pointerType!=='mouse',on:false,id:e.pointerId};
  if(CD.touch){const d=CD;d.hold=setTimeout(()=>{if(CD===d&&!d.on)cdStart(d)},380)}},true);
 document.addEventListener('pointermove',e=>{const d=CD;if(!d||e.pointerId!==d.id)return;d.x=e.clientX;d.y=e.clientY;
@@ -1919,8 +1926,7 @@ function renderSettings(){setHeader(null,false,'Settings');
  let PL='';try{PL=localStorage.getItem('clone.ai.plan')||''}catch(_){}
  const FP=PROXY&&PL!=='owner'&&!inClaude()?((PLANS&&PLANS.free)||{models:['claude-haiku-5-5'],efforts:['low']}):null;
  const FM=FP?(FP.models.includes(S.ai.model)?S.ai.model:FP.models[FP.models.length-1]):mdl().id,FE=FP?(FP.efforts.includes(S.ai.effort)?S.ai.effort:FP.efforts[FP.efforts.length-1]):S.ai.effort;
- const UN=Array.isArray(S.unen)?S.unen.filter(u=>u&&u.c):[];
- main.innerHTML=`<div style="max-width:760px;margin:0 auto"><details class="sgrp" data-sec="classes"${SETOPEN.has('classes')?' open':''}><summary><span class="ms">school</span><span><b>Classes</b><small>Bring back classes you unenrolled from</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Unenrolled classes</h2>${UN.length?`<p>These classes are hidden from your home page. Restore one to bring it back with all its work.</p><div class="unl">${UN.map(u=>`<div class="unrow"><span class="unc" style="background:${esc(u.c.color||'#5f6368')}" aria-hidden="true"></span><span class="unn"><b>${esc(u.c.name)}</b><small>${esc(u.c.teacher||'')}</small></span><button type="button" class="pill" data-restore="${esc(u.c.id)}">${ms('undo')}Restore</button></div>`).join('')}</div>`:`<p>You haven’t unenrolled from any classes. To leave a class, use the ⋮ on its card on the home page.</p>`}</div></div></details><details class="sgrp" data-sec="access"${SETOPEN.has('access')?' open':''}><summary><span class="ms">lock</span><span><b>Access &amp; security</b><small>Who opens the AI, lock code</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Who opens the AI</h2><p>There's no AI button on screen. Pick a teacher or classmate — clicking their profile picture opens the AI assistant.</p>${pickHTML()}${whereHTML()}</div>
+ main.innerHTML=`<div style="max-width:760px;margin:0 auto"><details class="sgrp" data-sec="access"${SETOPEN.has('access')?' open':''}><summary><span class="ms">lock</span><span><b>Access &amp; security</b><small>Who opens the AI, lock code</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Who opens the AI</h2><p>There's no AI button on screen. Pick a teacher or classmate — clicking their profile picture opens the AI assistant.</p>${pickHTML()}${whereHTML()}</div>
  <div class="bx setbx"><h2>Lock code</h2><p>${S.ai.pinHash?'The AI chat asks for your lock code every time it opens. It locks when you close it, or after 10 minutes of no activity.':'No code yet — you’ll create one the first time you open the AI chat.'}</p><p style="font-size:12px">The code is stored scrambled${SY.mode?' and synced with your account':' in this browser only'}. It keeps casual snoopers out, but it isn't bank-level security.</p>${S.ai.pinHash?'<button class="btn" id="chgCode">Change lock code</button>':''}</div>
  </div></details><details class="sgrp" data-sec="ai"${SETOPEN.has('ai')?' open':''}><summary><span class="ms">auto_awesome</span><span><b>AI assistant</b><small>Personality, personalize, memory, model &amp; effort</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>{const lk=persLocked(q.id),on=persona().id===q.id;return `<button type="button" class="pick ${on?'on':''}${lk?' locked':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}${lk?' <em class="dflt">Upgrade</em>':''}<small>${esc(q.role)}</small></span><span class="ms rad">${lk?'lock':on?'radio_button_checked':'radio_button_unchecked'}</span></button>`}).join('')}</div></div>
  <div class="bx setbx"><h2>Personalize the AI</h2><p>Tell the AI a bit about you so its answers fit. This is saved with your classes and synced to your account.</p>
@@ -1960,7 +1966,6 @@ function renderSettings(){setHeader(null,false,'Settings');
  const mc=$('memClear');if(mc)mc.onclick=()=>modal(`<h2>Forget everything?</h2><p style="margin:0;color:var(--mute)">The AI will forget all ${memList().length} things it remembers about you. This can’t be undone.</p>`,()=>{S.ai.mem=[];save();renderSettings();toast('Memory cleared')},'Forget all');
 
  paintWeb();wireFeatSec();{const d=$('devOpen');if(d)d.onclick=()=>devPanel()}
- main.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>restoreClass(b.dataset.restore));
  main.querySelectorAll('[data-setmodel]').forEach(b=>b.onclick=()=>{if(b.dataset.locked)return upgradeSoon();S.ai.model=b.dataset.setmodel;save();paintModel();renderSettings();toast(mdl().n+' will answer your questions')});
  main.querySelectorAll('[data-seteffort]').forEach(b=>b.onclick=()=>{if(b.dataset.locked)return upgradeSoon();S.ai.effort=b.dataset.seteffort;save();paintModel();renderSettings()});
  if($('genCode'))$('genCode').onclick=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint32Array(30));let c='';for(let i=0;i<30;i++){c+=A[r[i]%A.length];if(i%5===4&&i<29)c+='-'}$('genVal').textContent=c;$('genOut').classList.remove('hide')};
@@ -1974,16 +1979,16 @@ function renderSettings(){setHeader(null,false,'Settings');
 
 let lastPageKey='';
 function pageIn(v){const k=hashOf(v),m=$('main');if(!m||k===lastPageKey)return;lastPageKey=k;m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');clearTimeout(pageIn.t);pageIn.t=setTimeout(()=>m.classList.remove('enter'),1000)}
-function go(v,o){o=o||{};if(v&&v.name==='set'&&!v.ok&&$('acct').classList.contains('hide')){withCode(()=>go(Object.assign({},v,{ok:1}),o),'open settings',true);return}if(v.cls!==view.cls)cwFilter='all';view=v;openItem=null;$('acct').classList.add('hide');drawer(false);renderRail();({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings})[v.name]();scrollTo(0,0);setTitle();pageIn(v);
+function go(v,o){o=o||{};if(v&&v.name==='set'&&!v.ok&&$('acct').classList.contains('hide')){withCode(()=>go(Object.assign({},v,{ok:1}),o),'open settings',true);return}if(v.cls!==view.cls)cwFilter='all';view=v;openItem=null;$('acct').classList.add('hide');drawer(false);renderRail();({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings,arch:renderArchived})[v.name]();scrollTo(0,0);setTitle();pageIn(v);
  if(v.name!=='set')try{sessionStorage.setItem('clone.spot','#'+hashOf(v))}catch(e){}
  if(!o.fromHash){const hh='#'+hashOf(view);if(hh!==(location.hash||'#home')){go.last=hh;try{o.replace?location.replace(hh):(location.hash=hh)}catch(e){}}}}
-function hashOf(v){return !v||v.name==='home'?'home':v.name==='todo'?'todo':v.name==='cal'?'calendar':v.name==='set'?'prefs':v.name==='cls'?'c-'+v.cls+(v.tab&&v.tab!=='stream'?'-'+v.tab:''):v.name==='asg'?'a-'+v.cls+'-'+v.asg:'home'}
-function viewOf(hs){const x=String(hs||'').replace(/^#/,'');let m;if(!x||x==='home')return {name:'home'};if(x==='todo')return {name:'todo'};if(x==='calendar')return {name:'cal'};if(x==='prefs')return {name:'set'};
+function hashOf(v){return !v||v.name==='home'?'home':v.name==='todo'?'todo':v.name==='cal'?'calendar':v.name==='set'?'prefs':v.name==='arch'?'archived':v.name==='cls'?'c-'+v.cls+(v.tab&&v.tab!=='stream'?'-'+v.tab:''):v.name==='asg'?'a-'+v.cls+'-'+v.asg:'home'}
+function viewOf(hs){const x=String(hs||'').replace(/^#/,'');let m;if(!x||x==='home')return {name:'home'};if(x==='todo')return {name:'todo'};if(x==='calendar')return {name:'cal'};if(x==='prefs')return {name:'set'};if(x==='archived')return {name:'arch'};
  if((m=/^c-([a-z0-9]+)(?:-(work|people))?$/i.exec(x))&&S.classes.some(c=>c.id===m[1]))return {name:'cls',cls:m[1],tab:m[2]||'stream'};
  if((m=/^a-([a-z0-9]+)-([a-z0-9]+)$/i.exec(x))){const c=S.classes.find(y=>y.id===m[1]);if(c&&c.work.some(w=>w.id===m[2]))return {name:'asg',cls:m[1],asg:m[2]}}
  return null}
 addEventListener('hashchange',()=>{if(go.last&&location.hash===go.last){go.last=null;return}go.last=null;const v=viewOf(location.hash);if(v)go(v,{fromHash:1})});
-function setTitle(){const c=view.cls&&S.classes.find(x=>x.id===view.cls),a=c&&view.asg&&c.work.find(x=>x.id===view.asg);let t='Home';if(view.name==='cls'&&c)t=view.tab==='work'?'Classwork for '+c.name:view.tab==='people'?'People for '+c.name:c.name;else if(view.name==='asg'&&a)t=a.title;else if(view.name==='todo')t='To-do';else if(view.name==='cal')t='Calendar';else if(view.name==='set')t='Settings';document.title=t+' - Classroom'}
+function setTitle(){const c=view.cls&&S.classes.find(x=>x.id===view.cls),a=c&&view.asg&&c.work.find(x=>x.id===view.asg);let t='Home';if(view.name==='cls'&&c)t=view.tab==='work'?'Classwork for '+c.name:view.tab==='people'?'People for '+c.name:c.name;else if(view.name==='asg'&&a)t=a.title;else if(view.name==='todo')t='To-do';else if(view.name==='cal')t='Calendar';else if(view.name==='set')t='Settings';else if(view.name==='arch')t='Archived classes';document.title=t+' - Classroom'}
 
 /* A dialog's own error line (falls back to a toast when no dialog is open). */
 function mErr(m){const e=document.querySelector('#layer .mderr');if(e)e.textContent=m;else toast(m)}
