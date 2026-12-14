@@ -379,7 +379,7 @@ export default async function handler(req, res) {
     if (!r || r.status === 'declined' || r.status === 'joined') r = { em: em.shown, id: em.id, at: now, n: 0, rids: [], status: 'pending' };   // joined = that account was deleted since
     const rid = crypto.randomBytes(16).toString('hex');
     r.rids = [...(r.rids || []).slice(-4), rid]; r.n = (r.n || 0) + 1; r.last = now; r.em = em.shown;
-    if (!given) { r.tries = tries; delete r.waitUntil; }
+    if (!given) { r.tries = tries; delete r.waitUntil; r.via = ['google', 'apple', 'sso'].includes(body.via) ? body.via : ''; }   // asked with Google/Apple or email
     await writeJ(path, r);
     return res.status(200).json(Object.assign({ rid, mail: siteMailReady() }, reqView(r)));
   }

@@ -197,7 +197,7 @@ export default async function handler(req, res) {
     if (await readJ(`pban/${id}.json`)) return bad(res, 400, 'banned', 'That email is permanently banned.');
     Object.assign(r, { status: 'given', doneAt: Date.now(), mailed: false, by: own.eid });
     let mailErr = '';
-    if (siteMailReady()) { try { await sendWelcome(r.em, siteOf(req)); r.mailed = true; } catch (e) { mailErr = String((e && e.message) || e).slice(0, 200); } }
+    if (siteMailReady()) { try { await sendWelcome(r.em, siteOf(req), r.via); r.mailed = true; } catch (e) { mailErr = String((e && e.message) || e).slice(0, 200); } }
     await writeJ(path, r);
     await logIt(`Accepted ${r.em}${r.mailed ? ' (emailed)' : ''}`);
     return res.status(200).json({ ok: true, mailed: r.mailed, mailErr, mail: mailKind() });

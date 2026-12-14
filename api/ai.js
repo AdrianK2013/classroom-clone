@@ -14,13 +14,45 @@ const bad = (res, s, type, message) => res.status(s).json({ error: { type, messa
 const UPGRADE = `More messages come with the ${PRICE} upgrade — coming soon.`;
 
 // Shape a request so it can only use what the plan allows, and as few tokens as possible.
+// Free plan: two personalities, up to 20 memories, and a few AI features (quizzes and flashcards,
+// diagrams and charts, follow-up ideas). The browser's prompt only tells us which of those are switched on;
+// everything the AI is told comes from here.
+const FREE_PERS = {
+  'Kairo-7': 'warm, upbeat and easy to talk to — like a clever friend who can help with anything',
+  'Vex-X': 'thoughtful and precise, like a brilliant expert who gives thorough, well-organized answers and connects ideas to real-world examples'
+};
+const FREE_MEM = 20;
+const FREE_BLOCKS = {
+  viz: `- Diagram: a \`\`\`mermaid block with valid Mermaid (flowchart TD, mindmap, timeline…) when they ask for a diagram, flowchart, mind map or timeline. Keep labels short; wrap labels with spaces or punctuation in double quotes.
+- Chart: a \`\`\`chart block with only JSON like {"type":"bar","title":"…","labels":["A","B"],"datasets":[{"label":"…","data":[3,5]}]} (type: bar, line, pie or doughnut) when they ask for a chart or graph.`,
+  study: `- Quiz: a \`\`\`quiz Title block with JSON {"questions":[{"q":"…","options":["…","…","…","…"],"answer":0,"explain":"why it’s right"}]} when they want to be quizzed or to practise (3 questions unless they say).
+- Flashcards: a \`\`\`flashcards Title block with JSON {"cards":[{"front":"…","back":"…"}]} for memorizing vocabulary, definitions, dates or formulas.`
+};
+function freeSystem(sysText) {
+  const name = (sysText.match(/You are ([^,\n]{1,40}),/) || [])[1];
+  const who = FREE_PERS[name] ? name : 'Kairo-7';
+  const L = [`You are ${who}, a friendly AI helper in a student-made, Google Classroom–style website (not made by Google). The user is a Grade 8 student in Ontario, Canada: use Canadian spelling. Answer directly and briefly — a few sentences, or a short list. Use simple Markdown.`,
+    `PERSONALITY: ${FREE_PERS[who]}.`,
+    'SAFETY: keep everything age-appropriate and kind. If they seem upset or unsafe, or mention self-harm, respond with care and share Kids Help Phone (call 1-800-668-6868 or text CONNECT to 686868) and 9-8-8 (call or text).'];
+  const mem = sysText.match(/MEMORY \(shared across all of their chats\):([^]*?)(?=\n\n|$)/);
+  if (mem) {
+    const facts = mem[1].split('\n').filter(l => l.startsWith('- ')).slice(0, FREE_MEM).map(l => l.slice(0, 202));
+    L.push(`MEMORY: ${facts.length ? `what you remember about the student —\n${facts.join('\n')}\nUse these naturally when they are relevant.` : 'you don’t remember anything about the student yet.'}\nTo remember a new lasting fact (their interests, goals, what they find hard, or something they ask you to remember), add a hidden line at the very end of your reply: <<remember: one short fact written in third person>>. If they ask you to forget something, add <<forget: that fact>>. Never save passwords, addresses, phone numbers, emails, or private health or family details.`);
+  }
+  const blocks = Object.keys(FREE_BLOCKS).filter(k => k === 'viz' ? /```mermaid block/.test(sysText) : /```quiz Title/.test(sysText)).map(k => FREE_BLOCKS[k]);
+  if (blocks.length) L.push(`SPECIAL BLOCKS — the app turns these fenced blocks into real things (use them only when they ask or it clearly helps; JSON must be valid):\n${blocks.join('\n')}`);
+  const hid = [];
+  if (/<<next:/.test(sysText)) hid.push('Finish every reply with <<next: idea 1 | idea 2 | idea 3>> — 2 or 3 short follow-ups they might want next (8 words max each).');
+  if (/<<title:/.test(sysText)) hid.push('Because this is your first reply in the chat, also add <<title: a 2–5 word title for this chat>> as the very last line.');
+  if (hid.length) L.push(`HIDDEN LINES (the app removes these from what the student sees): ${hid.join(' ')}`);
+  return L.join('\n\n');
+}
+
 function planBody(body, plan) {
   const P = PLANS[plan];
   const sysText = Array.isArray(body.system) ? body.system.map(b => (b && b.text) || '').join('\n') : String(body.system || '');
-  const who = (sysText.match(/You are ([^,\n]{1,40}),/) || [])[1] || 'Kairo-7';
-  const short = `You are ${who}, a friendly AI helper in a student-made, Google Classroom–style website (not made by Google). The user is a Grade 8 student in Ontario, Canada: use Canadian spelling. Answer directly and briefly — a few sentences, or a short list. Use simple Markdown.`;
-  const note = '\n\nFREE PLAN: no web search, links, code running or attachments. Keep answers short. If they need more, say the upgrade is coming soon.';
-  const system = (P.system === 'short' ? short : sysText.slice(0, 30000)) + note;
+  const note = '\n\nFREE PLAN: no web search, links, code running or attachments, and only some features. Keep answers short. If they need more, say the upgrade is coming soon.';
+  const system = (P.system === 'short' ? freeSystem(sysText) : sysText.slice(0, 30000)) + note;
 
   let msgs = (Array.isArray(body.messages) ? body.messages : []).map(m => {
     const parts = Array.isArray(m.content) ? m.content : [{ type: 'text', text: String(m.content || '') }];
