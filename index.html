@@ -516,11 +516,15 @@ a.att:hover,a.att:focus-visible{border-color:#747775;background:#f8fafd}
 .dpone{display:flex;gap:6px;flex:1;min-width:240px}.dpone input{flex:1;min-width:0;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:16px;padding:0 14px;background:transparent;color:inherit;font:14px var(--hd)}
 .dpnew{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 6px 6px 12px;border-radius:10px;background:var(--selbg);color:var(--selink);margin-bottom:12px;font-size:13.5px}.dpnew code{font-size:16px;letter-spacing:.06em}.dpnew .dpico{color:inherit}
 .dpcodes-h{display:flex;align-items:center;gap:14px;margin:6px 0 8px}.lnk.dpred{color:#b3261e}html.dark .lnk.dpred{color:#f2b8b5}.dpcodes-h h3{margin:0;font:500 14px var(--hd)}
-.dpcodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.dpcodes li{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:5px 4px 5px 12px}
-.dpcodes li>div{flex:1;min-width:0;display:grid}.dpcodes code{font-size:14.5px;letter-spacing:.06em}.dpcodes small{font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dpcodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}.dpcodes li{display:flex}
+.dpcc{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:500 17px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;cursor:pointer;padding:0 6px}.dpcc:hover{background:var(--hover)}
 .dpcodes li.dpnolist{grid-column:1/-1;border:0;padding:0;display:block}
 .dplog li{display:flex;gap:16px;justify-content:space-between;align-items:baseline;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.dplog li:last-child{border-bottom:0}.dplog time{flex:none;color:var(--mute);font-size:12.5px}.dpmore{margin-top:10px}
 .dplab{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.dpcd{width:min(440px,100%)}.dpbig{display:grid;place-items:center;min-height:72px;margin:4px 0 10px;border-radius:16px;background:var(--fill);color:var(--ink);font:500 30px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;user-select:none}.dpbig.on{user-select:all;color:var(--blue)}
+.dpcdm{margin:0 0 14px;font-size:13.5px;color:var(--mute);text-align:center;overflow-wrap:anywhere}.dpcd .row{align-items:center;flex-wrap:wrap;row-gap:6px;justify-content:space-between}.dpgrp{display:flex;gap:8px;margin-left:auto}.dpcd .row button{white-space:nowrap}.dlg .row button.f:has(.ms){display:inline-flex;align-items:center;gap:6px;padding:0 20px 0 16px}.dlg .row button.f .ms{font-size:18px}.dlg .row button.dpred{color:#b3261e;padding:0 10px}html.dark .dlg .row button.dpred{color:#f2b8b5}
+.dpunl{width:min(420px,100%)}.dpprime{margin:2px 0 8px}
 .dpban{width:min(440px,100%)}.dpask{width:min(420px,100%)}.dpask h2{overflow-wrap:anywhere}
 .dpold .dpav{background:var(--fill);color:var(--mute)}.dpold .dpav .ms{font-size:18px}.dpold .dpwho b{color:var(--mute)}.dpban h2{overflow-wrap:anywhere}
 .dpdurs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dpdurs button{height:36px;border-radius:18px;border:1px solid var(--line);background:transparent;color:inherit;font:500 13.5px var(--hd);cursor:pointer;padding:0}
@@ -1834,7 +1838,7 @@ function renderSettings(){setHeader(null,false,'Settings');
 </div></div></details>${featSecHTML()}<details class="sgrp" data-sec="chats"${SETOPEN.has('chats')?' open':''}><summary><span class="ms">forum</span><span><b>Chats &amp; classmates</b><small>Chat history, classmate groups</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), ${SY.mode?'synced to your account':'stored only in this browser'}.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
  <div class="bx setbx"><h2>Classmate groups</h2><p>${S.groups.map(g=>`<b>${esc(g.name)}</b> (${(g.kids||[]).length})`).join(' · ')}</p><button class="btn" id="edGrp">Edit groups</button></div>
  </div></details><details class="sgrp" data-sec="acct"${SETOPEN.has('acct')?' open':''}><summary><span class="ms">account_circle</span><span><b>Account</b><small>Sign-in, password, two-step verification, ${PROXY?'AI plan':'API key'}</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>
- ${PROXY&&sessGet()&&(()=>{try{return localStorage.getItem('clone.ai.plan')==='owner'}catch(_){return false}})()?`<div class="bx setbx"><h2>Dev panel</h2><p class="small" style="margin-top:0">Only you can see this. Make invite codes, see every account, ban people, and check the site’s limits. It needs a code (by email, or from an authenticator app) unless this browser is trusted, and locks after 5 minutes away.</p><button type="button" class="pill" id="devOpen">${ms('admin_panel_settings')}Open dev panel</button></div>`:''}
+ ${PROXY&&sessGet()&&(()=>{try{return localStorage.getItem('clone.ai.plan')==='owner'}catch(_){return false}})()?`<div class="bx setbx"><h2>Dev panel</h2><p class="small" style="margin-top:0">Only you can see this. Make invite codes, see every account, ban people, and check the site’s limits. It opens with your password, invite codes stay hidden until you enter an email code, and it locks after 5 minutes away.</p><button type="button" class="pill" id="devOpen">${ms('admin_panel_settings')}Open dev panel</button></div>`:''}
  ${PROXY?`${(()=>{let pl='';try{pl=localStorage.getItem('clone.ai.plan')||''}catch(_){}return pl==='owner'})()?`<div class="bx setbx"><h2>AI access</h2><p class="small" style="color:#137333;margin-top:0"><b>Server lock is on.</b> The AI key is kept safely on your Vercel server. Everyone opens the AI with their own personal code; their account decides what they get.</p><p class="small">${SRVOWNER?'<b>Owner account is set</b> — it has full, unlimited AI.':'<b>No owner account yet.</b> Add <code>OWNER_EMAIL</code> in Vercel (your account’s email) and redeploy to give it full, unlimited AI.'}</p><p class="small"><b>Visitors:</b> sign-up is invite-only. Make codes in the dev panel. Each one works for one email.</p><ul class="small" style="margin:4px 0 8px;padding-left:20px"><li><b>Free</b> ${ACCTOK?`(on): ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} messages a day · Haiku at Low effort · short answers`:'(off — sign-up isn’t set up yet: add <code>CLERK_PUBLISHABLE_KEY</code> and <code>CLERK_SECRET_KEY</code> in Vercel)'}</li></ul><p class="small">Change the daily limit with <code>AI_FREE_MSGS</code> in Vercel.</p><p class="small">This device’s ID: <code id="devid">…</code> — it should be the same in every browser on this computer.</p>`:`<div class="bx setbx"><h2>Your AI plan</h2><p class="small" style="margin-top:0"><b>Free</b>: ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} AI messages a day with the fastest model (new accounts get 1 a day for their first week). They reset at midnight (Toronto time). The ${(PLANS&&PLANS.price)||'$35/month'} upgrade isn’t open yet. It will add more messages, smarter models, higher effort, web search and files.</p>`}</div>`:`<div class="bx setbx"><h2>Anthropic API key</h2>
  <p class="small">${hasClaude()?'Inside Claude, the AI runs on your Claude account, so no key is needed. Claude pages can’t connect to outside services, so a key only works when this site runs on its own (like your Vercel website).':'The key goes straight from this browser to Anthropic and is saved only in this browser. Get one at console.anthropic.com.'}</p>
  <div class="keyrow"><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="${getKey()?'Saved key ending in …'+esc(getKey().slice(-4)):'sk-ant-…'}" aria-label="Anthropic API key"><button class="btn" id="keySave" type="button">Save key</button>${getKey()?'<button class="lnk" id="keyDel" type="button">Remove</button>':''}</div>
@@ -3212,22 +3216,29 @@ function tierEffort(){const P=tierPlan();if(!P)return S.ai.effort;return P.effor
 /* ===== Dev panel (site owner only) =====
    The server checks everything: owner sign-in + a fresh authenticator code, then a 15-minute panel token.
    The panel token is kept only in memory (never saved), so closing or reloading the page locks it. */
-let DP=null,DPT=0;
+let DP=null,DPT=0,DR=null;   // DR: lets the panel show real invite codes (30 minutes, memory only)
 async function devPost(b){const ss=sessGet();if(!ss)return {ok:false,msg:'Sign in first.'};
- try{const h={'content-type':'application/json',authorization:'Bearer '+ss.t};if(DP)h['x-panel']=DP;const r=await fetch('/api/admin',{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
-  if(r.ok)return Object.assign({ok:true},j);if(j.error&&j.error.type==='panel_locked'){DP=null;devLock(j.error.message)}return {ok:false,type:j.error&&j.error.type,msg:(j.error&&j.error.message)||'Something went wrong.'}}
+ try{const h={'content-type':'application/json',authorization:'Bearer '+ss.t};if(DP)h['x-panel']=DP;if(DR&&b.op==='invite_reveal')h['x-reveal']=DR;const r=await fetch('/api/admin',{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
+  if(r.ok)return Object.assign({ok:true},j);if(j.error&&j.error.type==='reveal_locked')DR=null;if(j.error&&j.error.type==='panel_locked'){DP=null;devLock(j.error.message)}return {ok:false,type:j.error&&j.error.type,msg:(j.error&&j.error.message)||'Something went wrong.'}}
  catch(_){return {ok:false,msg:'Couldn’t reach the server. Check your internet.'}}}
-function devLock(msg){clearInterval(DPT);DP=null;const o=$('devp');if(!o)return;o.id='devpx';if(noMotion())o.remove();else setTimeout(()=>o.remove(),230);if(msg)toast(msg)}
-async function devPanel(){
- {const ss=sessGet(),tr=ss&&trustGet(ss.email);if(tr){DP=null;const j=await devPost({op:'open',code:'trust',trust:tr});if(j.ok){DP=j.panel;devShow(j.until);return}trustDrop(ss.email)}}
- const L=$('layer');L.innerHTML=`<div class="modal"><form class="dlg" id="dpf" autocomplete="off"><h2>Open dev panel</h2><p class="gnote" style="margin:0 0 10px">Get a code by email, or use your authenticator app if you set one up.</p><button type="button" class="pill dpprime" id="dpem" style="margin-bottom:12px">${ms('mail')}Email me a code</button><label>Authenticator app code<input id="dpc" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></label>${trustBox()}<p class="agerr" id="dpe" role="alert"></p><div class="row"><button type="button" id="mx">Cancel</button><button class="f" id="dpo">Open</button></div></form></div>`;
- const md=L.querySelector('.modal'),f=$('dpf'),I=$('dpc'),E=$('dpe');setTimeout(()=>I.focus(),30);
- const close=()=>moClose(md);$('mx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
- I.addEventListener('input',()=>{I.value=I.value.replace(/\D/g,'').slice(0,6);if(I.value.length===6)f.requestSubmit()});
- $('dpem').onclick=async()=>{const ss=sessGet();if(!ss||!ss.email)return E.textContent='Sign in first.';let tok;try{tok=await emailProof(ss.email)}catch(err){if(err!=='cancel')E.textContent=(err&&err.msg)||'Couldn’t send the email code.';return}
-  DP=null;const j=await devPost({op:'open',code:'email',eproof:tok,remember:trustDays(f)});if(!j.ok){E.textContent=j.msg;return}trustSet(ss.email,j.trust);DP=j.panel;close();devShow(j.until)};
- f.onsubmit=async e=>{e.preventDefault();if(I.value.length!==6)return E.textContent='Enter the 6-digit code, or use “Email me a code”.';$('dpo').disabled=true;DP=null;const j=await devPost({op:'open',code:I.value,remember:trustDays(f)});$('dpo').disabled=false;
-  if(!j.ok){I.value='';I.focus();E.textContent=j.msg;return}{const ss=sessGet();if(ss)trustSet(ss.email,j.trust)}DP=j.panel;close();devShow(j.until)}}
+function devLock(msg){clearInterval(DPT);DP=null;DR=null;const o=$('devp');if(!o)return;o.id='devpx';if(noMotion())o.remove();else setTimeout(()=>o.remove(),230);if(msg)toast(msg)}
+async function devPanel(){const ss=sessGet();if(!ss)return toast('Sign in first.');
+ const L=$('layer');let md=null;const close=()=>moClose(md);
+ const draw=oa=>{const was=md;L.innerHTML=`<div class="modal"><form class="dlg" id="dpf" novalidate><h2>Open dev panel</h2>
+  ${oa?`<p class="gnote" style="margin:0 0 12px">Your account signs in with Google or Apple, so it has no password. We’ll email you a code instead.</p><button type="button" class="pill dpprime" id="dpem">${ms('mail')}Email me a code</button>`
+   :`<p class="gnote" style="margin:0 0 10px">Enter your password for this site.</p><input type="email" name="username" autocomplete="username" value="${esc(ss.email)}" hidden><label>Password<input type="password" id="dpc" autocomplete="current-password"></label>`}
+  <p class="agerr" id="dpe" role="alert"></p><div class="row"><button type="button" id="mx">Cancel</button>${oa?'':'<button class="f" id="dpo">Open</button>'}</div></form></div>`;
+  md=L.querySelector('.modal');if(was&&!noMotion())md.style.animation='none';const f=$('dpf'),E=$('dpe');
+  $('mx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
+  const opened=j=>{if(j.type==='use_email')return draw(true);if(j.type==='use_password')return draw(false);if(!j.ok)return false;DP=j.panel;close();devShow(j.until);return true};
+  if(oa){$('dpem').onclick=async()=>{let tok;try{tok=await emailProof(ss.email)}catch(err){if(err!=='cancel')E.textContent=(err&&err.msg)||'Couldn’t send the email code.';return}
+    DP=null;const j=await devPost({op:'open',code:'email',eproof:tok});if(opened(j)===false)E.textContent=j.msg};setTimeout(()=>$('dpem')&&$('dpem').focus(),30);return}
+  const I=$('dpc'),ok=$('dpo');setTimeout(()=>I.focus(),30);
+  f.onsubmit=async e=>{e.preventDefault();const pw=I.value;E.textContent='';if(!pw)return E.textContent='Enter your password.';
+   ok.disabled=true;ok.textContent='Checking…';let ver='';try{ver=await aiVer((await emailMat(ss.email,pw)).ak)}catch(_){}
+   DP=null;const j=ver?await devPost({op:'open',code:'password',ver}):{ok:false,msg:'Something went wrong. Try again.'};ok.disabled=false;ok.textContent='Open';
+   if(opened(j)===false){I.value='';I.focus();E.textContent=j.msg}}};
+ draw(!!(loadSession()||{}).oauth)}
 function devShow(until){
  clearInterval(DPT);{const old=$('devp');if(old)old.remove()}const o=document.createElement('div');o.id='devp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Dev panel');document.body.append(o);
  const TABS=[['ov','Overview','space_dashboard'],['ac','Accounts','group'],['ap','Appeals','gavel'],['iv','Invite codes','key','Codes'],['lg','Activity','history']];
@@ -3258,7 +3269,39 @@ const dpDay=t=>t?new Date(t).toLocaleDateString('en-CA',{month:'short',day:'nume
 const dpAgo=t=>{const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':dpDay(t)};
 const dpEmpty=(icon,txt)=>`<div class="dpnone">${ms(icon)}<span>${txt}</span></div>`;
 /* Copy, with a check mark on the button for a moment. */
-const dpCopy=(v,msg,btn)=>navigator.clipboard.writeText(v).then(()=>{toast(msg||'Code copied');const ic=btn&&btn.querySelector('.ms');if(ic&&!btn.classList.contains('ok')){const was=ic.textContent;ic.textContent='check';btn.classList.add('ok');setTimeout(()=>{ic.textContent=was;btn.classList.remove('ok')},1300)}}).catch(()=>toast(v));
+const dpCopy=(v,msg,btn)=>navigator.clipboard.writeText(v).then(()=>{toast(msg||'Code copied');const ic=btn&&btn.querySelector('.ms');if(ic&&!btn.classList.contains('ok')){const was=ic.textContent;ic.textContent='check';btn.classList.add('ok');setTimeout(()=>{ic.textContent=was;btn.classList.remove('ok')},1300)}}).catch(()=>toast('Couldn’t copy. Try again.'));
+const DOTS='••••-••••';
+/* Seeing invite codes needs a fresh code: one we email you, or one from the authenticator app (if it's set up).
+   It works until the dev panel locks (or 30 minutes). Resolves true once unlocked. */
+async function dpUnlock(why){if(DR)return true;const how=await devPost({op:'reveal_how'});const app=!!(how.ok&&how.totp);
+ return new Promise(res=>{const md=document.createElement('div');md.className='modal';
+  md.innerHTML=`<div class="dlg dpunl" role="dialog" aria-modal="true" aria-labelledby="dpuh"><form novalidate><h2 id="dpuh">Show invite codes</h2><p class="gnote">${why||'To see the codes, enter a code we email you'}${app?', or one from your authenticator app':''}. They stay visible until the dev panel locks.</p>
+   <button type="button" class="pill dpprime" id="dpuem">${ms('mail')}Email me a code</button>${app?`<label class="dpul">Authenticator app code<input id="dpuc" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></label>`:''}
+   <p class="agerr" id="dpue" role="alert"></p><div class="row"><button type="button" class="dpno">Cancel</button>${app?'<button class="f" id="dpuo">Show codes</button>':''}</div></form></div>`;
+  $('layer').append(md);let done=false;const end=v=>{if(done)return;done=true;moClose(md);res(v)};const E=md.querySelector('#dpue'),I=md.querySelector('#dpuc'),F=md.querySelector('form');
+  const got=j=>{if(!j.ok){E.textContent=j.msg;return false}DR=j.reveal;toast('Codes unlocked');end(true);return true};
+  md.querySelector('.dpno').onclick=()=>end(false);md.onclick=e=>{if(e.target===md)end(false)};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();end(false)}});
+  md.querySelector('#dpuem').onclick=async()=>{const ss=sessGet();let tok;try{tok=await emailProof(ss.email)}catch(err){if(err!=='cancel')E.textContent=(err&&err.msg)||'Couldn’t send the email code.';return}got(await devPost({op:'reveal_open',code:'email',eproof:tok}))};
+  if(I)I.addEventListener('input',()=>{I.value=I.value.replace(/\D/g,'').slice(0,6);if(I.value.length===6)F.requestSubmit()});
+  F.onsubmit=async e=>{e.preventDefault();if(!I)return;if(I.value.length!==6)return E.textContent='Enter the 6-digit code from your app, or use “Email me a code”.';const b=md.querySelector('#dpuo');b.disabled=true;const j=await devPost({op:'reveal_open',code:I.value});b.disabled=false;if(!got(j)){I.value='';I.focus()}};
+  setTimeout(()=>md.querySelector('#dpuem').focus(),30)})}
+/* The real codes for some ids ({id: code}), unlocking first if needed. null if you cancelled. */
+async function dpReveal(ids,why){if(!ids.length)return {};if(!await dpUnlock(why))return null;let j=await devPost({op:'invite_reveal',ids});
+ if(!j.ok&&j.type==='reveal_locked'){if(!await dpUnlock(why))return null;j=await devPost({op:'invite_reveal',ids})}
+ if(!j.ok){toast(j.msg);return null}return j.codes}
+/* One code, bigger: hidden as dots until you press Reveal. You can also cancel it here. */
+function dpCode(v,after){const md=document.createElement('div');md.className='modal';
+ md.innerHTML=`<div class="dlg dpcd" role="dialog" aria-modal="true" aria-labelledby="dpcdh"><h2 id="dpcdh">Invite code</h2>
+  <div class="dpbig" aria-live="polite"><span aria-hidden="true">${DOTS}</span><span class="vh">Hidden</span></div>
+  <p class="dpcdm">${v.any?'Works once, for any email':`Works once, only for <b>${esc(v.email)}</b>`} · made ${dpDay(v.made)}</p>
+  <div class="row"><button type="button" class="dpred" id="dpcoff">Cancel this code</button><span class="dpgrp"><button type="button" class="dpcx">Close</button><button type="button" class="f" id="dpcrv">${ms('visibility')}Reveal</button></span></div></div>`;
+ $('layer').append(md);const big=md.querySelector('.dpbig'),rv=md.querySelector('#dpcrv'),close=()=>moClose(md);let code='';
+ md.querySelector('.dpcx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
+ rv.onclick=async()=>{if(code)return dpCopy(code,'',rv);rv.disabled=true;const c=await dpReveal([v.id]);if(!rv.isConnected)return;rv.disabled=false;
+  if(c&&c[v.id]){code=c[v.id];big.innerHTML=`<span>${esc(code)}</span>`;big.classList.add('on');moFadeIn(big.firstChild,260);rv.innerHTML=ms('content_copy')+'Copy';rv.focus()}};
+ md.querySelector('#dpcoff').onclick=async()=>{if(!await dpAsk('Cancel this code?','Nobody will be able to sign up with it anymore. This can’t be undone.','Cancel the code','Keep it'))return;
+  const r=await devPost({op:'invite_off',id:v.id});if(!r.ok)return toast(r.msg);toast('Code cancelled');close();after&&after()};
+ setTimeout(()=>rv.focus(),30)}
 /* "Are you sure?" for things that can't be undone. Resolves true or false. The safe button has focus. */
 function dpAsk(title,text,yes,no){return new Promise(res=>{const md=document.createElement('div');md.className='modal';
  md.innerHTML=`<div class="dlg dpask" role="alertdialog" aria-modal="true" aria-labelledby="dpah" aria-describedby="dpat"><h2 id="dpah">${title}</h2><p class="gnote" id="dpat">${text}</p><div class="row"><button type="button" class="dpno">${no}</button><button type="button" class="f dpgo dpyes">${yes}</button></div></div>`;
@@ -3302,13 +3345,12 @@ async function devTab(t){const B=$('dpb');if(!B)return;B.dataset.tab=t;const liv
   let codes=[];
   const head=()=>{const n=codes.length;if(!$('dpilh'))return;$('dpilh').textContent=`Working codes (${n})`;$('dpcpall').hidden=n<2;$('dpoffall').hidden=!n};
   const emptyList=()=>`<li class="dpnolist">${dpEmpty('key','No working codes. Make some above.')}</li>`;
+  const gone=async id=>{codes=codes.filter(v=>v.id!==id);head();const li=$('dpil')&&$('dpil').querySelector(`[data-k="${id}"]`);await moRemove(li);if(!codes.length&&$('dpil')){$('dpil').innerHTML=emptyList();moFadeIn($('dpil'),260)}devCounts()};
   const listInv=async()=>{const j=await devPost({op:'invites'});const D=$('dpil');if(!D)return;if(!j.ok){D.innerHTML='';$('dpilh').textContent=j.msg;return}
    codes=j.invites.filter(v=>v.status==='unused');head();
-   moSwap(D,codes.length?codes.map(v=>`<li data-k="${esc(v.code)}"><div><code>${esc(v.code)}</code><small title="${v.any?'Works for any email':'Only works for '+esc(v.email)}">${v.any?'Any email':esc(v.email)}</small></div><button type="button" class="dpico" data-cp="${esc(v.code)}" aria-label="Copy ${esc(v.code)}" title="Copy">${ms('content_copy')}</button><button type="button" class="dpico" data-off="${esc(v.code)}" aria-label="Cancel ${esc(v.code)}" title="Cancel this code">${ms('close')}</button></li>`).join(''):emptyList());
-   D.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>dpCopy(b.dataset.cp,'',b));
-   D.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await devPost({op:'invite_off',code:b.dataset.off});if(!r.ok){b.disabled=false;return toast(r.msg)}
-    toast('Code cancelled');codes=codes.filter(v=>v.code!==b.dataset.off);head();await moRemove(b.closest('li'));if(!codes.length&&$('dpil')){$('dpil').innerHTML=emptyList();moFadeIn($('dpil'),260)}devCounts()})};
-  $('dpcpall').onclick=e=>dpCopy(codes.map(v=>v.code).join('\n'),`Copied ${codes.length} codes`,e.currentTarget);
+   moSwap(D,codes.length?codes.map(v=>`<li data-k="${v.id}"><button type="button" class="dpcc" data-cd="${v.id}" aria-label="Hidden invite code${v.any?'':' for '+esc(v.email)}. Open it to reveal or cancel it">${DOTS}</button></li>`).join(''):emptyList());
+   D.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const v=codes.find(x=>x.id===b.dataset.cd);if(v)dpCode(v,()=>gone(v.id))})};
+  $('dpcpall').onclick=async e=>{const btn=e.currentTarget,c=await dpReveal(codes.map(v=>v.id),'To copy the codes, enter a code we email you');if(c)dpCopy(codes.map(v=>c[v.id]).filter(Boolean).join('\n'),`Copied ${codes.length} codes`,btn)};
   $('dpoffall').onclick=async()=>{const n=codes.length;if(!n)return;
    if(!await dpAsk(`Cancel all ${n} code${n===1?'':'s'}?`,`Nobody will be able to sign up with ${n===1?'it':'them'} anymore. Codes that were already used aren’t affected. This can’t be undone.`,`Cancel ${n===1?'the code':'all codes'}`,`Keep ${n===1?'it':'them'}`))return;
    const btn=$('dpoffall');btn.disabled=true;const r=await devPost({op:'invite_off_all'});btn.disabled=false;if(!r.ok)return toast(r.msg);
@@ -3316,10 +3358,13 @@ async function devTab(t){const B=$('dpb');if(!B)return;B.dataset.tab=t;const liv
    const D=$('dpil');if(D&&!noMotion())await Promise.all([...D.children].map((li,i)=>li.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92)'}],{duration:180,delay:Math.min(i,12)*22,easing:MOE.acc,fill:'forwards'}).finished.catch(()=>{})));
    codes=[];head();if($('dpil')){$('dpil').innerHTML=emptyList();moFadeIn($('dpil'),260)}devCounts()};
   $('dpmk').onsubmit=async e=>{e.preventDefault();const em=$('dpme').value.trim();$('dpme2').textContent='';if(!em)return $('dpme2').textContent='Type the email this code is for.';$('dpmb').disabled=true;const r=await devPost({op:'invite_make',email:em});$('dpmb').disabled=false;
-   if(!r.ok)return $('dpme2').textContent=r.msg;$('dpme').value='';$('dpnew').innerHTML=`<div class="dpnew">${ms('check_circle')}<span>Code for <b>${esc(r.email)}</b></span><code>${esc(r.code)}</code><button type="button" class="dpico" id="dpcp" aria-label="Copy code" title="Copy">${ms('content_copy')}</button></div>`;
+   if(!r.ok)return $('dpme2').textContent=r.msg;$('dpme').value='';
+   $('dpnew').innerHTML=`<div class="dpnew">${ms('check_circle')}<span>New code for <b>${esc(r.email)}</b></span><code id="dpnc">${DOTS}</code><button type="button" class="dpbtn" id="dpnrv">${ms('visibility')}Reveal</button></div>`;
    if(!noMotion())$('dpnew').firstChild.animate([{opacity:0,transform:'translateY(-6px) scale(.98)'},{opacity:1,transform:'none'}],{duration:320,easing:MOE.dec});
-   $('dpcp').onclick=e=>dpCopy(r.code,'',e.currentTarget);listInv();devCounts()};
-  /* the code maker: pick how many (1-20); the new codes line up like backup codes */
+   let shown='';$('dpnrv').onclick=async e=>{const btn=e.currentTarget;if(shown)return dpCopy(shown,'',btn);btn.disabled=true;const c=await dpReveal([r.id]);btn.disabled=false;
+    if(c&&c[r.id]){shown=c[r.id];$('dpnc').textContent=shown;moFadeIn($('dpnc'),260);btn.innerHTML=ms('content_copy')+'Copy'}};
+   listInv();devCounts()};
+  /* the code maker: pick how many (1-20); the new codes line up (hidden) like backup codes */
   $('dpxo').onclick=()=>{const L=$('layer');let n=4;
    L.innerHTML=`<div class="modal"><div class="dlg dpmkw" role="dialog" aria-modal="true" aria-labelledby="dpmkh"><h2 id="dpmkh">Make invite codes</h2><p class="dplab">How many? Each code works once, for any email.</p>
     <div class="dpnums" role="radiogroup" aria-label="How many codes">${Array.from({length:20},(_,i)=>i+1).map(k=>`<button type="button" role="radio" aria-checked="${k===n}" class="${k===n?'on':''}" data-dpn="${k}">${k}</button>`).join('')}</div>
@@ -3327,10 +3372,12 @@ async function devTab(t){const B=$('dpb');if(!B)return;B.dataset.tab=t;const liv
    const md=L.querySelector('.modal'),go=$('dpgo'),close=()=>{moClose(md);listInv();devCounts()};$('mx').onclick=close;md.onclick=e=>{if(e.target===md)close()};md.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
    md.querySelectorAll('[data-dpn]').forEach(b=>b.onclick=()=>{n=+b.dataset.dpn;md.querySelectorAll('[data-dpn]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});go.textContent=`Make ${n} code${n===1?'':'s'}`});
    go.onclick=async()=>{go.disabled=true;go.textContent='Making…';const r=await devPost({op:'invite_open',count:n});go.disabled=false;go.textContent=`Make ${n} more`;if(!r.ok)return toast(r.msg);
-    $('dpout').innerHTML=`<ol class="dpbk">${r.codes.map(c=>`<li data-k="${esc(c)}"><code>${esc(c)}</code><button type="button" class="dpico" data-dpc1="${esc(c)}" aria-label="Copy ${esc(c)}" title="Copy">${ms('content_copy')}</button></li>`).join('')}</ol><button type="button" class="dpbtn" id="dpall">${ms('content_copy')}Copy all ${r.codes.length}</button>`;
-    moStagger([...$('dpout').querySelectorAll('[data-k]')]);moFadeIn($('dpall'),300);
-    $('dpall').onclick=e=>dpCopy(r.codes.join('\n'),`Copied ${r.codes.length} code${r.codes.length===1?'':'s'}`,e.currentTarget);
-    $('dpout').querySelectorAll('[data-dpc1]').forEach(b=>b.onclick=()=>dpCopy(b.dataset.dpc1,'',b))};setTimeout(()=>go.focus(),30)};
+    let shown=null;const out=$('dpout'),N=r.ids.length;
+    const draw=()=>{out.innerHTML=`<ol class="dpbk">${r.ids.map(id=>`<li data-k="${id}"><code>${shown?esc(shown[id]||''):DOTS}</code>${shown?`<button type="button" class="dpico" data-dpc1="${esc(shown[id]||'')}" aria-label="Copy ${esc(shown[id]||'')}" title="Copy">${ms('content_copy')}</button>`:''}</li>`).join('')}</ol><button type="button" class="dpbtn" id="dpall">${ms(shown?'content_copy':'visibility')}${shown?`Copy all ${N}`:N===1?'Reveal it':`Reveal all ${N}`}</button>`;
+     out.querySelectorAll('[data-dpc1]').forEach(b=>b.onclick=()=>dpCopy(b.dataset.dpc1,'',b));
+     $('dpall').onclick=async e=>{const btn=e.currentTarget;if(shown)return dpCopy(r.ids.map(id=>shown[id]).filter(Boolean).join('\n'),`Copied ${N} code${N===1?'':'s'}`,btn);
+      btn.disabled=true;const c=await dpReveal(r.ids);if(btn.isConnected)btn.disabled=false;if(c&&out.isConnected){shown=c;draw();out.querySelectorAll('code').forEach(x=>moFadeIn(x,260))}}};
+    draw();moStagger([...out.querySelectorAll('[data-k]')]);moFadeIn($('dpall'),300)};setTimeout(()=>go.focus(),30)};
   listInv()}
  if(t==='lg'){const j=await devPost({op:'log'});if(!j.ok)return paint(dpEmpty('error',esc(j.msg)));
   let n=30;const html=()=>j.log.length?`<ul class="dplog">${j.log.slice(0,n).map(l=>`<li data-k="${l.at}-${l.what.length}"><span>${esc(l.what)}</span><time datetime="${new Date(l.at).toISOString()}" title="${dpDate(l.at)}">${dpAgo(l.at)}</time></li>`).join('')}</ul>${j.log.length>n?'<button type="button" class="lnk dpmore" id="dpmore">Show more</button>':''}`:dpEmpty('history','Nothing yet.');

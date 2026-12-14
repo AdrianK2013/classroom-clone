@@ -3,12 +3,14 @@
 // Security:
 //  - Only the owner's account (OWNER_EMAIL) can use it. Every request needs the owner's sign-in token AND a
 //    dev-panel token, and both are checked here on the server, so nothing in the browser can fake it.
-//  - Opening the panel needs a fresh code from the owner's authenticator app (two-step verification must be on).
-//    The dev-panel token lasts 15 minutes, then the panel locks again.
-//  - Wrong codes count towards the same lock as sign-in (5 wrong = 15 minutes), plus a per-network limit.
+//  - Opening the panel needs the owner's password (an email code if the account signs in with Google/Apple and
+//    has no password). The browser locks the panel again after 5 minutes away or idle, and on refresh.
+//  - Invite codes are never sent to the browser as text: it gets a private id for each one, and seeing the real
+//    codes needs a fresh code (by email, or from the authenticator app), which unlocks them for 30 minutes.
+//  - Wrong passwords and codes count towards a lock (5 wrong = 15 minutes), plus a per-network limit.
 //  - Everything done in the panel is written to an activity log.
 import { list } from '@vercel/blob';
-import { invNewCode, isTrusted, newTrust } from './acct.js';
+import { invNewCode } from './acct.js';
 import { env, readJ, writeJ, h, signToken, readToken, isOwnerId, totpCheck, unseal, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor } from '../lib/core.js';
 
 const PANEL_MS = 12 * 3600e3;   // the browser also locks it after 5 minutes away or idle, and on refresh
@@ -42,6 +44,9 @@ async function ownerFrom(req) {
 }
 
 const show = c => c.slice(0, 4) + '-' + c.slice(4);
+const hid = c => h('invh|' + c, 24);              // a code's private id (can't be turned back into the code)
+const REVEAL_MS = 30 * 60e3;
+const DOTS = /\b[A-Z0-9]{4}-[A-Z0-9]{4}\b/g;     // codes in old activity entries are hidden too
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -57,33 +62,57 @@ export default async function handler(req, res) {
 
   // ----- open the panel: needs a fresh authenticator code -----
   if (op === 'open') {
-    const { acct, path, eid } = own;
-    if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong codes. Wait 15 minutes and try again.');
-    // an email code sent to the owner's email, or a code from the authenticator app (if it's set up)
-    const owner = cleanEmail(env().ownerEmail);
-    let st = -1;
-    if (body.code === 'trust') st = isTrusted(acct, eid, body.trust) ? (acct.tstep || 0) : -1;
-    else if (body.code === 'email') st = (await emailProof(body.eproof, owner && owner.id)) ? (acct.tstep || 0) : -1;
-    else if (acct.totp) st = totpCheck(unseal(acct.totp), body.code, acct.tstep);
-    else return bad(res, 400, 'use_email', 'Use “Email me a code”. Your account doesn’t have an authenticator app set up.');
-    if (body.code === 'trust' && st < 0) return bad(res, 401, 'untrusted', 'This browser isn’t trusted anymore. Get a code to open the dev panel.');
-    if (st < 0) {
+    const { acct, path } = own;
+    if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong tries. Wait 15 minutes and try again.');
+    const hasPassword = !acct.dk;                 // Google/Apple accounts don't have a password
+    let ok = false;
+    if (hasPassword) {
+      if (body.code !== 'password') return bad(res, 400, 'use_password', 'Enter your password to open the dev panel.');
+      const ver = String(body.ver || '');
+      ok = /^[a-f0-9]{64}$/.test(ver) && !!acct.vh && acct.vh === h('ver|' + ver);
+    } else {
+      if (body.code !== 'email') return bad(res, 400, 'use_email', 'Your account signs in with Google or Apple, so it has no password. Use “Email me a code”.');
+      const owner = cleanEmail(env().ownerEmail);
+      ok = !!(await emailProof(body.eproof, owner && owner.id));
+    }
+    if (!ok) {
       acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; }
       await writeJ(path, acct);
       it.n++; if (it.n >= 10) it.until = Date.now() + 30 * 60e3; tries.set(ip, it);
-      await logIt('Wrong code when opening the dev panel');
+      await logIt(hasPassword ? 'Wrong password when opening the dev panel' : 'Wrong code when opening the dev panel');
       await wait(600);
-      return bad(res, 401, 'bad_2fa', body.code === 'email' ? 'That email code didn’t work. Try again.' : 'That code didn’t work. Use the newest code from your authenticator app.');
+      return bad(res, 401, hasPassword ? 'bad_password' : 'bad_2fa', hasPassword ? 'That password isn’t right.' : 'That email code didn’t work. Try again.');
     }
-    const trust = body.code === 'trust' ? undefined : newTrust(acct, eid, body.remember);
-    acct.tstep = st; acct.tf = 0; await writeJ(path, acct); tries.delete(ip);
-    await logIt(body.code === 'trust' ? 'Opened the dev panel (trusted browser)' : 'Opened the dev panel');
-    return res.status(200).json({ trust, panel: signToken({ k: 'panel', a: eid, v: acct.v, exp: Date.now() + PANEL_MS }), until: Date.now() + PANEL_MS });
+    acct.tf = 0; await writeJ(path, acct); tries.delete(ip);
+    await logIt('Opened the dev panel');
+    return res.status(200).json({ panel: signToken({ k: 'panel', a: own.eid, v: acct.v, exp: Date.now() + PANEL_MS }), until: Date.now() + PANEL_MS, password: hasPassword });
   }
 
   // ----- everything else needs the 15-minute panel token too -----
   const p = readToken(String(req.headers['x-panel'] || ''));
   if (!p || p.k !== 'panel' || p.a !== own.eid || p.v !== own.acct.v) return bad(res, 401, 'panel_locked', 'The dev panel locked. Enter your authenticator code again.');
+
+  // Seeing invite codes needs a fresh code (by email, or from the authenticator app if it's set up).
+  if (op === 'reveal_open') {
+    const { acct, path } = own;
+    if ((acct.tlock || 0) > Date.now()) return bad(res, 429, 'locked', 'Too many wrong tries. Wait 15 minutes and try again.');
+    const owner = cleanEmail(env().ownerEmail);
+    let st = -1;
+    if (body.code === 'email') st = (await emailProof(body.eproof, owner && owner.id)) ? (acct.tstep || 0) : -1;
+    else if (acct.totp) st = totpCheck(unseal(acct.totp), body.code, acct.tstep);
+    else return bad(res, 400, 'use_email', 'Use “Email me a code”. Your account doesn’t have an authenticator app set up.');
+    if (st < 0) {
+      acct.tf = (acct.tf || 0) + 1; if (acct.tf >= 5) { acct.tlock = Date.now() + 15 * 60e3; acct.tf = 0; }
+      await writeJ(path, acct);
+      it.n++; if (it.n >= 10) it.until = Date.now() + 30 * 60e3; tries.set(ip, it);
+      await wait(600);
+      return bad(res, 401, 'bad_2fa', body.code === 'email' ? 'That email code didn’t work. Try again.' : 'That code didn’t work. Use the newest code from your authenticator app.');
+    }
+    acct.tstep = st; acct.tf = 0; await writeJ(path, acct);
+    await logIt('Unlocked invite codes to see them');
+    return res.status(200).json({ reveal: signToken({ k: 'reveal', a: own.eid, v: own.acct.v, exp: Date.now() + REVEAL_MS }), until: Date.now() + REVEAL_MS, totp: !!acct.totp });
+  }
+  if (op === 'reveal_how') return res.status(200).json({ totp: !!own.acct.totp });
 
   if (op === 'stats') {
     const e = env();
@@ -174,36 +203,46 @@ export default async function handler(req, res) {
     if (em.bad) return bad(res, 400, 'disposable', 'That’s a throwaway email address.');
     if (await readJ(`acct/${h('email|' + em.id, 32)}.json`)) return bad(res, 400, 'has_account', 'That email already has an account.');
     const c = await invNewCode({ by: own.eid, email: em.id, show: em.shown });
-    await logIt(`Made invite code ${show(c)} for ${em.shown}`);
-    return res.status(200).json({ code: show(c), email: em.shown });
+    await logIt(`Made an invite code for ${em.shown}`);
+    return res.status(200).json({ id: hid(c), email: em.shown });
   }
 
   // One-time codes for any email, made in a batch (1 to 20 at a time).
   if (op === 'invite_open') {
     const n = Number(body.count || 1);
     if (!Number.isInteger(n) || n < 1 || n > 20) return bad(res, 400, 'bad_count', 'Pick how many codes to make (1 to 20).');
-    const codes = [];
-    for (let i = 0; i < n; i++) codes.push(show(await invNewCode({ by: own.eid, open: true })));
+    const ids = [];
+    for (let i = 0; i < n; i++) ids.push(hid(await invNewCode({ by: own.eid, open: true })));
     await logIt(`Made ${n} one-time code${n === 1 ? '' : 's'} (any email)`);
-    return res.status(200).json({ codes });
+    return res.status(200).json({ ids });
   }
 
   if (op === 'invites') {
     const recs = (await Promise.all((await all('inv/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1] && (x[1].email || x[1].open));
     const rows = await Promise.all(recs.map(async ([c, r]) => {
       const u = r.used ? await readJ(`acct/${r.used}.json`) : null;
-      return { code: show(c), email: r.show || '', any: !!r.open, made: r.at || 0, status: r.used ? 'used' : r.off ? 'cancelled' : 'unused', usedAt: r.usedAt || 0, usedBy: u ? u.em || '' : '' };
+      return { id: hid(c), email: r.show || '', any: !!r.open, made: r.at || 0, status: r.used ? 'used' : r.off ? 'cancelled' : 'unused', usedAt: r.usedAt || 0, usedBy: u ? u.em || '' : '' };
     }));
     return res.status(200).json({ invites: rows.sort((x, y) => y.made - x.made) });
   }
 
+  // The real codes for some ids (needs the reveal token from 'reveal_open').
+  if (op === 'invite_reveal') {
+    const t = readToken(String(req.headers['x-reveal'] || ''));
+    if (!t || t.k !== 'reveal' || t.a !== own.eid || t.v !== own.acct.v) return bad(res, 401, 'reveal_locked', 'Enter a code to see invite codes.');
+    const want = new Set((Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 200));
+    const recs = (await Promise.all((await all('inv/')).map(async pth => [idOf(pth), await readJ(pth)]))).filter(x => x[1] && (x[1].email || x[1].open) && want.has(hid(x[0])));
+    return res.status(200).json({ codes: Object.fromEntries(recs.map(([c]) => [hid(c), show(c)])) });
+  }
+
   if (op === 'invite_off') {
-    const c = String(body.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const r = c.length === 8 ? await readJ(`inv/${c}.json`) : null;
+    const id = String(body.id || '');
+    const hit = /^[a-f0-9]{24}$/.test(id) ? (await all('inv/')).map(idOf).find(c => hid(c) === id) : null;
+    const r = hit ? await readJ(`inv/${hit}.json`) : null;
     if (!r) return bad(res, 404, 'no_code', 'That code doesn’t exist.');
     if (r.used) return bad(res, 400, 'used', 'That code was already used.');
-    r.off = true; await writeJ(`inv/${c}.json`, r);
-    await logIt(`Cancelled invite code ${show(c)} (${r.show || ''})`);
+    r.off = true; await writeJ(`inv/${hit}.json`, r);
+    await logIt(`Cancelled an invite code (${r.show || 'any email'})`);
     return res.status(200).json({ ok: true });
   }
 
@@ -231,7 +270,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  if (op === 'log') return res.status(200).json({ log: (await readJ(LOG)) || [] });
+  if (op === 'log') return res.status(200).json({ log: ((await readJ(LOG)) || []).map(l => ({ at: l.at, what: String(l.what || '').replace(DOTS, '••••-••••') })) });
 
   if (op === 'close') { await logIt('Locked the dev panel'); return res.status(200).json({ ok: true }); }
 
