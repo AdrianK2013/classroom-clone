@@ -30,6 +30,7 @@ a{cursor:pointer}
 .ms{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:24px;line-height:1;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-feature-settings:"liga";user-select:none;width:1em;height:1em;overflow:hidden;flex:none}
 .ib{width:40px;height:40px;border-radius:50%;border:0;background:none;display:inline-grid;place-items:center;color:var(--mute);flex:none;padding:0}
 .ib:hover{background:var(--hover)}
+a.ib,a.pillo{text-decoration:none}
 .hide{display:none!important}[hidden]{display:none!important}
 .sp{flex:1}
 .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font:500 14px var(--hd);flex:none;background:#7b1fa2;border:0;padding:0}
@@ -1097,6 +1098,14 @@ html.needauth body>*:not(#authgate):not(.cprompt){display:none!important}
 .ssearch .ms{color:var(--mute);font-size:20px}
 .ssearch input{flex:1;min-width:0;border:0;outline:0;background:none;font:14px var(--hd)}
 .slist{flex:1;overflow-y:auto;padding:0 8px 12px;min-height:0}
+.sfoot{flex:none;margin-top:auto;padding:8px;border-top:1px solid var(--line)}
+.sme{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 8px;border:0;border-radius:24px;background:none;cursor:pointer;color:var(--ink);font:500 14px var(--hd);text-align:left}
+.sme:hover{background:var(--hover)}.sme[aria-expanded=true]{background:var(--hover)}
+.sme .smeav{width:32px;height:32px;font-size:15px;flex:none;margin:0}.sme .smeav img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.smet{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tutor.big.mini:not(.shov) .sfoot{padding:8px 0;border-top:0;display:flex;justify-content:center}.tutor.big.mini:not(.shov) .sme{width:48px;padding:8px;justify-content:center}.tutor.big.mini:not(.shov) .smet{display:none}
+.acct.inai{position:absolute;left:12px;right:auto;top:auto;bottom:72px;max-height:calc(100% - 88px);z-index:30}
+@media(max-width:900px){.acct.inai{left:8px;right:8px;width:auto;bottom:68px}}
 .slab{font:500 12px/16px var(--hd);color:var(--mute);padding:14px 12px 6px;display:flex;align-items:center;gap:6px}
 .slab .ms{font-size:16px}
 .crow{display:flex;align-items:center;gap:4px;border-radius:20px;padding:0 2px 0 14px;min-height:40px;cursor:pointer}
@@ -1401,6 +1410,7 @@ html.dark .wimgb{background:repeating-conic-gradient(#2a2a2a 0 25%,#222 0 50%) 5
   <div class="sh"><button class="ib" id="smini" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true"><span class="ms">left_panel_close</span></button><button class="newbtn" id="snew" title="New chat"><span class="ms">edit_square</span><span class="nt">New chat</span></button><button class="ib" id="sclose" aria-label="Close chat list" title="Close list"><span class="ms">close</span></button></div>
   <button class="ib" id="ssbtn" title="Search chats" aria-label="Search chats"><span class="ms">search</span></button><label class="ssearch"><span class="ms">search</span><input id="sq" type="search" placeholder="Search chats" aria-label="Search chats"></label>
   <div class="slist" id="slist"></div>
+  <div class="sfoot"><button type="button" class="sme" id="sme" aria-haspopup="dialog" aria-expanded="false" title="Your profile"><span class="av smeav" id="smeAv">S</span><span class="smet" id="smeName">Your profile</span></button></div>
  </aside>
  <div class="tmain">
   <div class="thead">
@@ -1619,12 +1629,15 @@ function styleHTML(){const cur=persona().id;return `<div class="chips">${PERS.ma
 function whereHTML(){const o=person(S.ai.opener);return `<div class="hintline"><span class="ms">info</span><span>${o?`Click <b>${esc(o.name)}</b>'s profile picture ${o.classes?(()=>{const cs=o.classes.filter(c=>c.teacher===o.name);return cs.length>1?`(on any of their ${cs.length} class cards, in Stream or in People)`:cs.length?`(on the ${esc(cs[0].name)} card, in Stream or in People)`:`(in Stream or People for ${esc(o.cls.name)})`})():'(in any class › People)'} to open the AI chat. You’ll need your lock code to get in.`:'Pick a person above.'}</span></div>`}
 function rerender(){({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings,arch:renderArchived})[view.name]()}
 function setOpener(id){if(!person(id))return;S.ai.opener=id;save();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast(person(id).name+' now opens the AI chat')}
-function setStyle(id){if(persLocked(id))return upgradeSoon();S.ai.style=id;save();applyPersona();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast(persona().name+' will answer your questions')}
+function setStyle(id){if(persLocked(id))return upgradeSoon();S.ai.style=id;save();applyPersona();if(typeof persRepaint==='function')persRepaint();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast(persona().name+' will answer your questions')}
 function profCtx(id){const v=ctxFromView();if(v)return v;const p=person(id);return p&&p.cls?{cls:p.cls}:null}
 const main=$('main'),rail=$('rail'),tabsEl=$('tabs'),tabList=$('tabList');
 let view={name:'home'},openItem=null,todoTab='assigned',todoCls='all',cwFilter='all',collapsed={},dueOpen=true;
 const toast=t=>{document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),240)},2800)};
 const ms=n=>`<span class="ms">${n}</span>`;
+/* Each class's real Google Drive folder (from Classroom). Opens in a new tab, like Classroom does. */
+const FOLD={"va":"1hP-q1SDkE7lotmniYq4zieDQNdwT8PAMGZNJq9UmsHKCXOXF57aB7C15IUE_x_y9TG4J4Qj0","gt":"19gE1SkhBu_C8nSSpsGvuB56GxWNgdtyayK3JNCXH2zdLl9weF5rmx1P4pv1IUwps9hy1hyoB","fr":"1T7QK2r4FN0CiaVe4vpHWkORV5L2WHWTiH2szGuZLtiWxpYM95G2SD1TO3Sm6fYk-Cjwc7FL6","pe":"1adU2b1kxabP3Vegt7BFX1-EMyfEQ4072IOCfUA_of_bx3yd0h8C08-WFdp9Z8nBffyal_HYw","sci":"1_NDCEej3BT0uxhyFGFMIn86rS0MkSrsvFe7mldLbR0__RXwHIASHoQIosOD1tiZqIz5ZYp94","dr":"1VDa-mHgdKby2NAFRY62OA6hC2r2p3d9pgp-y1mIYIYdT_N2i3Z9xoSi7xN3iEyWJuX7PJz7u","hi":"1-oIVM1dN66spgu2KlXdG_zd5CSocw00HslL711L60l-cfoQJFRj4FBo2mHIDcZu8nhOsb2_C","ma":"1p2x9k_vTb7fE2fyb6uXagaRhwAXsRZrq-oSeYY7ntG4Io9lwPpUyllnPkUTWSIsW0Fq8OVUb","la":"1FIj3yAw7Q0n11HEqUEP7L-tIcT4lplTxFy-U0TFJ8f8WjE4cEwG7XZDDYqvR6tB9kvgounoT"};
+const foldUrl=id=>FOLD[id]?'https://drive.google.com/drive/folders/'+FOLD[id]:'';
 /* ===== Motion helpers: things enter, leave and move smoothly. All of them do nothing when the device asks for less motion. ===== */
 const MOE={std:'cubic-bezier(.2,0,0,1)',dec:'cubic-bezier(.05,.7,.1,1)',acc:'cubic-bezier(.3,0,.8,.15)'};
 function noMotion(){return !(document.body&&document.body.animate)||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
@@ -1695,7 +1708,7 @@ function card(c){const op=S.ai.opener==='n:'+c.teacher;
  return `<article class="card" data-cid="${esc(c.id)}"><div class="ch ${c.light?'lightb':''}" data-cls="${esc(c.id)}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<span class="t" title="${esc(c.name)}">${esc(c.name)}</span><span class="tn">${esc(c.teacher)}</span></div>
  <div class="cav ${op?'opn':''}" ${op?`data-prof="n:${esc(c.teacher)}" role="button" tabindex="0" aria-label="${esc(c.teacher)}"`:''} style="background:${esc(tchColor(c.teacher))}">${esc(ini(c.teacher))}</div>
  <div class="cb">${c.work.filter(a=>isWork(a)&&!isDone(a)&&a.due&&pD(a.due)>=pD(d(0))&&pD(a.due)<=pD(d(6))).sort((x,y)=>x.due.localeCompare(y.due)).slice(0,2).map(a=>`<div class="dl">Due ${esc(dueWord(a.due))}</div><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${esc(a.title)}</a>`).join('')}</div>
- <div class="cf"><button class="ib" title="Open your work for &quot;${esc(c.name)}&quot;" aria-label="Open your work" data-cls="${esc(c.id)}" data-tab="work">${ms('assignment_ind')}</button><button class="ib" title="Open folder for &quot;${esc(c.name)}&quot;" aria-label="Open class folder" data-toast="Class folders aren't part of this demo">${ms('folder_open')}</button><button class="ib" title="Class options" aria-label="Options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" data-cmenu="${esc(c.id)}">${ms('more_vert')}</button></div></article>`}
+ <div class="cf"><button class="ib" title="Open your work for &quot;${esc(c.name)}&quot;" aria-label="Open your work" data-cls="${esc(c.id)}" data-tab="work">${ms('assignment_ind')}</button>${foldUrl(c.id)?`<a class="ib" href="${foldUrl(c.id)}" target="_blank" rel="noopener noreferrer" title="Open folder for &quot;${esc(c.name)}&quot; in Google Drive" aria-label="Open folder for ${esc(c.name)} in Google Drive">${ms('folder_open')}</a>`:`<button class="ib" title="Open folder for &quot;${esc(c.name)}&quot;" aria-label="Open class folder" data-toast="This class has no folder yet">${ms('folder_open')}</button>`}<button class="ib" title="Class options" aria-label="Options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" data-cmenu="${esc(c.id)}">${ms('more_vert')}</button></div></article>`}
 
 /* ===== Small pop-up menus (class card ⋮, your own posts ⋮). Arrow keys move, Escape closes. ===== */
 let POP=null;
@@ -1766,7 +1779,7 @@ function cdOver(d){const L=[...d.box.children],t=L.find(x=>{if(x===d.card)return
  d.box.insertBefore(d.card,from<to?t.nextSibling:t);cdBase(d);cdPlace(d);
  if(still)L.forEach(x=>{if(x===d.card)return;const a=before.get(x),b=cdLay(x),dx=a.left-b.l,dy=a.top-b.t;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
   x.style.transition='none';x.style.transform=`translate(${dx}px,${dy}px)`;void x.offsetWidth;x.style.transition='transform .2s cubic-bezier(.2,0,0,1)';x.style.transform='';clearTimeout(x._ft);x._ft=setTimeout(()=>{x.style.transition=''},220)})}
-document.addEventListener('pointerdown',e=>{if(CD||e.button!==0||!e.isPrimary)return;const card=e.target.closest('.cards>.card[data-cid]');if(!card||e.target.closest('button,input,textarea,[contenteditable],.cav.opn'))return;
+document.addEventListener('pointerdown',e=>{if(CD||e.button!==0||!e.isPrimary)return;const card=e.target.closest('.cards>.card[data-cid]');if(!card||e.target.closest('button,a[href],input,textarea,[contenteditable],.cav.opn'))return;
  const r=card.getBoundingClientRect();CD={card,box:card.parentNode,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,touch:e.pointerType!=='mouse',on:false,id:e.pointerId};
  if(CD.touch){const d=CD;d.hold=setTimeout(()=>{if(CD===d&&!d.on)cdStart(d)},380)}},true);
 document.addEventListener('pointermove',e=>{const d=CD;if(!d||e.pointerId!==d.id)return;d.x=e.clientX;d.y=e.clientY;
@@ -1810,7 +1823,7 @@ function renderClass(){
   const shown=tops.filter(x=>cwFilter==='all'||cwFilter===x),named=shown.filter(Boolean);
   const allC=named.length&&named.every(x=>collapsed[c.id+'|'+x]);
   h=`<div class="cw"><div class="cwtop"><div class="tf"><label for="tfil">Topic filter</label><select id="tfil"><option value="all">All topics</option>${tops.filter(x=>x).map(x=>`<option value="${esc(x)}" ${cwFilter===x?'selected':''}>${esc(x)}</option>`).join('')}</select>${ms('arrow_drop_down')}</div><div class="sp"></div>
-  ${c.teacher==='You'?`<button class="pillf" id="newAsg">${ms('add')}Create</button>`:''}<button class="pillo" data-go="todo">${ms('assignment_ind')}View your work</button>${named.length?`<button class="lnk" id="colAll">${ms(allC?'expand_all':'collapse_all')}${allC?'Expand all':'Collapse all'}</button>`:''}</div>
+  ${c.teacher==='You'?`<button class="pillf" id="newAsg">${ms('add')}Create</button>`:''}<button class="pillo" data-go="todo">${ms('assignment_ind')}View your work</button>${foldUrl(c.id)?`<a class="pillo" href="${foldUrl(c.id)}" target="_blank" rel="noopener noreferrer" aria-label="Class Drive folder (opens Google Drive in a new tab)">${ms('folder_open')}Class Drive folder</a>`:''}${named.length?`<button class="lnk" id="colAll">${ms(allC?'expand_all':'collapse_all')}${allC?'Expand all':'Collapse all'}</button>`:''}</div>
   ${shown.map(tp=>{const k=c.id+'|'+tp,ws=c.work.filter(a=>(a.topic||'')===tp),shut=tp&&collapsed[k];return `<section${tp?'':' class="notopic"'}>${tp?`<div class="tph"><h2>${esc(tp)}</h2><button class="ib" data-col="${esc(k)}" aria-label="${shut?'Expand':'Collapse'} topic">${ms(shut?'expand_more':'expand_less')}</button><button class="ib" aria-label="Topic options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>`:''}
    ${shut?'':ws.length?ws.map(a=>{const o=openItem===a.id,[st,cl]=stat(a),s=S.subs[a.id];return `<div class="cwi ${o?'open':''}"><div class="cwr" data-open="${esc(a.id)}"><span class="ic ${a.type==='mat'?'mat':''}">${ms(icoFor(a))}</span><span class="tt" data-open="${esc(a.id)}" aria-expanded="${o}">${esc(a.title)}</span><span class="rt">${a.type==='mat'?'Posted '+esc(fD(a.posted)):a.due?(a.due===d(0)?'Due Today':'Due '+esc(fD(a.due)))+(a.tm?', '+esc(a.tm):''):'No due date'}</span><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>
     ${o?`<div class="cwd"><div class="pd"><span>${a.posted?'Posted '+esc(fD(a.posted)):''}</span>${a.type==='mat'?'':`<span class="st ${cl}">${st}</span>`}</div>${a.desc?`<p>${esc(a.desc)}</p>`:''}${attGrid(a.att,a.id)}${a.type==='mat'?'':`<h3>Your work</h3>${s&&s.files.length?`<div class="atts">${s.files.map((f,i)=>`<div class="att">${fileName(f,a.id,i)}${fileThumb(f,a.id,i)}</div>`).join('')}</div>`:'<p style="color:var(--mute);margin:0">Nothing attached yet.</p>'}`}</div><div class="cwfoot"><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${a.type==='mat'?'View material':'View instructions'}</a></div>`:''}</div>`}).join(''):'<p style="color:var(--mute);padding:12px 20px">Nothing here yet.</p>'}</section>`}).join('')}</div>`;
@@ -1973,7 +1986,7 @@ function squarePhoto(f){return new Promise((ok,no)=>{const u=URL.createObjectURL
  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 function meFace(){return S.myPhoto?`<img class="mei" src="${esc(S.myPhoto)}" alt="">`:esc(myIni())}
 function myIni(){const n=(S.myName||'').trim();return n?n[0].toUpperCase():'S'}
-function paintMe(){const f=meFace();$('acctBtn').innerHTML=f;const b=$('bigAv');if(b)b.innerHTML=f+`<span class="cam">${ms('photo_camera')}</span>`;document.querySelectorAll('.meav,.gme').forEach(e=>e.innerHTML=f)}
+function paintMe(){const f=meFace();$('acctBtn').innerHTML=f;{const a=$('smeAv'),n=$('smeName');if(a)a.innerHTML=f;if(n)n.textContent=(S.myName||'').trim()||'Your profile';const b=$('sme');if(b)b.setAttribute('aria-label',((S.myName||'').trim()||'Your')+' profile and settings')}const b=$('bigAv');if(b)b.innerHTML=f+`<span class="cam">${ms('photo_camera')}</span>`;document.querySelectorAll('.meav,.gme').forEach(e=>e.innerHTML=f)}
 const SETOPEN=new Set(['access']);
 function renderSettings(){setHeader(null,false,'Settings');
  /* On the free plan only some models/efforts work: show which, and what is really used. (Owner: everything.) */
@@ -2001,7 +2014,7 @@ function renderSettings(){setHeader(null,false,'Settings');
 </div></div></details>${featSecHTML()}<details class="sgrp" data-sec="chats"${SETOPEN.has('chats')?' open':''}><summary><span class="ms">forum</span><span><b>Chats &amp; classmates</b><small>Chat history, classmate groups</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Chat history</h2><p>${S.chats.length} chat${S.chats.length===1?'':'s'} (${S.chats.filter(c=>c.pinned).length} saved), ${SY.mode?'synced to your account':'stored only in this browser'}.</p><button class="btn" id="clrH" ${S.chats.length?'':'disabled'}>Clear chat history</button></div>
  <div class="bx setbx"><h2>Classmate groups</h2><p>${S.groups.map(g=>`<b>${esc(g.name)}</b> (${(g.kids||[]).length})`).join(' · ')}</p><button class="btn" id="edGrp">Edit groups</button></div>
  </div></details><details class="sgrp" data-sec="acct"${SETOPEN.has('acct')?' open':''}><summary><span class="ms">account_circle</span><span><b>Account</b><small>Sign-in, password, devices, two-step verification, ${PROXY?'AI plan':'API key'}</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Account &amp; sync</h2><div class="syncbox setsync"></div></div>${devBoxHTML()}
- ${PROXY&&sessGet()&&(()=>{try{return localStorage.getItem('clone.ai.plan')==='owner'}catch(_){return false}})()?`<div class="bx setbx"><h2>Dev panel</h2><p class="small" style="margin-top:0">Only you can see this. Accept or decline people who want to join, see every account, ban people, and check the site’s limits. It opens with your password and locks after 5 minutes away.</p><button type="button" class="pill" id="devOpen">${ms('admin_panel_settings')}Open dev panel</button></div>`:''}
+ ${PROXY&&sessGet()&&(()=>{try{return localStorage.getItem('clone.ai.plan')==='owner'}catch(_){return false}})()?`<div class="bx setbx"><h2>Dev panel</h2><p class="small" style="margin-top:0">Only you can see this. Accept or decline people who want to join, see every account, ban people, and check the site’s limits. It opens with your password and locks 30 seconds after you leave the screen.</p><button type="button" class="pill" id="devOpen">${ms('admin_panel_settings')}Open dev panel</button></div>`:''}
  ${PROXY?`${(()=>{let pl='';try{pl=localStorage.getItem('clone.ai.plan')||''}catch(_){}return pl==='owner'})()?`<div class="bx setbx"><h2>AI access</h2><p class="small" style="color:#137333;margin-top:0"><b>Server lock is on.</b> The AI key is kept safely on your Vercel server. Everyone opens the AI with their own personal code; their account decides what they get.</p><p class="small">${SRVOWNER?'<b>Owner account is set</b> — it has full, unlimited AI.':'<b>No owner account yet.</b> Add <code>OWNER_EMAIL</code> in Vercel (your account’s email) and redeploy to give it full, unlimited AI.'}</p><p class="small"><b>Visitors:</b> new accounts need your OK. Accept or decline them in the dev panel (Requests).</p><ul class="small" style="margin:4px 0 8px;padding-left:20px"><li><b>Free</b> ${ACCTOK?`(on): ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} messages a day · Haiku at Low effort · short answers`:'(off — sign-up isn’t set up yet: add <code>CLERK_PUBLISHABLE_KEY</code> and <code>CLERK_SECRET_KEY</code> in Vercel)'}</li></ul><p class="small">Change the daily limit with <code>AI_FREE_MSGS</code> in Vercel.</p>`:`<div class="bx setbx"><h2>Your AI plan</h2><p class="small" style="margin-top:0"><b>Free</b>: ${(PLANS&&PLANS.free&&PLANS.free.msgs)||3} AI messages a day with the fastest model. They reset at midnight (Toronto time). The ${(PLANS&&PLANS.price)||'$35/month'} upgrade isn’t open yet. It will add more messages, smarter models, higher effort, web search and files.</p>`}</div>`:`<div class="bx setbx"><h2>Anthropic API key</h2>
  <p class="small">${hasClaude()?'Inside Claude, the AI runs on your Claude account, so no key is needed. Claude pages can’t connect to outside services, so a key only works when this site runs on its own (like your Vercel website).':'The key goes straight from this browser to Anthropic and is saved only in this browser. Get one at console.anthropic.com.'}</p>
  <div class="keyrow"><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="${getKey()?'Saved key ending in …'+esc(getKey().slice(-4)):'sk-ant-…'}" aria-label="Anthropic API key"><button class="btn" id="keySave" type="button">Save key</button>${getKey()?'<button class="lnk" id="keyDel" type="button">Remove</button>':''}</div>
@@ -2118,7 +2131,7 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('#plusBtn,#plusMenu'))$('plusMenu').classList.add('hide');
  /* The profile menu only closes on a real click outside it. It stays open for clicks in a pop-up opened from it
     (#layer), on a toast, or on a button that was redrawn by its own click (no longer on the page). */
- if(e.target.isConnected&&!e.target.closest('#acct,#acctBtn,#layer,.toast,.cprompt'))$('acct').classList.add('hide');
+ if(e.target.isConnected&&!e.target.closest('#acct,#acctBtn,#sme,#layer,.toast,.cprompt'))$('acct').classList.add('hide');
  const t=e.target.closest('[data-go],[data-cls],[data-asg],[data-act],[data-open],[data-toast],[data-prof],[data-pick],[data-style],[data-col],[data-tt]');
  if(!t)return;
  if(t.dataset.pick){setOpener(t.dataset.pick);return}
@@ -2146,7 +2159,14 @@ $('appsMenu').addEventListener('click',e=>{e.stopPropagation();const t=e.target.
  setTimeout(()=>{$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false')},50)});
 document.addEventListener('click',e=>{if(!e.target.closest('#appsMenu,#appsBtn')){$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('appsMenu').classList.contains('hide')){e.stopImmediatePropagation();$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false');$('appsBtn').focus()}});
-$('acctBtn').onclick=e=>{e.stopPropagation();const a=$('acct');$('appsMenu').classList.add('hide');if(a.classList.contains('hide')){withCode(()=>{renderAcct();a.classList.remove('hide');dodge(a)},'open your profile',true)}else a.classList.add('hide')};
+$('acctBtn').onclick=e=>{e.stopPropagation();const a=$('acct');$('appsMenu').classList.add('hide');acctHome();if(a.classList.contains('hide')){withCode(()=>{renderAcct();a.classList.remove('hide');dodge(a)},'open your profile',true)}else a.classList.add('hide')};
+/* In the AI, the same profile menu opens from your picture at the bottom left (it moves into the AI while open). */
+const acctHome=()=>{const a=$('acct');if(a.classList.contains('inai')){a.classList.add('hide');a.classList.remove('inai');$('acctBtn').after(a);smeX()}};
+const smeX=()=>{const b=$('sme');if(b)b.setAttribute('aria-expanded','false')};
+new MutationObserver(()=>{if($('acct').classList.contains('hide'))smeX()}).observe($('acct'),{attributes:true,attributeFilter:['class']});
+$('sme').onclick=e=>{e.stopPropagation();const a=$('acct');if(a.classList.contains('inai')&&!a.classList.contains('hide')){a.classList.add('hide');return}
+ withCode(()=>{if(!tut.classList.contains('open'))return;a.classList.add('inai');tut.append(a);renderAcct();a.classList.remove('hide');$('sme').setAttribute('aria-expanded','true');setTimeout(()=>{const f=$('bigAv');if(f)f.focus()},30)},'open your profile',true)};
+$('acct').addEventListener('keydown',e=>{if(e.key==='Escape'&&$('acct').classList.contains('inai')){e.stopPropagation();$('acct').classList.add('hide');$('sme').focus()}});
 $('homeLogo').onclick=()=>go({name:'home'});
 $('plusBtn').onclick=()=>$('plusMenu').classList.toggle('hide');
 $('railBtn').onclick=()=>{if(wideNav()){document.body.classList.remove('hov');document.body.classList.toggle('railx');$('railBtn').setAttribute('aria-expanded',document.body.classList.contains('railx'))}else drawer(!rail.classList.contains('open'))};
@@ -2326,6 +2346,9 @@ $('tsave').onclick=()=>{if(!cur||!cur.msgs.length){toast('Send a message first, 
 function startNew(){if(busy)ctrl?.abort();newChat();pend=[];renderPend();renderMsgs();applyPersona();renderSide();syncSaveBtn();tq.focus()}
 
 /* ----- header, modes, layout ----- */
+/* The open chat follows a new personality at once: the "Hi, I'm …" greeting and every AI picture. */
+function persRepaint(){if(!tut.classList.contains('open'))return;if(!cur||!cur.msgs.length){hero();return}
+ const P=persona();msgs.querySelectorAll('.mr.a>.pav').forEach(a=>{a.outerHTML=pav(P,28)})}
 function applyPersona(){const P=persona();$('thAv').innerHTML=pav(P,34);$('thName').textContent=P.name;$('tper').setAttribute('aria-label',`Personality: ${P.name}. Change personality`);$('tctx').textContent='All-in-one AI'+((cur&&cur.msgs.length?cur.ctx:labelOf(ctx))?' · '+(cur&&cur.msgs.length?cur.ctx:labelOf(ctx)):'')}
 function setMode(m){mode=MODES[m]?m:'general';$('tmodeIco').textContent=MODES[mode].i;$('tmodeLbl').textContent=MODES[mode].l;$('tmenu').classList.add('hide');$('tmode').setAttribute('aria-expanded','false')}
 $('tper').onclick=e=>{e.stopPropagation();const b=$('tper');if(POP&&POP.btn===b)return closePop(true);const cur=persona().id;
@@ -2464,7 +2487,7 @@ function dodge(el){el.style.right='';if(!tut.classList.contains('open')||innerWi
 function undodge(){const a=$('acct'),m=$('appsMenu');if(a.classList.contains('hide')&&m.classList.contains('hide')){tut.classList.remove('away');a.style.right='';m.style.right=''}}
 new MutationObserver(undodge).observe($('acct'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(undodge).observe($('appsMenu'),{attributes:true,attributeFilter:['class']});
-function closeTutor(){if(typeof vaultLock==='function'&&!(view&&view.name==='set'))setTimeout(vaultLock,0);if(typeof V!=='undefined'&&V&&V.on)voiceStop();if(typeof closePreview==='function')closePreview();if(typeof closeViewer==='function')closeViewer();if(typeof cvHide==='function')cvHide();document.body.classList.remove('tfs');tut.classList.remove('open','showlist');tut.inert=true;clearTimeout(idleT);$('tmenu').classList.add('hide');if(tts&&speaking>=0)tts.stop();if(dict&&$('tmic').classList.contains('rec'))dict.stop().catch(()=>{});stopWebRec()}
+function closeTutor(){if(typeof acctHome==='function')acctHome();if(typeof vaultLock==='function'&&!(view&&view.name==='set'))setTimeout(vaultLock,0);if(typeof V!=='undefined'&&V&&V.on)voiceStop();if(typeof closePreview==='function')closePreview();if(typeof closeViewer==='function')closeViewer();if(typeof cvHide==='function')cvHide();document.body.classList.remove('tfs');tut.classList.remove('open','showlist');tut.inert=true;clearTimeout(idleT);$('tmenu').classList.add('hide');if(tts&&speaking>=0)tts.stop();if(dict&&$('tmic').classList.contains('rec'))dict.stop().catch(()=>{});stopWebRec()}
 function resetIdle(){clearTimeout(idleT);idleT=null}
 ['pointerdown','keydown'].forEach(ev=>tut.addEventListener(ev,resetIdle,{passive:true}));
 
@@ -3467,9 +3490,8 @@ const dpDay=t=>t?new Date(t).toLocaleDateString('en-CA',{month:'short',day:'nume
 const dpAgo=t=>{const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':dpDay(t)};
 const dpEmpty=(icon,txt)=>`<div class="dpnone">${ms(icon)}<span>${txt}</span></div>`;
 /* Who sends the emails, with a test button once Brevo (or another sender) is set up. */
-function dpMailBox(k){const own=['brevo','resend','gmail'].includes(k);
- const txt={brevo:'<b>Brevo</b> sends the sign-up emails (up to 300 a day).',resend:'<b>Resend</b> sends the sign-up emails.',gmail:'<b>Your Gmail</b> sends the sign-up emails (up to 500 a day).',
-  clerk:'<b>Clerk</b> sends the sign-up codes (100 a month). To switch to Brevo, add <code>BREVO_API_KEY</code> and <code>MAIL_FROM</code> in Vercel.'}[k]||'Emails aren’t set up yet.';
+function dpMailBox(k){if(k==='clerk')return '';const own=['brevo','resend','gmail'].includes(k);
+ const txt={brevo:'<b>Brevo</b> sends the sign-up emails (up to 300 a day).',resend:'<b>Resend</b> sends the sign-up emails.',gmail:'<b>Your Gmail</b> sends the sign-up emails (up to 500 a day).'}[k]||'Emails aren’t set up yet.';
  return `<div class="dpmail">${ms('mail')}<p>${txt}</p>${own?'<button type="button" class="dpbtn" id="dpmt">Send a test email</button>':''}<p class="dpmailr" id="dpmtr" role="status" aria-live="polite"></p></div>`}
 function dpMailWire(){const b=$('dpmt'),out=$('dpmtr');if(!b)return;b.onclick=async()=>{b.disabled=true;out.className='dpmailr';out.textContent='Sending…';
  const r=await devPost({op:'mail_test'});b.disabled=false;if(!out.isConnected)return;out.classList.toggle('bad',!r.ok);out.textContent=r.ok?`Sent to ${r.to}. Check that inbox (and spam).`:r.msg}}
@@ -4420,14 +4442,16 @@ closeTutor=function(){_close();if(location.hash==='#ai'){const b=aiBack||spotHas
 addEventListener('hashchange',()=>{if(location.hash==='#ai'){if(!tut.classList.contains('open')){const b=aiBack||spotHash();go.last=b;location.replace(b)}}else if(tut.classList.contains('open')){aiBack=null;unlockedAt=0;const g=$('gwrap');if(g&&g.dataset.relock)$('layer').innerHTML='';closeTutor()}},true);
 addEventListener('pagehide',relock);
 addEventListener('pageshow',e=>{if(e.persisted)relock()});/* Locks (lock code + dev panel): refreshing or closing the page locks right away. Otherwise they lock after
-   5 minutes off screen (another tab, another window, minimized) or 5 minutes with no activity on the page. */
-const LOCK_MS=5*60e3;let awayAt=0,lastAct=Date.now(),awayT=null;
+   5 minutes off screen (another tab, another window, minimized) or 5 minutes with no activity on the page.
+   The dev panel locks sooner: 30 seconds off screen. */
+const LOCK_MS=5*60e3,DEV_AWAY_MS=30e3;let awayAt=0,lastAct=Date.now(),awayT=null,devAwayT=null;
+const devAwayLock=()=>{devAwayT=null;if(!$('devp'))return;devPost({op:'close'}).catch(()=>{});devLock('Dev panel locked after 30 seconds away')};
 function lockAll(why){const open=tut.classList.contains('open')||(view&&view.name==='set')||!$('acct').classList.contains('hide');
  if(!(unlockedAt||VK||$('devp')||open))return;if(!$('devp')&&!open){relock();return}   /* nothing on screen to cover: just forget the unlock quietly */
  if($('devp')){devPost({op:'close'}).catch(()=>{});devLock()}
  relock();if(why)toast(why)}
-const goneAway=()=>{if(!awayAt)awayAt=Date.now();clearTimeout(awayT);awayT=setTimeout(()=>lockAll('Locked after 5 minutes away'),LOCK_MS)};
-const cameBack=()=>{clearTimeout(awayT);if(awayAt&&Date.now()-awayAt>=LOCK_MS)lockAll('Locked after 5 minutes away');awayAt=0;lastAct=Date.now()};
+const goneAway=()=>{if(!awayAt)awayAt=Date.now();clearTimeout(awayT);awayT=setTimeout(()=>lockAll('Locked after 5 minutes away'),LOCK_MS);if(!devAwayT&&$('devp'))devAwayT=setTimeout(devAwayLock,Math.max(0,DEV_AWAY_MS-(Date.now()-awayAt)))};
+const cameBack=()=>{clearTimeout(awayT);clearTimeout(devAwayT);devAwayT=null;if(awayAt&&Date.now()-awayAt>=LOCK_MS)lockAll('Locked after 5 minutes away');else if(awayAt&&Date.now()-awayAt>=DEV_AWAY_MS&&$('devp'))devAwayLock();awayAt=0;lastAct=Date.now()};
 document.addEventListener('visibilitychange',()=>{document.hidden?goneAway():cameBack()});
 addEventListener('blur',()=>{if(!pickHold)goneAway()});addEventListener('focus',cameBack);addEventListener('resume',cameBack);
 ['pointerdown','keydown','wheel','touchstart','input'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{capture:true,passive:true}));
