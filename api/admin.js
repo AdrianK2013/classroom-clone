@@ -8,8 +8,7 @@
 //  - Wrong passwords and codes count towards a lock (5 wrong = 15 minutes), plus a per-network limit.
 //  - Everything done in the panel is written to an activity log.
 //  - New sign-ups send a request to join; they show up here to accept or decline (there are no invite codes).
-import { list } from '@vercel/blob';
-import { note, notesRead, notesSeen, nameFree, env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendWelcome, sendTest, authAcct } from '../lib/core.js';
+import { note, notesRead, notesSeen, nameFree, env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendWelcome, sendTest, authAcct, withStore, listPaths } from '../lib/core.js';
 
 const PANEL_MS = 12 * 3600e3;   // the browser also locks it after 5 minutes away or idle, and on refresh
 const bad = (res, status, type, message) => res.status(status).json({ error: { type, message } });
@@ -27,7 +26,7 @@ async function logIt(what) {
 // Every blob under a folder (follows pages).
 async function all(prefix) {
   const out = []; let cursor;
-  do { const r = await list({ prefix, cursor, limit: 1000 }); out.push(...r.blobs.map(b => b.pathname)); cursor = r.hasMore ? r.cursor : undefined; } while (cursor);
+  out.push(...await listPaths(prefix));
   return out;
 }
 const idOf = p => p.split('/').pop().replace(/\.json$/, '');
@@ -44,7 +43,7 @@ async function ownerFrom(req) {
 const siteOf = req => { const x = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim(); return /^[a-z0-9.-]+(:\d+)?$/i.test(x) ? 'https://' + x : 'https://classroom-rep.vercel.app'; };
 const DOTS = /\b[A-Z0-9]{4}-[A-Z0-9]{4}\b/g;     // invite codes in old activity entries stay hidden
 
-export default async function handler(req, res) {
+export default withStore(async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return bad(res, 405, 'method', 'POST only');
   let body;
@@ -236,4 +235,4 @@ export default async function handler(req, res) {
   if (op === 'close') { await logIt('Locked the dev panel'); return res.status(200).json({ ok: true }); }
 
   return bad(res, 400, 'bad_op', 'Unknown action.');
-}
+});

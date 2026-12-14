@@ -6,7 +6,7 @@
 // it waits 30 minutes. Other limits: email codes expire in 10 minutes, 5 wrong tries per code, a few codes per
 // email per hour.
 import crypto from 'node:crypto';
-import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor, nameOk, nameKey, nameFree, note, rudeText, devLabel, devAdd, devSeen, authAcct, acctToken, devRead } from '../lib/core.js';
+import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor, nameOk, nameKey, nameFree, note, rudeText, devLabel, devAdd, devSeen, authAcct, acctToken, devRead, withStore } from '../lib/core.js';
 
 const ipTries = new Map();
 // A permanently banned email can never make an account again.
@@ -58,7 +58,7 @@ export async function acctLeft(acct) {
   return Math.max(0, msgsFor(acct) - (acct.day === today() ? acct.n || 0 : 0));
 }
 
-export default async function handler(req, res) {
+export default withStore(async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const e = env();
   if (!e.key) return bad(res, 503, 'not_configured', 'The AI server isn’t set up yet.');
@@ -492,4 +492,4 @@ export default async function handler(req, res) {
   if (acct.em !== em.shown) { acct.em = em.shown; await writeJ(acctPath, acct); }
   const token = acctToken(eid, acct, await devAdd(eid, devLabel(body.dn, req.headers['user-agent']), body.pd));
   return res.status(200).json({ token, email: em.shown, left: await acctLeft(acct), msgs: msgsFor(acct), plan: isOwnerId(eid) ? 'owner' : (acct.plan || 'free') });
-}
+});

@@ -4055,6 +4055,7 @@ const normEmail=e=>String(e||'').trim().toLowerCase();
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 /* Two-step verification: a device that passed it carries a token the server checks before sharing your data. */
 var SYNCTOK='';
+const STOREMSG='Classroom Clone can’t reach its storage right now, so nothing can be saved or loaded. Try again later.';
 {const _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__leaving&&String(k).startsWith('clone.')&&k!=='clone.theme')return;return _set.call(this,k,v)}}
 try{localStorage.removeItem('ccdm');sessionStorage.removeItem('ccinv')}catch(_){}   /* old markers (one account per browser, invite codes): not used any more */
 function leaveClean(keepTrust){window.__leaving=true;try{if(!keepTrust)localStorage.removeItem('cctrust');Object.keys(localStorage).filter(k=>k.startsWith('clone.')&&k!=='clone.theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('clone.spot')}catch(_){}}try{const _s=JSON.parse(localStorage.getItem('clone.sync')||'null');SYNCTOK=(_s&&_s.st)||''}catch(_){}
@@ -4098,23 +4099,24 @@ function syncSoon(){if(!SY.mode||!SY.ready)return;SY.dirty=true;SY.rev=(SY.rev||
 async function pushNow(leaving){if(!SY.mode||!SY.ready)return;if(SY.busy){syncSoon();return}SY.busy=true;paintSync();const rev0=SY.rev||0;
  try{let z=await gz(payload());if(z.byteLength>2.2e6)z=await gz(payload(true));if(z.byteLength>2.2e6)throw {big:1};
   if(SY.mode==='claude'){await syncDoc.set({d:b64(z),t:S.t||Date.now()})}
-  else{const body=JSON.stringify(await sealK(syncMat.ak,z));const r=await fetch('/api/sync?id='+syncMat.id,{method:'PUT',headers:{'content-type':'application/json'},body,keepalive:!!leaving&&body.length<60000});if(r.status===413)throw {big:1};if(r.status===409){const em=SY.who;SY.busy=false;leaveClean();window.__leaving=false;toast('Your password was changed on another device — sign in again');authGate('in',{e:em});return}if(!r.ok)throw new Error('http '+r.status)}
-  SY.last=Date.now();SY.err='';SY.fails=0;if((SY.rev||0)===rev0)SY.dirty=false}catch(e){if(e&&e.big)SY.err='Too much to sync — remove some pictures you attached to your work';else{SY.fails=(SY.fails||0)+1;SY.err='Couldn’t sync just now — trying again soon';setTimeout(syncSoon,Math.min(600000,20000*2**Math.min(5,SY.fails-1)))}}
+  else{const body=JSON.stringify(await sealK(syncMat.ak,z));const r=await fetch('/api/sync?id='+syncMat.id,{method:'PUT',headers:{'content-type':'application/json'},body,keepalive:!!leaving&&body.length<60000});if(r.status===413)throw {big:1};if(r.status===409){const em=SY.who;SY.busy=false;leaveClean();window.__leaving=false;toast('Your password was changed on another device — sign in again');authGate('in',{e:em});return}if(r.status===503)throw {down:1};if(!r.ok)throw new Error('http '+r.status)}
+  SY.last=Date.now();SY.err='';SY.fails=0;if((SY.rev||0)===rev0)SY.dirty=false}catch(e){if(e&&e.big)SY.err='Too much to sync — remove some pictures you attached to your work';else{SY.fails=(SY.fails||0)+1;SY.err=e&&e.down?STOREMSG:'Couldn’t sync just now — trying again soon';setTimeout(syncSoon,Math.min(600000,20000*2**Math.min(5,SY.fails-1)))}}
  SY.busy=false;paintSync()}
 function applyState(st){if(!st||!Array.isArray(st.classes))return;try{if(st.theme&&window.setTheme&&(st.theme==='dark')!==document.documentElement.classList.contains('dark'))window.setTheme(st.theme==='dark','sync')}catch(_){}if(tut.classList.contains('open'))closeTutor();if(typeof vaultLock==='function')vaultLock();S=st;fixCounts();try{localStorage.setItem('clone.v5',JSON.stringify(S))}catch(e){}
  if(Array.isArray(S.kids)&&S.kids.length)KIDS=S.kids;cur=null;paintMe();applyPersona();paintModel();
  const v=view&&view.name&&view.name!=='set'?view:{name:'home'};try{go(v)}catch(e){go({name:'home'})}if(!$('acct').classList.contains('hide'))renderAcct()}
-/* Changes made in your other browsers: check when you come back to this tab and every 20 seconds.
+/* Changes made in your other browsers: check when you come back to this tab and every 2 minutes.
    Never while you're typing, in Settings or in the AI, or while this browser has unsaved changes. */
 let PULLING=false,PULLWAIT=null;
 function pullSafe(){const a=document.activeElement;return !tut.classList.contains('open')&&!(view&&view.name==='set')&&!$('layer').innerHTML&&!(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))&&!document.getElementById('authgate')}
-async function pullNow(){if(SY.mode!=='key'||!SY.ready||SY.busy||SY.dirty||PULLING||!syncMat||document.visibilityState!=='visible')return;PULLING=true;
+let PULLAT=0;
+async function pullNow(){if(SY.mode!=='key'||!SY.ready||SY.busy||SY.dirty||PULLING||!syncMat||document.visibilityState!=='visible')return;PULLING=true;PULLAT=Date.now();
  try{const r=await fetch('/api/sync?id='+syncMat.id,{cache:'no-store'});if(!r.ok)return;const o=await r.json();if(!((o.t||0)>(S.t||0)))return;
   let st;try{st=await unseal(syncMat.ak,o)}catch(_){return}
   if(SY.dirty)return;if(pullSafe()){applyState(st);SY.last=Date.now();paintSync()}else PULLWAIT={st,t:o.t}}
  finally{PULLING=false}}
 function pullFlush(){if(PULLWAIT&&pullSafe()&&!SY.dirty&&(PULLWAIT.t>(S.t||0))){const w=PULLWAIT;PULLWAIT=null;applyState(w.st);SY.last=Date.now();paintSync()}}
-setInterval(()=>{pullFlush();pullNow()},20000);
+setInterval(()=>{pullFlush();if(Date.now()-PULLAT>=120000)pullNow()},20000);
 /* Hiding or closing the page (switching tabs, closing the lid or the tab): send unsaved changes right away instead of after the 1.5-second pause. */
 const flushSync=()=>{if(SY.mode&&SY.ready&&SY.dirty&&!SY.busy){clearTimeout(syncTimer);pushNow(true)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSync()});addEventListener('pagehide',flushSync);
@@ -4137,9 +4139,9 @@ async function initSync(){
  const s=loadSession();if(!s){paintSync();return}
  try{
   if(s.v===2){const ak=await crypto.subtle.importKey('raw',unb64(s.k),{name:'AES-GCM'},true,['encrypt','decrypt']);syncMat={id:s.id,ak,email:s.email};SY.mode='key';SY.who=s.email||'';if(!s.oauth)setTimeout(()=>escrowKey(s.email,ak),3000);
-   const r=await fetch('/api/sync?id='+s.id,{cache:'no-store'});if(r.status===404)throw 'nf';if(r.status===401)throw 'tfa';if(!r.ok)throw 'net';const o=await r.json();let st;try{st=await unseal(ak,o)}catch(e){throw 'bad'}reconcile(st,o.t||0)}
+   const r=await fetch('/api/sync?id='+s.id,{cache:'no-store'});if(r.status===404)throw 'nf';if(r.status===401)throw 'tfa';if(r.status===503)throw 'down';if(!r.ok)throw 'net';const o=await r.json();let st;try{st=await unseal(ak,o)}catch(e){throw 'bad'}reconcile(st,o.t||0)}
   else{await keyLogin(s.key,false)}
- }catch(e){if(e==='tfa'){SY.mode=null;SY.ready=false;syncMat=null;SY.who='';try{localStorage.removeItem('clone.sync')}catch(_){}SYNCTOK='';if(!inClaude())authGate('in',{e:s.email||''});return}if(e==='nf'||e==='bad'){SY.mode=null;SY.ready=false;syncMat=null;SY.who='';try{localStorage.removeItem('clone.sync')}catch(_){}SY.err=e==='bad'?'Your saved sign-in is out of date — please sign in again':'That account no longer exists — sign in or create one'}else SY.err='Couldn’t reach your account right now';paintSync()}}
+ }catch(e){if(e==='tfa'){SY.mode=null;SY.ready=false;syncMat=null;SY.who='';try{localStorage.removeItem('clone.sync')}catch(_){}SYNCTOK='';if(!inClaude())authGate('in',{e:s.email||''});return}if(e==='nf'||e==='bad'){SY.mode=null;SY.ready=false;syncMat=null;SY.who='';try{localStorage.removeItem('clone.sync')}catch(_){}SY.err=e==='bad'?'Your saved sign-in is out of date — please sign in again':'That account no longer exists — sign in or create one'}else SY.err=e==='down'?STOREMSG:'Couldn’t reach your account right now';paintSync()}}
 async function keyLogin(k,create){k=normKey(k);if(!/^[A-Z2-9]{5}(-[A-Z2-9]{5}){3}$/.test(k))throw 'bad';
  if(location.protocol==='file:')throw 'web';
  const m=await keyMat(k);const r=await fetch('/api/sync?id='+m.id,{cache:'no-store'});
@@ -4154,11 +4156,12 @@ async function emailLogin(email,pw,create,host){
  const mat=await emailMat(email,pw),sess={v:2,email:mat.email,id:mat.id,k:b64(await crypto.subtle.exportKey('raw',mat.ak))};
  let r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'});
  if(r.status===401&&!create){const t=await tfaPrompt(mat.email,await aiVer(mat.ak),host);setSyncTok(t);r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'})}
+ if(r.status===503)throw 'down';
  if(r.status===404){if(!create)throw 'nf';
   let ai=null;if(typeof aiReady==='function'&&await aiReady())ai=await codePrompt(mat.email,await aiVer(mat.ak),undefined,host);
   if(ai)sessSet({t:ai.token,email:ai.email},ai.plan);
   syncMat=mat;SY.mode='key';SY.who=mat.email;if(!S.t)S.t=Date.now();
-  const c=await fetch('/api/sync?id='+mat.id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(mat.ak))});if(!c.ok)throw (c.status===409?'exists':'net');
+  const c=await fetch('/api/sync?id='+mat.id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(mat.ak))});if(!c.ok)throw (c.status===409?'exists':c.status===503?'down':'net');
   saveSession(sess);SY.ready=true;SY.last=Date.now();SY.err='';paintSync();return}
  if(!r.ok)throw 'net';if(create)throw 'exists';
  const o=await r.json();let st;try{st=await unseal(mat.ak,o)}catch(e){throw 'bad'}
@@ -4190,7 +4193,7 @@ function keyDelete(){if(!syncMat||!SY.who)return;const OA=!!(loadSession()||{}).
   fd=>{const pw=String(fd.get('p')||''),c=String(fd.get('c')||'').trim();mErr('');if(!pw&&!OA)return (mErr('Type your password.'),false);if(c!=='DELETE')return (mErr('Type DELETE in capital letters to confirm.'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Deleting…';
    (async()=>{const mat=OA?{id:syncMat.id,ak:syncMat.ak}:await emailMat(SY.who,pw);
-    const r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'});if(r.ok){try{await unseal(mat.ak,await r.json())}catch(_){throw {msg:'That password isn’t right. Try again.'}}}else if(r.status!==404)throw {msg:'Couldn’t reach your account — check your internet'};
+    const r=await fetch('/api/sync?id='+mat.id,{cache:'no-store'});if(r.ok){try{await unseal(mat.ak,await r.json())}catch(_){throw {msg:'That password isn’t right. Try again.'}}}else if(r.status!==404)throw {msg:r.status===503?STOREMSG:'Couldn’t reach your account — check your internet'};
     const ver=await aiVer(mat.ak);let j=await acctPost({op:'delete',email:SY.who,ver,stoken:SYNCTOK});
     if(!j.ok&&j.status!==429){const v=await codePrompt(SY.who,ver,'delete');j=await acctPost({op:'delete',email:SY.who,ver,token:v.clerkToken,stoken:SYNCTOK})}
     if(!j.ok)throw {msg:j.msg};
@@ -4213,7 +4216,7 @@ function keySignIn(after){if(location.protocol==='file:'){toast('Accounts work o
   fd=>{const em=normEmail(fd.get('e')),pw=String(fd.get('p')||'');if(!em||!pw)return (mErr('Enter your email and password'),false);
    const btn=$('layer').querySelector('.f');btn.disabled=true;btn.textContent='Signing in…';
    emailLogin(em,pw,false).then(()=>{layerOut();toast('Signed in — your work is synced');if(after)after();else if(!$('acct').classList.contains('hide'))renderAcct()})
-    .catch(err=>{btn.disabled=false;btn.textContent='Sign in';toast(err==='bad'?'Wrong email or password':err==='nf'?'No account found for that email':err==='web'?'Accounts work on the website version':'Couldn’t sign in — check your connection')});return false},'Sign in')}
+    .catch(err=>{btn.disabled=false;btn.textContent='Sign in';toast(err==='down'?STOREMSG:err==='bad'?'Wrong email or password':err==='nf'?'No account found for that email':err==='web'?'Accounts work on the website version':'Couldn’t sign in — check your connection')});return false},'Sign in')}
 function keySignOut(){modal(`<h2>Sign out on this device?</h2><p class="gnote">Your work is saved to your account first, then removed from this device. If you trusted this browser, it stays trusted. You’ll need to sign in again with your email and password to use the classroom.</p>`,()=>{
  (async()=>{toast('Saving your work…');if(SY.mode==='key'&&SY.ready){for(let i=0;SY.busy&&i<60;i++)await new Promise(r=>setTimeout(r,250));await pushNow();if(SY.err){toast('Couldn’t save your latest changes, so you’re still signed in. Check your internet and try again.');return}}
   {const ss=sessGet();if(ss&&ss.t)await Promise.race([acctPost({op:'dev_out',d:'me'},ss.t),new Promise(r=>setTimeout(r,3000))])}
@@ -4343,7 +4346,8 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   SYNCTOK=j.stoken||'';saveSession({v:2,email:j.email,id:j.sid,k:j.dk,oauth:1,st:j.stoken||undefined});sessSet({t:j.token,email:j.email},j.plan);
   syncMat={id:j.sid,ak,email:j.email};SY.mode='key';SY.who=j.email;SY.err='';
   const r=await fetch('/api/sync?id='+j.sid,{cache:'no-store'});
-  if(r.status===404){created=true;if(!S.t)S.t=Date.now();const c=await fetch('/api/sync?id='+j.sid,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(ak))});if(!c.ok&&c.status!==409)throw {msg:'Couldn’t create your account — try again.'};SY.ready=true;SY.last=Date.now();paintSync()}
+  if(r.status===503)throw {msg:STOREMSG};
+  if(r.status===404){created=true;if(!S.t)S.t=Date.now();const c=await fetch('/api/sync?id='+j.sid,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(await sealK(ak))});if(!c.ok&&c.status!==409)throw {msg:c.status===503?STOREMSG:'Couldn’t create your account — try again.'};SY.ready=true;SY.last=Date.now();paintSync()}
   else if(r.ok){const o=await r.json();let st;try{st=await unseal(ak,o)}catch(_){throw {msg:'Couldn’t open your saved work.'}}S.t=0;reconcile(st,o.t||1)}else throw {msg:'Couldn’t reach your account — try again.'};
   finishFlow(created,j.email,Object.assign({sso:1},pre||{}))};
  /* Google/Apple sign-up with no OK yet: send the request to join, wait for the owner, then carry on (or use a code). */
@@ -4415,7 +4419,7 @@ function authGate(mode,prefill){const H=document.documentElement;H.classList.add
   emailLogin(em,pw,create,card).then(()=>{if(syncMat&&syncMat.ak)escrowKey(syncMat.email||em,syncMat.ak);finishFlow(create,em)})
    .catch(err=>{if(card.isConnected){authGate(mode,{e:em});const e2=$('agerr');if(e2&&err!=='cancel')e2.textContent=(err&&err.msg)||'Something went wrong — try again.';return}
     ok.disabled=false;ok.textContent=create?'Continue':'Sign in';if(err==='cancel'){er.textContent='';return}
-    er.textContent=err&&err.msg?err.msg:err==='nf'?'No account with that email. Create one instead?':err==='bad'?'Wrong password — try again.':err==='exists'?'That email already has an account. Sign in instead.':'Couldn’t connect — check your internet and try again.'})}}
+    er.textContent=err&&err.msg?err.msg:err==='down'?STOREMSG:err==='nf'?'No account with that email. Create one instead?':err==='bad'?'Wrong password — try again.':err==='exists'?'That email already has an account. Sign in instead.':'Couldn’t connect — check your internet and try again.'})}}
 {const q=urlJoin(),back=new URLSearchParams(location.search).has('sso');if(needAuth()){const r=!back&&reqGet();
   if(r){authGate('new',{e:r.email});r.via?joinWaitSso(r.email,r.via,r.mail):joinWait(r.email,'',r.mail);reqCheck()}
   else authGate(q?'new':'in',q?{note:'join',via:q.via}:{})}

@@ -5,7 +5,7 @@
 //   • Free account (signed in by email code, one per device) — 3 messages a day on the smallest
 //     model at the lowest effort with short answers, plus a daily total for all accounts.
 // Anything more is the $35/month upgrade — coming soon.
-import { note, env, PLANS, PRICE, planInfo, mailReady, siteMailReady, clerkReady, isOwnerId, readJ, writeJ, readToken, ipOf, same, today, msgsFor, banInfo, banMsg, authAcct } from '../lib/core.js';
+import { note, env, PLANS, PRICE, planInfo, mailReady, siteMailReady, clerkReady, isOwnerId, readJ, writeJ, readToken, ipOf, same, today, msgsFor, banInfo, banMsg, authAcct, withStore } from '../lib/core.js';
 import { acctLeft } from './acct.js';
 
 const fails = new Map(); // ip -> { n, until }
@@ -107,7 +107,7 @@ async function useDaily(field, cap, extra) {
   return true;
 }
 
-export default async function handler(req, res) {
+export default withStore(async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const e = env(), ready = !!e.key;
   if (req.method === 'GET') {
@@ -164,6 +164,6 @@ export default async function handler(req, res) {
   }
 
   return bad(res, 401, 'need_code', 'Sign in to use the AI.');
-}
+});
 
 export const config = { api: { bodyParser: { sizeLimit: '4mb' } } };
