@@ -137,10 +137,10 @@ a.ib,a.pillo{text-decoration:none}
 .bempty{display:grid;justify-items:center;gap:6px;padding:28px 16px 32px;color:var(--mute);text-align:center}.bempty .ms{font-size:40px;width:40px;height:40px;color:#747775}
 .arch0{display:grid;justify-items:center;gap:4px;padding:48px 16px 56px;text-align:center;color:var(--mute)}.arch0 .ms{font-size:56px;width:56px;height:56px;color:#747775;margin-bottom:8px}.arch0 p{margin:0;font:400 22px/28px var(--hd);color:var(--ink)}.arch0 small{font-size:14px;max-width:360px}
 .cards .card.arch .ch{cursor:default}
-.cmenu{position:fixed;z-index:80;background:#fff;border-radius:4px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);padding:8px 0;min-width:180px}
+.cmenu{position:fixed;z-index:80;background:#fff;border-radius:4px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);padding:8px 0;min-width:180px;max-width:min(320px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto}
 .cmenu button{display:flex;align-items:center;gap:14px;width:100%;height:40px;border:0;background:none;padding:0 16px;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
 .cmenu button:hover{background:var(--hover)}.cmenu button:focus-visible{background:var(--hover);outline:2px solid #0b57d0;outline-offset:-2px}
-.cmenu .ms{font-size:20px;color:#444746}.cmenu .dng,.cmenu .dng .ms{color:#b3261e}
+.cmenu .ms{font-size:20px;color:#444746}.cmenu button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmenu .cmh{padding:8px 16px 4px;font:500 12px/16px var(--hd);color:var(--mute)}.cmenu .dng,.cmenu .dng .ms{color:#b3261e}
 .cards .card{touch-action:manipulation;-webkit-touch-callout:none}.cards .card img,.cards .card video{-webkit-user-drag:none;user-select:none}
 .cards.dragging,.cards.dragging *{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .cards .cards .card.cdph,.cards .card.cdph:hover{background:var(--fill)!important;border-color:transparent!important;box-shadow:none!important}.cards .card.cdph>*{visibility:hidden}
@@ -172,7 +172,7 @@ html.cdragging{cursor:grabbing}
   <button class="av" id="acctBtn" style="margin:0 4px 0 8px" aria-label="Account and AI chat settings" title="Account">S</button>
   <div class="acct hide" id="acct" role="dialog" aria-label="Account menu"></div>
  </div>
- <nav class="tabs hide" id="tabs" aria-label="Class pages"><div class="tl" id="tabList"></div><button class="ib" aria-label="More options" data-toast="No extra options in this demo"><span class="ms">more_vert</span></button></nav>
+ <nav class="tabs hide" id="tabs" aria-label="Class pages"><div class="tl" id="tabList"></div><button class="ib" aria-label="More options" aria-haspopup="menu" aria-expanded="false" data-xmenu="cls"><span class="ms">more_vert</span></button></nav>
 </header>
 
 <style>
@@ -245,7 +245,11 @@ main.white{background:#fff;padding:24px 24px 120px}
 .ch .t{position:relative;display:block;font:400 24px/32px var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch .t:hover{text-decoration:underline}
 .ch .tn{position:relative;display:block;margin-top:8px;font:400 12px/16px var(--hd);max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cav{position:absolute;right:16px;top:65px;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:400 36px var(--hd);color:#fff;z-index:2}
+.cav{position:absolute;right:16px;top:65px;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:400 36px var(--hd);color:#fff;z-index:2;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.card .cmore{position:absolute;top:8px;right:4px;z-index:3;color:#fff}.card .ch.lightb~.cmore{color:#1f1f1f}
+.card .cmore:hover,.card .cmore:focus-visible{background:rgba(255,255,255,.16)}.card .ch.lightb~.cmore:hover,.card .ch.lightb~.cmore:focus-visible{background:rgba(0,0,0,.08)}
+.cards .card .ch{padding-right:52px}
+.hidrow{margin:16px 0 0}.hidh{font:400 16px/24px var(--hd);margin:20px 0 12px;color:var(--ink)}
 .cb{flex:1}
 .cf{height:57px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;align-items:center;gap:16px;padding-right:4px;flex:none}
 .note{font-size:12px;color:var(--mute);margin:16px 0 0}
@@ -1019,10 +1023,7 @@ html.dark .sec:has(.cards){box-shadow:none}
 .cards .card .ch .t{font:400 24px/30px var(--hd)}
 .cards .card .ch .tn{margin-top:auto;font:500 14px/20px var(--hd);max-width:none}
 .cards .card .cav,.card .cb{display:none}
-.cards .card .cf{position:absolute;top:8px;right:4px;height:auto;border:0;padding:0;gap:0;z-index:2}
-.cards .card .cf .ib:not(:last-child){display:none}
-.cards .card .cf .ib{color:#fff}.cards .card .ch.lightb~.cf .ib{color:#1f1f1f}
-.cards .card .cf .ib:hover{background:rgba(255,255,255,.16)}}
+.cards .card .cf{display:none}}
 .thmi{width:24px;height:24px;overflow:visible}
 .thm{color:var(--mute)}.thm:hover .thmrays{transform:rotate(45deg)}
 .thmcore{transition:r .55s cubic-bezier(.4,0,.2,1)}
@@ -1730,17 +1731,18 @@ function setHeader(c,showTabs,label){
  main.classList.toggle('white',view.name==='cls'||view.name==='asg');document.body.classList.toggle('mwhite',view.name==='cls'||view.name==='asg');
 }
 
-function card(c){const op=S.ai.opener==='n:'+c.teacher;
- return `<article class="card" data-cid="${esc(c.id)}"><div class="ch ${c.light?'lightb':''}" data-cls="${esc(c.id)}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<span class="t" title="${esc(c.name)}">${esc(c.name)}</span><span class="tn">${esc(c.teacher)}</span></div>
- <div class="cav ${op?'opn':''}" ${op?`data-prof="n:${esc(c.teacher)}" role="button" tabindex="0" aria-label="${esc(c.teacher)}"`:''} style="background:${esc(tchColor(c.teacher))}">${esc(ini(c.teacher))}</div>
+function card(c,hid){const op=S.ai.opener==='n:'+c.teacher;
+ return `<article class="card${hid?' hidc':''}" data-cid="${esc(c.id)}"><div class="ch ${c.light?'lightb':''}" data-cls="${esc(c.id)}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<span class="t" title="${esc(c.name)}">${esc(c.name)}</span><span class="tn">${esc(c.teacher)}</span></div>
+ <button class="ib cmore" title="Class options" aria-label="Options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" data-cmenu="${esc(c.id)}">${ms('more_vert')}</button>
+ <div class="cav ${op?'opn':''}" draggable="false" ${op?`data-prof="n:${esc(c.teacher)}" role="button" tabindex="0" aria-label="${esc(c.teacher)}"`:''} style="background:${esc(tchColor(c.teacher))}">${esc(ini(c.teacher))}</div>
  <div class="cb">${c.work.filter(a=>isWork(a)&&!isDone(a)&&a.due&&pD(a.due)>=pD(d(0))&&pD(a.due)<=pD(d(6))).sort((x,y)=>x.due.localeCompare(y.due)).slice(0,2).map(a=>`<div class="dl">Due ${esc(dueWord(a.due))}</div><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${esc(a.title)}</a>`).join('')}</div>
- <div class="cf"><button class="ib" title="Open your work for &quot;${esc(c.name)}&quot;" aria-label="Open your work" data-cls="${esc(c.id)}" data-tab="work">${ms('assignment_ind')}</button>${foldUrl(c.id)?`<a class="ib" href="${foldUrl(c.id)}" target="_blank" rel="noopener noreferrer" title="Open folder for &quot;${esc(c.name)}&quot; in Google Drive" aria-label="Open folder for ${esc(c.name)} in Google Drive">${ms('folder_open')}</a>`:`<button class="ib" title="Open folder for &quot;${esc(c.name)}&quot;" aria-label="Open class folder" data-toast="This class has no folder yet">${ms('folder_open')}</button>`}<button class="ib" title="Class options" aria-label="Options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" data-cmenu="${esc(c.id)}">${ms('more_vert')}</button></div></article>`}
+ <div class="cf"><button class="ib" title="Open your work for &quot;${esc(c.name)}&quot;" aria-label="Open your work" data-cls="${esc(c.id)}" data-tab="work">${ms('assignment_ind')}</button>${foldUrl(c.id)?`<a class="ib" href="${foldUrl(c.id)}" target="_blank" rel="noopener noreferrer" title="Open folder for &quot;${esc(c.name)}&quot; in Google Drive" aria-label="Open folder for ${esc(c.name)} in Google Drive">${ms('folder_open')}</a>`:`<button class="ib" title="Open folder for &quot;${esc(c.name)}&quot;" aria-label="Open class folder" data-toast="This class has no folder yet">${ms('folder_open')}</button>`}</div></article>`}
 
 /* ===== Small pop-up menus (class card ⋮, your own posts ⋮). Arrow keys move, Escape closes. ===== */
 let POP=null;
 function closePop(back){if(!POP)return;const {m,btn}=POP;POP=null;m.remove();btn.setAttribute('aria-expanded','false');if(back&&btn.isConnected)btn.focus()}
 function popMenu(btn,items){closePop();const m=document.createElement('div');m.className='cmenu';m.setAttribute('role','menu');m.setAttribute('aria-label',btn.getAttribute('aria-label')||'Options');
- m.innerHTML=items.map((it,i)=>`<button type="button" role="menuitem" data-i="${i}"${it.danger?' class="dng"':''}>${ms(it.icon)}<span>${esc(it.label)}</span></button>`).join('');
+ m.innerHTML=items.map((it,i)=>it.hd?`<div class="cmh" role="presentation">${esc(it.hd)}</div>`:`<button type="button" role="menuitem" data-i="${i}"${it.danger?' class="dng"':''}${it.aria?` aria-label="${esc(it.aria)}"`:''}>${it.icon?ms(it.icon):''}<span>${esc(it.label)}</span></button>`).join('');
  document.body.append(m);const r=btn.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
  let x=Math.max(8,Math.min(r.right-mw,innerWidth-mw-8)),y=r.bottom+4;if(y+mh>innerHeight-8)y=Math.max(8,r.top-mh-4);
  m.style.left=x+'px';m.style.top=y+'px';btn.setAttribute('aria-expanded','true');POP={m,btn,x:r.left,y:r.top};
@@ -1754,17 +1756,41 @@ document.addEventListener('pointerdown',e=>{if(POP&&!POP.m.contains(e.target)&&!
 addEventListener('resize',()=>closePop(false));
 document.addEventListener('scroll',e=>{if(!POP||POP.m.contains(e.target))return;const r=POP.btn.getBoundingClientRect();if(Math.abs(r.top-POP.y)>24||Math.abs(r.left-POP.x)>24)closePop(false)},true);
 /* Class cards: ⋮ menu (move, unenroll) and drag to reorder. */
-const cardCols=()=>{const L=[...document.querySelectorAll('.cards>.card')];return L.length>1&&L[0].offsetTop!==L[1].offsetTop?1:2};
-function moveClass(id,by){const i=S.classes.findIndex(x=>x.id===id),j=i+by;if(i<0||j<0||j>=S.classes.length)return;const [c]=S.classes.splice(i,1);S.classes.splice(j,0,c);save();renderRail();renderHome();
- const b=main.querySelector(`[data-cmenu="${CSS.escape(id)}"]`);if(b)b.focus();srSay(`Moved ${c.name} to spot ${j+1} of ${S.classes.length}`)}
+const cardCols=()=>{const L=[...document.querySelectorAll('#cardsMain>.card')];return L.length>1&&L[0].offsetTop!==L[1].offsetTop?1:2};
+/* Hidden classes (like Google Classroom's Hide): off the Home grid until "Show hidden classes". */
+let hidOpen=false;
+const hidL=()=>(S.hid=Array.isArray(S.hid)?S.hid.filter(id=>S.classes.some(c=>c.id===id)):[]);
+const isHid=id=>Array.isArray(S.hid)&&S.hid.includes(id);
+/* Move ▸ To beginning / After a class / To end, like Google Classroom. */
+function moveTo(id,where){const i=S.classes.findIndex(x=>x.id===id);if(i<0)return;const [c]=S.classes.splice(i,1);
+ let j=S.classes.length;if(where==='start')j=0;else if(where!=='end'){const k=S.classes.findIndex(x=>x.id===where);if(k>=0)j=k+1}
+ S.classes.splice(j,0,c);save();renderRail();renderHome();
+ const vis=S.classes.filter(x=>!isHid(x.id)),b=main.querySelector(`#cardsMain [data-cmenu="${CSS.escape(id)}"]`);if(b)b.focus();srSay(`Moved ${c.name} to spot ${vis.indexOf(c)+1} of ${vis.length}`)}
+function moveMenu(b,c){const vis=S.classes.filter(x=>!isHid(x.id)),i=vis.indexOf(c),it=[];
+ if(i>0)it.push({label:'To beginning',act:()=>moveTo(c.id,'start')});
+ const aft=vis.filter((x,k)=>x!==c&&k!==i-1);if(aft.length){it.push({hd:'After'});aft.forEach(x=>it.push({label:x.name,aria:'After '+x.name,act:()=>moveTo(c.id,x.id)}))}
+ if(i<vis.length-1)it.push({label:'To end',act:()=>moveTo(c.id,'end')});
+ if(it.length)popMenu(b,it)}
+function hideClass(c){modal(`<h2>Hide ${esc(c.name)}?</h2><p style="margin:0;color:var(--mute)">It won’t show on your Home page. To see it again, click <b>Show hidden classes</b> under your classes.</p>`,()=>{
+  const L=hidL();if(!L.includes(c.id))L.push(c.id);save();renderHome();toast(`${c.name} is hidden`);
+  const f=main.querySelector('#cardsMain [data-cmenu]')||$('hidTog');if(f)f.focus()},'Hide')}
+function unhideClass(c){S.hid=hidL().filter(x=>x!==c.id);save();renderHome();toast(`${c.name} is back on your Home page`);
+ const b=main.querySelector(`#cardsMain [data-cmenu="${CSS.escape(c.id)}"]`);if(b)b.focus()}
+/* ⋮ → Copy link: a link that opens this page of the site. */
+function copyLink(h){const u=location.origin+location.pathname+'#'+h,ok=()=>toast('Link copied'),bad=()=>toast('Couldn’t copy the link');
+ const fb=()=>{try{const t=document.createElement('textarea');t.value=u;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.append(t);t.select();const r=document.execCommand('copy');t.remove();r?ok():bad()}catch(_){bad()}};
+ try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,fb);else fb()}catch(_){fb()}}
+/* Teachers' profile circles on the class cards can't be dragged out or copied with right-click. */
+['contextmenu','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(e.target&&e.target.closest&&e.target.closest('.card .cav'))e.preventDefault()}));
 function unenroll(c){const others=S.classes.some(x=>x!==c&&(x.teachers||[x.teacher]).includes(c.teacher)),ai=S.ai.opener==='n:'+c.teacher&&!others;
  modal(`<h2>Unenroll from ${esc(c.name)}?</h2><p style="margin:0;color:var(--mute)">You’ll be removed from this class. You can bring it back from Archived classes.${ai?` <b>${esc(c.teacher)} opens your AI</b>, so pick another teacher in Settings › Access &amp; security after this.`:''}</p>`,()=>{
-  const i=S.classes.indexOf(c);if(i<0)return;S.classes.splice(i,1);(S.unen=Array.isArray(S.unen)?S.unen:[]).push({c,i,at:Date.now()});save();renderRail();renderHome();toast(`Unenrolled from ${c.name}. It’s in Archived classes.`);
+  const i=S.classes.indexOf(c);if(i<0)return;S.classes.splice(i,1);hidL();(S.unen=Array.isArray(S.unen)?S.unen:[]).push({c,i,at:Date.now()});save();renderRail();if(view.name==='home')renderHome();else go({name:'home'});toast(`Unenrolled from ${c.name}. It’s in Archived classes.`);
   const f=main.querySelector('.cards [data-cmenu]');if(f)f.focus()},'Unenroll')}
 /* Archived classes: the ones you unenrolled from. Their ⋮ → Restore puts them back on Home. */
 function archCard(c){return `<article class="card arch" data-aid="${esc(c.id)}"><div class="ch ${c.light?'lightb':''}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<span class="t" title="${esc(c.name)}">${esc(c.name)}</span><span class="tn">${esc(c.teacher||'')}</span></div>
- <div class="cav" style="background:${esc(tchColor(c.teacher))}">${esc(ini(c.teacher))}</div><div class="cb"></div>
- <div class="cf"><button class="ib" title="Class options" aria-label="Options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" data-amenu="${esc(c.id)}">${ms('more_vert')}</button></div></article>`}
+ <button class="ib cmore" title="Class options" aria-label="Options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" data-amenu="${esc(c.id)}">${ms('more_vert')}</button>
+ <div class="cav" draggable="false" style="background:${esc(tchColor(c.teacher))}">${esc(ini(c.teacher))}</div><div class="cb"></div>
+ <div class="cf"></div></article>`}
 function renderArchived(){setHeader(null,false,'Archived classes');const UN=Array.isArray(S.unen)?S.unen.filter(u=>u&&u.c):[];
  main.innerHTML=`<section class="sec"><div class="sech"><h2>Archived classes</h2></div>${UN.length?`<div class="cards">${UN.map(u=>archCard(u.c)).join('')}</div>`:`<div class="arch0">${ms('archive')}<p>No archived classes</p><small>Classes you unenroll from show up here. You can restore them anytime.</small></div>`}</section>`}
 /* Delete an archived class for good: your password (Google/Apple accounts don't have one) and DELETE, like deleting your account. */
@@ -1777,21 +1803,27 @@ function deleteClass(id){const L=Array.isArray(S.unen)?S.unen:[],u=L.find(x=>x.c
     if(view.name==='arch'){renderArchived();const f=main.querySelector('[data-amenu]')||main.querySelector('h2');if(f){if(f.tagName==='H2')f.tabIndex=-1;f.focus()}}})();return false},'Delete forever')}
 function restoreClass(id){const L=Array.isArray(S.unen)?S.unen:[],k=L.findIndex(u=>u.c&&u.c.id===id);if(k<0)return;const [u]=L.splice(k,1);
  if(!S.classes.some(x=>x.id===u.c.id))S.classes.splice(Math.min(u.i,S.classes.length),0,u.c);save();renderRail();toast(`${u.c.name} is back on your home page`);if(view.name==='arch'){renderArchived();const f=main.querySelector('[data-amenu]')||main.querySelector('h2');if(f){if(f.tagName==='H2')f.tabIndex=-1;f.focus()}}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cmenu],[data-pmenu],[data-amenu]');if(!b)return;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cmenu],[data-pmenu],[data-amenu],[data-xmenu]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(POP&&POP.btn===b)return closePop(true);
  if(b.dataset.amenu){const id=b.dataset.amenu;return popMenu(b,[{label:'Restore',icon:'unarchive',keep:1,act:()=>restoreClass(id)},{label:'Delete forever',icon:'delete_forever',danger:1,keep:1,act:()=>deleteClass(id)}])}
- if(b.dataset.cmenu){const id=b.dataset.cmenu,c=S.classes.find(x=>x.id===id);if(!c)return;const i=S.classes.indexOf(c),n=S.classes.length,one=cardCols()===1,it=[];
-  if(i>0)it.push({label:one?'Move up':'Move left',icon:one?'arrow_upward':'arrow_back',act:()=>moveClass(id,-1)});
-  if(i<n-1)it.push({label:one?'Move down':'Move right',icon:one?'arrow_downward':'arrow_forward',act:()=>moveClass(id,1)});
-  it.push({label:'Unenroll',icon:'logout',danger:1,keep:1,act:()=>unenroll(c)});popMenu(b,it);return}
+ const rep={label:'Report abuse',act:()=>toast('Reporting isn’t available in this demo')};
+ if(b.dataset.xmenu!==undefined){const [k,ci,ai]=b.dataset.xmenu.split(':'),c=S.classes.find(x=>x.id===(ci||view.cls));if(!c)return;
+  if(k==='cls')return popMenu(b,[{label:'Copy link',act:()=>copyLink(hashOf(view))},{label:'Unenroll',keep:1,act:()=>unenroll(c)}]);
+  if(k==='a')return popMenu(b,[{label:'Copy link',act:()=>copyLink('a-'+c.id+'-'+ai)}]);
+  if(k==='t')return popMenu(b,[{label:'Copy link',act:()=>copyLink('c-'+c.id+'-work')}]);
+  return popMenu(b,[{label:'Copy link',act:()=>copyLink('c-'+c.id)},rep])}
+ if(b.dataset.cmenu){const id=b.dataset.cmenu,c=S.classes.find(x=>x.id===id);if(!c)return;
+  if(isHid(id))return popMenu(b,[{label:'Unhide',act:()=>unhideClass(c)},{label:'Unenroll',keep:1,act:()=>unenroll(c)},rep]);
+  const it=[];if(S.classes.filter(x=>!isHid(x.id)).length>1)it.push({label:'Move',keep:1,act:()=>moveMenu(b,c)});
+  it.push({label:'Hide',keep:1,act:()=>hideClass(c)},{label:'Unenroll',keep:1,act:()=>unenroll(c)},rep);popMenu(b,it);return}
  const c=S.classes.find(x=>x.id===view.cls),p=c&&c.posts.find(x=>x.id===b.dataset.pmenu);if(!p)return;
- popMenu(b,[{label:'Delete',icon:'delete',danger:1,keep:1,act:()=>modal(`<h2>Delete post?</h2><p style="margin:0;color:var(--mute)">Your post will be deleted from the class stream. This can’t be undone.</p>`,()=>{const k=c.posts.indexOf(p);if(k>=0)c.posts.splice(k,1);save();renderClass();toast('Post deleted')},'Delete')}])},true);
+ popMenu(b,[{label:'Delete',keep:1,act:()=>modal(`<h2>Delete post?</h2><p style="margin:0;color:var(--mute)">Your post will be deleted from the class stream. This can’t be undone.</p>`,()=>{const k=c.posts.indexOf(p);if(k>=0)c.posts.splice(k,1);save();renderClass();toast('Post deleted')},'Delete')},{label:'Copy link',act:()=>copyLink('c-'+c.id)}])},true);
 /* Drag a class card to a new spot. Mouse: press and move. Touch: press and hold, then move. */
 let CD=null,CDX=false;
 function cdEnd(cancel){const d=CD;CD=null;if(!d)return;clearTimeout(d.hold);document.documentElement.classList.remove('cdragging');if(!d.on)return;
  if(d.ghost)d.ghost.remove();d.card.classList.remove('cdph');d.box.classList.remove('dragging');cancelAnimationFrame(d.raf);CDX=true;setTimeout(()=>CDX=false,60);
  if(cancel){renderHome();return}
- const ids=[...d.box.children].map(x=>x.dataset.cid),old=S.classes.map(x=>x.id).join();S.classes.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));
+ const ids=[...d.box.children].map(x=>x.dataset.cid).filter(Boolean),old=S.classes.map(x=>x.id).join(),slot=[];S.classes.forEach((x,k)=>{if(ids.includes(x.id))slot.push(k)});const ord=ids.map(id=>S.classes.find(x=>x.id===id)).filter(Boolean);if(ord.length===slot.length)slot.forEach((k,n)=>{S.classes[k]=ord[n]});
  if(S.classes.map(x=>x.id).join()!==old){save();renderRail();const c=S.classes.find(x=>x.id===d.card.dataset.cid);srSay(`Moved ${c.name} to spot ${ids.indexOf(c.id)+1} of ${ids.length}`)}}
 /* Dragging works like Google Classroom: a see-through copy follows the pointer, the card's spot turns into an
    empty box, cards jump (no slide) as you pass over them, and letting go drops it straight into the box. */
@@ -1806,7 +1838,7 @@ function cdLay(x){const r=x.getBoundingClientRect(),m=getComputedStyle(x).transf
  if(m&&m!=='none'){const p=((m.match(/\(([^)]+)\)/)||[])[1]||'').split(',').map(Number);if(p.length===6){dx=p[4];dy=p[5]}}return {l:r.left-dx,t:r.top-dy,r:r.right-dx,b:r.bottom-dy}}
 function cdOver(d){const L=[...d.box.children].filter(x=>x!==d.ghost),t=L.find(x=>{if(x===d.card)return false;const q=cdLay(x);return d.x>=q.l&&d.x<=q.r&&d.y>=q.t&&d.y<=q.b});if(!t)return;
  const from=L.indexOf(d.card),to=L.indexOf(t);d.box.insertBefore(d.card,from<to?t.nextSibling:t)}
-document.addEventListener('pointerdown',e=>{if(CD||e.button!==0||!e.isPrimary)return;const card=e.target.closest('.cards>.card[data-cid]');if(!card||e.target.closest('button,a[href],input,textarea,[contenteditable],.cav.opn'))return;
+document.addEventListener('pointerdown',e=>{if(CD||e.button!==0||!e.isPrimary)return;const card=e.target.closest('#cardsMain>.card[data-cid]');if(!card||e.target.closest('button,a[href],input,textarea,[contenteditable],.cav.opn'))return;
  const r=card.getBoundingClientRect();CD={card,box:card.parentNode,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,touch:e.pointerType!=='mouse',on:false,id:e.pointerId};
  if(CD.touch){const d=CD;d.hold=setTimeout(()=>{if(CD===d&&!d.on)cdStart(d)},380)}},true);
 document.addEventListener('pointermove',e=>{const d=CD;if(!d||e.pointerId!==d.id)return;d.x=e.clientX;d.y=e.clientY;
@@ -1821,12 +1853,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CD&&CD.on){e.preven
 document.addEventListener('click',e=>{if(CDX){e.preventDefault();e.stopPropagation();CDX=false}},true);
 function renderHome(){
  setHeader();
+ const hid=hidL(),vis=S.classes.filter(c=>!hid.includes(c.id)),hc=S.classes.filter(c=>hid.includes(c.id));if(!hc.length)hidOpen=false;
  const due=S.classes.flatMap(c=>c.work.filter(a=>isWork(a)&&!isDone(a)&&a.due&&pD(a.due)>=pD(d(0))&&pD(a.due)<=pD(d(7))).map(a=>({c,a}))).sort((x,y)=>x.a.due.localeCompare(y.a.due)).slice(0,5);
  main.innerHTML=`<section class="sec"><div class="sech"><h2>Due soon</h2><button class="lnk" data-go="todo">View To-do</button><button class="ib" id="dueTog" title="${dueOpen?'Collapse':'Expand'}" aria-label="${dueOpen?'Collapse':'Expand'} due soon">${ms(dueOpen?'collapse_content':'expand_content')}</button></div>
- ${dueOpen?(due.length?due.map(({c,a})=>`<div class="dr" data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${ms('assignment')}<span class="dt">${esc(a.title)}</span><span class="dc"><small>Class</small><a data-cls="${esc(c.id)}">${esc(c.name)}</a></span><span class="dd">${esc(dueLabel(a.due,a.tm))}</span><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>`).join(''):'<p class="empty">No work due in the next week</p>'):''}</section>
+ ${dueOpen?(due.length?due.map(({c,a})=>`<div class="dr" data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${ms('assignment')}<span class="dt">${esc(a.title)}</span><span class="dc"><small>Class</small><a data-cls="${esc(c.id)}">${esc(c.name)}</a></span><span class="dd">${esc(dueLabel(a.due,a.tm))}</span><button class="ib" aria-label="Options" aria-haspopup="menu" aria-expanded="false" data-xmenu="a:${esc(c.id)}:${esc(a.id)}">${ms('more_vert')}</button></div>`).join(''):'<p class="empty">No work due in the next week</p>'):''}</section>
  <section class="sec"><div class="sech"><h2>Class learning tools <span class="ms" style="font-size:20px;color:var(--mute)" title="Tools your teacher assigns">info</span></h2><button class="ib" aria-label="Collapse" data-toast="Nothing to collapse">${ms('collapse_content')}</button></div><p class="empty">You don’t have any assigned class learning tools</p></section>
- <section class="sec"><div class="sech"><h2>Classes</h2><button class="lnk" data-act="join">${ms('add')}Add class</button></div><div class="cards">${S.classes.map(card).join('')}</div></section>`;
+ <section class="sec"><div class="sech"><h2>Classes</h2><button class="lnk" data-act="join">${ms('add')}Add class</button></div><div class="cards" id="cardsMain">${vis.map(c=>card(c)).join('')}</div>${hc.length?`<div class="hidrow"><button type="button" class="lnk" id="hidTog" aria-expanded="${hidOpen}">${hidOpen?'Don’t show hidden classes':'Show hidden classes'}</button></div>${hidOpen?`<h3 class="hidh">Hidden classes</h3><div class="cards" id="hidCards">${hc.map(c=>card(c,1)).join('')}</div>`:''}`:''}</section>`;
  $('dueTog').onclick=()=>{dueOpen=!dueOpen;renderHome()};
+ if($('hidTog'))$('hidTog').onclick=()=>{hidOpen=!hidOpen;renderHome();const t=$('hidTog');if(t)t.focus()};
 }
 
 function renderClass(){
@@ -1842,8 +1876,8 @@ function renderClass(){
   ${inf.length?`<div class="cinfo" id="cinfo" role="region" aria-label="Class information" ${view.info?'':'inert'}><div class="cin"><div class="cil">${inf.map(x=>`<div>${x}</div>`).join('')}</div></div></div>`:''}</div>
   <div class="sg"><aside class="side"><div class="upb"><h2>Upcoming</h2>${up.length?up.map(a=>`<a class="ul" data-asg="${esc(a.id)}" data-c="${esc(c.id)}"><small>Due ${esc(dueLabel(a.due,a.tm))}</small>${esc(a.title)}</a>`).join(''):'<p>Woohoo, no work due soon!</p>'}<div class="va"><button class="lnk" data-cls="${esc(c.id)}" data-tab="work">View all</button></div></div></aside>
   <div>${c.noPost?'':`<div class="annrow"><button type="button" class="annbtn" id="ann" aria-haspopup="dialog">${ms('edit')}New announcement</button></div>`}
-  ${feed.map(f=>f.k==='p'?`<div class="spost"><div class="ph">${(c.teachers||[c.teacher]).includes(f.who)?avP('n:'+f.who,40):`<div class="av" style="width:40px;height:40px;background:${f.who==='You'?'#7b1fa2':esc(c.color)}">${f.who==='You'?meFace():esc(ini(f.who))}</div>`}<div class="tx"><b>${esc(f.who)}</b><small>${esc(fD(f.when))}</small></div>${f.who==='You'&&f.id?`<button class="ib" aria-label="Options for your post" aria-haspopup="menu" aria-expanded="false" data-pmenu="${esc(f.id)}">${ms('more_vert')}</button>`:`<button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button>`}</div>${f.html?`<div class="ptx rich">${cleanHTML(f.html)}</div>`:`<div class="ptx">${linkify(esc(f.text))}</div>`}${postAtts(f.att)}</div>`
-   :`<div class="srow" data-asg="${esc(f.a.id)}" data-c="${esc(c.id)}"><span class="sic">${ms(icoFor(f.a))}</span><div class="tx"><b>${esc(f.a.by||c.teacher)} posted a new ${f.a.type==='mat'?'material':'assignment'}: ${esc(f.a.title)}</b><small>${f.a.posted?esc(fD(f.a.posted)):''}</small></div><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>`).join('')||'<p style="color:var(--mute)">Nothing posted yet.</p>'}</div></div></div>`;
+  ${feed.map(f=>f.k==='p'?`<div class="spost"><div class="ph">${(c.teachers||[c.teacher]).includes(f.who)?avP('n:'+f.who,40):`<div class="av" style="width:40px;height:40px;background:${f.who==='You'?'#7b1fa2':esc(c.color)}">${f.who==='You'?meFace():esc(ini(f.who))}</div>`}<div class="tx"><b>${esc(f.who)}</b><small>${esc(fD(f.when))}</small></div>${f.who==='You'&&f.id?`<button class="ib" aria-label="Options for your post" aria-haspopup="menu" aria-expanded="false" data-pmenu="${esc(f.id)}">${ms('more_vert')}</button>`:`<button class="ib" aria-label="Options" aria-haspopup="menu" aria-expanded="false" data-xmenu="p:${esc(c.id)}">${ms('more_vert')}</button>`}</div>${f.html?`<div class="ptx rich">${cleanHTML(f.html)}</div>`:`<div class="ptx">${linkify(esc(f.text))}</div>`}${postAtts(f.att)}</div>`
+   :`<div class="srow" data-asg="${esc(f.a.id)}" data-c="${esc(c.id)}"><span class="sic">${ms(icoFor(f.a))}</span><div class="tx"><b>${esc(f.a.by||c.teacher)} posted a new ${f.a.type==='mat'?'material':'assignment'}: ${esc(f.a.title)}</b><small>${f.a.posted?esc(fD(f.a.posted)):''}</small></div><button class="ib" aria-label="Options" aria-haspopup="menu" aria-expanded="false" data-xmenu="a:${esc(c.id)}:${esc(f.a.id)}">${ms('more_vert')}</button></div>`).join('')||'<p style="color:var(--mute)">Nothing posted yet.</p>'}</div></div></div>`;
  }else if(t==='work'){
   const tops=['',...c.topics.filter(x=>x)].filter((x,i,a)=>a.indexOf(x)===i).filter(x=>x?true:c.work.some(a=>!a.topic));
   if(cwFilter!=='all'&&!tops.includes(cwFilter))cwFilter='all';
@@ -1851,8 +1885,8 @@ function renderClass(){
   const allC=named.length&&named.every(x=>collapsed[c.id+'|'+x]);
   h=`<div class="cw"><div class="cwtop"><div class="tf"><label for="tfil">Topic filter</label><select id="tfil"><option value="all">All topics</option>${tops.filter(x=>x).map(x=>`<option value="${esc(x)}" ${cwFilter===x?'selected':''}>${esc(x)}</option>`).join('')}</select>${ms('arrow_drop_down')}</div><div class="sp"></div>
   ${c.teacher==='You'?`<button class="pillf" id="newAsg">${ms('add')}Create</button>`:''}<button class="pillo" data-go="todo">${ms('assignment_ind')}View your work</button>${foldUrl(c.id)?`<a class="pillo" href="${foldUrl(c.id)}" target="_blank" rel="noopener noreferrer" aria-label="Class Drive folder (opens Google Drive in a new tab)">${ms('folder_open')}Class Drive folder</a>`:''}${named.length?`<button class="lnk" id="colAll">${ms(allC?'expand_all':'collapse_all')}${allC?'Expand all':'Collapse all'}</button>`:''}</div>
-  ${shown.map(tp=>{const k=c.id+'|'+tp,ws=c.work.filter(a=>(a.topic||'')===tp),shut=tp&&collapsed[k];return `<section${tp?'':' class="notopic"'}>${tp?`<div class="tph"><h2>${esc(tp)}</h2><button class="ib" data-col="${esc(k)}" aria-label="${shut?'Expand':'Collapse'} topic">${ms(shut?'expand_more':'expand_less')}</button><button class="ib" aria-label="Topic options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>`:''}
-   ${shut?'':ws.length?ws.map(a=>{const o=openItem===a.id,[st,cl]=stat(a),s=S.subs[a.id];return `<div class="cwi ${o?'open':''}"><div class="cwr" data-open="${esc(a.id)}"><span class="ic ${a.type==='mat'?'mat':''}">${ms(icoFor(a))}</span><span class="tt" data-open="${esc(a.id)}" aria-expanded="${o}">${esc(a.title)}</span><span class="rt">${a.type==='mat'?'Posted '+esc(fD(a.posted)):a.due?(a.due===d(0)?'Due Today':'Due '+esc(fD(a.due)))+(a.tm?', '+esc(a.tm):''):'No due date'}</span><button class="ib" aria-label="Options" data-toast="No extra options in this demo">${ms('more_vert')}</button></div>
+  ${shown.map(tp=>{const k=c.id+'|'+tp,ws=c.work.filter(a=>(a.topic||'')===tp),shut=tp&&collapsed[k];return `<section${tp?'':' class="notopic"'}>${tp?`<div class="tph"><h2>${esc(tp)}</h2><button class="ib" data-col="${esc(k)}" aria-label="${shut?'Expand':'Collapse'} topic">${ms(shut?'expand_more':'expand_less')}</button><button class="ib" aria-label="Topic options" aria-haspopup="menu" aria-expanded="false" data-xmenu="t:${esc(c.id)}">${ms('more_vert')}</button></div>`:''}
+   ${shut?'':ws.length?ws.map(a=>{const o=openItem===a.id,[st,cl]=stat(a),s=S.subs[a.id];return `<div class="cwi ${o?'open':''}"><div class="cwr" data-open="${esc(a.id)}"><span class="ic ${a.type==='mat'?'mat':''}">${ms(icoFor(a))}</span><span class="tt" data-open="${esc(a.id)}" aria-expanded="${o}">${esc(a.title)}</span><span class="rt">${a.type==='mat'?'Posted '+esc(fD(a.posted)):a.due?(a.due===d(0)?'Due Today':'Due '+esc(fD(a.due)))+(a.tm?', '+esc(a.tm):''):'No due date'}</span><button class="ib" aria-label="Options" aria-haspopup="menu" aria-expanded="false" data-xmenu="a:${esc(c.id)}:${esc(a.id)}">${ms('more_vert')}</button></div>
     ${o?`<div class="cwd"><div class="pd"><span>${a.posted?'Posted '+esc(fD(a.posted)):''}</span>${a.type==='mat'?'':`<span class="st ${cl}">${st}</span>`}</div>${a.desc?`<p>${esc(a.desc)}</p>`:''}${attGrid(a.att,a.id)}${a.type==='mat'?'':`<h3>Your work</h3>${s&&s.files.length?`<div class="atts">${s.files.map((f,i)=>`<div class="att">${fileName(f,a.id,i)}${fileThumb(f,a.id,i)}</div>`).join('')}</div>`:'<p style="color:var(--mute);margin:0">Nothing attached yet.</p>'}`}</div><div class="cwfoot"><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${a.type==='mat'?'View material':'View instructions'}</a></div>`:''}</div>`}).join(''):'<p style="color:var(--mute);padding:12px 20px">Nothing here yet.</p>'}</section>`}).join('')}</div>`;
  }else{
   h=`<div class="cw ppl"><h2 style="margin-top:0">Teachers</h2>${(c.teachers||[c.teacher]).map(n=>`<div class="pr">${avP('n:'+n,32)}${esc(n)}</div>`).join('')}
@@ -1917,7 +1951,7 @@ function renderAsg(){
  const c=S.classes.find(x=>x.id===view.cls),a=c&&c.work.find(x=>x.id===view.asg);if(!a)return go({name:'home'});
  setHeader(c,false);
  const s=sub(a.id),[st,cl]=stat(a),mat=a.type==='mat';
- main.innerHTML=`<div class="ag"><div><div class="ah"><span class="sic">${ms(icoFor(a))}</span><div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:flex-start"><h1>${esc(a.title)}</h1><button class="ib" aria-label="Options" data-toast="No extra options in this demo" style="margin-top:4px">${ms('more_vert')}</button></div>
+ main.innerHTML=`<div class="ag"><div><div class="ah"><span class="sic">${ms(icoFor(a))}</span><div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:flex-start"><h1>${esc(a.title)}</h1><button class="ib" aria-label="Options" aria-haspopup="menu" aria-expanded="false" data-xmenu="a:${esc(c.id)}:${esc(a.id)}" style="margin-top:4px">${ms('more_vert')}</button></div>
   <div class="mt">${esc(a.by||c.teacher)}${a.posted?' • '+esc(fD(a.posted)):''}</div>${mat?'':`<div class="pts">${[a.pts?a.pts+' points':'',a.due?`Due ${esc(fD(a.due))}, ${esc(a.tm||'11:59 PM')}`:'No due date'].filter(Boolean).join(' &nbsp;|&nbsp; ')}</div>`}
   <div class="ins" ${mat?'style="border-top:1px solid var(--line);margin-top:16px"':''}>${esc(a.desc||'')}</div>${attGrid(a.att,a.id)}<div style="border-bottom:1px solid var(--line);margin:8px 0 0"></div>
   <div class="cc">${ms('group')}Class comments</div><a class="lnk" style="margin-left:-12px" data-toast="Class comments are off in this demo">${ms('comment')}Add comment</a></div></div></div>
