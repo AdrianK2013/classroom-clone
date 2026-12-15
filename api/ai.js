@@ -82,20 +82,28 @@ async function relay(res, key, body, headers, retryWithoutEffort) {
     body: JSON.stringify(b)
   });
   let up;
-  try { up = await call(body); } catch { return bad(res, 502, 'upstream', 'The AI service couldn’t be reached. Try again.'), 502; }
+  try { up = await call(body); } catch { bad(res, 502, 'upstream', 'The AI service couldn’t be reached. Try again.'); return { status: 502, done: false }; }
   if (up.status === 400 && retryWithoutEffort && body.output_config) {
     const t = await up.clone().text().catch(() => '');
-    if (/effort|output_config/i.test(t)) { delete body.output_config; try { up = await call(body); } catch { return bad(res, 502, 'upstream', 'The AI service couldn’t be reached. Try again.'), 502; } }
+    if (/effort|output_config/i.test(t)) { delete body.output_config; try { up = await call(body); } catch { bad(res, 502, 'upstream', 'The AI service couldn’t be reached. Try again.'); return { status: 502, done: false }; } }
   }
   res.status(up.status);
   for (const [k, v] of Object.entries(headers || {})) res.setHeader(k, v);
   res.setHeader('Content-Type', up.headers.get('content-type') || 'application/json');
-  if (!up.body) { res.end(await up.text()); return up.status; }
-  try { for await (const chunk of up.body) res.write(chunk); } catch { /* the stream broke off */ }
+  if (!up.body) { res.end(await up.text()); return { status: up.status, done: up.ok }; }
+  // done: the AI finished its answer (message_stop) with no error part-way through.
+  const dec = new TextDecoder(); let tail = '', stop = false, failed = false;
+  try { for await (const chunk of up.body) { res.write(chunk); const t = tail + dec.decode(chunk, { stream: true }); if (/event:\s*message_stop/.test(t)) stop = true; if (/event:\s*error/.test(t)) failed = true; tail = t.slice(-40); } }
+  catch { failed = true; /* the stream broke off */ }
   res.end();
-  return up.status;
+  return { status: up.status, done: up.ok && stop && !failed };
 }
 
+// Give a message back to the daily total (the AI didn't answer).
+async function unuseDaily(field) {
+  const path = `day/${today()}.json`, d = await readJ(path);
+  if (d && d[field] > 0) { d[field] -= 1; await writeJ(path, d); }
+}
 // Count one message against the all-guests / all-accounts daily total.
 async function useDaily(field, cap, extra) {
   const path = `day/${today()}.json`;
@@ -156,9 +164,12 @@ export default withStore(async function handler(req, res) {
     if (!await useDaily('free', e.freeDaily)) { await note('ai', `Free AI hit today’s limit for the whole site (${e.freeDaily} messages)`, 12 * 3600e3); return bad(res, 429, 'free_full', `The free plan is busy today — try again tomorrow. ${UPGRADE}`); }
     acct.n = (acct.n || 0) + 1;
     await writeJ(path, acct);
-    const st = await relay(res, e.key, planBody(body, 'free'), { 'x-ai-left': String(await acctLeft(acct)), 'Access-Control-Expose-Headers': 'x-ai-left' }, true);
-    if (st >= 400) {                              // the AI failed (e.g. no credits): give the message back
-      const a2 = await readJ(path); if (a2 && a2.day === today() && a2.n > 0) { a2.n -= 1; await writeJ(path, a2); }
+    const r = await relay(res, e.key, planBody(body, 'free'), { 'x-ai-left': String(await acctLeft(acct)), 'Access-Control-Expose-Headers': 'x-ai-left' }, true);
+    // A message only counts when the AI finishes its answer. No AI (not reachable, no credits, busy) or an
+    // answer that breaks off part-way: the message goes back, to the account and to the site's daily total.
+    if (r.status >= 400 || !r.done) {
+      try { const a2 = await readJ(path); if (a2 && a2.day === today() && a2.n > 0) { a2.n -= 1; await writeJ(path, a2); } await unuseDaily('free'); }
+      catch { /* storage hiccup: nothing more to do, the answer is already sent */ }
     }
     return;
   }

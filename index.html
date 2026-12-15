@@ -1266,10 +1266,21 @@ main.enter .cards>.card{animation:mo-up .5s var(--e-dec) both}
 main.enter .cards>.card:nth-child(1){animation-delay:.08s}main.enter .cards>.card:nth-child(2){animation-delay:.12s}main.enter .cards>.card:nth-child(3){animation-delay:.16s}main.enter .cards>.card:nth-child(4){animation-delay:.2s}main.enter .cards>.card:nth-child(5){animation-delay:.24s}main.enter .cards>.card:nth-child(6){animation-delay:.28s}main.enter .cards>.card:nth-child(n+7){animation-delay:.32s}
 .tab.on::after{animation:mo-tab .4s var(--e-dec) both}
 .rl.on{animation:mo-pill .35s var(--e-std)}
+.drawer .rl,.drawer .rl:hover,.drawer .rl.on{background:none;animation:none;position:relative;isolation:isolate}
+.drawer .rl::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border-radius:9999px;z-index:-1;background:transparent;transition:top .2s 50ms,bottom .2s 50ms,background-color .15s}
+body:not(.railx):not(.hov) .drawer .rl::before{top:8px;bottom:8px}
+.drawer .rl:hover::before{background:var(--hover)}
+.drawer .rl.on::before{background:var(--sel)}
+.drawer .rl.on{color:#004a77}html.dark .drawer .rl.on{color:#c2e7ff}
+.drawer .rl .ric{flex:none;width:24px;height:24px}
+.drawer .renr .lbl{font-weight:700}
+.drawer .renr .chev{margin-left:auto;width:20px;height:20px;transition:transform .2s}
+.drawer .renr[aria-expanded=true] .chev{transform:rotate(180deg)}
+.drawer .rl:focus-visible{outline:none}.drawer .rl:focus-visible::before{box-shadow:0 0 0 2px var(--blue)}
 .cwd{animation:mo-slide .32s var(--e-dec) both}
 /* side menu */
 @media(max-width:999px){.drawer{transition:transform .26s var(--e-acc)}.drawer.open{transition:transform .42s var(--e-dec)}.scrim:not(.hide){animation:mo-fade .3s var(--e-std)}}
-@media(min-width:1000px){.drawer{transition:width .34s var(--e-std)}.drawer .rl{transition:width .34s var(--e-std),background-color .22s var(--e-std),color .22s var(--e-std)}.drawer .rdiv{transition:width .34s var(--e-std),margin .34s var(--e-std)}main{transition:margin-left .34s var(--e-std)}.tabs{transition:padding-left .34s var(--e-std)}.drawer .lbl,.drawer .chev{transition:opacity .25s var(--e-std)}}
+@media(min-width:1000px){.drawer{transition:width .15s cubic-bezier(0,0,.2,1)}.drawer .rl{transition:width .15s cubic-bezier(0,0,.2,1),color .15s}.drawer .rdiv{transition:width .15s cubic-bezier(0,0,.2,1),margin .15s cubic-bezier(0,0,.2,1)}main{transition:margin-left .34s var(--e-std)}.tabs{transition:padding-left .34s var(--e-std)}.drawer .lbl{transition:opacity .15s}}
 /* menus and pop-ups */
 .pm:not(.hide),.apps:not(.hide),.acct:not(.hide),.mmenu:not(.hide),.cpop{animation:mo-drop .28s var(--e-dec) both;transform-origin:top right}
 /* menus fade out instead of vanishing (they stay drawn until the fade ends) */
@@ -1681,17 +1692,28 @@ let enrOpen=true;
 const wideNav=()=>innerWidth>=1000;
 function drawer(open){if(wideNav()){rail.classList.remove('open');$('scrim').classList.add('hide');return}rail.classList.toggle('open',open);$('scrim').classList.toggle('hide',!open)}
 
+/* Said to screen readers only (no message on screen). */
+function srSay(t){let n=document.getElementById('srsay');if(!n){n=document.createElement('div');n.id='srsay';n.setAttribute('aria-live','polite');n.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';document.body.append(n)}n.textContent='';setTimeout(()=>{n.textContent=t},60)}
+/* The side menu's icons, the same Material icons Google Classroom uses. */
+const RIC=(()=>{const sv=b=>`<svg class="ric" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${b}</svg>`,p=d=>`<path d="${d}"/>`;return {
+ home:sv(p('M12 3L4 9v12h16V9l-8-6zm6 16h-3v-6H9v6H6v-9l6-4.5 6 4.5v9z')),
+ cal:sv(p('M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z')),
+ school:sv(p('M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z')),
+ todo:sv('<path fill-rule="evenodd" d="M20,3H4C2.9,3,2,3.9,2,5v14c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V5C22,3.9,21.1,3,20,3z M20,19H4V5h16V19z"/><polygon fill-rule="evenodd" points="19.41,10.42 17.99,9 14.82,12.17 13.41,10.75 12,12.16 14.82,15"/><rect fill-rule="evenodd" height="2" width="5" x="5" y="7"/><rect fill-rule="evenodd" height="2" width="5" x="5" y="11"/><rect fill-rule="evenodd" height="2" width="5" x="5" y="15"/>'),
+ arch:sv(p('M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM6.24 5h11.52l.83 1H5.42l.82-1zM5 19V8h14v11H5zm11-5.5l-4 4-4-4 1.41-1.41L11 13.67V10h2v3.67l1.59-1.59L16 13.5z')),
+ set:sv(p('M13.85 22.25h-3.7c-.74 0-1.36-.54-1.45-1.27l-.27-1.89c-.27-.14-.53-.29-.79-.46l-1.8.72c-.7.26-1.47-.03-1.81-.65L2.2 15.53c-.35-.66-.2-1.44.36-1.88l1.53-1.19c-.01-.15-.02-.3-.02-.46 0-.15.01-.31.02-.46l-1.52-1.19c-.59-.45-.74-1.26-.37-1.88l1.85-3.19c.34-.62 1.11-.9 1.79-.63l1.81.73c.26-.17.52-.32.78-.46l.27-1.91c.09-.7.71-1.25 1.44-1.25h3.7c.74 0 1.36.54 1.45 1.27l.27 1.89c.27.14.53.29.79.46l1.8-.72c.71-.26 1.48.03 1.82.65l1.84 3.18c.36.66.2 1.44-.36 1.88l-1.52 1.19c.01.15.02.3.02.46s-.01.31-.02.46l1.52 1.19c.56.45.72 1.23.37 1.86l-1.86 3.22c-.34.62-1.11.9-1.8.63l-1.8-.72c-.26.17-.52.32-.78.46l-.27 1.91c-.1.68-.72 1.22-1.46 1.22zm-3.23-2h2.76l.37-2.55.53-.22c.44-.18.88-.44 1.34-.78l.45-.34 2.38.96 1.38-2.4-2.03-1.58.07-.56c.03-.26.06-.51.06-.78s-.03-.53-.06-.78l-.07-.56 2.03-1.58-1.39-2.4-2.39.96-.45-.35c-.42-.32-.87-.58-1.33-.77l-.52-.22-.37-2.55h-2.76l-.37 2.55-.53.21c-.44.19-.88.44-1.34.79l-.45.33-2.38-.95-1.39 2.39 2.03 1.58-.07.56a7 7 0 0 0-.06.79c0 .26.02.53.06.78l.07.56-2.03 1.58 1.38 2.4 2.39-.96.45.35c.43.33.86.58 1.33.77l.53.22.38 2.55z')),
+ chev:sv(p('M12 16.41l-6.71-6.7 1.42-1.42 5.29 5.3 5.29-5.3 1.42 1.42z')).replace('class="ric"','class="ric chev"')}})();
 function renderRail(){
  const on=n=>view.name===n?'on':'';
- rail.innerHTML=`<button class="rl ${on('home')}" data-go="home">${ms('home')}<span class="lbl">Home</span></button>
- <button class="rl ${on('cal')}" data-go="cal">${ms('calendar_today')}<span class="lbl">Calendar</span></button>
+ rail.innerHTML=`<button class="rl ${on('home')}" data-go="home">${RIC.home}<span class="lbl">Home</span></button>
+ <button class="rl ${on('cal')}" data-go="cal">${RIC.cal}<span class="lbl">Calendar</span></button>
  <div class="rdiv"></div>
- <button type="button" class="rl renr" data-enr aria-expanded="${enrOpen}">${ms('school')}<span class="lbl">Enrolled</span><span class="ms chev">${enrOpen?'expand_less':'expand_more'}</span></button>
- <div class="rcls ${enrOpen?'':'shut'}"><button class="rl ${on('todo')}" data-go="todo">${ms('checklist')}<span class="lbl">To-do</span></button>
+ <button type="button" class="rl renr" data-enr aria-expanded="${enrOpen}">${RIC.school}<span class="lbl">Enrolled</span>${RIC.chev}</button>
+ <div class="rcls ${enrOpen?'':'shut'}"><button class="rl ${on('todo')}" data-go="todo">${RIC.todo}<span class="lbl">To-do</span></button>
  ${S.classes.map(c=>`<button class="rl ${view.cls===c.id&&(view.name==='cls'||view.name==='asg')?'on':''}" data-cls="${esc(c.id)}"><span class="lt" style="${c.lt?`background:${esc(c.lt[0])};color:${esc(c.lt[1])}`:`background:${esc(c.color)}1f;color:${esc(c.color)}`}">${esc(c.name[0].toUpperCase())}</span><span class="lbl">${esc(c.name)}</span></button>`).join('')}</div>
  <div class="rdiv"></div>
- <button class="rl ${on('arch')}" data-go="arch">${ms('archive')}<span class="lbl">Archived classes</span></button>
- <button class="rl ${on('set')}" data-go="set">${ms('settings')}<span class="lbl">Settings</span></button>`;
+ <button class="rl ${on('arch')}" data-go="arch">${RIC.arch}<span class="lbl">Archived classes</span></button>
+ <button class="rl ${on('set')}" data-go="set">${RIC.set}<span class="lbl">Settings</span></button>`;
 }
 
 function setHeader(c,showTabs,label){
@@ -1731,7 +1753,7 @@ document.addEventListener('scroll',e=>{if(!POP||POP.m.contains(e.target))return;
 /* Class cards: ⋮ menu (move, unenroll) and drag to reorder. */
 const cardCols=()=>{const L=[...document.querySelectorAll('.cards>.card')];return L.length>1&&L[0].offsetTop!==L[1].offsetTop?1:2};
 function moveClass(id,by){const i=S.classes.findIndex(x=>x.id===id),j=i+by;if(i<0||j<0||j>=S.classes.length)return;const [c]=S.classes.splice(i,1);S.classes.splice(j,0,c);save();renderRail();renderHome();
- const b=main.querySelector(`[data-cmenu="${CSS.escape(id)}"]`);if(b)b.focus();toast(`Moved ${c.name} to spot ${j+1} of ${S.classes.length}`)}
+ const b=main.querySelector(`[data-cmenu="${CSS.escape(id)}"]`);if(b)b.focus();srSay(`Moved ${c.name} to spot ${j+1} of ${S.classes.length}`)}
 function unenroll(c){const others=S.classes.some(x=>x!==c&&(x.teachers||[x.teacher]).includes(c.teacher)),ai=S.ai.opener==='n:'+c.teacher&&!others;
  modal(`<h2>Unenroll from ${esc(c.name)}?</h2><p style="margin:0;color:var(--mute)">You’ll be removed from this class. You can bring it back from Archived classes.${ai?` <b>${esc(c.teacher)} opens your AI</b>, so pick another teacher in Settings › Access &amp; security after this.`:''}</p>`,()=>{
   const i=S.classes.indexOf(c);if(i<0)return;S.classes.splice(i,1);(S.unen=Array.isArray(S.unen)?S.unen:[]).push({c,i,at:Date.now()});save();renderRail();renderHome();toast(`Unenrolled from ${c.name}. It’s in Archived classes.`);
@@ -1767,7 +1789,7 @@ function cdEnd(cancel){const d=CD;CD=null;if(!d)return;clearTimeout(d.hold);docu
  if(d.ghost)d.ghost.remove();d.card.classList.remove('cdph');d.box.classList.remove('dragging');cancelAnimationFrame(d.raf);CDX=true;setTimeout(()=>CDX=false,60);
  if(cancel){renderHome();return}
  const ids=[...d.box.children].map(x=>x.dataset.cid),old=S.classes.map(x=>x.id).join();S.classes.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));
- if(S.classes.map(x=>x.id).join()!==old){save();renderRail();const c=S.classes.find(x=>x.id===d.card.dataset.cid);toast(`Moved ${c.name} to spot ${ids.indexOf(c.id)+1} of ${ids.length}`)}}
+ if(S.classes.map(x=>x.id).join()!==old){save();renderRail();const c=S.classes.find(x=>x.id===d.card.dataset.cid);srSay(`Moved ${c.name} to spot ${ids.indexOf(c.id)+1} of ${ids.length}`)}}
 /* Dragging works like Google Classroom: a see-through copy follows the pointer, the card's spot turns into an
    empty box, cards jump (no slide) as you pass over them, and letting go drops it straight into the box. */
 function cdPlace(d){if(d.ghost){d.ghost.style.left=(d.x-d.ox)+'px';d.ghost.style.top=(d.y-d.oy)+'px'}}
@@ -3923,7 +3945,9 @@ async function callAnthropic(sys,messages,o){o=o||{};const key=getKey(),M=mdl(),
   break}
  if(!r.ok){let e={};try{e=await r.json()}catch(_){}const msg=(e.error&&e.error.message)||'';if(ACCT&&r.status===401){if(e.error&&e.error.type==='device_out')deviceOut();else acctSignOut(true)}if(PROXY&&(r.status===400&&(GUEST||ACCT)||r.status===401||r.status===403||r.status===429||r.status===503))throw {code:'proxy',message:msg};
   throw {code:r.status===401||r.status===403?'bad_key':r.status===429?'rate_limited':r.status===404?'no_model':r.status===529?'overloaded':r.status===413?'prompt_too_large':/credit balance/i.test(msg)?'credit':'api_'+r.status,message:msg}}
- if(GUEST||ACCT){const gl=r.headers.get('x-ai-left');if(gl!=null){GLEFT=+gl;paintGuest()}}const rd=r.body.getReader(),dc=new TextDecoder();let buf='',acc='',model=M.id,stop='';const blk={},res=[],cited=[],seen=new Set(),runs=[];
+ let GL0=null,gotStop=false;if(GUEST||ACCT){const gl=r.headers.get('x-ai-left');if(gl!=null){GL0=+gl;GLEFT=GL0;paintGuest()}}
+ const giveBack=()=>{if(GL0!=null&&!gotStop){GLEFT=GL0+1;GL0=null;paintGuest()}};
+ const rd=r.body.getReader(),dc=new TextDecoder();let buf='',acc='',model=M.id,stop='';const blk={},res=[],cited=[],seen=new Set(),runs=[];
  const addSrc=(arr,u,t)=>{if(!u||seen.has(arr+u))return;seen.add(arr+u);(arr==='c'?cited:res).push({u,t:t||''});o.onSources&&o.onSources(srcList())};
  const srcList=()=>{const L=[],had=new Set();[...cited,...res].forEach(s=>{if(!had.has(s.u)){had.add(s.u);L.push(s)}});return L.slice(0,8)};
  for(;;){const {value,done}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let k;
@@ -3943,7 +3967,9 @@ async function callAnthropic(sys,messages,o){o=o||{};const key=getKey(),M=mdl(),
     else if(dl.type==='citations_delta'&&dl.citation)addSrc('c',dl.citation.url,dl.citation.title)}
    else if(j.type==='content_block_stop'){const B=blk[j.index];if(B&&B.type==='server_tool_use'){let inp={};try{inp=JSON.parse(B.json||'{}')}catch(_){}if(B.name==='web_fetch'){if(inp.url)o.onStatus&&o.onStatus('Reading '+hostOf(inp.url)+'…')}else if(/code_execution/.test(B.name||'')){const code=B.name==='text_editor_code_execution'?(inp.command==='create'?inp.file_text:''):(inp.code||inp.command||'');if(code)runs.push({c:String(code).slice(0,4000),o:''})}else if(inp.query)o.onStatus&&o.onStatus('Searching for “'+String(inp.query).slice(0,60)+'”…')}}
    else if(j.type==='message_delta'&&j.delta&&j.delta.stop_reason)stop=j.delta.stop_reason;
-   else if(j.type==='error')throw {code:j.error&&j.error.type==='overloaded_error'?'overloaded':'api_error',message:(j.error&&j.error.message)||'',text:acc}}}
+   else if(j.type==='message_stop')gotStop=true;
+   else if(j.type==='error'){giveBack();throw {code:j.error&&j.error.type==='overloaded_error'?'overloaded':'api_error',message:(j.error&&j.error.message)||'',text:acc}}}}
+ giveBack();
  return {text:acc,via:{id:model,ef:eff?ef:'',want:M.id},cut:stop==='max_tokens',sources:srcList(),webOff,runs}}
 function viaFrom(ap){const M=mdl();let id=M.id,ef=S.ai.effort;
  if(typeof ap==='string')id=ap;else if(ap&&typeof ap==='object'){id=ap.model||ap.id||ap.modelTier||id;if('effort' in ap)ef=ap.effort||''}
