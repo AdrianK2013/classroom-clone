@@ -248,7 +248,7 @@ main.white{background:#fff;padding:24px 24px 120px}
 .cav{position:absolute;right:16px;top:65px;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:400 36px var(--hd);color:#fff;z-index:2;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
 .card .cmore{position:absolute;top:8px;right:4px;z-index:3;color:#fff}.card .ch.lightb~.cmore{color:#1f1f1f}
 .card .cmore:hover,.card .cmore:focus-visible{background:rgba(255,255,255,.16)}.card .ch.lightb~.cmore:hover,.card .ch.lightb~.cmore:focus-visible{background:rgba(0,0,0,.08)}
-.cards .card .ch{padding-right:52px}
+.cards .card.arch .ch{padding-right:52px}
 .hidrow{margin:16px 0 0}.hidh{font:400 16px/24px var(--hd);margin:20px 0 12px;color:var(--ink)}
 .cb{flex:1}
 .cf{height:57px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;align-items:center;gap:16px;padding-right:4px;flex:none}
@@ -1733,7 +1733,6 @@ function setHeader(c,showTabs,label){
 
 function card(c,hid){const op=S.ai.opener==='n:'+c.teacher;
  return `<article class="card${hid?' hidc':''}" data-cid="${esc(c.id)}"><div class="ch ${c.light?'lightb':''}" data-cls="${esc(c.id)}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<span class="t" title="${esc(c.name)}">${esc(c.name)}</span><span class="tn">${esc(c.teacher)}</span></div>
- <button class="ib cmore" title="Class options" aria-label="Options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" data-cmenu="${esc(c.id)}">${ms('more_vert')}</button>
  <div class="cav ${op?'opn':''}" draggable="false" ${op?`data-prof="n:${esc(c.teacher)}" role="button" tabindex="0" aria-label="${esc(c.teacher)}"`:''} style="background:${esc(tchColor(c.teacher))}">${esc(ini(c.teacher))}</div>
  <div class="cb">${c.work.filter(a=>isWork(a)&&!isDone(a)&&a.due&&pD(a.due)>=pD(d(0))&&pD(a.due)<=pD(d(6))).sort((x,y)=>x.due.localeCompare(y.due)).slice(0,2).map(a=>`<div class="dl">Due ${esc(dueWord(a.due))}</div><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${esc(a.title)}</a>`).join('')}</div>
  <div class="cf"><button class="ib" title="Open your work for &quot;${esc(c.name)}&quot;" aria-label="Open your work" data-cls="${esc(c.id)}" data-tab="work">${ms('assignment_ind')}</button>${foldUrl(c.id)?`<a class="ib" href="${foldUrl(c.id)}" target="_blank" rel="noopener noreferrer" title="Open folder for &quot;${esc(c.name)}&quot; in Google Drive" aria-label="Open folder for ${esc(c.name)} in Google Drive">${ms('folder_open')}</a>`:`<button class="ib" title="Open folder for &quot;${esc(c.name)}&quot;" aria-label="Open class folder" data-toast="This class has no folder yet">${ms('folder_open')}</button>`}</div></article>`}
@@ -1761,21 +1760,22 @@ const cardCols=()=>{const L=[...document.querySelectorAll('#cardsMain>.card')];r
 let hidOpen=false;
 const hidL=()=>(S.hid=Array.isArray(S.hid)?S.hid.filter(id=>S.classes.some(c=>c.id===id)):[]);
 const isHid=id=>Array.isArray(S.hid)&&S.hid.includes(id);
+/* After a class-page ⋮ action, focus goes back to that ⋮. */
+const xmFocus=()=>{const b=document.querySelector('#tabs [data-xmenu]');if(b&&b.offsetParent)b.focus()};
+const homeRedraw=()=>{if(view.name==='home')renderHome()};
 /* Move ▸ To beginning / After a class / To end, like Google Classroom. */
 function moveTo(id,where){const i=S.classes.findIndex(x=>x.id===id);if(i<0)return;const [c]=S.classes.splice(i,1);
  let j=S.classes.length;if(where==='start')j=0;else if(where!=='end'){const k=S.classes.findIndex(x=>x.id===where);if(k>=0)j=k+1}
- S.classes.splice(j,0,c);save();renderRail();renderHome();
- const vis=S.classes.filter(x=>!isHid(x.id)),b=main.querySelector(`#cardsMain [data-cmenu="${CSS.escape(id)}"]`);if(b)b.focus();srSay(`Moved ${c.name} to spot ${vis.indexOf(c)+1} of ${vis.length}`)}
+ S.classes.splice(j,0,c);save();renderRail();homeRedraw();xmFocus();
+ const vis=S.classes.filter(x=>!isHid(x.id));srSay(`Moved ${c.name} to spot ${vis.indexOf(c)+1} of ${vis.length}`)}
 function moveMenu(b,c){const vis=S.classes.filter(x=>!isHid(x.id)),i=vis.indexOf(c),it=[];
  if(i>0)it.push({label:'To beginning',act:()=>moveTo(c.id,'start')});
  const aft=vis.filter((x,k)=>x!==c&&k!==i-1);if(aft.length){it.push({hd:'After'});aft.forEach(x=>it.push({label:x.name,aria:'After '+x.name,act:()=>moveTo(c.id,x.id)}))}
  if(i<vis.length-1)it.push({label:'To end',act:()=>moveTo(c.id,'end')});
  if(it.length)popMenu(b,it)}
-function hideClass(c){modal(`<h2>Hide ${esc(c.name)}?</h2><p style="margin:0;color:var(--mute)">It won’t show on your Home page. To see it again, click <b>Show hidden classes</b> under your classes.</p>`,()=>{
-  const L=hidL();if(!L.includes(c.id))L.push(c.id);save();renderHome();toast(`${c.name} is hidden`);
-  const f=main.querySelector('#cardsMain [data-cmenu]')||$('hidTog');if(f)f.focus()},'Hide')}
-function unhideClass(c){S.hid=hidL().filter(x=>x!==c.id);save();renderHome();toast(`${c.name} is back on your Home page`);
- const b=main.querySelector(`#cardsMain [data-cmenu="${CSS.escape(c.id)}"]`);if(b)b.focus()}
+function hideClass(c){modal(`<h2>Hide ${esc(c.name)}?</h2><p style="margin:0;color:var(--mute)">It won’t show on your Home page. To see it again, click <b>Show hidden classes</b> under your classes on Home. To unhide it, open the class and use ⋮ at the top right.</p>`,()=>{
+  const L=hidL();if(!L.includes(c.id))L.push(c.id);save();homeRedraw();toast(`${c.name} is hidden from your Home page`);xmFocus()},'Hide')}
+function unhideClass(c){S.hid=hidL().filter(x=>x!==c.id);save();homeRedraw();toast(`${c.name} is back on your Home page`);xmFocus()}
 /* ⋮ → Copy link: a link that opens this page of the site. */
 function copyLink(h){const u=location.origin+location.pathname+'#'+h,ok=()=>toast('Link copied'),bad=()=>toast('Couldn’t copy the link');
  const fb=()=>{try{const t=document.createElement('textarea');t.value=u;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.append(t);t.select();const r=document.execCommand('copy');t.remove();r?ok():bad()}catch(_){bad()}};
@@ -1808,7 +1808,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cmenu],[da
  if(b.dataset.amenu){const id=b.dataset.amenu;return popMenu(b,[{label:'Restore',icon:'unarchive',keep:1,act:()=>restoreClass(id)},{label:'Delete forever',icon:'delete_forever',danger:1,keep:1,act:()=>deleteClass(id)}])}
  const rep={label:'Report abuse',act:()=>toast('Reporting isn’t available in this demo')};
  if(b.dataset.xmenu!==undefined){const [k,ci,ai]=b.dataset.xmenu.split(':'),c=S.classes.find(x=>x.id===(ci||view.cls));if(!c)return;
-  if(k==='cls')return popMenu(b,[{label:'Copy link',act:()=>copyLink(hashOf(view))},{label:'Unenroll',keep:1,act:()=>unenroll(c)}]);
+  if(k==='cls'){const it=[{label:'Copy link',act:()=>copyLink(hashOf(view))}];
+   if(isHid(c.id))it.push({label:'Unhide',act:()=>unhideClass(c)});
+   else{if(S.classes.filter(x=>!isHid(x.id)).length>1)it.push({label:'Move',keep:1,act:()=>moveMenu(b,c)});it.push({label:'Hide',keep:1,act:()=>hideClass(c)})}
+   it.push({label:'Unenroll',keep:1,act:()=>unenroll(c)},rep);return popMenu(b,it)}
   if(k==='a')return popMenu(b,[{label:'Copy link',act:()=>copyLink('a-'+c.id+'-'+ai)}]);
   if(k==='t')return popMenu(b,[{label:'Copy link',act:()=>copyLink('c-'+c.id+'-work')}]);
   return popMenu(b,[{label:'Copy link',act:()=>copyLink('c-'+c.id)},rep])}
