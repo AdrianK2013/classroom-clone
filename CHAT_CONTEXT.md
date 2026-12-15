@@ -27,8 +27,10 @@ This file is the record of the chat for this project, so it can be pasted into a
 ## Status
 - Working and live: class cards, Stream/Classwork/People, assignments with real thumbnails, hidden AI, accounts with email codes (Clerk, 100 a month), devices list, trusted browsers, notifications bell, dev panel, archived classes, real Drive folders per class, Google Classroom-style card dragging and side menu.
 - Dec 15, 2026:
-  - The class card ⋮ is now in the top-right corner like Google Classroom. Its menu: Move (To beginning / After a class / To end), Hide, Unenroll, Report abuse (says it isn't available in this demo).
-  - Hidden classes leave Home. "Show hidden classes" under the classes brings them up; ⋮ there has Unhide, Unenroll, Report abuse.
+  - Home class cards have NO ⋮ (changed later on Dec 15). Cards still move by dragging.
+  - The class page's top-right ⋮ has Copy link, Move (To beginning / After a class / To end), Hide (or Unhide if hidden), Unenroll, Report abuse (says it isn't available in this demo).
+  - Hidden classes leave Home. "Show hidden classes" under the classes lists them; open one and use the class page ⋮ → Unhide.
+  - Archived class cards keep their ⋮ (Restore, Delete forever) in the top-right corner.
   - All the ⋮ menus inside classes that said "No extra options in this demo" now have Copy link (teacher posts also have Report abuse). The class page's top ⋮ has Copy link and Unenroll. Your own posts: Delete, Copy link.
   - The teacher profile circle on Home cards can't be selected, copied, dragged or right-click copied.
   - The first daily sync ran on Dec 14, 2026 (commit "Sync classwork from Classroom").
@@ -168,3 +170,23 @@ Starting tomorrow at 3:36 PM, it syncs at that same time every school day, so ea
 Your computer wasn't connected, so I followed Google's own help pages for the menus instead of looking at your real Classroom.
 
 Chat log saved. It's kept off your live site, so classmates can't open it and read about the hidden AI.
+
+**Adrian:** remove 3 dots from classroom cards only leave it in that right corner in the classrooms
+
+**Claude:** Before I move anything, I have a few quick questions.
+
+**Claude (question):** When the ⋮ leaves the Home class cards, what should happen to its options (Move, Hide, Unenroll, Report abuse)? / Inside a class, should the other ⋮ buttons (on posts, topics and classwork rows) stay? / Archived class cards use their ⋮ for Restore and Delete forever. Keep it there?
+
+**Adrian:** remove it from mthe home screen card but leave it in the classroom only (skipped the other two questions)
+
+**Claude:** Works on desktop and phone, and the older tests still pass. Publishing and saving the chat log.
+
+**Claude:** Done, it's live.
+
+- The Home class cards don't have a ⋮ anymore. You can still drag them to move them.
+- The ⋮ at the top right of each class page now has **Copy link**, **Move**, **Hide**, **Unenroll** and **Report abuse**.
+- To bring back a hidden class, click **Show hidden classes** on Home, open the class, then use ⋮ → **Unhide**.
+
+You skipped the other two questions, so I didn't change those: the ⋮ buttons on posts and classwork inside a class are still there, and archived class cards keep theirs for Restore and Delete forever.
+
+Chat log saved.
