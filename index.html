@@ -143,7 +143,8 @@ a.ib,a.pillo{text-decoration:none}
 .cmenu .ms{font-size:20px;color:#444746}.cmenu .dng,.cmenu .dng .ms{color:#b3261e}
 .cards .card{touch-action:manipulation;-webkit-touch-callout:none}.cards .card img,.cards .card video{-webkit-user-drag:none;user-select:none}
 .cards.dragging,.cards.dragging *{user-select:none;-webkit-user-select:none;cursor:grabbing}
-.cards .card.cdrag,.cards .card.cdrag:hover{z-index:20;pointer-events:none;box-shadow:0 10px 28px rgba(60,64,67,.35)!important}
+.cards .cards .card.cdph,.cards .card.cdph:hover{background:var(--fill)!important;border-color:transparent!important;box-shadow:none!important}.cards .card.cdph>*{visibility:hidden}
+.cards>.card.cdghost,.cards>.card.cdghost:hover{position:fixed!important;margin:0!important;z-index:9998;opacity:.9;pointer-events:none;transition:none!important;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12)!important}
 html.cdragging{cursor:grabbing}
 .tabs{display:flex;align-items:center;height:49px;background:#fff;border-bottom:1px solid var(--line);padding:0 8px 0 12px}
 .tl{display:flex;overflow-x:auto;flex:1}
@@ -1763,22 +1764,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cmenu],[da
 /* Drag a class card to a new spot. Mouse: press and move. Touch: press and hold, then move. */
 let CD=null,CDX=false;
 function cdEnd(cancel){const d=CD;CD=null;if(!d)return;clearTimeout(d.hold);document.documentElement.classList.remove('cdragging');if(!d.on)return;
- d.card.classList.remove('cdrag');d.card.style.transform='';d.box.classList.remove('dragging');cancelAnimationFrame(d.raf);CDX=true;setTimeout(()=>CDX=false,60);
+ if(d.ghost)d.ghost.remove();d.card.classList.remove('cdph');d.box.classList.remove('dragging');cancelAnimationFrame(d.raf);CDX=true;setTimeout(()=>CDX=false,60);
  if(cancel){renderHome();return}
  const ids=[...d.box.children].map(x=>x.dataset.cid),old=S.classes.map(x=>x.id).join();S.classes.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));
  if(S.classes.map(x=>x.id).join()!==old){save();renderRail();const c=S.classes.find(x=>x.id===d.card.dataset.cid);toast(`Moved ${c.name} to spot ${ids.indexOf(c.id)+1} of ${ids.length}`)}}
-function cdBase(d){d.card.style.transform='';const r=d.card.getBoundingClientRect();d.bx=r.left;d.by=r.top}
-function cdPlace(d){d.card.style.transform=`translate(${d.x-d.ox-d.bx}px,${d.y-d.oy-d.by}px) rotate(1.5deg)`}
-function cdStart(d){d.on=true;document.documentElement.classList.add('cdragging');d.box.classList.add('dragging');d.card.classList.add('cdrag');cdBase(d);cdPlace(d);if(navigator.vibrate&&d.touch)try{navigator.vibrate(15)}catch(_){}
- const sc=document.scrollingElement;const tick=()=>{if(!CD||!CD.on)return;const m=60,dy=d.y<m?-(m-d.y):d.y>innerHeight-m?d.y-(innerHeight-m):0;if(dy){sc.scrollTop+=dy/4;cdBase(d);cdPlace(d);cdOver(d)}d.raf=requestAnimationFrame(tick)};d.raf=requestAnimationFrame(tick)}
+/* Dragging works like Google Classroom: a see-through copy follows the pointer, the card's spot turns into an
+   empty box, cards jump (no slide) as you pass over them, and letting go drops it straight into the box. */
+function cdPlace(d){if(d.ghost){d.ghost.style.left=(d.x-d.ox)+'px';d.ghost.style.top=(d.y-d.oy)+'px'}}
+function cdStart(d){d.on=true;document.documentElement.classList.add('cdragging');d.box.classList.add('dragging');
+ const r=d.card.getBoundingClientRect(),g=d.card.cloneNode(true);g.classList.add('cdghost');g.removeAttribute('data-cid');g.removeAttribute('id');g.setAttribute('aria-hidden','true');g.inert=true;
+ g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.style.width=r.width+'px';g.style.height=r.height+'px';d.ghost=g;d.box.append(g);cdPlace(d);
+ d.card.classList.add('cdph');if(navigator.vibrate&&d.touch)try{navigator.vibrate(15)}catch(_){}
+ const sc=document.scrollingElement;const tick=()=>{if(!CD||!CD.on)return;const m=60,dy=d.y<m?-(m-d.y):d.y>innerHeight-m?d.y-(innerHeight-m):0;if(dy){sc.scrollTop+=dy/4;cdOver(d)}d.raf=requestAnimationFrame(tick)};d.raf=requestAnimationFrame(tick)}
 /* Where a card really sits, without the slide it may be in the middle of (so a moving card can't be dropped on twice). */
 function cdLay(x){const r=x.getBoundingClientRect(),m=getComputedStyle(x).transform;let dx=0,dy=0;
  if(m&&m!=='none'){const p=((m.match(/\(([^)]+)\)/)||[])[1]||'').split(',').map(Number);if(p.length===6){dx=p[4];dy=p[5]}}return {l:r.left-dx,t:r.top-dy,r:r.right-dx,b:r.bottom-dy}}
-function cdOver(d){const L=[...d.box.children],t=L.find(x=>{if(x===d.card)return false;const q=cdLay(x);return d.x>=q.l&&d.x<=q.r&&d.y>=q.t&&d.y<=q.b});if(!t)return;
- const from=L.indexOf(d.card),to=L.indexOf(t),still=!noMotion(),before=still?new Map(L.map(x=>[x,x.getBoundingClientRect()])):null;
- d.box.insertBefore(d.card,from<to?t.nextSibling:t);cdBase(d);cdPlace(d);
- if(still)L.forEach(x=>{if(x===d.card)return;const a=before.get(x),b=cdLay(x),dx=a.left-b.l,dy=a.top-b.t;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
-  x.style.transition='none';x.style.transform=`translate(${dx}px,${dy}px)`;void x.offsetWidth;x.style.transition='transform .2s cubic-bezier(.2,0,0,1)';x.style.transform='';clearTimeout(x._ft);x._ft=setTimeout(()=>{x.style.transition=''},220)})}
+function cdOver(d){const L=[...d.box.children].filter(x=>x!==d.ghost),t=L.find(x=>{if(x===d.card)return false;const q=cdLay(x);return d.x>=q.l&&d.x<=q.r&&d.y>=q.t&&d.y<=q.b});if(!t)return;
+ const from=L.indexOf(d.card),to=L.indexOf(t);d.box.insertBefore(d.card,from<to?t.nextSibling:t)}
 document.addEventListener('pointerdown',e=>{if(CD||e.button!==0||!e.isPrimary)return;const card=e.target.closest('.cards>.card[data-cid]');if(!card||e.target.closest('button,a[href],input,textarea,[contenteditable],.cav.opn'))return;
  const r=card.getBoundingClientRect();CD={card,box:card.parentNode,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,touch:e.pointerType!=='mouse',on:false,id:e.pointerId};
  if(CD.touch){const d=CD;d.hold=setTimeout(()=>{if(CD===d&&!d.on)cdStart(d)},380)}},true);
