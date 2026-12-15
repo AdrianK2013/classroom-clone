@@ -1,0 +1,170 @@
+# Chat log: Classroom Clone
+
+This file is the record of the chat for this project, so it can be pasted into a new chat if a chat is lost. It is kept out of the live site by `.vercelignore`.
+
+## Project
+- **Name:** Classroom Clone (a Google Classroom replica with a hidden AI, for a school AI vibe-coding contest)
+- **Live site:** https://classroom-rep.vercel.app
+- **GitHub repo:** AdrianK2013/classroom-clone (branch `main`, every push auto-deploys to Vercel)
+- **Storage:** Upstash Redis (free plan) through Vercel; the old Vercel Blob store is paused
+
+## Rules and decisions
+- Ask strictly before making any changes to the project. An explicit request counts as the OK; ask when something is unclear.
+- Never type Adrian's passwords. If Google Classroom shows a sign-in page, he signs in himself in the Claude app's built-in browser.
+- Never ask for or handle secret keys (API key, Clerk secret key, Brevo key). He types secrets into Vercel himself.
+- Classmates: never copy real names, teacher text, comments or grades.
+- No Google logos or look-alikes (only Clerk's Google/Apple sign-in button icons).
+- Never touch the 3 `Google_Classroom_Logo.png` lines in index.html (count must stay 3 before every push).
+- Never post to or change anything in his real Google Classroom.
+- Don't change Vercel protection or account settings without asking. Creating accounts and accepting terms is his job.
+- Keep replies short and calm.
+- Demo limits: no creating classes; joining classes is unavailable.
+- Free AI plan: only Kairo-7 and Vex-X, up to 20 memories, a few features; the rest is the paid upgrade.
+- Sign-up: every new account needs his OK in the dev panel; 5 sign-up requests per email in 10 minutes, then a red "Error 429" box and a 30-minute wait.
+- Dev panel locks 30 seconds after leaving the screen; the rest locks after 5 minutes.
+- Daily sync from his real Classroom: a scheduled task "Classroom Clone daily sync" runs at 3:36 PM (Toronto) on school days, skips weekends, holidays (H) and Elementary PA days (E, E/S), still runs on Secondary-only PA days (S), and turns itself off after Tuesday, June 29, 2027. It needs his computer on, the Claude desktop app open and signed in to Classroom in the built-in browser. It updates the GitHub repo only (not the old Claude artifact copy).
+
+## Status
+- Working and live: class cards, Stream/Classwork/People, assignments with real thumbnails, hidden AI, accounts with email codes (Clerk, 100 a month), devices list, trusted browsers, notifications bell, dev panel, archived classes, real Drive folders per class, Google Classroom-style card dragging and side menu.
+- Dec 15, 2026:
+  - The class card ⋮ is now in the top-right corner like Google Classroom. Its menu: Move (To beginning / After a class / To end), Hide, Unenroll, Report abuse (says it isn't available in this demo).
+  - Hidden classes leave Home. "Show hidden classes" under the classes brings them up; ⋮ there has Unhide, Unenroll, Report abuse.
+  - All the ⋮ menus inside classes that said "No extra options in this demo" now have Copy link (teacher posts also have Report abuse). The class page's top ⋮ has Copy link and Unenroll. Your own posts: Delete, Copy link.
+  - The teacher profile circle on Home cards can't be selected, copied, dragged or right-click copied.
+  - The first daily sync ran on Dec 14, 2026 (commit "Sync classwork from Classroom").
+- Known: the model for the daily sync is Opus 5.5; Adrian can switch it to Haiku 5.5 himself (open the task in the Claude desktop app on his computer, Edit, pick the model).
+
+## Next steps
+- Nothing pending from Adrian right now.
+- Optional, only if he asks: Brevo email (needs BREVO_API_KEY and MAIL_FROM added in Vercel by him or his mom).
+
+## Recent conversation
+
+### Earlier in this chat
+The earlier part of this chat was compacted, so Claude's replies from it weren't kept word for word. Adrian's messages, as recorded:
+
+- add too many sign up requests with a error code in all read and then yo uneed to try again in 30 minutes
+- the continue with google and continue with apple doesnt work because when i accept the request it just forces them to use email to continue and also i want to be able to move the classroom cards around and also optimize the site to be for every browser not just safari and also add the black line the the dev panel button and let me able to delete announcments and unenroll from classes and remove the feature for me to create classes and for join classes make it unavaliable for this demo and fix attachements to assingments thumbnail as well it doesnt work at all use my reall thumbnails from my class and make free plan limited to only kairo-7 and vex-x and limited memory and no detail to add to memory and the ai features only come with a few the rest costs money too like personaities and memory add with detail
+- yo you done?
+- so when are u done
+- look to the site this happened on microsoft edge when i scrolled too up
+- remove the claasses deleted section in settings and make it show in the archived classes tab archived classes
+- for first name and last name block any characters that are not text and only acccept latin characters and also add a feature where it says your name was already taken
+- banning sitl ltkaes way too long and sometiems doesnt even work and i want you to give me notfication with bell at the right of the dark and light mode with a red dot with nubmer showign how many notifications you have a once more than 99 like 100 it says 99+ and only way to stack so much is by not reading them and add innappropriate no non for appeal message
+- remove clone from the signup menu and make classroom number of students not the real classroom count but use the nubmer of students you inputted and make personalize ai also cost money make class announcement appear at the very top and no innappropiate announcments too and make archive class able to delete the archive classes forever but before delete you have to enter password and type DELETE like deleting account but also keep restore too and also make verifying ownership of site way easier instead of opening the ai panel everytime jsut know by email and my account and make ot so you cna change ai perosnality in ai screen as well
+- add waht devices are logged in to my account in settings for everyone and remove message saying updated in other browser and also trusting device isnt quite working as well
+- i also want dev panel to lcok after 30 seconds leaving the screen because it is way more sensitive then just the ai and remvoe this message "Clerk sends the sign-up codes (100 a month). To switch to Brevo, add `BREVO_API_KEY` and `MAIL_FROM` in Vercel." and add classroom folders to my site as well using my real folders and also when yo uchange personality in chat in doesnt change the hi, im _______ and ai icon immediately withotu refresh and also add your prfoile picture in the bottom left connor of the screen in ai where you can access the same profile settigns thing like on the outside and you still get the code popup
+- when you escape the ai and it sends send verification code the message still shows after exiting the ai I want it to lose
+- the email verification keeps saying something went wrong pls try again
+- you done?
+- alright
+- I don't get how to do
+- im on the web
+- I cant login to my home email to get verification code at school
+- can you automatically do it at 5 pm
+- okay bye
+- you done
+- im in
+- ok
+- ok
+- how many emails a month
+- then what was that we just did
+- it works now right
+- classroom card sliding needs to be like google classroom and also first tell me how many thigns says ___ isnt in this demo
+- signed in
+- are my api avaliable yet
+- wait can you make it so if there is no api for free users it doesnt use their 3 messages at all
+- remove the ___ moved to slot 2 of 9 and make everybutton like this highlight and make the side icons same as google classroom and animation and ui as well
+- why is settigns logo like that
+- did you fix the 3 messages thign and also check this entire chat to see if any commands i gave you were cut short and finish them all here at once
+- do you thnik the site is mostly complete now
+- sotp making me stressed out is this good enough
+- how to sync this site to the real google classroom everytime they upload
+- (answer) sync every day once on the lowest effort and haiku 5.5 and add the thumbnail and stuff without saving it on my comptuer locally and stop it at tuesday, june 29, 2027 which is my end of the year use my calender and btw im elementary so for me e/s applies for me H appleis for me but s doesnt appyl for me
+- (uploaded the YRDSB 2026-2027 calendar PDF)
+
+### Word for word (Dec 14 to Dec 15, 2026)
+
+**Claude:** Your daily Classroom sync is set up. The calendar you sent matches the dates I had.
+
+- **When it runs:** every school day at 3:36 PM, starting tomorrow (Tuesday, Dec 15).
+- **Days it skips:** weekends, holidays and your Elementary PA days. On the high-school-only PA days (Feb 2 and May 3) you still have school, so it runs.
+- **When it stops:** it does one last sync on Tuesday, June 29, 2027, then turns itself off.
+- **What it does:** it brings new work, due dates and attachment thumbnails from your real Classroom into your site. It only reads your real Classroom and never changes anything there. The thumbnails go straight into your site and are never saved on your computer.
+- **Approval:** it's set to approve its own steps, so you don't have to click anything when it runs.
+- **What you need:** your computer on, with the Claude desktop app open and signed in to Google Classroom in its built-in browser. If it ever shows a Google sign-in page, the sync stops and tells you to sign in.
+
+It's set to Opus 5.5 because I couldn't switch the model to Haiku 5.5 for you. To change it, open the task in the Claude desktop app on your computer, choose **Edit**, and pick Haiku 5.5. The effort level can't be set at all.
+
+**Adrian:** wait it doesnt skip for s right
+
+**Claude:** Right, it doesn't skip S days. The ones left are Feb 2 and May 3, and it syncs normally on both. June 29 is also marked S, but it's your last day of school, so it does one last sync then too.
+
+**Adrian:** does it on e/s
+
+**Claude:** No, it skips E/S days, because you don't have school on those. The only E/S day left is June 30, and that's after it has already turned itself off. It also skips your E days on Jan 15 and June 4.
+
+**Adrian:** tell me all days skipped and why
+
+**Claude:** From now until June 29 it skips every Saturday and Sunday, plus these weekdays:
+
+| Day | Why |
+|---|---|
+| Dec 21, 2026 – Jan 1, 2027 | Winter Break (H) |
+| Fri, Jan 15 | Elementary PA day (E) |
+| Mon, Feb 15 | Family Day (H) |
+| Mar 15 – 19 | Mid-Winter Break (H) |
+| Fri, Mar 26 | Good Friday (H) |
+| Mon, Mar 29 | Easter Monday (H) |
+| Mon, May 24 | Victoria Day (H) |
+| Fri, Jun 4 | Elementary PA day (E) |
+| Jun 30 and after | The school year is over (June 30 is also E/S), so the sync turns itself off |
+
+It still runs on every other weekday, including the S-only days Feb 2 and May 3.
+
+**Adrian:** did you sync rn as the first starting point
+
+**Claude:** No, I didn't sync anything just now. The first sync is tomorrow at 3:36 PM. It compares your site with your real Classroom, so it will bring in everything new since the last sync, not just tomorrow's posts.
+
+If you want a starting point tonight, I can do the same sync now. It would read your real Classroom in the built-in browser and push any changes to your site.
+
+Want me to run a Classroom sync now and update classroom-rep.vercel.app?
+
+**Adrian:** do one sync right now and another at 3:36 pm tomr so this first day a little shorter then every day it will be 24hrs
+
+**Claude:** I'll start the sync now by running your new scheduled task once. That also checks it works before tomorrow.
+
+The first sync is running now. Keep your computer on and the Claude app open until it's done, which could take about 10 to 30 minutes. It shows up as its own run of the scheduled task, and that run tells you what changed.
+
+Starting tomorrow at 3:36 PM, it syncs at that same time every school day, so each sync covers the time since the one before it.
+
+**Adrian:** add extra options in class and make the profile in the classroom cards in home not cpyable
+
+**Claude:** I'll check how the class page and the home cards work now, then ask you which options you want before I change anything.
+
+**Claude (question):** Right now the ⋮ Class options menu on each Home class card only has Move and Unenroll. Which extra options should it get? / On the Home class cards, what should be impossible to select, copy, drag or right-click copy?
+
+**Adrian:** reall classroom 3 dots right corner classroom / just a picture
+
+**Claude (question):** I can't open your real Classroom right now. On the real cards, the ⋮ is in the top-right corner, and I'll move it there on your site too. Which options does your real Classroom's ⋮ menu show?
+
+**Adrian:** show real Google classroom
+
+**Claude:** I'll copy the real Google Classroom card menu, going by Google's own help pages since your computer isn't connected right now. The ⋮ moves to the card's top-right corner with Move (To beginning, After a class, To end), Hide, Unenroll and Report abuse. The profile picture won't be selectable, copyable or draggable.
+
+**Claude:** Everything passes. The only old tests that changed are the two that checked the old "Move right" menu and the old "No extra options" message, both replaced on purpose. Publishing now.
+
+**Claude:** Done, it's live on classroom-rep.vercel.app.
+
+**Class cards, like real Google Classroom**
+- The ⋮ is now in each card's top-right corner.
+- Its menu has **Move** (To beginning, After a class, To end), **Hide**, **Unenroll** and **Report abuse**. Report abuse just says it isn't available in this demo.
+- A hidden class leaves your Home page. **Show hidden classes** under your classes brings it up, and ⋮ → **Unhide** puts it back.
+
+**⋮ menus inside a class:** the ones that said "No extra options in this demo" now have **Copy link**, and teacher posts also have **Report abuse**. The ⋮ at the top of a class page has **Copy link** and **Unenroll**.
+
+**Profile picture:** the teacher circle on the Home cards can't be highlighted, copied, dragged or right-click copied anymore.
+
+Your computer wasn't connected, so I followed Google's own help pages for the menus instead of looking at your real Classroom.
+
+Chat log saved. It's kept off your live site, so classmates can't open it and read about the hidden AI.
