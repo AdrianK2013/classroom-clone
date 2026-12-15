@@ -8,7 +8,7 @@
 //  - Wrong passwords and codes count towards a lock (5 wrong = 15 minutes), plus a per-network limit.
 //  - Everything done in the panel is written to an activity log.
 //  - New sign-ups send a request to join; they show up here to accept or decline (there are no invite codes).
-import { note, notesRead, notesSeen, nameFree, env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendWelcome, sendTest, authAcct, withStore, listPaths } from '../lib/core.js';
+import { sharesGone, note, notesRead, notesSeen, nameFree, env, readJ, writeJ, h, signToken, readToken, isOwnerId, cleanEmail, emailProof, delJ, syncIdOf, clerkDeleteEmail, banInfo, today, msgsFor, siteMailReady, mailKind, sendWelcome, sendTest, authAcct, withStore, listPaths } from '../lib/core.js';
 
 const PANEL_MS = 12 * 3600e3;   // the browser also locks it after 5 minutes away or idle, and on refresh
 const bad = (res, status, type, message) => res.status(status).json({ error: { type, message } });
@@ -150,7 +150,7 @@ export default withStore(async function handler(req, res) {
         delete a.ban; await Promise.all([writeJ(path, a), sid && delJ(`ban/${sid}.json`)]);
       } else {
         await Promise.all([writeJ(`pban/${cid}.json`, { at: Date.now(), em }), sid && writeJ(`ban/${sid}.json`, { perm: true })]);
-        await Promise.all([sid && delJ(`sync/${sid}.json`), sid && delJ(`sync2fa/${sid}.json`), nameFree(Object.assign({ id: cid }, a)).catch(() => {}), delJ(path), delJ(`devices/${cid}.json`), em && clerkDeleteEmail(em).catch(() => {})]);
+        await Promise.all([sid && delJ(`sync/${sid}.json`), sid && delJ(`sync2fa/${sid}.json`), nameFree(Object.assign({ id: cid }, a)).catch(() => {}), delJ(path), delJ(`devices/${cid}.json`), sharesGone(cid), em && clerkDeleteEmail(em).catch(() => {})]);
       }
       names.push(em || 'an account');
     }

@@ -6,7 +6,7 @@
 // it waits 30 minutes. Other limits: email codes expire in 10 minutes, 5 wrong tries per code, a few codes per
 // email per hour.
 import crypto from 'node:crypto';
-import { env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor, nameOk, nameKey, nameFree, note, rudeText, devLabel, devAdd, devSeen, authAcct, acctToken, devRead, withStore } from '../lib/core.js';
+import { sharesGone, env, isTempLive, delJ, b32, totpCheck, seal, unseal, syncIdOf, clerkDeleteEmail, mailReady, siteMailReady, clerkReady, clerkEmail, emailProof, banInfo, PBANMSG, canReceiveMail, isOwnerId, planInfo, readJ, writeJ, h, signToken, readToken, ipOf, cleanEmail, sendCode, today, msgsFor, nameOk, nameKey, nameFree, note, rudeText, devLabel, devAdd, devSeen, authAcct, acctToken, devRead, withStore } from '../lib/core.js';
 
 const ipTries = new Map();
 // A permanently banned email can never make an account again.
@@ -254,7 +254,7 @@ export default withStore(async function handler(req, res) {
     const syncId = crypto.createHash('sha256').update('cc-sync-id:v2:' + raw).digest('hex');
     if (acct) await nameFree(Object.assign({ id: eid }, acct)).catch(() => {});
     if (acct && !isOwnerId(eid)) await note('del', `${raw} deleted their account`);
-    await Promise.all([delJ(`sync/${syncId}.json`), delJ(`sync2fa/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), delJ(`devices/${eid}.json`), clerkDeleteEmail(raw)]);
+    await Promise.all([delJ(`sync/${syncId}.json`), delJ(`sync2fa/${syncId}.json`), delJ(`acct/${eid}.json`), delJ(`otp/${eid}.json`), delJ(`devices/${eid}.json`), sharesGone(eid), clerkDeleteEmail(raw)]);
     return res.status(200).json({ ok: true });
   }
 

@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="Google_Classroom_Logo.png">
 <meta name="claude:search" content="Classroom Clone is a student-made replica of a popular online classroom app, built for a school coding contest. It has rounded home sections for Due soon and Classes, class cards with illustrated banners, a slide-out menu, Stream, Classwork and People tabs, expandable classwork, assignment pages with Your work and Turn in, a To-do list and a week calendar. A hidden all-purpose AI chat opens when you click a chosen teacher or classmate's profile picture.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&family=Google+Sans+Text:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&family=Google+Sans+Text:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -104,6 +104,137 @@ a.ib,a.pillo{text-decoration:none}
 .plab{display:grid;gap:6px;font:500 13px var(--hd);color:var(--ink2);margin:10px 0}
 .plab textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:14px/20px var(--hd);resize:vertical;min-height:64px;color:var(--ink);background:#fff}
 .plab textarea:focus{outline:2px solid #0b57d0;outline-offset:-1px;border-color:transparent}
+</style>
+<style id="aiLook" data-nodark>
+/* AI chat: a calm, warm look like Claude's app (no Claude logo or name). Dark colours are written out here
+   (data-nodark), so the page's automatic dark-mode builder leaves these alone. */
+#tutor{--c-bg:#faf9f5;--c-side:#f3f1ea;--c-card:#fff;--c-ink:#1f1e1d;--c-body:#2d2c28;--c-mute:#6f6d66;--c-line:#e6e3d9;--c-line2:rgba(31,30,29,.16);--c-hover:rgba(31,30,29,.055);--c-sel:#e9e6dc;--c-bub:#f0eee6;--c-acc:#c96442;--c-acc2:#b05535;--c-code:#262624;--c-codeh:#30302e;--c-serif:"Source Serif 4","Source Serif Pro",Georgia,"Times New Roman",serif;
+ --ink:var(--c-ink);--mute:var(--c-mute);--line:var(--c-line);--hover:var(--c-hover);--fill:var(--c-bub);background:var(--c-bg);color:var(--c-ink)}
+html.dark #tutor{--c-bg:#262624;--c-side:#1f1e1d;--c-card:#30302e;--c-ink:#f5f4ef;--c-body:#e8e6de;--c-mute:#a6a39a;--c-line:#3a3935;--c-line2:rgba(245,244,239,.16);--c-hover:rgba(245,244,239,.07);--c-sel:#34332f;--c-bub:#141413;--c-acc:#d97757;--c-acc2:#e08a6d;--c-code:#1a1a18;--c-codeh:#262624;background:var(--c-bg)}
+#tutor ::selection{background:rgba(201,100,66,.22)}
+/* sidebar */
+#tutor .tside{background:var(--c-side);border-right:1px solid var(--c-line)}
+#tutor .newbtn{background:transparent;color:var(--c-ink)}
+#tutor .newbtn:hover{background:var(--c-hover)}
+#tutor .newbtn>.ms{width:28px;height:28px;border-radius:50%;background:var(--c-acc);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+#tutor .ssearch{background:var(--c-card);border-color:var(--c-line)}
+#tutor .ssearch input{color:var(--c-ink)}
+#tutor .crow:hover{background:var(--c-hover)}
+#tutor .crow.on{background:var(--c-sel)}
+#tutor .slab,#tutor .sempty{color:var(--c-mute)}
+/* header */
+#tutor .thead{background:var(--c-bg);border-bottom-color:transparent}
+#tutor .thead .ib.on{color:var(--c-acc)}
+/* messages */
+#tutor .msgs{background:var(--c-bg)}
+#tutor .m{color:var(--c-body)}
+#tutor .mr.a .m{font-family:var(--cff,var(--c-serif));font-size:calc(var(--cfs,14.5px) + 1.5px);line-height:1.7}
+#tutor .m.u{background:var(--c-bub);color:var(--c-ink);border-radius:16px;padding:10px 16px}
+#tutor .mr.a .m h3,#tutor .mr.a .m h4{font-family:inherit;font-weight:600;color:var(--c-ink)}
+#tutor .mr.a .m h3{font-size:1.2em;line-height:1.35}
+#tutor .m strong,#tutor .m b{color:var(--c-ink)}
+#tutor .m a{color:var(--c-ink);text-decoration-color:var(--c-mute)}
+#tutor .m a:hover{color:var(--c-acc);text-decoration-color:var(--c-acc)}
+#tutor .m :not(pre)>code{background:var(--c-hover);color:var(--c-ink);font-size:.86em}
+#tutor .m blockquote{border-left-color:var(--c-line2);color:var(--c-mute)}
+#tutor .m th,#tutor .m td{border-color:var(--c-line)}
+#tutor .m th{background:var(--c-hover)}
+#tutor .code{background:var(--c-code);border-radius:10px}
+#tutor .codeh{background:var(--c-codeh)}
+#tutor .think .spk{color:var(--c-acc)}
+#tutor .acts2 .ib{color:var(--c-mute)}
+#tutor .acts2 .ib.on{color:var(--c-acc);background:var(--c-hover)}
+#tutor .fu{background:var(--c-card);border-color:var(--c-line);color:var(--c-body)}
+#tutor .fu:hover{background:var(--c-hover)}
+#tutor .fu.ai{background:transparent;border-color:var(--c-line2);color:var(--c-ink)}
+#tutor .fu.ai .ms{color:var(--c-mute)}
+#tutor .fu.ai:hover{background:var(--c-hover)}
+#tutor .fu.prim{background:var(--c-acc);border-color:var(--c-acc);color:#fff}
+#tutor .fu.prim:hover{background:var(--c-acc2);border-color:var(--c-acc2)}
+#tutor .wid{background:var(--c-card);border-color:var(--c-line)}
+#tutor .uquote{background:var(--c-hover);border-left-color:var(--c-acc)}
+#tutor .jump{background:var(--c-card);border-color:var(--c-line);color:var(--c-ink)}
+/* the greeting: the AI's picture beside a big serif "Hi, I'm …", then small suggestion chips */
+#tutor .hhead{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 8px;flex-wrap:wrap}
+#tutor .hero h3{margin:0!important;font:400 clamp(26px,5cqi,38px)/1.2 var(--c-serif);background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--c-ink);-webkit-text-fill-color:currentColor;letter-spacing:-.01em}
+#tutor .hero p{color:var(--c-mute);font-size:14.5px}
+#tutor .hero p .ms{color:var(--c-acc)}
+#tutor .sugg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#tutor .sugg button{flex:0 1 auto;flex-direction:row;align-items:center;gap:8px;min-height:0;padding:8px 14px;border-radius:12px;background:transparent;border:1px solid var(--c-line);color:var(--c-body);font:13.5px/1.35 var(--hd)}
+#tutor .sugg button:hover{background:var(--c-hover);border-color:var(--c-line2)}
+#tutor .sugg .ms{font-size:18px;color:var(--c-mute)}
+/* a new chat: the greeting and the message box sit together in the middle, like Claude */
+@media (min-height:560px){#tutor .tmain:has(.msgs>.hero:only-child) .msgs{flex:0 0 auto;margin-top:auto;overflow:visible}
+ #tutor .tmain:has(.msgs>.hero:only-child) .tin{margin-bottom:auto;padding-top:14px}}
+/* message box */
+#tutor .box{background:var(--c-card);border:1px solid var(--c-line2);border-radius:20px;box-shadow:0 4px 20px rgba(0,0,0,.035)}
+#tutor .box:focus-within{border-color:rgba(31,30,29,.32);box-shadow:0 4px 22px rgba(0,0,0,.07)}
+html.dark #tutor .box{box-shadow:0 4px 20px rgba(0,0,0,.25)}
+html.dark #tutor .box:focus-within{border-color:rgba(245,244,239,.32)}
+#tutor .box textarea{color:var(--c-ink)}
+#tutor .box textarea::placeholder{color:var(--c-mute)}
+#tutor .brow .ib{color:var(--c-mute)}
+#tutor .brow .ib:hover{background:var(--c-hover);color:var(--c-ink)}
+#tutor .webbtn.on{color:var(--c-acc);background:var(--c-hover)}
+#tutor .modebtn{background:transparent;border:1px solid var(--c-line);color:var(--c-mute)}
+#tutor .modebtn:hover{background:var(--c-hover);color:var(--c-ink)}
+#tutor .modebtn .ms{color:var(--c-mute)}
+#tutor .send{border-radius:10px;background:var(--c-acc);color:#fff}
+#tutor .send:hover:not(:disabled){background:var(--c-acc2)}
+#tutor .send:disabled{background:var(--c-acc);color:#fff;opacity:.4}
+#tutor .send.stop{background:var(--c-ink);color:var(--c-bg);opacity:1}
+#tutor .honest{color:var(--c-mute)}
+#tutor .mmenu{background:var(--c-card);border:1px solid var(--c-line)}
+#tutor .mmenu button.on{background:var(--c-hover)}
+#tutor .mmenu button.on .ms{color:var(--c-acc)}
+/* canvas side panel */
+#tutor .cvp{background:var(--c-bg);border-left-color:var(--c-line)}
+#tutor .cvh{border-bottom-color:var(--c-line)}
+#tutor .cvh .ib.on{color:var(--c-acc);background:var(--c-hover)}
+/* things the AI makes (websites, games, pictures): a card in the chat that opens beside it */
+.code.artc{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;margin:10px 0 12px}
+#tutor .code.artc{background:var(--c-card);color:var(--c-ink);border-color:var(--c-line);border-radius:14px}
+html.dark .code.artc{background:#1f1f1f;border-color:#454746}
+.arth{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 12px;flex-wrap:wrap}
+.arti{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--fill);color:var(--mute)}
+#tutor .arti{background:var(--c-bub);color:var(--c-acc)}
+.arti .ms{font-size:24px}
+.artm{flex:1;min-width:140px;display:flex;flex-direction:column;gap:2px}
+.artm b{font:500 14px var(--hd);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.artm small{font:12px var(--hd);color:var(--mute)}
+.artb{display:flex;align-items:center;gap:4px}
+.artb .fu{display:inline-flex;align-items:center;gap:6px}
+.artb .ib{width:34px;height:34px}
+.artb .ib .ms{font-size:19px}
+.cvbody:has(.cvpv){overflow:hidden}
+.cvpv{flex:1;min-height:0;display:flex;background:#fff}
+.cvframe{flex:1;width:100%;height:100%;border:0;background:#fff;display:block}
+/* a shared chat, read-only */
+html.needauth body>#shv{display:flex!important}
+#shv{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;background:#faf9f5;color:#1f1e1d;--ink:#1f1e1d;--mute:#6f6d66;--line:#e6e3d9;--hover:rgba(31,30,29,.055);--fill:#f0eee6;animation:mo-fade .25s ease}
+html.dark #shv{background:#262624;color:#f5f4ef;--ink:#f5f4ef;--mute:#a6a39a;--line:#3a3935;--hover:rgba(245,244,239,.07);--fill:#141413}
+.shvh{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 18px;border-bottom:1px solid var(--line);flex:none}
+.shvh>.ms{color:var(--mute)}
+.shvh b{font:500 16px/22px var(--hd);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.shvh .sp{flex:1}
+.shvh .ib{color:var(--ink)}
+.shvb{flex:1;min-height:0;overflow:auto}
+.shvin{max-width:744px;margin:0 auto;padding:24px 20px 64px;display:flex;flex-direction:column;gap:22px;box-sizing:border-box}
+.shvmeta{margin:0;color:var(--mute);font:13px/18px var(--hd);text-align:center}
+#shv .m{color:var(--ink)}
+#shv .mr.a .m{flex:1;font-family:"Source Serif 4","Source Serif Pro",Georgia,serif;font-size:16px;line-height:1.7}
+#shv .m.u{background:var(--fill);color:var(--ink);border-radius:16px;padding:10px 16px;max-width:84%}
+#shv .code{border-radius:10px}
+#shv .m :not(pre)>code{background:var(--hover);color:var(--ink)}
+#shv .m a{color:var(--ink)}
+.shvload{padding:60px 20px;text-align:center;color:var(--mute);font:14px/20px var(--hd)}
+.shvend{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.shvend .fu{display:inline-flex;align-items:center;gap:6px;color:var(--ink);background:transparent;border-color:var(--line)}
+/* the Share dialog */
+.shlink{display:flex;gap:8px;align-items:center;margin:12px 0 4px}
+.shlink input{flex:1;min-width:0;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:13px var(--hd);color:var(--ink);background:transparent}
+.shlink .fu{display:inline-flex;align-items:center;gap:6px;flex:none}
+.shnote{margin:6px 0 0;color:var(--mute);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -1036,7 +1167,7 @@ html.thmfade *,html.thmfade *::before,html.thmfade *::after{transition:backgroun
 :root.thmvt::view-transition-old(root),:root.thmvt::view-transition-new(root){animation:none;mix-blend-mode:normal}
 :root.thmvt::view-transition-new(root){z-index:2}
 html.preauth body>*{visibility:hidden}
-html.needauth body>*:not(#authgate):not(.cprompt){display:none!important}
+html.needauth body>*:not(#authgate):not(.cprompt):not(#shv){display:none!important}
 #authgate,#authgatex{position:fixed;inset:0;z-index:10000;background:#f0f4f9;display:grid;place-items:center;padding:24px;overflow:auto}
 .agcard{background:#fff;border-radius:28px;padding:36px 40px 32px;width:min(448px,100%);box-shadow:0 1px 3px rgba(60,64,67,.15)}
 .agbrand{display:flex;align-items:center;gap:10px;font:400 20px var(--hd);color:#444746;margin-bottom:20px}.agbrand svg{width:36px;height:36px}
@@ -1430,6 +1561,7 @@ html.dark .wimgb{background:repeating-conic-gradient(#2a2a2a 0 25%,#222 0 50%) 5
    <button class="ib" id="tlist" title="Saved chats" aria-label="Saved chats"><span class="ms">menu</span></button>
    <button type="button" class="who whob" id="tper" aria-haspopup="menu" aria-expanded="false" title="Change personality"><span id="thAv"></span><span class="whot"><b id="thName">AI</b><small id="tctx"></small></span><span class="ms whoc" aria-hidden="true">expand_more</span></button>
    <button type="button" class="gpill hide" id="gpill" title="Your plan"><span class="ms">person</span><span id="gpillt">Guest</span></button>
+   <button class="ib" id="tshare" title="Share chat" aria-label="Share this chat"><span class="ms">ios_share</span></button>
    <button class="ib" id="tsave" title="Save chat" aria-label="Save this chat"><span class="ms">bookmark</span></button>
    <button class="ib" id="tbig" title="Expand" aria-label="Expand chat"><span class="ms">open_in_full</span></button>
    <button class="ib thm" id="themeBtn2" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode"><svg class="thmi" viewBox="0 0 24 24" aria-hidden="true"><mask id="thmMask2"><rect x="-2" y="-2" width="28" height="28" fill="#fff"/><circle class="thmcut" cx="31" cy="-2" r="7.5" fill="#000"/></mask><circle class="thmcore" cx="12" cy="12" r="5" fill="currentColor" mask="url(#thmMask2)"/><g class="thmrays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/><line x1="4.6" y1="4.6" x2="6" y2="6"/><line x1="18" y1="18" x2="19.4" y2="19.4"/><line x1="4.6" y1="19.4" x2="6" y2="18"/><line x1="18" y1="6" x2="19.4" y2="4.6"/></g></svg></button>
@@ -2269,7 +2401,15 @@ const MODES={
 const msgs=$('msgs'),pendEl=$('pend'),tq=$('tq'),tut=$('tutor');
 
 const HLJS='https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/';
+/* A whole web page, game or picture the AI writes shows as a card that opens beside the chat with a live preview. */
+var ARTOK=true;
+const isArt=c=>{const x=String(c||'');return x.split('\n').length>=12||/<!doctype|<html[\s>]|<script[\s>]/i.test(x)};
+function artTitle(l,c){const x=String(c||''),t=(x.match(/<title[^>]*>([^<]{1,80})<\/title>/i)||x.match(/<h1[^>]*>([^<]{1,80})<\/h1>/i)||[])[1];return String(t||'').replace(/\s+/g,' ').trim()||(l==='svg'?'Picture':'Web page')}
+function artHTML(l,code,open){const src=String(code||'').replace(/\n$/,''),n=src.split('\n').length,t=artTitle(l,src),pic=l==='svg';
+ if(open)return `<div class="wid wload"><span class="ms spk">${pic?'image':'web'}</span>${esc(t==='Web page'||t==='Picture'?'Building it':'Building “'+t+'”')}… ${n} lines</div>`;
+ return `<div class="code artc" data-t="${esc(t)}"><div class="arth"><span class="arti">${ms(pic?'image':'web')}</span><span class="artm"><b>${esc(t)}</b><small>${pic?'Picture':'Web page'} · ${pic?'SVG':'HTML'} · ${n} lines</small></span><span class="artb"><button type="button" class="fu prim" data-artopen>${ms('open_in_new')}<span>Open</span></button><button type="button" class="ib" data-prev title="Full-screen preview" aria-label="Full-screen preview">${ms('fullscreen')}</button><button type="button" class="ib" data-copy title="Copy the code" aria-label="Copy the code">${ms('content_copy')}</button></span></div><pre hidden><code class="language-${esc(l)}">${esc(src)}</code></pre></div>`}
 function codeHTML(lang,code,open){const W=widOf(lang);if(W)return widHTML(W,code,open);const l=String(lang||'').trim().split(/\s+/)[0].toLowerCase().replace(/[^\w+#.-]/g,'');
+ if(ARTOK&&/^(html|htm|xhtml|svg)$/.test(l)&&isArt(code))return artHTML(l==='svg'?'svg':'html',code,open);
  if(/^(mermaid|chart|chartjs)$/.test(l)){const mm=l==='mermaid';if(open)return `<div class="viz loading"><span class="ms spk">${mm?'account_tree':'bar_chart'}</span>Drawing the ${mm?'diagram':'chart'}…</div>`;return vizHTML(mm?'mermaid':'chart',code)}
  const pv=/^(html|htm|xhtml|svg)$/.test(l),rn=/^(js|javascript)$/.test(l),I=n=>`<span class="ms" style="font-size:16px">${n}</span>`;
  return `<div class="code"><div class="codeh"><span>${esc(l||'code')}</span>${open?'':`<span class="cbtns">${pv?`<button type="button" class="pvb" data-prev>${I('play_circle')}Preview</button>`:''}${rn?`<button type="button" class="pvb" data-run>${I('play_arrow')}Run</button>`:''}${capOn('canvas')?`<button type="button" data-tocv title="Open in the canvas editor">${I('edit_document')}Edit</button>`:''}<button type="button" data-copy>${I('content_copy')}Copy</button></span>`}</div><pre><code tabindex="0"${l?` class="language-${esc(l)}"`:''}>${esc(String(code).replace(/\n$/,''))}</code></pre></div>`}
@@ -2382,7 +2522,7 @@ function thinkHTML(th){if(!th)return '';const s=Math.max(1,Math.round(th.s||0)),
 
 /* ----- saved chats ----- */
 function newChat(){cur={id:uid(),title:'',when:Date.now(),ctx:labelOf(ctx),pinned:false,proj:curProj||null,cv:null,msgs:[]}}
-function slim(c){return {id:c.id,title:c.title,named:!!c.named,aiTitle:c.aiTitle||'',when:c.when,ctx:c.ctx,pinned:!!c.pinned,proj:c.proj||null,cv:cvSlim(c.cv),msgs:c.msgs.map(m=>slimMsg(m,0))}}
+function slim(c){return {id:c.id,title:c.title,named:!!c.named,aiTitle:c.aiTitle||'',when:c.when,ctx:c.ctx,pinned:!!c.pinned,proj:c.proj||null,share:c.share||'',cv:cvSlim(c.cv),msgs:c.msgs.map(m=>slimMsg(m,0))}}
 function slimMsg(m,dp){const o={role:m.role,content:String(m.content||'').slice(0,12000)};if(m.shown!=null)o.shown=m.shown;if(m.via)o.via=m.via;if(m.fu&&m.fu.length)o.fu=m.fu;if(m.src&&m.src.length)o.src=m.src.slice(0,8);if(m.cut)o.cut=1;if(m.md)o.md=m.md;if(m.th)o.th={s:m.th.s,t:String(m.th.t||'').slice(0,6000)};if(m.mem)o.mem=m.mem;if(m.vers&&m.vers.length>1){o.vers=m.vers.slice(-5).map(v=>Object.assign({},v,{content:String(v.content||'').slice(0,12000),th:v.th?{s:v.th.s,t:String(v.th.t||'').slice(0,3000)}:undefined}));o.vi=Math.min(m.vi==null?o.vers.length-1:m.vi,o.vers.length-1)}
  const f=m.att?m.att.map(a=>({n:a.name,k:a.kind,s:a.size,mt:a.meta||''})):m.files;if(f&&f.length)o.files=f;const ni=(m.imgs||[]).length||m.ni;if(ni)o.ni=ni;slimExtra(m,o,dp||0);return o}
 function saveChat(){if(!cur||!cur.msgs.length)return;cur.when=Date.now();if(!cur.named){const f=cur.msgs.find(m=>m.role==='user');const first=f?(userText(f).trim()||(f.att&&f.att[0]&&f.att[0].name)||(f.files&&f.files[0]&&f.files[0].n)||''):'';cur.title=(cur.aiTitle||first||'New chat').split('\n')[0].slice(0,60)}
@@ -2407,6 +2547,48 @@ $('snew').onclick=()=>{startNew();tut.classList.remove('showlist')};
 $('sclose').onclick=()=>tut.classList.remove('showlist');
 $('tlist').onclick=()=>{renderSide();tut.classList.toggle('showlist')};
 $('tsave').onclick=()=>{if(!cur||!cur.msgs.length){toast('Send a message first, then save the chat');return}cur.pinned=!cur.pinned;saveChat();toast(cur.pinned?'Chat saved':'Removed from saved')};
+/* ----- share a chat: a read-only link anyone can open (like Claude's Share) ----- */
+const SHARE_RE=/^#share-([A-Za-z0-9]{16})$/,shareUrl=id=>location.origin+location.pathname+'#share-'+id;
+const shareTok=()=>(ACCT&&ACCT.t)||((sessGet()||{}).t)||'';
+async function shareApi(o){const r=await fetch('/api/share',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+shareTok()},body:JSON.stringify(o)});let j={};try{j=await r.json()}catch(_){}
+ if(!r.ok)throw {status:r.status,type:j.error&&j.error.type,message:(j.error&&j.error.message)||'Something went wrong. Try again.'};return j}
+function shareSnap(){const L=[];(cur.msgs||[]).forEach(m=>{if(m.role!=='user'&&m.role!=='assistant')return;let t=m.role==='user'?String(userText(m)||''):cleanTxt(m.content||'');
+  if(m.role==='user'){const f=(m.att||[]).map(a=>a&&(a.n||a.name)).filter(Boolean);if(f.length)t+=(t.trim()?'\n\n':'')+'['+f.join(', ')+' attached]'}
+  t=t.trim();if(t)L.push({r:m.role==='user'?'u':'a',t:t.slice(0,24000)})});
+ return {title:String(cur.title||'Shared chat').slice(0,80),ai:persona().name,msgs:L.slice(-80)}}
+function openShare(){if(!cur||!cur.msgs.length){toast('Send a message first, then share the chat');return}
+ if(busy){toast('Wait for the answer to finish, then share');return}
+ if(!PROXY||!shareTok()){toast('Sign in to share chats');return}
+ const id=cur.share||'',link=id?shareUrl(id):'';
+ modal(`<h2>${id?'Share chat':'Share this chat?'}</h2><p style="margin:0;color:var(--mute)">Anyone with the link can read this chat — your messages and ${esc(persona().name)}’s answers. Files you attached aren’t included. Don’t share anything personal.</p>${id?`<div class="shlink"><input id="shUrl" readonly value="${esc(link)}" aria-label="Link to this chat"><button type="button" class="fu" id="shCopy">${ms('link')}<span>Copy link</span></button></div><p class="shnote">The link shows the chat as it was when you last shared it. <button type="button" class="lnk" id="shStop">Stop sharing</button></p>`:''}`,()=>{doShare()},id?'Update link':'Create link');
+ if(!id)return;
+ $('shUrl').onfocus=e=>e.target.select();
+ $('shCopy').onclick=()=>navigator.clipboard.writeText(link).then(()=>toast('Link copied')).catch(()=>{$('shUrl').select();toast('Copy blocked — the link is selected, press Ctrl+C')});
+ $('shStop').onclick=async()=>{const chat=cur,er=$('layer').querySelector('.mderr');try{await shareApi({op:'del',id});chat.share='';saveChat();$('mx').click();toast('Stopped sharing — the link doesn’t work any more')}catch(e){if(er)er.textContent=e.message}}}
+async function doShare(){const chat=cur;if(!chat)return;toast(chat.share?'Updating the link…':'Making the link…');
+ try{const r=await shareApi(Object.assign({op:'make',id:chat.share||''},shareSnap()));chat.share=r.id;saveChat();
+  let copied=false;try{await navigator.clipboard.writeText(shareUrl(r.id));copied=true}catch(_){}
+  toast(copied?'Link copied — anyone with it can read this chat':'Your link is ready');if(cur===chat)openShare()}
+ catch(e){toast(e.message||'Couldn’t share the chat. Try again.')}}
+$('tshare').onclick=openShare;
+/* Opening a shared link shows the chat read-only, even before signing in. */
+async function openShared(id){let o=$('shv');if(!o){o=document.createElement('div');o.id='shv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','shvT');document.body.append(o)}
+ o.innerHTML=`<div class="shvh"><span class="ms">forum</span><b id="shvT">Shared chat</b><span class="sp"></span><button type="button" class="ib" id="shvX" title="Close" aria-label="Close the shared chat">${ms('close')}</button></div><div class="shvb" id="shvB"><div class="shvload">Opening the shared chat…</div></div>`;
+ $('shvX').onclick=closeShared;$('shvX').focus();
+ let j;try{const r=await fetch('/api/share?id='+encodeURIComponent(id),{cache:'no-store'});j=await r.json().catch(()=>({}));if(!r.ok)throw j}
+ catch(e){if($('shvB'))$('shvB').innerHTML=`<div class="shvload">${esc((e&&e.error&&e.error.message)||'This shared chat couldn’t be opened. Check your connection and try again.')}</div>`;return}
+ if(!$('shvB'))return;
+ $('shvT').textContent=j.title||'Shared chat';
+ let h='';ARTOK=false;try{h=(j.msgs||[]).map(m=>m.r==='u'?`<div class="mr u"><div class="m u">${esc(m.t)}</div></div>`:`<div class="mr a"><div class="m">${md(m.t)}</div></div>`).join('')}catch(_){h='<div class="shvload">Part of this chat couldn’t be shown.</div>'}finally{ARTOK=true}
+ const when=j.at?new Date(j.at).toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'}):'';
+ const B=$('shvB');B.innerHTML=`<div class="shvin"><p class="shvmeta">Shared chat${when?' · '+esc(when):''} · answers by ${esc(j.ai||'the AI')} · read-only</p>${h}<div class="shvend" id="shvEnd"></div></div>`;
+ try{hiCode(B)}catch(_){}try{renderViz(B)}catch(_){}try{renderWid(B)}catch(_){}
+ B.onclick=e=>{const b=e.target.closest('button[data-copy]');if(b){const c=b.closest('.code');if(c)copyTxt(c.querySelector('code').textContent)}};
+ if(shareTok()){try{const r=await shareApi({op:'mine',id});const E=$('shvEnd');if(r.mine&&E){E.innerHTML=`<button type="button" class="fu" id="shvDel">${ms('link_off')}<span>Stop sharing this chat</span></button>`;
+  $('shvDel').onclick=async()=>{try{await shareApi({op:'del',id});toast('Stopped sharing — the link doesn’t work any more');closeShared()}catch(err){toast(err.message)}}}}catch(_){}}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('shv')&&!$('layer').querySelector('.modal')){e.stopPropagation();closeShared()}},true);
+function closeShared(){const o=$('shv');if(o)o.remove();if(SHARE_RE.test(location.hash))history.replaceState(null,'',spotHash())}
+addEventListener('hashchange',()=>{const m=SHARE_RE.exec(location.hash);if(m)openShared(m[1])});
 function startNew(){if(busy)ctrl?.abort();newChat();pend=[];renderPend();renderMsgs();applyPersona();renderSide();syncSaveBtn();tq.focus()}
 
 /* ----- header, modes, layout ----- */
@@ -2465,7 +2647,7 @@ function syncSend(){const b=$('tsend');b.disabled=!busy&&!tq.value.trim()&&!pend
 function hero(){const P=persona();
  sugs=ctx.asg?[['checklist','Help me with this assignment','homework'],['menu_book','Explain the main idea first','explain'],['edit_note','Help me write my answer','write'],['fact_check',"Check my work — I'll attach it",'homework',1]]
   :[['map','Show me the Seven Wonders of the World on a map','general'],['quiz','Quiz me on Canadian provinces and capitals','general'],['palette','Draw a logo for my soccer team','general'],['slideshow','Make a slideshow about volcanoes','general'],['sports_esports','Build me a snake game I can play','code'],['edit_note','Help me write a persuasive essay','write']];
- msgs.innerHTML=`<div class="hero">${projChip()}${pav(P,48)}<h3>Hi, I'm ${esc(P.name)}</h3><p>${ctx.asg?`We're looking at “${esc(ctx.asg.title)}”. `:''}Your all-in-one AI — ask anything, write, code, plan, brainstorm, play, or just chat. Tap ${ms('attach_file')} to add any file — photos, videos, PDFs, docs, slides, spreadsheets, code and more.</p>
+ msgs.innerHTML=`<div class="hero">${projChip()}<div class="hhead">${pav(P,48)}<h3>Hi, I'm ${esc(P.name)}</h3></div><p>${ctx.asg?`We're looking at “${esc(ctx.asg.title)}”. `:''}Your all-in-one AI — ask anything, write, code, plan, brainstorm, play, or just chat. Tap ${ms('attach_file')} to add any file — photos, videos, PDFs, docs, slides, spreadsheets, code and more.</p>
  <div class="sugg" data-n="${sugs.length}">${sugs.map((s,i)=>`<button type="button" data-sg="${i}"><span class="ms">${s[0]}</span><span>${esc(s[1])}</span></button>`).join('')}</div></div>`;
  $('tjump').classList.add('hide')}
 function viaHTML(v){if(!v)return '';const n=mName(v.id),e=v.ef?effOf(v.ef)[1]:'';const miss=v.want&&v.id!==v.want&&/^claude-/.test(v.id);return `<span class="via" title="${esc('Answered by '+n+(e?' at '+e.toLowerCase()+' effort':'')+(miss?' — '+mName(v.want)+' was not available':''))}">${esc(n)}${e?' · '+esc(e):''}</span>`}
@@ -3190,20 +3372,21 @@ const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(_){re
 var CVMINI=false,cvSaveT=0;
 const cvTxt=()=>cur&&cur.cv?String(cur.cv.vers[cur.cv.vi]||''):'';
 function cvInit(){const a=document.createElement('aside');a.className='cvp hide';a.id='cvp';a.setAttribute('aria-label','Canvas');
- a.innerHTML=`<div class="cvh"><button type="button" class="ib" id="cvBack" title="Back to the chat" aria-label="Back to the chat">${ms('arrow_back')}</button><span class="ms cvi" id="cvIco">edit_document</span><input id="cvTitle" class="cvtitle" aria-label="Canvas title" maxlength="80"><span class="cvver" id="cvVer"></span><span class="sp"></span><button type="button" class="ib" id="cvEditB" title="Edit the text" aria-label="Edit the text" aria-pressed="false">${ms('edit')}</button><button type="button" class="ib" id="cvQuickB" title="Quick edits" aria-label="Quick edits" aria-haspopup="menu" aria-expanded="false">${ms('auto_fix_high')}</button><button type="button" class="ib" id="cvRunB" title="Preview" aria-label="Preview">${ms('play_circle')}</button><button type="button" class="ib" id="cvCopyB" title="Copy everything" aria-label="Copy everything">${ms('content_copy')}</button><button type="button" class="ib" id="cvDlB" title="Download" aria-label="Download" aria-haspopup="menu" aria-expanded="false">${ms('download')}</button><button type="button" class="ib" id="cvX" title="Close canvas" aria-label="Close canvas">${ms('close')}</button></div><div class="xmenu hide" id="cvMenu" role="menu"></div><div class="cvbody" id="cvBody"></div>`;
+ a.innerHTML=`<div class="cvh"><button type="button" class="ib" id="cvBack" title="Back to the chat" aria-label="Back to the chat">${ms('arrow_back')}</button><span class="ms cvi" id="cvIco">edit_document</span><input id="cvTitle" class="cvtitle" aria-label="Canvas title" maxlength="80"><span class="cvver" id="cvVer"></span><span class="sp"></span><button type="button" class="ib" id="cvEditB" title="Edit the text" aria-label="Edit the text" aria-pressed="false">${ms('edit')}</button><button type="button" class="ib" id="cvQuickB" title="Quick edits" aria-label="Quick edits" aria-haspopup="menu" aria-expanded="false">${ms('auto_fix_high')}</button><button type="button" class="ib" id="cvRunB" title="Preview" aria-label="Preview">${ms('play_circle')}</button><button type="button" class="ib hide" id="cvFsB" title="Full-screen preview" aria-label="Full-screen preview">${ms('fullscreen')}</button><button type="button" class="ib" id="cvCopyB" title="Copy everything" aria-label="Copy everything">${ms('content_copy')}</button><button type="button" class="ib" id="cvDlB" title="Download" aria-label="Download" aria-haspopup="menu" aria-expanded="false">${ms('download')}</button><button type="button" class="ib" id="cvX" title="Close canvas" aria-label="Close canvas">${ms('close')}</button></div><div class="xmenu hide" id="cvMenu" role="menu"></div><div class="cvbody" id="cvBody"></div>`;
  tut.querySelector('.tmain').after(a);
  $('cvX').onclick=()=>cvHide();$('cvBack').onclick=()=>cvHide();
  $('cvTitle').oninput=e=>{if(cur&&cur.cv){cur.cv.title=e.target.value.slice(0,80);cvSoon()}};
  $('cvEditB').onclick=()=>{CVEDIT=!CVEDIT;cvPaint();if(CVEDIT){const t=$('cvTa');if(t)t.focus()}};
  $('cvCopyB').onclick=()=>copyTxt(cvTxt());
- $('cvRunB').onclick=cvRun;
+ $('cvRunB').onclick=()=>{const c=cur&&cur.cv;if(c&&/^(html|htm|svg)$/.test(c.lang)){CVVIEW=CVVIEW==='preview'?'code':'preview';cvPaint();return}cvRun()};
+ $('cvFsB').onclick=cvRun;
  $('cvQuickB').onclick=e=>{e.stopPropagation();cvMenu('quick',$('cvQuickB'))};
  $('cvDlB').onclick=e=>{e.stopPropagation();const c=cur&&cur.cv;if(!c)return;if(c.lang){dlBlob(new Blob([cvTxt()],{type:'text/plain'}),safeBase(c.title,'code')+'.'+extFor(c.lang));return}cvMenu('dl',$('cvDlB'))};
  $('cvMenu').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('cvMenu').classList.add('hide');cvMenuBtns();
   if(b.dataset.cq){if(busy){toast('Wait for the answer to finish');return}askAI('Canvas: '+b.dataset.cq)}
   else if(b.dataset.cdl){const c=cur.cv,ft=b.dataset.cdl;if(ft==='md')dlBlob(new Blob([cvTxt()],{type:'text/markdown'}),safeBase(c.title,'Document')+'.md');else makeFile(ft,c.title,cvTxt()).then(bl=>dlBlob(bl,safeName(c.title,ft))).catch(()=>toast('Couldn’t make the file — check your connection'))}};
  $('cvVer').onclick=e=>{const b=e.target.closest('[data-cvv]');if(!b||!cur||!cur.cv)return;const c=cur.cv,k=c.vi+(+b.dataset.cvv);if(k<0||k>=c.vers.length)return;c.vi=k;cvPaint();cvSoon()}}
-var CVEDIT=false;
+var CVEDIT=false,CVVIEW='code';
 function extFor(l){return ({python:'py',py:'py',javascript:'js',js:'js',typescript:'ts',ts:'ts',html:'html',css:'css',java:'java',c:'c',cpp:'cpp','c++':'cpp',csharp:'cs',cs:'cs',go:'go',rust:'rs',ruby:'rb',php:'php',swift:'swift',kotlin:'kt',sql:'sql',json:'json',bash:'sh',sh:'sh',lua:'lua',r:'r',markdown:'md',svg:'svg',xml:'xml',yaml:'yml'})[l]||'txt'}
 function cvMenuBtns(){$('cvQuickB').setAttribute('aria-expanded','false');$('cvDlB').setAttribute('aria-expanded','false')}
 function cvMenu(kind,btn){const m=$('cvMenu'),c=cur&&cur.cv;if(!c)return;if(!m.classList.contains('hide')&&m.dataset.k===kind){m.classList.add('hide');cvMenuBtns();return}m.dataset.k=kind;
@@ -3218,8 +3401,9 @@ function cvPaint(){const c=cur&&cur.cv;if(!c)return;const code=!!c.lang,t=cvTxt(
  $('cvTitle').value=c.title||'';$('cvIco').textContent=code?'code':'edit_document';
  $('cvVer').innerHTML=n>1?`<button type="button" class="ib" data-cvv="-1" ${c.vi>0?'':'disabled'} aria-label="Older version">${ms('chevron_left')}</button><span>v${c.vi+1} of ${n}</span><button type="button" class="ib" data-cvv="1" ${c.vi<n-1?'':'disabled'} aria-label="Newer version">${ms('chevron_right')}</button>`:'';
  $('cvEditB').classList.toggle('hide',code);$('cvEditB').setAttribute('aria-pressed',String(CVEDIT));$('cvEditB').classList.toggle('on',CVEDIT);$('cvEditB').innerHTML=ms(CVEDIT?'visibility':'edit');$('cvEditB').title=CVEDIT?'Show the finished look':'Edit the text';
- const run=/^(html|htm|svg|js|javascript)$/.test(c.lang);$('cvRunB').classList.toggle('hide',!run);$('cvRunB').title=/^(js|javascript)$/.test(c.lang)?'Run':'Preview';$('cvRunB').innerHTML=ms(/^(js|javascript)$/.test(c.lang)?'play_arrow':'play_circle');
- if(code||CVEDIT){body.innerHTML=`<textarea class="cvta${code?' code':''}" id="cvTa" spellcheck="${code?'false':'true'}" ${code?'wrap="off"':''} aria-label="${code?'Code':'Document text'}"></textarea>${code?`<div class="code cvrun hide"><pre><code class="language-${esc(c.lang)}"></code></pre></div>`:''}`;
+ const run=/^(html|htm|svg|js|javascript)$/.test(c.lang),pvok=/^(html|htm|svg)$/.test(c.lang),pvon=pvok&&CVVIEW==='preview';$('cvRunB').classList.toggle('hide',!run);$('cvRunB').title=/^(js|javascript)$/.test(c.lang)?'Run':pvon?'Show the code':'Preview';$('cvRunB').setAttribute('aria-label',$('cvRunB').title);$('cvRunB').innerHTML=ms(/^(js|javascript)$/.test(c.lang)?'play_arrow':pvon?'code':'play_circle');$('cvFsB').classList.toggle('hide',!pvok);
+ if(pvon){body.innerHTML=`<div class="cvpv"><iframe class="cvframe" title="Preview of ${esc(c.title||'the page')}" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock" allow="fullscreen; autoplay"></iframe></div><div class="code cvrun hide"><pre><code class="language-${esc(c.lang)}"></code></pre></div>`;body.querySelector('iframe').srcdoc=pvBuild(t,{})}
+ else if(code||CVEDIT){body.innerHTML=`<textarea class="cvta${code?' code':''}" id="cvTa" spellcheck="${code?'false':'true'}" ${code?'wrap="off"':''} aria-label="${code?'Code':'Document text'}"></textarea>${code?`<div class="code cvrun hide"><pre><code class="language-${esc(c.lang)}"></code></pre></div>`:''}`;
   const ta=$('cvTa');ta.value=t;ta.oninput=()=>{c.vers[c.vi]=ta.value;cvSoon()};
   ta.onkeydown=e=>{if(code&&e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const s=ta.selectionStart,en=ta.selectionEnd;ta.setRangeText('  ',s,en,'end');ta.dispatchEvent(new Event('input'))}}}
  else{body.innerHTML=`<article class="cvdoc m">${md(t)}</article>`;hiCode(body);renderViz(body)}}
@@ -3232,7 +3416,10 @@ function cvRun(){const c=cur&&cur.cv;if(!c)return;const box=$('cvBody').querySel
 function cvPrompt(){if(!cur||!cur.cv||!tut.classList.contains('cvon'))return '';const c=cur.cv,t=cvTxt();
  return `CANVAS — ${c.lang?'a '+c.lang+' program':'a document'} titled “${c.title}” is open in an editor beside the chat (they may have edited it themselves). Current content:\n<canvas>\n${t.slice(0,40000)}\n</canvas>\nWhen they ask you to change, improve, shorten, extend, rewrite, translate or fix it (or a part of it), reply with ONE short sentence about what you changed, then the COMPLETE updated version in a \`\`\`${c.lang?'canvas:'+c.lang:'canvas'} ${c.title} block. Keep everything they didn’t ask to change. If they point at a selected part, change only that part unless they say otherwise. For questions that aren’t edits, just answer normally.`}
 function afterAnswer(am,chat){if(chat!==cur||!am||!am.content)return;const re=/```(canvas(?::[\w+#.-]+)?)([^\n]*)\n([\s\S]*?)```/g;let m,last=null;while(m=re.exec(am.content))last=m;
- if(last)cvApply({title:last[2].trim().replace(/^["'“]|["'”]$/g,''),lang:(last[1].split(':')[1]||'').toLowerCase(),text:last[3]},'ai')}
+ if(last){const lg=(last[1].split(':')[1]||'').toLowerCase();if(/^(html|htm|svg)$/.test(lg))CVVIEW='preview';cvApply({title:last[2].trim().replace(/^["'“]|["'”]$/g,''),lang:lg,text:last[3]},'ai');return}
+ /* a web page, game or picture it just made opens beside the chat with a live preview (on wide screens) */
+ const re2=/```(html|htm|xhtml|svg)[^\n]*\n([\s\S]*?)```/gi;let a=null;while(m=re2.exec(am.content))if(isArt(m[2]))a=m;
+ if(a&&innerWidth>900){const l=a[1].toLowerCase()==='svg'?'svg':'html';CVVIEW='preview';cvApply({title:artTitle(l,a[2]),lang:l,text:a[2]},'art')}}
 
 /* ----- projects: folders of chats with their own instructions and files ----- */
 var curProj=null;
@@ -3284,7 +3471,7 @@ function fmtPrompt(){const L=[`FORMATTING (Markdown is displayed nicely): short 
  if(capOn('canvas'))L.push(`- Canvas: \`\`\`canvas Title (Markdown) for long writing they’ll keep working on — essays, stories, reports, letters, speeches or scripts over about 250 words; \`\`\`canvas:python Title (any language name) for longer code they want to edit. It opens in an editor beside the chat. Don’t repeat its content outside the block.`);
  if(capOn('study'))L.push(`- Quiz: \`\`\`quiz Title with JSON {"questions":[{"q":"…","options":["…","…","…","…"],"answer":0,"explain":"why it’s right"}]} ("answer" is the index of the correct option) — when they want to be quizzed or tested or to practise (5 questions unless they say).
 - Flashcards: \`\`\`flashcards Title with JSON {"cards":[{"front":"…","back":"…"}]} — for memorizing vocabulary, definitions, dates, capitals or formulas.`);
- L.push(`- Websites, games and interactive demos: ONE complete \`\`\`html file with all of its CSS and JavaScript inside (no separate files or local images; libraries only from cdn.jsdelivr.net or cdnjs.cloudflare.com). The app has a Preview button, so it must work straight away, look polished and fit any screen.
+ L.push(`- Websites, games and interactive demos: ONE complete \`\`\`html file with all of its CSS and JavaScript inside (no separate files or local images; libraries only from cdn.jsdelivr.net or cdnjs.cloudflare.com). It shows as a card that opens beside the chat with a live preview, so it must work straight away, look polished and fit any screen. Don’t repeat the code outside the block or explain every line — just say in a sentence or two what you made and how to use it.
 - JavaScript that prints results: a \`\`\`javascript block using console.log — the app has a Run button.`);
  return L.join('\n')}
 function toolsPrompt(){if(ACCT&&tierPlan())return 'FREE PLAN: you can’t search the web, open links, run code or see attached files and images. Keep answers short.';if(GUEST)return 'GUEST MODE: you can’t search the web, open links, run code or see attached files and images in this session. Keep answers short.';const api=apiOn(),L=[];
@@ -3397,12 +3584,13 @@ function ttsSpeak(text){const t=String(text||'').trim();if(!tts)return Promise.r
 msgs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=b.closest('.wid');
  if(b.hasAttribute('data-wdl')&&w){fileDl(w,b);return}
  if(b.hasAttribute('data-wview')&&w){const ft=w.dataset.ft,t=w.dataset.t,src=w.querySelector('.wsrc').textContent;openViewer(safeName(t,ft),filePreview(ft,src),x=>fileDl(w,x),FTI[ft][0]);return}
- if(b.hasAttribute('data-wcv')&&w){cvApply({title:w.dataset.t,lang:w.dataset.lang||'',text:w.querySelector('.wsrc').textContent},'open');return}
+ if(b.hasAttribute('data-wcv')&&w){CVVIEW=/^(html|htm|svg)$/.test(w.dataset.lang||'')?'preview':'code';cvApply({title:w.dataset.t,lang:w.dataset.lang||'',text:w.querySelector('.wsrc').textContent},'open');return}
  if(b.hasAttribute('data-wpng')&&w){imgPng(w);return}
  if(b.hasAttribute('data-wsvg')&&w){dlBlob(new Blob([w._svg||''],{type:'image/svg+xml'}),safeBase(w.dataset.t,'Picture')+'.svg');return}
  if(b.hasAttribute('data-wzoom')&&w){openViewer(w.dataset.t||'Picture',`<div class="fvimgw"><img class="fvimg" alt="${esc(w.dataset.t||'Picture')}" src="${svgUrl(w._svg||'')}"></div>`,()=>imgPng(w),'palette');return}
  if(b.dataset.mp!=null&&w){mapGo(w,+b.dataset.mp);return}
- if(b.hasAttribute('data-tocv')){const box=b.closest('.code');cvApply({title:'Code',lang:langOf(box)||'text',text:codeOf(box)},'open');return}
+ if(b.hasAttribute('data-artopen')){const box=b.closest('.code');CVVIEW='preview';cvApply({title:box.dataset.t||'Web page',lang:langOf(box)||'html',text:codeOf(box)},'open');return}
+ if(b.hasAttribute('data-tocv')){const box=b.closest('.code');CVVIEW='code';cvApply({title:'Code',lang:langOf(box)||'text',text:codeOf(box)},'open');return}
  if(b.hasAttribute('data-cont')){askAI('Continue exactly where you stopped.');return}
  const row=b.closest('.mr'),i=row?+row.dataset.i:-1,m=cur&&cur.msgs[i];if(!m)return;
  if(b.dataset.bgo){brGo(i,+b.dataset.bgo);return}
@@ -4045,7 +4233,12 @@ async function run(um,opt){opt=opt||{};
  const out=row.querySelector('.m'),t0=Date.now();let txt='',shownKey='',live='',srcs=[],cut=false,th='',tFirst=0,runs=[];
  const tick=setInterval(()=>{const el=row.querySelector('.tsec');const s=Math.round((Date.now()-t0)/1000);if(el&&s>=2)el.textContent=s+'s'},1000);
  const secs=()=>Math.max(1,Math.round(((tFirst||Date.now())-t0)/1000)),showTh=()=>!!th.trim()||secs()>=2;
- const paint=()=>{rq=0;const vis=cleanTxt(txt,true),key=vis+'\u0001'+live+'\u0001'+th.length;if(key===shownKey)return;shownKey=key;
+ let shownN=0;
+ const paint=()=>{rq=0;
+  /* Smooth writing: show the text a little at a time (catching up fast when far behind) instead of in jumps. */
+  const left=txt.length-shownN;if(left>0)shownN=Math.min(txt.length,shownN+Math.max(2,Math.ceil(left/9)));else if(left<0)shownN=txt.length;
+  if(shownN<txt.length)rq=requestAnimationFrame(paint);
+  const vis=cleanTxt(txt.slice(0,shownN),true),key=vis+'\u0001'+live+'\u0001'+th.length;if(key===shownKey)return;shownKey=key;
   if(!vis.trim()){const el=row.querySelector('.think .tl');if(el&&live)el.textContent=live;const tl=row.querySelector('.thlive');if(tl&&th.trim()){const ln=th.trim().split(/\n+/).filter(x=>x.trim());tl.textContent=String(ln[ln.length-1]||'').replace(/[*#_`>]/g,'').trim().slice(-240);tl.classList.add('on')}return}
   const od=out.querySelector('details.thk'),wasOpen=!!(od&&od.open);
   out.innerHTML=(showTh()?thinkHTML({s:secs(),t:th}):'')+md(vis,true)+(live?`<div class="think sm"><span class="ms spk">travel_explore</span><span class="tl">${esc(live)}</span></div>`:'');
@@ -4076,6 +4269,8 @@ async function run(um,opt){opt=opt||{};
   if(!cleanTxt(txt).trim())throw {code:'empty_completion'};
   ok=true;
  }catch(e){err=e;if(e&&e.text&&!txt&&!isPh(e.text))txt=e.text;if(e&&e.code==='refused')txt=''}
+ /* let the last words finish appearing smoothly (at most about a second and a half) */
+ if(ok&&!my.signal.aborted&&row.isConnected&&shownN<txt.length){if(!rq)rq=requestAnimationFrame(paint);const t1=Date.now();await new Promise(r=>{const w=()=>{if(shownN>=txt.length||my.signal.aborted||!row.isConnected||Date.now()-t1>1500||document.hidden)return r();setTimeout(w,40)};w()})}
  clearInterval(tick);if(rq){cancelAnimationFrame(rq);rq=0}
  busy=false;setSend();
  if(!chat.msgs.includes(um)){row.remove();return}
@@ -4498,7 +4693,7 @@ function fixCounts(){let ch=false;const g=S&&S.classes&&S.classes.find(c=>c.id==
 if(fixCounts())save(1);
 function spotHash(){let h='';try{h=sessionStorage.getItem('clone.spot')||''}catch(e){}return h&&viewOf(h)?h:'#home'}
 function spotView(){return viewOf(spotHash())||{name:'home'}}
-(()=>{const h=location.hash,v0=viewOf(h);if(h==='#ai'){go(spotView(),{replace:1});setTimeout(()=>{showTutor();relock()},0)}else if(v0&&v0.name==='set'){go({name:'set',ok:1},{replace:1});setTimeout(relock,0)}else go(v0||spotView(),{replace:1})})();initSync();
+(()=>{const h=location.hash,v0=viewOf(h),sh=SHARE_RE.exec(h);if(h==='#ai'){go(spotView(),{replace:1});setTimeout(()=>{showTutor();relock()},0)}else if(v0&&v0.name==='set'){go({name:'set',ok:1},{replace:1});setTimeout(relock,0)}else go(v0||spotView(),{replace:1});if(sh){history.replaceState(null,'',h);setTimeout(()=>openShared(sh[1]),0)}})();initSync();
 function relock(){unlockedAt=0;$('acct').classList.add('hide');
  const ai=tut.classList.contains('open'),st=!ai&&view&&view.name==='set';
  if(!ai&&!st){const g=$('gwrap');if(g&&!g.dataset.relock)$('layer').innerHTML='';return}
