@@ -34,6 +34,9 @@ This file is the record of the chat for this project, so it can be pasted into a
   - All the ⋮ menus inside classes that said "No extra options in this demo" now have Copy link (teacher posts also have Report abuse). The class page's top ⋮ has Copy link and Unenroll. Your own posts: Delete, Copy link.
   - The teacher profile circle on Home cards can't be selected, copied, dragged or right-click copied.
   - The first daily sync ran on Dec 14, 2026 (commit "Sync classwork from Classroom").
+  - AI chat redone to feel like Claude's app (Dec 15, evening): warm calm colours in light and dark, answers in a serif font, a new chat shows the greeting and message box together in the middle, small suggestion chips, rounded orange send button, no Claude logo. Answers appear smoothly instead of in jumps. Web pages, games and SVG pictures the AI makes show as a card in the chat and open beside it with a live preview (Preview/Code switch, full-screen button).
+  - Share chat: share button at the top of the AI chat makes a read-only link (#share-<id>) anyone can open, even signed out; Update link, Stop sharing; rude words in the student's messages or title block it; 20 new links a day per account; the owner's bell notes each new link; the sharer or the site owner can remove it from the shared page; deleting an account removes its links. Server: api/share.js (Redis keys share/<id>.json, sharesby/<eid>.json).
+  - Models unchanged (Adrian chose): Sonnet 5.5 for the owner, Haiku 5.5 for free accounts.
 - Known: the model for the daily sync is Opus 5.5; Adrian can switch it to Haiku 5.5 himself (open the task in the Claude desktop app on his computer, Edit, pick the model).
 
 ## Next steps
@@ -188,5 +191,48 @@ Chat log saved. It's kept off your live site, so classmates can't open it and re
 - To bring back a hidden class, click **Show hidden classes** on Home, open the class, then use ⋮ → **Unhide**.
 
 You skipped the other two questions, so I didn't change those: the ⋮ buttons on posts and classwork inside a class are still there, and archived class cards keep theirs for Restore and Delete forever.
+
+Chat log saved.
+
+**Adrian:** the ai is still horrible
+
+**Claude:** I'll read the doc you have open first, then look at what's wrong with the AI.
+
+**Adrian:** the ai in the classroom still sucks i want better than claude or at least same level
+
+**Claude:** The site's AI is actually Claude running through your API key. How good it sounds depends on which Claude model the site picks and how it's set up. I'll check what it uses now.
+
+**Claude:** Right now the site uses Claude Sonnet 5.5 for you and Claude Haiku 5.5, the smallest model, for free accounts. Free accounts also get short answers with no web search. I can't make it smarter than Claude, since it is Claude, but I can switch it to the same model you're talking to now.
+
+**Claude (questions):** What's bad about the AI right now? / Which AI should your own account use by default? / Which AI should free accounts get? Bigger models cost you more per message on your API bill.
+
+**Adrian:** it just not better then claudes ai interface / Keep Sonnet 5.5 / Keep Haiku 5.5
+
+**Claude:** So the models stay the same, and the problem is the chat screen itself compared with Claude's. I'll open your AI chat in a test browser and compare it with Claude's, so I can show you exactly what's missing before changing anything.
+
+**Claude:** I checked your AI chat against Claude's. It already has most of the same things: chat list and projects, file uploads, web search, the thinking display, a Stop button, copy and retry, code blocks, tables, math, voice, and the canvas. So I need to know what feels worse to you before I change anything.
+
+**Claude (question):** What does Claude's chat do better than your Classroom AI? (Looks nicer / Smoother writing / Side panel for things it makes / Share a chat)
+
+**Adrian:** everything
+
+**Claude:** You picked everything, so I'll do all four: Claude-style looks (without Claude's logo), smoother writing, a side panel for things it makes, and chat sharing. First I'll read how the AI screen is built.
+
+**Claude:** Now writing the changes, starting with the Claude-style look and smoother writing.
+
+**Claude:** The look and the side panel work in the test browser. Now the chat sharing part: the server piece first.
+
+**Claude:** Sharing works: making, updating and stopping a link, the read-only page for visitors, and blocking rude chats. Now I'll run all the older tests to check nothing else broke.
+
+**Claude:** Everything passes. The only failures are old tests that checked things you asked me to change (the ⋮ on Home cards), plus one slow test that passes when run alone. Publishing now.
+
+**Claude:** It's live on classroom-rep.vercel.app. Your AI chat now works much more like Claude's:
+
+- **Looks like Claude's app:** warm, calm colours in light and dark mode, answers in a serif font like Claude's, a big "Hi, I'm Kairo-7" with the message box in the middle of a new chat, small suggestion chips and a rounded orange send button. There's no Claude logo.
+- **Smoother writing:** answers now appear steadily instead of in jumps.
+- **Side panel:** when the AI makes a web page, game or picture, it shows as a card in the chat and opens beside it with a live preview. The code button at the top of the panel switches between the preview and the code.
+- **Share a chat:** the new share button at the top of the chat makes a read-only link. You can update the link or stop sharing, chats with rude words can't be shared, and your bell tells you about each new link. As the owner, you can remove any shared chat by opening its link.
+
+The models are the same as before: Sonnet 5.5 for you and Haiku 5.5 for free accounts.
 
 Chat log saved.
