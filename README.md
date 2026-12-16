@@ -1,5 +1,10 @@
 # Classroom Clone
 
+- **Live site:** https://classroom-rep.vercel.app
+- **GitHub repo:** https://github.com/AdrianK2013/classroom-clone (branch `main`, every push auto-deploys to Vercel)
+- **Artifact:** https://claude.ai/artifact/P5RhfeNoDZ4sD88m5HCvJZ (an older separate copy that keeps its own logo; the live site is the main version)
+- **Chat log:** `CHAT_CONTEXT.md` (newest messages; older parts in `chat-log/`)
+
 A student-made look-alike of an online classroom app, built for a school coding project. It has class cards, Stream, Classwork and People tabs, assignment pages with attachments, and a hidden AI assistant that opens from a chosen person's profile picture behind a secret code.
 
 It's a single static page (`index.html`) plus the class banner images in `banners/`. Everything a visitor changes is saved only in their own browser.
@@ -11,3 +16,42 @@ Inside Claude the assistant runs on the viewer's Claude account. On this standal
 Not affiliated with Google, and not Google sign-in. **Create account** takes an email and a password made up just for this app — never a real Google or school password. Sign in with the same email and password on another device to load the same classes, work, chats and settings.
 
 The email is only an identifier (it's hashed into the storage id and never verified by email), and the data is encrypted in the browser with a key derived from the password (PBKDF2 → AES-GCM) before it's sent. So `api/sync.js` only ever stores scrambled data (in a private Vercel Blob store) under a hashed id, and the password itself is never stored or sent. Because the password is the encryption key, a forgotten password can't be recovered — the work still stays saved in the browser it was made on. Inside Claude, the page syncs through the viewer's Claude account instead.
+
+## Notes for continuing
+
+### Rules and decisions
+- Ask strictly before making any changes to the project. An explicit request counts as the OK; ask when something is unclear.
+- Never type Adrian's passwords. If Google Classroom shows a sign-in page, he signs in himself in the Claude app's built-in browser.
+- Never ask for or handle secret keys (API key, Clerk secret key, Brevo key). He types secrets into Vercel himself.
+- Classmates: never copy real names, teacher text, comments or grades.
+- No Google logos or look-alikes (only Clerk's Google/Apple sign-in button icons).
+- Never touch the 3 `Google_Classroom_Logo.png` lines in index.html (count must stay 3 before every push).
+- Never post to or change anything in his real Google Classroom.
+- Don't change Vercel protection or account settings without asking. Creating accounts and accepting terms is his job.
+- Keep replies short and calm.
+- Demo limits: no creating classes; joining classes is unavailable.
+- Free AI plan: only Kairo-7 and Vex-X, up to 20 memories, a few features; the rest is the paid upgrade.
+- Sign-up: every new account needs his OK in the dev panel; 5 sign-up requests per email in 10 minutes, then a red "Error 429" box and a 30-minute wait.
+- Dev panel locks 30 seconds after leaving the screen; the rest locks after 5 minutes.
+- Daily sync from his real Classroom: a scheduled task "Classroom Clone daily sync" runs at 3:36 PM (Toronto) on school days, skips weekends, holidays (H) and Elementary PA days (E, E/S), still runs on Secondary-only PA days (S), and turns itself off after Tuesday, June 29, 2027. It needs his computer on, the Claude desktop app open and signed in to Classroom in the built-in browser. It updates the GitHub repo only (not the old Claude artifact copy).
+
+### Status
+- Working and live: class cards, Stream/Classwork/People, assignments with real thumbnails, hidden AI, accounts with email codes (Clerk, 100 a month), devices list, trusted browsers, notifications bell, dev panel, archived classes, real Drive folders per class, Google Classroom-style card dragging and side menu.
+- Dec 15, 2026:
+  - The class page's top-right ⋮ has Copy link, Move (To beginning / After a class / To end), Hide (or Unhide if hidden), Unenroll, Report abuse (says it isn't available in this demo).
+  - Hidden classes leave Home. "Show hidden classes" under the classes lists them; open one and use the class page ⋮ → Unhide.
+  - All the ⋮ menus inside classes that said "No extra options in this demo" now have Copy link (teacher posts also have Report abuse). The class page's top ⋮ has Copy link and Unenroll. Your own posts: Delete, Copy link.
+  - The teacher profile circle on Home cards can't be selected, copied, dragged or right-click copied.
+  - The first daily sync ran on Dec 14, 2026 (commit "Sync classwork from Classroom").
+  - AI chat redone to feel like Claude's app (Dec 15, evening): warm calm colours in light and dark, answers in a serif font, a new chat shows the greeting and message box together in the middle, small suggestion chips, rounded orange send button, no Claude logo. Answers appear smoothly instead of in jumps. Web pages, games and SVG pictures the AI makes show as a card in the chat and open beside it with a live preview (Preview/Code switch, full-screen button).
+  - Share chat: share button at the top of the AI chat makes a read-only link (#share-<id>) anyone can open, even signed out; Update link, Stop sharing; rude words in the student's messages or title block it; 20 new links a day per account; the owner's bell notes each new link; the sharer or the site owner can remove it from the shared page; deleting an account removes its links. Server: api/share.js (Redis keys share/<id>.json, sharesby/<eid>.json).
+  - Models unchanged (Adrian chose): Sonnet 5.5 for the owner, Haiku 5.5 for free accounts.
+  - Class cards: the ⋮ is back, in the bottom bar right after the folder icon (not on the picture), like Google Classroom; archived cards too; on phones (cards are only the picture) it sits in the corner. Menu: Move ▸ (To beginning / After / To end), Hide, Unenroll, Report abuse.
+  - Sign-in / sign-up page: the site's own original open-book logo (purple square). Google's Classroom logo is NOT used there: a sign-in page with Google's logo could be mistaken for Google's real sign-in (Claude declined that part). The "Not affiliated with Google" note stays.
+- Dec 16, 2026: the bell panel, the 9-dot favourites menu, the profile menu and the + menu close each other (only one open at a time).
+- Known: the model for the daily sync is Opus 5.5; Adrian can switch it to Haiku 5.5 himself (open the task in the Claude desktop app on his computer, Edit, pick the model).
+
+### Next steps
+- Waiting for Adrian to sign in to Google Classroom in the Claude app's built-in browser (it was signed out on Dec 15 evening). Then: copy the real Classroom's card ⋮ menu, the 9-dot menu ("Your favorites") and the side bar exactly. The daily sync also needs that sign-in.
+- Optional, only if he asks: Brevo email (needs BREVO_API_KEY and MAIL_FROM added in Vercel by him or his mom).
+- Earlier parts of the chat (before Dec 14, 2026) were compacted, so only Adrian's messages from then are in the chat log, not Claude's replies.
