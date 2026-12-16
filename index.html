@@ -2351,13 +2351,13 @@ document.addEventListener('click',e=>{
  if(t.dataset.go)go({name:t.dataset.go});
 });
 renderApps();
-$('appsBtn').onclick=e=>{e.stopPropagation();const m=$('appsMenu'),open=m.classList.toggle('hide')===false;$('appsBtn').setAttribute('aria-expanded',open);if(open){appsEdit=false;renderApps();m.scrollTop=0;$('acct').classList.add('hide');dodge(m);const f=m.querySelector('.app');if(f)f.focus({preventScroll:true})}};
+$('appsBtn').onclick=e=>{e.stopPropagation();const m=$('appsMenu'),open=m.classList.toggle('hide')===false;$('appsBtn').setAttribute('aria-expanded',open);if(open){appsEdit=false;renderApps();m.scrollTop=0;$('acct').classList.add('hide');bellClose();$('plusMenu').classList.add('hide');dodge(m);const f=m.querySelector('.app');if(f)f.focus({preventScroll:true})}};
 $('appsMenu').addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('.app');if(!t)return;
  if(appsEdit){e.preventDefault();const n=t.dataset.app;let F=favs().slice();if(F.includes(n))F=F.filter(x=>x!==n);else{if(F.length>=12){toast('You can have up to 12 favorites');return}F.push(n)}S.favApps=F;save();const st=$('appsMenu').scrollTop;renderApps();$('appsMenu').scrollTop=st;return}
  setTimeout(()=>{$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false')},50)});
 document.addEventListener('click',e=>{if(!e.target.closest('#appsMenu,#appsBtn')){$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('appsMenu').classList.contains('hide')){e.stopImmediatePropagation();$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false');$('appsBtn').focus()}});
-$('acctBtn').onclick=e=>{e.stopPropagation();const a=$('acct');$('appsMenu').classList.add('hide');acctHome();if(a.classList.contains('hide')){withCode(()=>{renderAcct();a.classList.remove('hide');dodge(a)},'open your profile',true)}else a.classList.add('hide')};
+$('acctBtn').onclick=e=>{e.stopPropagation();const a=$('acct');$('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false');bellClose();$('plusMenu').classList.add('hide');acctHome();if(a.classList.contains('hide')){withCode(()=>{renderAcct();a.classList.remove('hide');dodge(a)},'open your profile',true)}else a.classList.add('hide')};
 /* In the AI, the same profile menu opens from your picture at the bottom left (it moves into the AI while open). */
 const acctHome=()=>{const a=$('acct');if(a.classList.contains('inai')){a.classList.add('hide');a.classList.remove('inai');$('acctBtn').after(a);smeX()}};
 const smeX=()=>{const b=$('sme');if(b)b.setAttribute('aria-expanded','false')};
@@ -3664,7 +3664,8 @@ function bellPaint(){const b=$('bellBtn');if(!b)return;const on=ownerHere();b.cl
  const n=BELL.n,lab=n>99?'99+':String(n),d=$('bellN');d.hidden=!n;d.textContent=lab;b.setAttribute('aria-label',n?`Notifications, ${lab} unread`:'Notifications')}
 async function bellPoll(){if(!ownerHere()){bellPaint();return}if(document.hidden)return;const j=await devPost({op:'notes',count:1});if(j.ok){BELL.n=j.unread;BELL.seen=j.seen}bellPaint()}
 function bellClose(back){const p=$('bellP');if(!p||p.classList.contains('hide'))return;p.classList.add('hide');$('bellBtn').setAttribute('aria-expanded','false');if(back)$('bellBtn').focus()}
-async function bellOpen(){const p=$('bellP'),b=$('bellBtn');p.innerHTML=`<div class="bellh"><h2>Notifications</h2></div><p class="bempty">Loading…</p>`;p.classList.remove('hide');b.setAttribute('aria-expanded','true');
+async function bellOpen(){const p=$('bellP'),b=$('bellBtn');
+ $('appsMenu').classList.add('hide');$('appsBtn').setAttribute('aria-expanded','false');$('acct').classList.add('hide');$('plusMenu').classList.add('hide');p.innerHTML=`<div class="bellh"><h2>Notifications</h2></div><p class="bempty">Loading…</p>`;p.classList.remove('hide');b.setAttribute('aria-expanded','true');
  const j=await devPost({op:'notes'});if(p.classList.contains('hide'))return;
  if(!j.ok){p.innerHTML=`<div class="bellh"><h2>Notifications</h2></div><p class="bempty">${esc(j.msg)}</p>`;return}
  const was=j.seen||0,L=j.notes||[];
