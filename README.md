@@ -30,7 +30,7 @@ The email is only an identifier (it's hashed into the storage id and never verif
 - Don't change Vercel protection or account settings without asking. Creating accounts and accepting terms is his job.
 - Keep replies short and calm.
 - Demo limits: no creating classes; joining classes is unavailable.
-- Free AI plan: only Milo and Iris, up to 20 memories, a few features; the rest is the paid upgrade.
+- Free AI plan: up to 20 memories, a few features; the rest is the paid upgrade.
 - Sign-up: every new account needs his OK in the dev panel; 5 sign-up requests per email in 10 minutes, then a red "Error 429" box and a 30-minute wait.
 - Dev panel locks 30 seconds after leaving the screen; the rest locks after 5 minutes.
 - Daily sync from his real Classroom: a scheduled task "Classroom Clone daily sync" runs at 3:36 PM (Toronto) on school days, skips weekends, holidays (H) and Elementary PA days (E, E/S), still runs on Secondary-only PA days (S), and turns itself off after Tuesday, June 29, 2027. It needs his computer on, the Claude desktop app open and signed in to Classroom in the built-in browser. It updates the GitHub repo only (not the old Claude artifact copy).
@@ -53,9 +53,9 @@ The email is only an identifier (it's hashed into the storage id and never verif
   - Adrian changed the sign-in page logo himself to Google's Classroom logo. Claude advised against it and won't help with that part; his own picture is fine.
   - AI chat restyled ChatGPT-style (neutral white / dark grey, system sans font, plain sidebar rows, name menu top left, Share button, round black send button, one-line greeting with the message box centred and 4 suggestion chips under it). No OpenAI logo or name. This replaces the Dec 15 warm look; styles are in `<style id="aiLook">`.
   - AI models updated: Sonnet 5.6 (default), Opus 5.6, Haiku 5.5 (still the newest Haiku; free accounts), Fable 5.2. Old saved choices move up by themselves (`newModel`).
-  - Each AI reply keeps the picture and name of the personality that wrote it (`m.ps`; replies from before use `S.ai.ps0`), so switching only shows from the next reply. Every message and reply shows its time (`m.at`); messages from before this have none.
+  - Each AI reply keeps the picture and name of whoever wrote it (`m.ps`; replies from before use `S.ai.ps0`). Every message and reply shows its time (`m.at`); messages from before this have none.
   - AI chat layout fixes: message-box menus open beside their button towards the side with room (`placeMenu`), the jump-to-latest button sits above the box, the chat stays at the newest message when the side panel or sidebar changes its size, one row of short suggestion chips, tidier phone layout (on phones with voice, the camera is inside +).
-  - AI personalities renamed: Milo (friendly), Iris (deep thinker), Leo (hype), Sage (calm), Ada (coding). Their ids in the code stay pip, nova, max, sage, byte.
+  - Personalities removed: there is one AI, Milo. Settings › AI assistant has a Tone setting instead (Friendly, Straight to the point, Hype, Calm; `TONES`, `S.ai.tone`), open to free accounts too. The old names (Iris, Leo, Sage, Ada) stay in `PERS` only so replies they already wrote keep their name and picture.
   - ChatGPT-style features (all in the "More AI features" block of index.html):
     - + menu (`toolsHTML`): files, photo, Study and learn, Create image, Deep research, Web search, AIs, and the other modes. The active one shows as a blue chip. Create image and Deep research switch off after one message.
     - Deep research: up to 6 web searches and 3 page reads per question (about 1 cent a search, on the owner's API key). Owner only.

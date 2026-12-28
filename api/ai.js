@@ -14,14 +14,15 @@ const bad = (res, s, type, message) => res.status(s).json({ error: { type, messa
 const UPGRADE = `More messages come with the ${PRICE} upgrade — coming soon.`;
 
 // Shape a request so it can only use what the plan allows, and as few tokens as possible.
-// Free plan: two personalities, up to 20 memories, and a few AI features (quizzes and flashcards,
+// Free plan: any tone, up to 20 memories, and a few AI features (quizzes and flashcards,
 // diagrams and charts, follow-up ideas). The browser's prompt only tells us which of those are switched on;
 // everything the AI is told comes from here.
-const FREE_PERS = {
-  'Milo': 'warm, upbeat and easy to talk to — like a clever friend who can help with anything',
-  'Iris': 'thoughtful and precise, like a brilliant expert who gives thorough, well-organized answers and connects ideas to real-world examples'
+const TONES = {
+  Friendly: 'warm, upbeat and easy to talk to — like a clever friend who can help with anything',
+  'Straight to the point': 'direct and efficient: the answer first, in as few words as it needs, no small talk or filler',
+  Hype: 'energetic and motivating: short punchy sentences, celebrates wins',
+  Calm: 'calm, kind and patient: balanced, unhurried advice'
 };
-const OLD_PERS = { 'Kairo-7': 'Milo', 'Vex-X': 'Iris' }; // names before Dec 28, 2026 (a page still open from before)
 const FREE_MEM = 20;
 const FREE_BLOCKS = {
   viz: `- Diagram: a \`\`\`mermaid block with valid Mermaid (flowchart TD, mindmap, timeline…) when they ask for a diagram, flowchart, mind map or timeline. Keep labels short; wrap labels with spaces or punctuation in double quotes.
@@ -42,10 +43,9 @@ const FREE_MODES = {
   Fun: 'be playful: games, riddles, stories and jokes, always age-appropriate.'
 };
 function freeSystem(sysText) {
-  const name = (sysText.match(/You are ([^,\n]{1,40}),/) || [])[1];
-  const who = FREE_PERS[name] ? name : OLD_PERS[name] || 'Milo';
-  const L = [`You are ${who}, a friendly AI helper in a student-made, Google Classroom–style website (not made by Google). The user is a Grade 8 student in Ontario, Canada: use Canadian spelling. Answer directly and briefly — a few sentences, or a short list. Use simple Markdown.`,
-    `PERSONALITY: ${FREE_PERS[who]}.`,
+  const t = (sysText.match(/\n\nTONE — ([^:\n]{2,30}):/) || [])[1], tone = Object.hasOwn(TONES, t || '') ? t : 'Friendly';
+  const L = [`You are Milo, an AI helper in a student-made, Google Classroom–style website (not made by Google). The user is a Grade 8 student in Ontario, Canada: use Canadian spelling. Answer directly and briefly — a few sentences, or a short list. Use simple Markdown.`,
+    `TONE: ${TONES[tone]}.`,
     'SAFETY: keep everything age-appropriate and kind. If they seem upset or unsafe, or mention self-harm, respond with care and share Kids Help Phone (call 1-800-668-6868 or text CONNECT to 686868) and 9-8-8 (call or text).'];
   const mode = (sysText.match(/\n\nCURRENT MODE — ([^:\n]{2,30}):/) || [])[1];
   if (Object.hasOwn(FREE_MODES, mode || '')) L.push(`HOW TO HELP RIGHT NOW: ${FREE_MODES[mode]}`);
