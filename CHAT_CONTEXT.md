@@ -389,3 +389,34 @@ If something still looks wrong, send me a screenshot or tell me what you clicked
 Only the names changed. Their icons and how they talk are the same, and your old chats show the new names too.
 
 If you don't like one, tell me what you'd rather call it and I'll change it.
+
+🔵 **You:** can you refine ai
+
+🟠 **Claude:** (asked what about the AI to refine)
+
+🔵 **You:** i want way more features packed in i want liek chatgpt basically
+
+🟠 **Claude:** Your AI now has most of what ChatGPT has, and it's live. Refresh once to get it.
+
+**In the + button** (or type `/` in the message box)
+- **Study and learn:** teaches you step by step with questions instead of just giving the answer.
+- **Deep research:** searches several sites, then writes you a report with sources.
+- **Create image, web search, take a photo**, and all your old modes like Explain and Quiz me.
+
+**In the sidebar**
+- **AIs:** 8 ready-made helpers, like Math Tutor, French Partner and Game Maker. You can also make your own with a name, icon and instructions. Rude names are blocked.
+- **Library:** every picture, game, file and quiz it has made for you.
+- **⋯ on each chat:** share, rename, save, archive or delete.
+
+**In the chat**
+- **Temporary chat** (clock icon at the top): not saved, and no memory.
+- **Try again:** ask for longer, shorter, easier or a different model.
+- **⋯ under an answer:** start a new chat from that point, or save it as Word or PDF.
+- **Voice and speed:** in Settings › AI features & look.
+
+**Good to know**
+- **Cost:** each Deep research question can do up to 6 web searches, about 1¢ each, plus the AI's normal cost. It turns off after one message so you don't run it by accident.
+- **Free accounts:** AIs, Deep research and Create image are locked as upgrades, like your other extras.
+- **Esc:** I told you before that it leaves the AI even while it's answering. It really only stopped the answer. Now it does leave right away.
+
+It still can't make real photos or videos, only drawings. I tested everything with a stand-in AI, so try Study and learn and Deep research once with the real one and tell me if an answer seems off.
