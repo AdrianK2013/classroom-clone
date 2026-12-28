@@ -453,3 +453,14 @@ Want me to switch to one AI with a Tone setting? If yes, tell me which name to k
 - **Upgrade message:** it no longer mentions personalities. It now lists AIs, Deep research and Create image instead.
 
 If you don't want the Tone setting either, tell me and I'll take it out.
+
+🔵 **You:** cant even pull up iamges of people :(
+
+🟠 **Claude:** Now it can, and it's live. Refresh once, then ask the AI something like "show me Messi".
+
+- **What it shows:** real photos of famous people, places, animals and things, from Wikipedia. You can ask for a few at once, like "show me Messi, McDavid and Taylor Swift".
+- **Tap a photo:** it opens bigger, with who took it and a link to the original.
+- **Free accounts:** they get photos too.
+- **What it won't show:** classmates, teachers or anyone else without a Wikipedia page. It says no photo was found instead of guessing. Some subjects are blocked too, since this is for school.
+
+I tested the photo search on the real Wikipedia, and Messi, Einstein, Taylor Swift, McDavid and the CN Tower all came up right. I couldn't test it with your real AI, so if it ever answers without photos, send me what you typed.
