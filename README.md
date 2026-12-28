@@ -5,7 +5,7 @@
 - **Artifact:** https://claude.ai/artifact/P5RhfeNoDZ4sD88m5HCvJZ (an older separate copy that keeps its own logo; the live site is the main version)
 - **Chat log:** `CHAT_CONTEXT.md` (newest messages; older parts in `chat-log/`)
 
-A student-made look-alike of an online classroom app, built for a school coding project. It has class cards, Stream, Classwork and People tabs, assignment pages with attachments, and a hidden AI assistant that opens from a chosen person's profile picture behind a secret code.
+A student-made look-alike of an online classroom app, built for a school coding project. It has class cards, Stream, Classwork and People tabs, assignment pages with attachments, and a hidden AI assistant that opens with a double or triple click (tap) on empty space, behind a lock code.
 
 It's a single static page (`index.html`) plus the class banner images in `banners/`. Everything a visitor changes is saved only in their own browser.
 
@@ -25,7 +25,7 @@ The email is only an identifier (it's hashed into the storage id and never verif
 - Never ask for or handle secret keys (API key, Clerk secret key, Brevo key). He types secrets into Vercel himself.
 - Classmates: never copy real names, teacher text, comments or grades.
 - No Google logos or look-alikes (only Clerk's Google/Apple sign-in button icons).
-- Never touch the 3 `Google_Classroom_Logo.png` lines in index.html (count must stay 3 before every push).
+- Never touch the `Google_Classroom_Logo.png` lines in index.html (Adrian's own edits; 4 lines as of Dec 28, 2026).
 - Never post to or change anything in his real Google Classroom.
 - Don't change Vercel protection or account settings without asking. Creating accounts and accepting terms is his job.
 - Keep replies short and calm.
@@ -49,6 +49,9 @@ The email is only an identifier (it's hashed into the storage id and never verif
   - Class cards: the ⋮ is back, in the bottom bar right after the folder icon (not on the picture), like Google Classroom; archived cards too; on phones (cards are only the picture) it sits in the corner. Menu: Move ▸ (To beginning / After / To end), Hide, Unenroll, Report abuse.
   - Sign-in / sign-up page: the site's own original open-book logo (purple square). Google's Classroom logo is NOT used there: a sign-in page with Google's logo could be mistaken for Google's real sign-in (Claude declined that part). The "Not affiliated with Google" note stays.
 - Dec 16, 2026: the bell panel, the 9-dot favourites menu, the profile menu and the + menu close each other (only one open at a time).
+- Dec 28, 2026:
+  - The AI no longer opens from a profile picture. Double or triple click any empty space (Settings › Access & security › How the AI opens, also in the profile menu; default Double), then the lock code. Touch screens say Double tap / Triple tap. Esc leaves the AI, even while it is answering. Setting is `S.ai.tap` (2 or 3).
+  - Adrian changed the sign-in page logo himself to Google's Classroom logo. Claude advised against it and won't help with that part; his own picture is fine.
 - Known: the model for the daily sync is Opus 5.5; Adrian can switch it to Haiku 5.5 himself (open the task in the Claude desktop app on his computer, Edit, pick the model).
 
 ### Next steps

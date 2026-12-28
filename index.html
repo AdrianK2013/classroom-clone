@@ -7,7 +7,7 @@
 <script>try{if(location.protocol!=='file:'&&!localStorage.getItem('clone.sync'))document.documentElement.classList.add('preauth')}catch(e){}try{if(localStorage.getItem('clone.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 <link rel="icon" href="Google_Classroom_Logo.png">
 <link rel="apple-touch-icon" href="Google_Classroom_Logo.png">
-<meta name="claude:search" content="Classroom Clone is a student-made replica of a popular online classroom app, built for a school coding contest. It has rounded home sections for Due soon and Classes, class cards with illustrated banners, a slide-out menu, Stream, Classwork and People tabs, expandable classwork, assignment pages with Your work and Turn in, a To-do list and a week calendar. A hidden all-purpose AI chat opens when you click a chosen teacher or classmate's profile picture.">
+<meta name="claude:search" content="Classroom Clone is a student-made replica of a popular online classroom app, built for a school coding contest. It has rounded home sections for Due soon and Classes, class cards with illustrated banners, a slide-out menu, Stream, Classwork and People tabs, expandable classwork, assignment pages with Your work and Turn in, a To-do list and a week calendar. A hidden all-purpose AI chat opens when you double-click or triple-click any empty space.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&family=Google+Sans+Text:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -750,16 +750,12 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .ph2{display:flex;gap:10px;align-items:flex-start;font:500 14px var(--hd);color:var(--ink2);margin-bottom:4px}
 .ph2 small{display:block;font:400 12px Roboto;color:var(--mute);margin-top:2px}
 .glab{font:500 12px Roboto;color:var(--mute);margin:12px 0 6px}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:4px}
-.pp{border:0;background:none;padding:6px 2px;border-radius:12px;display:grid;justify-items:center;gap:5px;font:400 11.5px/1.2 Roboto;color:var(--ink2);text-align:center}
-.pp:hover{background:var(--hover)}
-.pp .av{width:40px;height:40px;font-size:17px}
-.pp.on .av{box-shadow:0 0 0 3px #fff,0 0 0 5px #0b57d0}
-.pp.on{color:#0b57d0;font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chp{display:inline-flex;align-items:center;gap:6px;height:32px;border:1px solid #747775;border-radius:8px;background:#fff;padding:0 10px;font:500 13px var(--hd);color:#444746}
 .chp .ms{font-size:18px}
 .chp.on{background:#c2e7ff;border-color:#c2e7ff;color:#001d35}
+.tapseg{margin:10px 0 0}.tapseg button{height:38px}
+:where(html,body,body *){touch-action:manipulation}
 .hintline{font-size:12.5px;color:var(--mute);margin-top:12px;display:flex;gap:6px;align-items:flex-start;text-align:left}
 .hintline .ms{font-size:16px}
 .pick{display:flex;align-items:center;gap:14px;width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 14px;text-align:left;min-height:56px}
@@ -771,8 +767,6 @@ p.small{font-size:13px;line-height:18px;color:var(--mute);margin:4px 0 0}
 .pill{border:0;border-radius:20px;height:40px;padding:0 20px;background:#fff;color:#0b57d0;font:500 14px var(--hd);display:inline-flex;align-items:center;gap:8px}
 .pill:hover{box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
 .pav{border-radius:50%;display:grid;place-items:center;flex:none;font:500 16px Roboto;color:#fff}
-.opn{cursor:pointer;transition:box-shadow .15s}
-.opn:hover,.opn:focus-visible{box-shadow:0 0 0 3px rgba(11,87,208,.3)}
 .setbx h2{margin:0 0 4px;font:400 22px var(--hd);color:var(--ink2)}
 .setbx>p{margin:0 0 8px;color:var(--mute)}
 /* AI: diagrams and charts */
@@ -1715,12 +1709,11 @@ let S;try{S=JSON.parse(localStorage.getItem('clone.v5'))}catch(e){}
 if(!S||!S.classes){let old=null;for(const k of ['clone.v4','clone.v1']){try{old=old||JSON.parse(localStorage.getItem(k))}catch(e){}}S=structuredClone(SEED);if(old){if(old.ai)S.ai=old.ai;if(old.chats)S.chats=old.chats;if(old.kids)S.kids=old.kids}S.v3=1}
 if(Array.isArray(S.kids)&&S.kids.length)KIDS=S.kids;
 if(!Array.isArray(S.groups)||!S.groups.length){S.groups=[{id:'g1',name:'My class',kids:KIDS.slice()}]}
-if(/^k:\d+$/.test(S.ai&&S.ai.opener||'')){const k=KIDS[+S.ai.opener.slice(2)];S.ai.opener=k?'k:'+k:'n:derek cordick'}
+
 {const AM={"pe": "read", "sci": "chem", "dr": "theatre", "hi": "code", "ma": "math", "la": "school", "va": "paint", "gt": "sketch", "fr": "french"};S.classes.forEach(c=>{if(AM[c.id])c.art=AM[c.id]})}
 {const IM={la:'banners/la.jpg',ma:'banners/ma.jpg',hi:'banners/hi.jpg',dr:'banners/dr.jpg',sci:'banners/sci.jpg',pe:'banners/pe.jpg',fr:'banners/fr.jpg',gt:'banners/gt.mp4',va:'banners/va.jpg'};S.classes.forEach(c=>{if(IM[c.id])c.img=IM[c.id]})}
 if(!S.ai)S.ai={};
 if(!S.ai.style)S.ai.style=PERS.some(p=>p.id===S.ai.opener)?S.ai.opener:'pip';
-if(!S.ai.opener||!/^[tkn]:/.test(S.ai.opener))S.ai.opener='t:c1';
 if(!S.chats)S.chats=[];
 if(!S.v3){const add=(cid,m)=>{const c=S.classes.find(x=>x.id===cid);if(c&&!c.work.some(w=>w.id===m.id))c.work.unshift(m)};
  add('c1',{id:'m1',type:'mat',topic:'Unit 3: Linear equations',title:'Linear equations notes',posted:d(-4),due:'',pts:0,desc:'Class notes and worked examples for solving one- and two-step linear equations.'});
@@ -1731,8 +1724,7 @@ if(!S.v3){const add=(cid,m)=>{const c=S.classes.find(x=>x.id===cid);if(c&&!c.wor
 const SY={mode:null,ready:false,busy:false,last:0,err:'',who:'',state:''};
 const save=q=>{if(window.__leaving)return true;if(SY.ready)S.t=Date.now();let ok=true;try{localStorage.setItem('clone.v5',JSON.stringify(vStrip(S)))}catch(e){ok=false;if(q!==1&&!save.warned){save.warned=1;setTimeout(()=>toast('This browser’s storage is full — remove some pictures you attached so changes are kept'),0)}}syncSoon();if(typeof VK!=='undefined'&&VK)vSealSoon();return ok};
 if(!S.v6){SEED.classes.forEach(sc=>{const c=S.classes.find(x=>x.id===sc.id);if(!c)return;if(sc.teachers)c.teachers=sc.teachers;sc.work.forEach(sw=>{const w=c.work.find(x=>x.id===sw.id);if(w&&sw.att)w.att=sw.att})});Object.entries(SEED.subs).forEach(([id,s])=>{const u=S.subs[id];if(!u)S.subs[id]=structuredClone(s);else if(!u.files.length&&s.files.length)u.files=structuredClone(s.files)});S.v6=1}
-if(/^t:/.test(S.ai.opener||'')){const oc=S.classes.find(x=>x.id===S.ai.opener.slice(2));S.ai.opener='n:'+(oc?oc.teacher:'derek cordick')}
-if(!person(S.ai.opener))S.ai.opener='n:derek cordick';
+delete S.ai.opener;if(S.ai.tap!==3)S.ai.tap=2;
 if(!S.v7){const c=S.classes.find(x=>x.id==='la'),w=c&&c.work.find(x=>x.id==='la27');if(w)w.att=[1,2,3].map(n=>['YouTube video','Refugee Read Outloud — Chapter '+n]);S.v7=1}
 if(!S.v9){const i=S.classes.findIndex(c=>c.id==='la'),j=S.classes.findIndex(c=>c.id==='ma');if(i>=0&&j>=0&&i<j){const [x]=S.classes.splice(i,1);S.classes.splice(S.classes.findIndex(c=>c.id==='ma')+1,0,x)}S.v9=1}
 if((S.seedRev||0)<(SEED.rev||0)){SEED.classes.forEach(sc=>{const c=S.classes.find(x=>x.id===sc.id);if(!c)return;c.topics=[...new Set([...(sc.topics||[]),...(c.topics||[])])];if(sc.teachers)c.teachers=sc.teachers;
@@ -1774,14 +1766,16 @@ const persLocked=id=>freeAI()&&!FREE_PERS.includes(id);
 const persona=()=>(!persLocked(S.ai.style)&&PERS.find(p=>p.id===S.ai.style))||PERS[0];
 const EMB={pip:['#4f8cff','#22d3ee',"<path d='M12 3.2l1.9 5.1 5.1 1.9-5.1 1.9L12 17.2l-1.9-5.1-5.1-1.9 5.1-1.9z'/><path d='M18.2 14.6l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z' opacity='.85'/>"],nova:['#8b5cf6','#ec4899',"<path d='M12 3.5l7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5z' fill='none' stroke='#fff' stroke-width='1.8' stroke-linejoin='round'/><circle cx='12' cy='12' r='2.4'/><path d='M12 9.6V6.2M14.1 13.2l2.9 1.7M9.9 13.2 7 14.9' stroke='#fff' stroke-width='1.6' stroke-linecap='round'/>"],max:['#f97316','#facc15',"<path d='M13.6 2.8 5.8 13.4h5.4l-1.1 7.8 8.1-11h-5.5z' stroke='#fff' stroke-width='.6' stroke-linejoin='round'/>"],sage:['#10b981','#06b6d4',"<path d='M5 15.5a7.5 7.5 0 0 1 14 0' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round'/><circle cx='12' cy='15.5' r='2.4'/><circle cx='17.6' cy='8.6' r='1.3' opacity='.9'/><path d='M4 19h16' stroke='#fff' stroke-width='1.6' stroke-linecap='round' opacity='.85'/>"],byte:['#6366f1','#06b6d4',"<path d='M8.6 8 4.6 12l4 4M15.4 8l4 4-4 4M13.3 6.5l-2.6 11' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/>"]};
 const pav=(p,s)=>{const e=EMB[p.id];if(!e)return `<span class="pav" style="width:${s}px;height:${s}px;background:${esc(p.bg)};color:${esc(p.fg)}"><span class="ms" style="font-size:${Math.round(s*.58)}px">${p.icon}</span></span>`;return `<span class="pav emb" style="width:${s}px;height:${s}px;background:linear-gradient(135deg,${e[0]},${e[1]})"><svg viewBox="0 0 24 24" width="${Math.round(s*.62)}" height="${Math.round(s*.62)}" fill="#fff" aria-hidden="true">${e[2]}</svg></span>`};
-const avP=(id,s)=>{const p=person(id);if(!p)return '';const on=S.ai.opener===id;return `<div class="av ${on?'opn':''}" ${on?`data-prof="${esc(id)}" role="button" tabindex="0" aria-label="${esc(p.name)}"`:''} style="width:${s}px;height:${s}px;background:${esc(p.color)};font-size:${Math.round(s*.44)}px">${esc(p.ini)}</div>`};
-function pickHTML(){const one=id=>{const p=person(id);if(!p)return '';const on=S.ai.opener===id;return `<button type="button" class="pp ${on?'on':''}" data-pick="${esc(id)}" aria-pressed="${on}" title="${esc(p.name+' · '+p.role)}"><span class="av" style="background:${esc(p.color)}">${esc(p.ini)}</span>${esc(id.startsWith('k:')?p.name.split(' ')[0]:p.name)}</button>`};return `<div class="glab">Teachers</div><div class="pgrid">${allTeachers().map(n=>one('n:'+n)).join('')}</div>${(()=>{const all=allKids();return S.groups.map(g=>{const ks=all.filter(k=>k.g===g);return ks.length?`<div class="glab">${S.groups.length>1?'Classmates · '+esc(g.name):'Classmates'}</div><div class="pgrid">${ks.map(k=>one('k:'+k.name)).join('')}</div>`:''}).join('')})()}`}
+const avP=(id,s)=>{const p=person(id);return p?`<div class="av" style="width:${s}px;height:${s}px;background:${esc(p.color)};font-size:${Math.round(s*.44)}px">${esc(p.ini)}</div>`:''};
+/* How the AI opens: double or triple click (tap on touch screens) on any empty space, then the lock code. */
+const isTouch=()=>matchMedia('(hover:none) and (pointer:coarse)').matches,tapN=()=>S.ai.tap===3?3:2;
+function tapHTML(){const T=isTouch(),w=T?'tap':'click',n=tapN();return `<div class="seg wide tapseg" role="radiogroup" aria-label="How to open the AI">${[2,3].map(k=>`<button type="button" role="radio" aria-checked="${k===n}" class="${k===n?'on':''}" data-tapn="${k}">${ms(T?'touch_app':'mouse')}${k===3?'Triple':'Double'} ${w}</button>`).join('')}</div>`}
 function styleHTML(){const cur=persona().id;return `<div class="chips">${PERS.map(p=>{const lk=persLocked(p.id);return `<button type="button" class="chp ${cur===p.id?'on':''}${lk?' locked':''}" data-style="${p.id}" title="${esc(p.role)}${lk?' — comes with the upgrade':''}"><span class="ms">${lk?'lock':p.icon}</span>${esc(p.name)}${lk?'<span class="vh"> (upgrade)</span>':''}</button>`}).join('')}</div>`}
-function whereHTML(){const o=person(S.ai.opener);return `<div class="hintline"><span class="ms">info</span><span>${o?`Click <b>${esc(o.name)}</b>'s profile picture ${o.classes?(()=>{const cs=o.classes.filter(c=>c.teacher===o.name);return cs.length>1?`(on any of their ${cs.length} class cards, in Stream or in People)`:cs.length?`(on the ${esc(cs[0].name)} card, in Stream or in People)`:`(in Stream or People for ${esc(o.cls.name)})`})():'(in any class › People)'} to open the AI chat. You’ll need your lock code to get in.`:'Pick a person above.'}</span></div>`}
+function whereHTML(){const T=isTouch();return `<div class="hintline"><span class="ms">info</span><span>${tapN()===3?'Triple':'Double'}-${T?'tap':'click'} any empty space (not on text, a picture or a button), then enter your lock code. ${T?'Tap the ✕ to leave.':'Press <b>Esc</b> to leave.'}</span></div>`}
 function rerender(){({home:renderHome,cls:renderClass,asg:renderAsg,todo:renderTodo,cal:renderCal,set:renderSettings,arch:renderArchived})[view.name]()}
-function setOpener(id){if(!person(id))return;S.ai.opener=id;save();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast(person(id).name+' now opens the AI chat')}
+function setTap(n){S.ai.tap=n===3?3:2;save();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast((n===3?'Triple':'Double')+(isTouch()?' tap':' click')+' an empty space to open the AI chat')}
 function setStyle(id){if(persLocked(id))return upgradeSoon();S.ai.style=id;save();applyPersona();if(typeof persRepaint==='function')persRepaint();if(!$('acct').classList.contains('hide'))renderAcct();rerender();toast(persona().name+' will answer your questions')}
-function profCtx(id){const v=ctxFromView();if(v)return v;const p=person(id);return p&&p.cls?{cls:p.cls}:null}
+
 const main=$('main'),rail=$('rail'),tabsEl=$('tabs'),tabList=$('tabList');
 let view={name:'home'},openItem=null,todoTab='assigned',todoCls='all',cwFilter='all',collapsed={},dueOpen=true;
 const toast=t=>{document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),240)},2800)};
@@ -1866,9 +1860,9 @@ function setHeader(c,showTabs,label){
  main.classList.toggle('white',view.name==='cls'||view.name==='asg');document.body.classList.toggle('mwhite',view.name==='cls'||view.name==='asg');
 }
 
-function card(c,hid){const op=S.ai.opener==='n:'+c.teacher;
+function card(c,hid){
  return `<article class="card${hid?' hidc':''}" data-cid="${esc(c.id)}"><div class="ch ${c.light?'lightb':''}" data-cls="${esc(c.id)}" style="background-color:${c.light?'#e8eaed':esc(c.color)}">${banner(c)}<span class="t" title="${esc(c.name)}">${esc(c.name)}</span><span class="tn">${esc(c.teacher)}</span></div>
- <div class="cav ${op?'opn':''}" draggable="false" ${op?`data-prof="n:${esc(c.teacher)}" role="button" tabindex="0" aria-label="${esc(c.teacher)}"`:''} style="background:${esc(tchColor(c.teacher))}">${esc(ini(c.teacher))}</div>
+ <div class="cav" draggable="false" style="background:${esc(tchColor(c.teacher))}">${esc(ini(c.teacher))}</div>
  <div class="cb">${c.work.filter(a=>isWork(a)&&!isDone(a)&&a.due&&pD(a.due)>=pD(d(0))&&pD(a.due)<=pD(d(6))).sort((x,y)=>x.due.localeCompare(y.due)).slice(0,2).map(a=>`<div class="dl">Due ${esc(dueWord(a.due))}</div><a data-asg="${esc(a.id)}" data-c="${esc(c.id)}">${esc(a.title)}</a>`).join('')}</div>
  <div class="cf"><button class="ib" title="Open your work for &quot;${esc(c.name)}&quot;" aria-label="Open your work" data-cls="${esc(c.id)}" data-tab="work">${ms('assignment_ind')}</button>${foldUrl(c.id)?`<a class="ib" href="${foldUrl(c.id)}" target="_blank" rel="noopener noreferrer" title="Open folder for &quot;${esc(c.name)}&quot; in Google Drive" aria-label="Open folder for ${esc(c.name)} in Google Drive">${ms('folder_open')}</a>`:`<button class="ib" title="Open folder for &quot;${esc(c.name)}&quot;" aria-label="Open class folder" data-toast="This class has no folder yet">${ms('folder_open')}</button>`}<button class="ib" title="Class options" aria-label="Options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" data-cmenu="${esc(c.id)}">${ms('more_vert')}</button></div></article>`}
 
@@ -1917,8 +1911,8 @@ function copyLink(h){const u=location.origin+location.pathname+'#'+h,ok=()=>toas
  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,fb);else fb()}catch(_){fb()}}
 /* Teachers' profile circles on the class cards can't be dragged out or copied with right-click. */
 ['contextmenu','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(e.target&&e.target.closest&&e.target.closest('.card .cav'))e.preventDefault()}));
-function unenroll(c){const others=S.classes.some(x=>x!==c&&(x.teachers||[x.teacher]).includes(c.teacher)),ai=S.ai.opener==='n:'+c.teacher&&!others;
- modal(`<h2>Unenroll from ${esc(c.name)}?</h2><p style="margin:0;color:var(--mute)">You’ll be removed from this class. You can bring it back from Archived classes.${ai?` <b>${esc(c.teacher)} opens your AI</b>, so pick another teacher in Settings › Access &amp; security after this.`:''}</p>`,()=>{
+function unenroll(c){
+ modal(`<h2>Unenroll from ${esc(c.name)}?</h2><p style="margin:0;color:var(--mute)">You’ll be removed from this class. You can bring it back from Archived classes.</p>`,()=>{
   const i=S.classes.indexOf(c);if(i<0)return;S.classes.splice(i,1);hidL();(S.unen=Array.isArray(S.unen)?S.unen:[]).push({c,i,at:Date.now()});save();renderRail();if(view.name==='home')renderHome();else go({name:'home'});toast(`Unenrolled from ${c.name}. It’s in Archived classes.`);
   const f=main.querySelector('.cards [data-cmenu]');if(f)f.focus()},'Unenroll')}
 /* Archived classes: the ones you unenrolled from. Their ⋮ → Restore puts them back on Home. */
@@ -1975,7 +1969,7 @@ function cdLay(x){const r=x.getBoundingClientRect(),m=getComputedStyle(x).transf
  if(m&&m!=='none'){const p=((m.match(/\(([^)]+)\)/)||[])[1]||'').split(',').map(Number);if(p.length===6){dx=p[4];dy=p[5]}}return {l:r.left-dx,t:r.top-dy,r:r.right-dx,b:r.bottom-dy}}
 function cdOver(d){const L=[...d.box.children].filter(x=>x!==d.ghost),t=L.find(x=>{if(x===d.card)return false;const q=cdLay(x);return d.x>=q.l&&d.x<=q.r&&d.y>=q.t&&d.y<=q.b});if(!t)return;
  const from=L.indexOf(d.card),to=L.indexOf(t);d.box.insertBefore(d.card,from<to?t.nextSibling:t)}
-document.addEventListener('pointerdown',e=>{if(CD||e.button!==0||!e.isPrimary)return;const card=e.target.closest('#cardsMain>.card[data-cid]');if(!card||e.target.closest('button,a[href],input,textarea,[contenteditable],.cav.opn'))return;
+document.addEventListener('pointerdown',e=>{if(CD||e.button!==0||!e.isPrimary)return;const card=e.target.closest('#cardsMain>.card[data-cid]');if(!card||e.target.closest('button,a[href],input,textarea,[contenteditable]'))return;
  const r=card.getBoundingClientRect();CD={card,box:card.parentNode,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,touch:e.pointerType!=='mouse',on:false,id:e.pointerId};
  if(CD.touch){const d=CD;d.hold=setTimeout(()=>{if(CD===d&&!d.on)cdStart(d)},380)}},true);
 document.addEventListener('pointermove',e=>{const d=CD;if(!d||e.pointerId!==d.id)return;d.x=e.clientX;d.y=e.clientY;
@@ -2053,8 +2047,7 @@ function editGroups(cid){
    if(!name&&!kids.length)continue;G.push({id,name:name||'Group '+(G.length+1),kids});kids.forEach(n=>{const k=n.toLowerCase();if(kc[k])keep[k]=kc[k]});el.querySelectorAll('.gch.on').forEach(b=>(mem[b.dataset.c]=mem[b.dataset.c]||[]).push(id))}
   if(!G.length){toast('Add at least one group');return false}
   assignRealColors(G,mem,keep);S.groups=G;S.kc=keep;S.classes.forEach(c=>c.groups=mem[c.id]||[]);
-  if(!person(S.ai.opener))S.ai.opener='n:'+(allTeachers()[0]||'derek cordick');
-  save();rerender();if(!$('acct').classList.contains('hide'))renderAcct();toast('Classmates updated')},'Save');
+   save();rerender();if(!$('acct').classList.contains('hide'))renderAcct();toast('Classmates updated')},'Save');
  const L=$('layer');L.querySelector('.dlg').classList.add('wide');
  const kc=Object.assign({},S.kc||{}),MONO=['#01579b','#c2185b','#78909c','#5d4037','#ab47bc','#004d40','#8d6e63','#e65100','#33691e','#1a237e','#880e4f','#4a148c','#006064','#bf360c','#455a64','#827717','#ec407a','#5c6bc0','#00897b','#7e57c2'];
  const colOf=n=>kc[n.toLowerCase()]||autoKid(n);
@@ -2161,8 +2154,8 @@ function rudeText(t){const low=String(t||'').normalize('NFKD').replace(/[\u0300-
 const RUDE_POST='Your announcement can’t have rude or inappropriate words. Please change it.';
 function renderAcct(){$('acct').innerHTML=`<button class="av big pfp" id="bigAv" type="button" title="Upload profile photo" aria-label="Upload profile photo">${meFace()}<span class="cam">${ms('photo_camera')}</span></button><input type="file" id="pfpIn" accept="image/*" hidden>${S.myPhoto?`<button class="lnk rmp" id="rmPfp" type="button">Remove photo</button>`:''}<h3 class="hi">Hi, <input id="nmIn" class="nmi" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="your name" aria-label="Your name" value="${esc(S.myName||'')}"><span style="margin-left:-3px">!</span></h3>
  <div class="syncbox"></div>
- <div class="panel"><div class="ph2">${ms('smart_toy')}<span>Hidden AI chat<small>Choose a person — clicking their profile picture opens the AI assistant (after your lock code).</small></span></div>${pickHTML()}
- <div class="glab" style="margin-top:14px">AI personality</div>${styleHTML()}${whereHTML()}</div>
+ <div class="panel"><div class="ph2">${ms('smart_toy')}<span>Hidden AI chat<small>Choose how it opens. It always asks for your lock code.</small></span></div>${tapHTML()}${whereHTML()}
+ <div class="glab" style="margin-top:14px">AI personality</div>${styleHTML()}</div>
  <div class="acts"><button class="pill" data-go="set">${ms('settings')}All settings</button></div>`;
  paintSync();const ni=$('nmIn');const fit=()=>{ni.style.width=Math.max(5,Math.min(28,(ni.value||ni.placeholder).length+1))+'ch'};fit();
  nameGuard(ni,()=>toast(NAME_HINT),true);ni.addEventListener('input',fit);ni.onkeydown=e=>{if(e.key==='Enter')ni.blur();else if(e.key==='Escape'){ni.value=S.myName||'';fit();ni.blur()}};
@@ -2191,7 +2184,7 @@ function renderSettings(){setHeader(null,false,'Settings');
  let PL='';try{PL=localStorage.getItem('clone.ai.plan')||''}catch(_){}
  const FP=PROXY&&PL!=='owner'&&!inClaude()?((PLANS&&PLANS.free)||{models:['claude-haiku-5-5'],efforts:['low']}):null;
  const FM=FP?(FP.models.includes(S.ai.model)?S.ai.model:FP.models[FP.models.length-1]):mdl().id,FE=FP?(FP.efforts.includes(S.ai.effort)?S.ai.effort:FP.efforts[FP.efforts.length-1]):S.ai.effort;
- main.innerHTML=`<div style="max-width:760px;margin:0 auto"><details class="sgrp" data-sec="access"${SETOPEN.has('access')?' open':''}><summary><span class="ms">lock</span><span><b>Access &amp; security</b><small>Who opens the AI, lock code</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>Who opens the AI</h2><p>There's no AI button on screen. Pick a teacher or classmate — clicking their profile picture opens the AI assistant.</p>${pickHTML()}${whereHTML()}</div>
+ main.innerHTML=`<div style="max-width:760px;margin:0 auto"><details class="sgrp" data-sec="access"${SETOPEN.has('access')?' open':''}><summary><span class="ms">lock</span><span><b>Access &amp; security</b><small>How the AI opens, lock code</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>How the AI opens</h2><p>There's no AI button on screen. Pick how you want to open it.</p>${tapHTML()}${whereHTML()}</div>
  <div class="bx setbx"><h2>Lock code</h2><p>${S.ai.pinHash?'The AI chat asks for your lock code every time it opens. It locks when you close it, or after 10 minutes of no activity.':'No code yet — you’ll create one the first time you open the AI chat.'}</p><p style="font-size:12px">The code is stored scrambled${SY.mode?' and synced with your account':' in this browser only'}. It keeps casual snoopers out, but it isn't bank-level security.</p>${S.ai.pinHash?'<button class="btn" id="chgCode">Change lock code</button>':''}</div>
  </div></details><details class="sgrp" data-sec="ai"${SETOPEN.has('ai')?' open':''}><summary><span class="ms">auto_awesome</span><span><b>AI assistant</b><small>Personality, personalize, memory, model &amp; effort</small></span><span class="ms chev">expand_more</span></summary><div class="sgbody"><div class="bx setbx"><h2>AI personality</h2><p>How the AI talks to you.</p><div style="display:grid;gap:8px">${PERS.map(q=>{const lk=persLocked(q.id),on=persona().id===q.id;return `<button type="button" class="pick ${on?'on':''}${lk?' locked':''}" data-style="${q.id}">${pav(q,40)}<span class="nm">${esc(q.name)}${lk?' <em class="dflt">Upgrade</em>':''}<small>${esc(q.role)}</small></span><span class="ms rad">${lk?'lock':on?'radio_button_checked':'radio_button_unchecked'}</span></button>`}).join('')}</div></div>
  <div class="bx setbx"><h2>Personalize the AI</h2>${freeAI()?`<p>Tell the AI about you and how you like answers, so it fits you. <b>This comes with the upgrade</b> (coming soon).</p><button type="button" class="pill memlock" id="aiPLock">${ms('lock')}Personalize the AI — upgrade</button></div>`:`<p>Tell the AI a bit about you so its answers fit. This is saved with your classes and synced to your account.</p>
@@ -2330,11 +2323,10 @@ document.addEventListener('click',e=>{
  /* The profile menu only closes on a real click outside it. It stays open for clicks in a pop-up opened from it
     (#layer), on a toast, or on a button that was redrawn by its own click (no longer on the page). */
  if(e.target.isConnected&&!e.target.closest('#acct,#acctBtn,#sme,#layer,.toast,.cprompt'))$('acct').classList.add('hide');
- const t=e.target.closest('[data-go],[data-cls],[data-asg],[data-act],[data-open],[data-toast],[data-prof],[data-pick],[data-style],[data-col],[data-tt]');
+ const t=e.target.closest('[data-go],[data-cls],[data-asg],[data-act],[data-open],[data-toast],[data-tapn],[data-style],[data-col],[data-tt]');
  if(!t)return;
- if(t.dataset.pick){setOpener(t.dataset.pick);return}
+ if(t.dataset.tapn){setTap(+t.dataset.tapn);return}
  if(t.dataset.style){setStyle(t.dataset.style);return}
- if(t.dataset.prof){e.stopPropagation();openTutor(profCtx(t.dataset.prof));return}
  if(t.dataset.toast){toast(t.dataset.toast);return}
  if(t.dataset.act){drawer(false);$('plusMenu').classList.add('hide');toast('Joining classes isn’t available in this demo');return}
  if(t.dataset.open){if(main.dataset.moving)return;const kb=document.activeElement===t,id=t.dataset.open,was=openItem;
@@ -2379,7 +2371,7 @@ function refocus(sel){kbFix(main);const n=main.querySelector(sel);if(n)n.focus()
 function kbFix(root){root.querySelectorAll(KBSEL).forEach(el=>{if(!el.hasAttribute('tabindex'))el.tabIndex=0;if(!el.hasAttribute('role'))el.setAttribute('role',el.dataset.open||el.dataset.toast!==undefined||el.dataset.col!==undefined?'button':'link')})}
 [main,$('crumb')].forEach(r=>{kbFix(r);new MutationObserver(()=>kbFix(r)).observe(r,{childList:true,subtree:true})});
 
-/* ---------- AI assistant: hidden, opened from a chosen person's profile picture, behind a secret code ---------- */
+/* ---------- AI assistant: hidden, opened by a double or triple click on empty space, behind a lock code ---------- */
 const readURL=f=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(f)});
 const readTxt=f=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsText(f)});
 const toBlob=u=>{const [h,b]=u.split(',');const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.slice(5).split(';')[0]})};
@@ -2725,6 +2717,25 @@ function gate(onOk,onCancel,forceCreate,why){
 function changeCode(done){gate(()=>{const old=S.ai.pinHash;gate(()=>{toast('Lock code changed');done&&done()},()=>{S.ai.pinHash=old;save()},true)},null,false,'change your lock code')}
 
 /* ----- open / close ----- */
+/* Double/triple click or tap on empty space. "Empty" = on the page itself, not on a control, picture or text. */
+{const CTRL='a,button,input,textarea,select,label,summary,img,video,canvas,svg,iframe,[contenteditable],[role=button],[role=link],[role=tab],[role=menuitem],[tabindex]:not(#main),[data-cls],[data-asg],[data-open],[data-go],[data-toast],[data-col],[data-tt],.ms,.av,.cav';
+ const onText=(el,x,y)=>{for(const n of el.childNodes)if(n.nodeType===3&&n.data.trim()){const r=document.createRange();r.selectNodeContents(n);for(const b of r.getClientRects())if(x>=b.left-3&&x<=b.right+3&&y>=b.top-2&&y<=b.bottom+2)return true}return false};
+ const blank=e=>{const t=e.target;if(!(t instanceof Element))return false;
+  if(t!==document.documentElement&&t!==document.body&&!t.closest('#main'))return false;
+  if(t.closest(CTRL)||onText(t,e.clientX,e.clientY))return false;
+  if(tut.classList.contains('open')||$('layer').childElementCount||document.querySelector('.gate,#devp,#shv,.cpop'))return false;
+  return ['acct','appsMenu','plusMenu','bellP'].every(i=>!$(i)||$(i).classList.contains('hide'))};
+ let down=null,last=null,n=0;
+ document.addEventListener('pointerdown',e=>{down=e.isPrimary&&e.button===0&&blank(e)?{x:e.clientX,y:e.clientY,t:Date.now()}:null;if(!down)n=0},true);
+ document.addEventListener('pointercancel',()=>{down=null;n=0},true);
+ document.addEventListener('mousedown',e=>{if(e.detail>1&&n&&blank(e))e.preventDefault()},true);   /* don't select nearby text */
+ document.addEventListener('pointerup',e=>{const d=down,now=Date.now();down=null;if(!d||!e.isPrimary)return;
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10||now-d.t>500){n=0;return}
+  n=n&&now-last.t<450&&Math.hypot(d.x-last.x,d.y-last.y)<40?n+1:1;last={x:d.x,y:d.y,t:now};
+  if(n<tapN())return;n=0;
+  /* the click that follows this tap must not land on (and close) the code box */
+  const eat=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',eat,true);setTimeout(()=>removeEventListener('click',eat,true),350);
+  setTimeout(()=>openTutor(),0)},true)}
 function openTutor(c){if(tut.classList.contains('open')){showTutor(c);return}gate(()=>{unlockedAt=Date.now();showTutor(c);if(typeof aiAttach==='function')aiAttach()})}
 function showTutor(c){document.body.classList.add('tfs');const nc={},label='';
  ctx=nc;
@@ -4090,7 +4101,7 @@ tq.addEventListener('paste',e=>{const fs=[...((e.clipboardData&&e.clipboardData.
 tut.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();$('tdrop').classList.remove('hide')}});
 $('tdrop').addEventListener('dragleave',()=>$('tdrop').classList.add('hide'));
 tut.addEventListener('drop',e=>{e.preventDefault();$('tdrop').classList.add('hide');addFiles([...e.dataTransfer.files])});
-tq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)send()}if(e.key==='Escape'&&busy){e.preventDefault();e.stopPropagation();ctrl?.abort()}});
+tq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)send()}});
 tq.addEventListener('input',autosize);
 $('tform').onsubmit=e=>{e.preventDefault();busy?ctrl?.abort():send()};
 function setSend(){const b=$('tsend');b.classList.toggle('stop',busy);b.innerHTML=ms(busy?'stop':'arrow_upward');b.setAttribute('aria-label',busy?'Stop answering':'Send');b.title=busy?'Stop':'Send';syncSend()}
@@ -4294,7 +4305,7 @@ async function run(um,opt){opt=opt||{};
  if(restore()){toast(errText(err&&err.code,err).replace(/\*\*/g,''));return}
  out.innerHTML=md(errText(err&&err.code,err))+`<div class="acts2" style="opacity:1"><button type="button" class="fu" data-retry>${ms('refresh')}<span>Try again</span></button></div>`;scrollEnd(true)}
 document.addEventListener('keydown',e=>{
- if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-prof],'+KBSEL)&&!e.target.closest('#layer')){e.preventDefault();e.target.click()}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches(KBSEL)&&!e.target.closest('#layer')){e.preventDefault();e.target.click()}
  if(e.key==='Escape'){if($('gwrap'))return;const L=$('layer');
   if(L.querySelector('.modal:not(.closing)')){layerOut();return}
   if(!$('tmdl').classList.contains('hide')){$('tmdl').classList.add('hide');$('tmodel').setAttribute('aria-expanded','false');$('tmodel').focus();return}
