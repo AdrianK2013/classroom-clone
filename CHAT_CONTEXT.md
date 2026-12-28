@@ -332,3 +332,15 @@ So: send me an icon that's your own and I'll add it, or I can draw you a few ori
 - **On a phone or tablet:** the buttons say Double tap and Triple tap, and you leave with the ✕.
 
 I tested it on computer and phone screen sizes. Refresh the page once to get the new version.
+
+🔵 **You:** make ui for ai chatgpt style
+
+🟠 **Claude:** Your AI chat now has a ChatGPT-style look, and it's live. Refresh once to see it.
+
+- **Colours and font:** plain white in light mode, dark grey in dark mode, and a simple font instead of the old book-style one.
+- **New chat:** one short greeting in the middle, with the rounded message box and suggestion chips right under it.
+- **Messages:** yours are in a grey bubble on the right, and answers are plain text with no picture beside them.
+- **Message box:** a + to add files and a round black send button (white in dark mode).
+- **Sidebar and top bar:** simple rows for New chat, Search and your chats, the AI's name as a menu at the top left, and a Share button on the right.
+
+Everything still works the same, including your models, projects, voice and saved chats. I left out ChatGPT's logo and name, so it's still your own AI. Shared chat pages match the new look too.
