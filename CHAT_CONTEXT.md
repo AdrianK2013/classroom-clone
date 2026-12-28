@@ -373,3 +373,19 @@ I tested this with a stand-in AI, not the real 5.6 models, so send one quick mes
 I tested new chats, long messages, files, menus, projects and dark mode at five screen sizes, with no errors. That was in a test copy, because your browser is signed out of the site.
 
 If something still looks wrong, send me a screenshot or tell me what you clicked, and I'll fix that exact thing.
+
+🔵 **You:** the persoanlity names sound cringe i want better
+
+🟠 **Claude:** I swapped them for short, normal names. They're live now, so refresh once to see them.
+
+| Old | New | Personality |
+|---|---|---|
+| Kairo-7 | **Milo** | Friendly all-rounder |
+| Vex-X | **Iris** | Deep thinker and expert |
+| Zyra-9 | **Leo** | Hype and motivation |
+| Arc-3 | **Sage** | Calm and wise |
+| Neon-1 | **Ada** | Tech and coding |
+
+Only the names changed. Their icons and how they talk are the same, and your old chats show the new names too.
+
+If you don't like one, tell me what you'd rather call it and I'll change it.
