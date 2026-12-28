@@ -52,6 +52,7 @@ The email is only an identifier (it's hashed into the storage id and never verif
 - Dec 28, 2026:
   - The AI no longer opens from a profile picture. Double or triple click any empty space (Settings › Access & security › How the AI opens, also in the profile menu; default Double), then the lock code. Touch screens say Double tap / Triple tap. Esc leaves the AI, even while it is answering. Setting is `S.ai.tap` (2 or 3).
   - Adrian changed the sign-in page logo himself to Google's Classroom logo. Claude advised against it and won't help with that part; his own picture is fine.
+  - AI chat restyled ChatGPT-style (neutral white / dark grey, system sans font, no picture beside answers, plain sidebar rows, name menu top left, Share button, round black send button, one-line greeting with the message box centred and 4 suggestion chips under it). No OpenAI logo or name. This replaces the Dec 15 warm look; styles are in `<style id="aiLook">`.
 - Known: the model for the daily sync is Opus 5.5; Adrian can switch it to Haiku 5.5 himself (open the task in the Claude desktop app on his computer, Edit, pick the model).
 
 ### Next steps

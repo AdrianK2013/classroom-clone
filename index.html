@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="Google_Classroom_Logo.png">
 <meta name="claude:search" content="Classroom Clone is a student-made replica of a popular online classroom app, built for a school coding contest. It has rounded home sections for Due soon and Classes, class cards with illustrated banners, a slide-out menu, Stream, Classwork and People tabs, expandable classwork, assignment pages with Your work and Turn in, a To-do list and a week calendar. A hidden all-purpose AI chat opens when you double-click or triple-click any empty space.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&family=Google+Sans+Text:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&family=Google+Sans+Text:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -106,17 +106,17 @@ a.ib,a.pillo{text-decoration:none}
 .plab textarea:focus{outline:2px solid #0b57d0;outline-offset:-1px;border-color:transparent}
 </style>
 <style id="aiLook" data-nodark>
-/* AI chat: a calm, warm look like Claude's app (no Claude logo or name). Dark colours are written out here
+/* AI chat: a clean, neutral look in the style of ChatGPT (no OpenAI logo or name). Dark colours are written out here
    (data-nodark), so the page's automatic dark-mode builder leaves these alone. */
-#tutor{--c-bg:#faf9f5;--c-side:#f3f1ea;--c-card:#fff;--c-ink:#1f1e1d;--c-body:#2d2c28;--c-mute:#6f6d66;--c-line:#e6e3d9;--c-line2:rgba(31,30,29,.16);--c-hover:rgba(31,30,29,.055);--c-sel:#e9e6dc;--c-bub:#f0eee6;--c-acc:#c96442;--c-acc2:#b05535;--c-code:#262624;--c-codeh:#30302e;--c-serif:"Source Serif 4","Source Serif Pro",Georgia,"Times New Roman",serif;
- --ink:var(--c-ink);--mute:var(--c-mute);--line:var(--c-line);--hover:var(--c-hover);--fill:var(--c-bub);background:var(--c-bg);color:var(--c-ink)}
-html.dark #tutor{--c-bg:#262624;--c-side:#1f1e1d;--c-card:#30302e;--c-ink:#f5f4ef;--c-body:#e8e6de;--c-mute:#a6a39a;--c-line:#3a3935;--c-line2:rgba(245,244,239,.16);--c-hover:rgba(245,244,239,.07);--c-sel:#34332f;--c-bub:#141413;--c-acc:#d97757;--c-acc2:#e08a6d;--c-code:#1a1a18;--c-codeh:#262624;background:var(--c-bg)}
-#tutor ::selection{background:rgba(201,100,66,.22)}
+#tutor{--c-bg:#fff;--c-side:#f9f9f9;--c-card:#fff;--c-ink:#0d0d0d;--c-body:#0d0d0d;--c-mute:#686868;--c-line:#e8e8e8;--c-line2:rgba(13,13,13,.15);--c-hover:rgba(13,13,13,.055);--c-sel:#ebebeb;--c-bub:#f4f4f4;--c-acc:#0d0d0d;--c-acc2:#3a3a3a;--c-on:#fff;--c-blue:#0b66c3;--c-code:#171717;--c-codeh:#262626;--c-sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--hd:var(--c-sans);
+ --ink:var(--c-ink);--mute:var(--c-mute);--line:var(--c-line);--hover:var(--c-hover);--fill:var(--c-bub);background:var(--c-bg);color:var(--c-ink);font-family:var(--c-sans)}
+html.dark #tutor{--c-bg:#212121;--c-side:#181818;--c-card:#303030;--c-ink:#fff;--c-body:#ececec;--c-mute:#afafaf;--c-line:#383838;--c-line2:rgba(255,255,255,.15);--c-hover:rgba(255,255,255,.08);--c-sel:#2c2c2c;--c-bub:#303030;--c-acc:#fff;--c-acc2:#d5d5d5;--c-on:#0d0d0d;--c-blue:#7cb8ff;--c-code:#171717;--c-codeh:#2a2a2a;background:var(--c-bg)}
+#tutor ::selection{background:rgba(0,120,255,.25)}
 /* sidebar */
 #tutor .tside{background:var(--c-side);border-right:1px solid var(--c-line)}
 #tutor .newbtn{background:transparent;color:var(--c-ink)}
 #tutor .newbtn:hover{background:var(--c-hover)}
-#tutor .newbtn>.ms{width:28px;height:28px;border-radius:50%;background:var(--c-acc);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+#tutor .newbtn>.ms{font-size:20px;flex:none}
 #tutor .ssearch{background:var(--c-card);border-color:var(--c-line)}
 #tutor .ssearch input{color:var(--c-ink)}
 #tutor .crow:hover{background:var(--c-hover)}
@@ -128,13 +128,12 @@ html.dark #tutor{--c-bg:#262624;--c-side:#1f1e1d;--c-card:#30302e;--c-ink:#f5f4e
 /* messages */
 #tutor .msgs{background:var(--c-bg)}
 #tutor .m{color:var(--c-body)}
-#tutor .mr.a .m{font-family:var(--cff,var(--c-serif));font-size:calc(var(--cfs,14.5px) + 1.5px);line-height:1.7}
-#tutor .m.u{background:var(--c-bub);color:var(--c-ink);border-radius:16px;padding:10px 16px}
+#tutor .mr.a .m{font-family:var(--cff,var(--c-sans));font-size:calc(var(--cfs,14.5px) + 1.5px);line-height:1.75}
+#tutor .m.u{background:var(--c-bub);color:var(--c-ink);border-radius:22px;padding:10px 18px;font-size:calc(var(--cfs,14.5px) + 1.5px);line-height:1.5}
 #tutor .mr.a .m h3,#tutor .mr.a .m h4{font-family:inherit;font-weight:600;color:var(--c-ink)}
 #tutor .mr.a .m h3{font-size:1.2em;line-height:1.35}
 #tutor .m strong,#tutor .m b{color:var(--c-ink)}
-#tutor .m a{color:var(--c-ink);text-decoration-color:var(--c-mute)}
-#tutor .m a:hover{color:var(--c-acc);text-decoration-color:var(--c-acc)}
+#tutor .m a{color:var(--c-blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 #tutor .m :not(pre)>code{background:var(--c-hover);color:var(--c-ink);font-size:.86em}
 #tutor .m blockquote{border-left-color:var(--c-line2);color:var(--c-mute)}
 #tutor .m th,#tutor .m td{border-color:var(--c-line)}
@@ -149,44 +148,69 @@ html.dark #tutor{--c-bg:#262624;--c-side:#1f1e1d;--c-card:#30302e;--c-ink:#f5f4e
 #tutor .fu.ai{background:transparent;border-color:var(--c-line2);color:var(--c-ink)}
 #tutor .fu.ai .ms{color:var(--c-mute)}
 #tutor .fu.ai:hover{background:var(--c-hover)}
-#tutor .fu.prim{background:var(--c-acc);border-color:var(--c-acc);color:#fff}
+#tutor .fu.prim{background:var(--c-acc);border-color:var(--c-acc);color:var(--c-on)}
 #tutor .fu.prim:hover{background:var(--c-acc2);border-color:var(--c-acc2)}
 #tutor .wid{background:var(--c-card);border-color:var(--c-line)}
 #tutor .uquote{background:var(--c-hover);border-left-color:var(--c-acc)}
 #tutor .jump{background:var(--c-card);border-color:var(--c-line);color:var(--c-ink)}
-/* the greeting: the AI's picture beside a big serif "Hi, I'm …", then small suggestion chips */
-#tutor .hhead{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 8px;flex-wrap:wrap}
-#tutor .hero h3{margin:0!important;font:400 clamp(26px,5cqi,38px)/1.2 var(--c-serif);background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--c-ink);-webkit-text-fill-color:currentColor;letter-spacing:-.01em}
+/* the greeting: one plain question, the message box under it, then round suggestion chips */
+#tutor .hhead{display:flex;justify-content:center;margin:0 0 18px;padding:0 16px}
+#tutor .hero h3{margin:0!important;font:400 28px/34px var(--c-sans);background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--c-ink);-webkit-text-fill-color:currentColor;letter-spacing:.1px;text-align:center}
 #tutor .hero p{color:var(--c-mute);font-size:14.5px}
-#tutor .hero p .ms{color:var(--c-acc)}
 #tutor .sugg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-#tutor .sugg button{flex:0 1 auto;flex-direction:row;align-items:center;gap:8px;min-height:0;padding:8px 14px;border-radius:12px;background:transparent;border:1px solid var(--c-line);color:var(--c-body);font:13.5px/1.35 var(--hd)}
-#tutor .sugg button:hover{background:var(--c-hover);border-color:var(--c-line2)}
-#tutor .sugg .ms{font-size:18px;color:var(--c-mute)}
-/* a new chat: the greeting and the message box sit together in the middle, like Claude */
-@media (min-height:560px){#tutor .tmain:has(.msgs>.hero:only-child) .msgs{flex:0 0 auto;margin-top:auto;overflow:visible}
- #tutor .tmain:has(.msgs>.hero:only-child) .tin{margin-bottom:auto;padding-top:14px}}
+#tutor .sugg button{flex:0 1 auto;flex-direction:row;align-items:center;gap:8px;min-height:0;padding:9px 14px;border-radius:20px;background:transparent;border:1px solid var(--c-line2);color:var(--c-mute);font:14px/1.35 var(--c-sans)}
+#tutor .sugg button:hover{background:var(--c-hover);color:var(--c-ink)}
+#tutor .sugg .ms{font-size:18px;color:inherit}
+/* new chat on a computer: greeting, box and chips are laid out as one centred stack */
+@media (min-width:701px) and (min-height:560px){#tutor .tmain:has(.msgs>.hero:only-child)>.msgs,#tutor .msgs>.hero:only-child{display:contents}
+ #tutor .tmain:has(.msgs>.hero:only-child)::before{content:"";order:1;flex:1 1 0}
+ #tutor .tmain:has(.msgs>.hero:only-child)::after{content:"";order:5;flex:1.35 1 0}
+ #tutor .msgs>.hero:only-child>*{order:2;flex:none}
+ #tutor .msgs>.hero:only-child>p{align-self:center;text-align:center;padding:0 16px}
+ #tutor .tmain:has(.msgs>.hero:only-child)>.tin{order:3;padding-bottom:16px}
+ #tutor .msgs>.hero:only-child>.sugg{order:4;align-self:center;max-width:720px;padding:0 16px;margin:0}
+ #tutor .tmain:has(.msgs>.hero:only-child) .honest{position:absolute;left:0;right:0;bottom:10px}}
 /* message box */
-#tutor .box{background:var(--c-card);border:1px solid var(--c-line2);border-radius:20px;box-shadow:0 4px 20px rgba(0,0,0,.035)}
-#tutor .box:focus-within{border-color:rgba(31,30,29,.32);box-shadow:0 4px 22px rgba(0,0,0,.07)}
-html.dark #tutor .box{box-shadow:0 4px 20px rgba(0,0,0,.25)}
-html.dark #tutor .box:focus-within{border-color:rgba(245,244,239,.32)}
+#tutor .box,#tutor .box:focus-within{background:var(--c-card);border:1px solid var(--c-line2);border-radius:28px;box-shadow:0 4px 12px rgba(0,0,0,.05);padding:6px 10px 10px}
+html.dark #tutor .box,html.dark #tutor .box:focus-within{border-color:transparent;box-shadow:none}
 #tutor .box textarea{color:var(--c-ink)}
 #tutor .box textarea::placeholder{color:var(--c-mute)}
 #tutor .brow .ib{color:var(--c-mute)}
 #tutor .brow .ib:hover{background:var(--c-hover);color:var(--c-ink)}
-#tutor .webbtn.on{color:var(--c-acc);background:var(--c-hover)}
-#tutor .modebtn{background:transparent;border:1px solid var(--c-line);color:var(--c-mute)}
+#tutor .webbtn.on{color:var(--c-blue);background:rgba(0,120,255,.12)}
+#tutor .modebtn{background:transparent;border:0;color:var(--c-mute)}
 #tutor .modebtn:hover{background:var(--c-hover);color:var(--c-ink)}
 #tutor .modebtn .ms{color:var(--c-mute)}
-#tutor .send{border-radius:10px;background:var(--c-acc);color:#fff}
+#tutor .send{border-radius:50%;background:var(--c-acc);color:var(--c-on)}
 #tutor .send:hover:not(:disabled){background:var(--c-acc2)}
-#tutor .send:disabled{background:var(--c-acc);color:#fff;opacity:.4}
+#tutor .send:disabled{background:var(--c-acc);color:var(--c-on);opacity:.3}
 #tutor .send.stop{background:var(--c-ink);color:var(--c-bg);opacity:1}
 #tutor .honest{color:var(--c-mute)}
 #tutor .mmenu{background:var(--c-card);border:1px solid var(--c-line)}
 #tutor .mmenu button.on{background:var(--c-hover)}
 #tutor .mmenu button.on .ms{color:var(--c-acc)}
+/* layout details: plain sidebar rows, no picture beside answers, name menu at the top left, Share as a button */
+#tutor .tside{border-right:0}html:not(.dark) #tutor .tside{border-right:1px solid #ededed}
+#tutor:is(:not(.mini),.shov,.showlist) .newbtn{border-radius:10px;height:38px;padding:0 10px;font-weight:400}
+#tutor .ssearch{background:transparent;border-color:transparent;border-radius:10px;height:38px;padding-left:10px}
+#tutor .ssearch:hover,#tutor .ssearch:focus-within{background:var(--c-hover)}
+#tutor .ssearch .ms{color:var(--c-ink)}#tutor .ssearch input::placeholder{color:var(--c-ink);opacity:1}
+#tutor .ssearch:focus-within input::placeholder{color:var(--c-mute)}
+#tutor:is(:not(.mini),.shov,.showlist) .crow{border-radius:10px;min-height:36px;padding:0 2px 0 10px}
+#tutor .slab{padding-left:10px;font-weight:500}
+@media (hover:hover){#tutor .crow.on:not(:hover):not(:focus-within) .ra{display:none}}
+@media (min-width:901px){#tutor.mini:not(.shov) .slist{visibility:hidden}#tutor.mini:not(.shov) .newbtn{border-radius:10px}}
+#tutor .sfoot{border-top:0}#tutor .sme{border-radius:10px;font-weight:400}
+#tutor #thAv,#tutor .whot small{display:none}
+#tutor .thead .who{flex:0 1 auto;gap:2px;padding:7px 8px 7px 12px;border-radius:10px;margin-right:auto}
+#tutor .thead b{font:400 18px/24px var(--c-sans)}
+#tutor .mr.a>.pav{display:none}
+#tutor .mr.a .m{padding-top:0}
+#tshare .st{display:none}
+@media (min-width:701px){#tutor #tshare{width:auto;padding:0 12px;gap:6px;border-radius:18px;display:inline-flex;align-items:center}#tshare .st{display:inline;font:400 14px var(--c-sans)}}
+#tutor .sugg button:nth-child(n+5){display:none}
+#tutor .mr.u .uacts{height:26px}
+#tutor .mmenu .seg{background:var(--c-hover)}#tutor .mmenu .seg button.on{background:var(--c-card);color:var(--c-ink)}
 /* canvas side panel */
 #tutor .cvp{background:var(--c-bg);border-left-color:var(--c-line)}
 #tutor .cvh{border-bottom-color:var(--c-line)}
@@ -211,8 +235,8 @@ html.dark .code.artc{background:#1f1f1f;border-color:#454746}
 .cvframe{flex:1;width:100%;height:100%;border:0;background:#fff;display:block}
 /* a shared chat, read-only */
 html.needauth body>#shv{display:flex!important}
-#shv{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;background:#faf9f5;color:#1f1e1d;--ink:#1f1e1d;--mute:#6f6d66;--line:#e6e3d9;--hover:rgba(31,30,29,.055);--fill:#f0eee6;animation:mo-fade .25s ease}
-html.dark #shv{background:#262624;color:#f5f4ef;--ink:#f5f4ef;--mute:#a6a39a;--line:#3a3935;--hover:rgba(245,244,239,.07);--fill:#141413}
+#shv{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;background:#fff;color:#0d0d0d;--ink:#0d0d0d;--mute:#686868;--line:#e8e8e8;--hover:rgba(13,13,13,.055);--fill:#f4f4f4;--hd:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;animation:mo-fade .25s ease}
+html.dark #shv{background:#212121;color:#ececec;--ink:#ececec;--mute:#afafaf;--line:#383838;--hover:rgba(255,255,255,.08);--fill:#303030}
 .shvh{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 18px;border-bottom:1px solid var(--line);flex:none}
 .shvh>.ms{color:var(--mute)}
 .shvh b{font:500 16px/22px var(--hd);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
@@ -222,8 +246,9 @@ html.dark #shv{background:#262624;color:#f5f4ef;--ink:#f5f4ef;--mute:#a6a39a;--l
 .shvin{max-width:744px;margin:0 auto;padding:24px 20px 64px;display:flex;flex-direction:column;gap:22px;box-sizing:border-box}
 .shvmeta{margin:0;color:var(--mute);font:13px/18px var(--hd);text-align:center}
 #shv .m{color:var(--ink)}
-#shv .mr.a .m{flex:1;font-family:"Source Serif 4","Source Serif Pro",Georgia,serif;font-size:16px;line-height:1.7}
-#shv .m.u{background:var(--fill);color:var(--ink);border-radius:16px;padding:10px 16px;max-width:84%}
+#shv .mr.a>.pav{display:none}
+#shv .mr.a .m{flex:1;font-family:var(--hd);font-size:16px;line-height:1.75}
+#shv .m.u{background:var(--fill);color:var(--ink);border-radius:22px;padding:10px 18px;max-width:84%}
 #shv .code{border-radius:10px}
 #shv .m :not(pre)>code{background:var(--hover);color:var(--ink)}
 #shv .m a{color:var(--ink)}
@@ -1259,7 +1284,7 @@ html.needauth body>*:not(#authgate):not(.cprompt):not(#shv){display:none!importa
 .thead .ib.on{color:#0b57d0}
 .tutor.big #tlist{display:none}
 .msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px 12px;display:flex;flex-direction:column;gap:20px}
-.tutor.big .tmain{--cw:min(744px,100% - 24px);--cl:clamp(12px,100% - 50vw / var(--z,1) - var(--cw)/2,100% - 12px - var(--cw))}
+.tutor.big .tmain{--cw:min(744px,100% - 24px);--cl:calc((100% - var(--cw))/2)}
 .tutor.big .msgs{padding:28px calc(100% - var(--cl) - var(--cw) + 12px) 12px calc(var(--cl) + 12px)}
 .mr{display:flex;gap:10px;align-items:flex-start;animation:rise .22s ease both;min-width:0}
 .mr.u{justify-content:flex-end}
@@ -1558,7 +1583,7 @@ html.dark .wimgb{background:repeating-conic-gradient(#2a2a2a 0 25%,#222 0 50%) 5
    <button class="ib" id="tlist" title="Saved chats" aria-label="Saved chats"><span class="ms">menu</span></button>
    <button type="button" class="who whob" id="tper" aria-haspopup="menu" aria-expanded="false" title="Change personality"><span id="thAv"></span><span class="whot"><b id="thName">AI</b><small id="tctx"></small></span><span class="ms whoc" aria-hidden="true">expand_more</span></button>
    <button type="button" class="gpill hide" id="gpill" title="Your plan"><span class="ms">person</span><span id="gpillt">Guest</span></button>
-   <button class="ib" id="tshare" title="Share chat" aria-label="Share this chat"><span class="ms">ios_share</span></button>
+   <button class="ib" id="tshare" title="Share chat" aria-label="Share this chat"><span class="ms">ios_share</span><span class="st">Share</span></button>
    <button class="ib" id="tsave" title="Save chat" aria-label="Save this chat"><span class="ms">bookmark</span></button>
    <button class="ib" id="tbig" title="Expand" aria-label="Expand chat"><span class="ms">open_in_full</span></button>
    <button class="ib thm" id="themeBtn2" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode"><svg class="thmi" viewBox="0 0 24 24" aria-hidden="true"><mask id="thmMask2"><rect x="-2" y="-2" width="28" height="28" fill="#fff"/><circle class="thmcut" cx="31" cy="-2" r="7.5" fill="#000"/></mask><circle class="thmcore" cx="12" cy="12" r="5" fill="currentColor" mask="url(#thmMask2)"/><g class="thmrays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/><line x1="4.6" y1="4.6" x2="6" y2="6"/><line x1="18" y1="18" x2="19.4" y2="19.4"/><line x1="4.6" y1="19.4" x2="6" y2="18"/><line x1="18" y1="6" x2="19.4" y2="4.6"/></g></svg></button>
@@ -1571,7 +1596,7 @@ html.dark .wimgb{background:repeating-conic-gradient(#2a2a2a 0 25%,#222 0 50%) 5
     <div class="pend" id="pend"></div>
     <textarea id="tq" rows="1" placeholder="Ask anything" aria-label="Message"></textarea>
     <div class="brow">
-     <button type="button" class="ib clip" id="tclip" title="Attach files — photos, videos, PDFs, documents, anything" aria-label="Attach files"><span class="ms">attach_file</span></button><input type="file" id="tfile" multiple hidden>
+     <button type="button" class="ib clip" id="tclip" title="Attach files — photos, videos, PDFs, documents, anything" aria-label="Attach files"><span class="ms">add</span></button><input type="file" id="tfile" multiple hidden>
      <button type="button" class="ib clip" id="tcam" title="Take a picture" aria-label="Take a picture"><span class="ms">photo_camera</span></button>
      <button type="button" class="ib webbtn hide" id="tweb" aria-pressed="false" title="Search the web" aria-label="Search the web"><span class="ms">language</span></button>
      <button type="button" class="modebtn" id="tmode" aria-haspopup="menu" aria-expanded="false"><span class="ms" id="tmodeIco">auto_awesome</span><span class="lbl" id="tmodeLbl">General</span><span class="ms" style="color:var(--mute)">expand_more</span></button>
@@ -2638,10 +2663,11 @@ $('tjump').onclick=()=>{msgs.scrollTo({top:msgs.scrollHeight,behavior:'smooth'})
 function autosize(){tq.style.height='auto';tq.style.height=Math.min(tq.scrollHeight,180)+'px';syncSend()}
 function syncSend(){const b=$('tsend');b.disabled=!busy&&!tq.value.trim()&&!pend.length}
 
-function hero(){const P=persona();
+const HELLO=['What can I help with?','What are you working on?','Ready when you are.','Where should we start?'];
+function hero(){
  sugs=ctx.asg?[['checklist','Help me with this assignment','homework'],['menu_book','Explain the main idea first','explain'],['edit_note','Help me write my answer','write'],['fact_check',"Check my work — I'll attach it",'homework',1]]
   :[['map','Show me the Seven Wonders of the World on a map','general'],['quiz','Quiz me on Canadian provinces and capitals','general'],['palette','Draw a logo for my soccer team','general'],['slideshow','Make a slideshow about volcanoes','general'],['sports_esports','Build me a snake game I can play','code'],['edit_note','Help me write a persuasive essay','write']];
- msgs.innerHTML=`<div class="hero">${projChip()}<div class="hhead">${pav(P,48)}<h3>Hi, I'm ${esc(P.name)}</h3></div><p>${ctx.asg?`We're looking at “${esc(ctx.asg.title)}”. `:''}Your all-in-one AI — ask anything, write, code, plan, brainstorm, play, or just chat. Tap ${ms('attach_file')} to add any file — photos, videos, PDFs, docs, slides, spreadsheets, code and more.</p>
+ msgs.innerHTML=`<div class="hero">${projChip()}<div class="hhead"><h3>${ctx.asg?'What do you need help with?':HELLO[new Date().getHours()%HELLO.length]}</h3></div>${ctx.asg?`<p>We're looking at “${esc(ctx.asg.title)}”.</p>`:''}
  <div class="sugg" data-n="${sugs.length}">${sugs.map((s,i)=>`<button type="button" data-sg="${i}"><span class="ms">${s[0]}</span><span>${esc(s[1])}</span></button>`).join('')}</div></div>`;
  $('tjump').classList.add('hide')}
 function viaHTML(v){if(!v)return '';const n=mName(v.id),e=v.ef?effOf(v.ef)[1]:'';const miss=v.want&&v.id!==v.want&&/^claude-/.test(v.id);return `<span class="via" title="${esc('Answered by '+n+(e?' at '+e.toLowerCase()+' effort':'')+(miss?' — '+mName(v.want)+' was not available':''))}">${esc(n)}${e?' · '+esc(e):''}</span>`}
@@ -2685,7 +2711,7 @@ function gate(onOk,onCancel,forceCreate,why){
  const g1=$('gc1'),g2=$('gc2'),err=$('gerr'),box=$('gform');
  const shut=()=>{clearInterval(gateTimer);layerOut()};
  const fail=t=>{err.textContent=t;box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')};
- const lockCheck=()=>{const left=Math.ceil(((S.ai.lockUntil||0)-Date.now())/1000);const on=left>0;g1.disabled=on;$('gok').disabled=on;if(on)err.textContent=`Too many tries. Try again in ${left}s.`;else if(/Too many/.test(err.textContent)){err.textContent='';g1.focus()}return on};
+ const lockCheck=()=>{if(!$('gok')){clearInterval(gateTimer);return true}const left=Math.ceil(((S.ai.lockUntil||0)-Date.now())/1000);const on=left>0;g1.disabled=on;$('gok').disabled=on;if(on)err.textContent=`Too many tries. Try again in ${left}s.`;else if(/Too many/.test(err.textContent)){err.textContent='';g1.focus()}return on};
  if(has){lockCheck();gateTimer=setInterval(lockCheck,1000)}
  setTimeout(()=>{if(!g1.disabled&&!hide)g1.focus()},30);
  const gcs=$('gcodeshow');if(gcs)gcs.onclick=()=>{box.classList.remove('codehide');gcs.remove();g1.focus()};
