@@ -259,3 +259,19 @@ Chat log saved.
 🟠 **Claude:** The bell and the 9-dot favourites menu don't overlap anymore, and the fix is live on classroom-rep.vercel.app. Opening one now closes the other, and the profile menu and the + menu close too. Before, each button stopped the other menu from noticing the click, so both stayed open.
 
 Your Classroom artifact doesn't show the bell, so it didn't need this fix.
+
+🔵 **You:** how to add my own icon to the log in page i can do it myself
+
+🟠 **Claude:** Here's how to put your own icon on the sign-in page using GitHub in your browser:
+
+1. **Upload the icon.** Go to github.com/AdrianK2013/classroom-clone, click **Add file → Upload files**, and drop in your image. A square PNG works best, for example `my-icon.png`. Then click **Commit changes**.
+2. **Open the code.** On the repo page, press the **.** key. That opens GitHub's web editor, which handles the big index.html better than the normal edit button. Click `index.html` in the file list on the left.
+3. **Find the logo.** Press Ctrl+F and search for `agbrand"><svg`. It's in a long line that has `<div class="agbrand"><svg viewBox="0 0 36 36"` in it.
+4. **Swap it.** Select everything from that `<svg` up to and including the first `</svg>` after it, and replace it with:
+   `<img src="my-icon.png" alt="" width="36" height="36" style="border-radius:8px">`
+   Use your file's exact name, and keep the `<span>Classroom</span>` that comes right after it.
+5. **Save it.** Click the **Source Control** icon on the left (the one that looks like branches), type a message like "My own login icon", and click **Commit & Push**.
+
+Vercel puts it live by itself in about a minute. To check it, open the site in a window where you're signed out.
+
+One thing: use an icon that's yours rather than Google's Classroom logo. That page asks for a password, and Google's logo there could make a classmate think it's the real Google sign-in.
