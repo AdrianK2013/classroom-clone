@@ -464,3 +464,18 @@ If you don't want the Tone setting either, tell me and I'll take it out.
 - **What it won't show:** classmates, teachers or anyone else without a Wikipedia page. It says no photo was found instead of guessing. Some subjects are blocked too, since this is for school.
 
 I tested the photo search on the real Wikipedia, and Messi, Einstein, Taylor Swift, McDavid and the CN Tower all came up right. I couldn't test it with your real AI, so if it ever answers without photos, send me what you typed.
+
+🔵 **You:** why does it still say milo?
+
+🟠 **Claude:** Because I left it in. When you said "remove it", I took out the choice of personalities but kept Milo as the AI's one name. So it still shows at the top of the chat and above every reply.
+
+If you want the name gone too, I'd do it like this:
+
+- **Above replies:** just the icon and the time, no name.
+- **Top of the chat:** "AI assistant", which is what Settings already calls it.
+- **If someone asks its name:** it says it's the AI assistant, not Milo.
+- **Old chats:** Milo disappears there too. Replies written by Iris, Leo, Sage or Ada would also lose their names.
+
+Your own AIs from the AIs page would keep the names you gave them.
+
+Want me to remove the name Milo from the AI chat that way, or would you rather give it a different name?
