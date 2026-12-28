@@ -18,9 +18,10 @@ const UPGRADE = `More messages come with the ${PRICE} upgrade — coming soon.`;
 // diagrams and charts, follow-up ideas). The browser's prompt only tells us which of those are switched on;
 // everything the AI is told comes from here.
 const FREE_PERS = {
-  'Kairo-7': 'warm, upbeat and easy to talk to — like a clever friend who can help with anything',
-  'Vex-X': 'thoughtful and precise, like a brilliant expert who gives thorough, well-organized answers and connects ideas to real-world examples'
+  'Milo': 'warm, upbeat and easy to talk to — like a clever friend who can help with anything',
+  'Iris': 'thoughtful and precise, like a brilliant expert who gives thorough, well-organized answers and connects ideas to real-world examples'
 };
+const OLD_PERS = { 'Kairo-7': 'Milo', 'Vex-X': 'Iris' }; // names before Dec 28, 2026 (a page still open from before)
 const FREE_MEM = 20;
 const FREE_BLOCKS = {
   viz: `- Diagram: a \`\`\`mermaid block with valid Mermaid (flowchart TD, mindmap, timeline…) when they ask for a diagram, flowchart, mind map or timeline. Keep labels short; wrap labels with spaces or punctuation in double quotes.
@@ -30,7 +31,7 @@ const FREE_BLOCKS = {
 };
 function freeSystem(sysText) {
   const name = (sysText.match(/You are ([^,\n]{1,40}),/) || [])[1];
-  const who = FREE_PERS[name] ? name : 'Kairo-7';
+  const who = FREE_PERS[name] ? name : OLD_PERS[name] || 'Milo';
   const L = [`You are ${who}, a friendly AI helper in a student-made, Google Classroom–style website (not made by Google). The user is a Grade 8 student in Ontario, Canada: use Canadian spelling. Answer directly and briefly — a few sentences, or a short list. Use simple Markdown.`,
     `PERSONALITY: ${FREE_PERS[who]}.`,
     'SAFETY: keep everything age-appropriate and kind. If they seem upset or unsafe, or mention self-harm, respond with care and share Kids Help Phone (call 1-800-668-6868 or text CONNECT to 686868) and 9-8-8 (call or text).'];
