@@ -344,3 +344,15 @@ I tested it on computer and phone screen sizes. Refresh the page once to get the
 - **Sidebar and top bar:** simple rows for New chat, Search and your chats, the AI's name as a menu at the top left, and a Share button on the right.
 
 Everything still works the same, including your models, projects, voice and saved chats. I left out ChatGPT's logo and name, so it's still your own AI. Shared chat pages match the new look too.
+
+🔵 **You:** update ai models to the new ones and also when yo uchagne ai personality in the ai chat i dotn want it to change the icon the reply already gave you if there was already one and instead it should only show the new icon in the next reply and also show time stamps liek chatgpt for every emssage and reply input output
+
+🟠 **Claude:** All three are live. Refresh once to get them.
+
+- **New models:** Sonnet is now 5.6 (still the default) and Opus is now 5.6. Haiku 5.5 and Fable 5.2 are already the newest, so they stay. If you had an older one picked, it moves up by itself. Free accounts stay on Haiku 5.5.
+- **Personality icons:** every reply now shows the icon and name of the personality that wrote it, and it stays that way. If you switch, only your next reply uses the new one. This also brings back the icon beside replies, which I'd removed in the ChatGPT-style update.
+- **Times:** every message you send and every reply shows its time, like "4:26 AM", "Yesterday 4:26 AM" or "Dec 26, 4:26 AM". Hover over it to see the full date.
+
+Messages from before this update won't show a time, because it was never saved. Old replies will all show the personality you have picked now, for the same reason.
+
+I tested this with a stand-in AI, not the real 5.6 models, so send one quick message to check. If anything looks off, tell me what it says.
