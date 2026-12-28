@@ -275,3 +275,7 @@ Your Classroom artifact doesn't show the bell, so it didn't need this fix.
 Vercel puts it live by itself in about a minute. To check it, open the site in a window where you're signed out.
 
 One thing: use an icon that's yours rather than Google's Classroom logo. That page asks for a password, and Google's logo there could make a classmate think it's the real Google sign-in.
+
+🔵 **You:** can u do it
+
+🟠 **Claude:** Sure. Send me your icon by attaching the image here, and I'll put it on the sign-in and sign-up page.
