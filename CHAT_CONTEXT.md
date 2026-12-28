@@ -479,3 +479,15 @@ If you want the name gone too, I'd do it like this:
 Your own AIs from the AIs page would keep the names you gave them.
 
 Want me to remove the name Milo from the AI chat that way, or would you rather give it a different name?
+
+🔵 **You:** bye bye outtta here
+
+🟠 **Claude:** Milo is gone, and it's live. Refresh once to see it.
+
+- **Above replies:** just the icon and the time.
+- **Top of the chat:** it says "AI assistant". So does voice mode.
+- **Buttons:** "Ask Milo" is now "Ask AI".
+- **If you ask its name:** it's told to say it's the AI assistant, even in old chats where it was called Milo.
+- **Old chats:** the names Milo, Iris, Leo, Sage and Ada are gone there too. Only their icons stay.
+
+AIs you make yourself still show the name you gave them. If the AI saved a memory with "Milo" in it, it could still bring the name up, and you can delete that in Memory.
