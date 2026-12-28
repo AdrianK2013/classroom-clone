@@ -4540,7 +4540,7 @@ function urlJoin(){try{const u=new URL(location.href);if(!u.searchParams.has('in
 function needAuth(){return location.protocol!=='file:'&&!inClaude()&&!loadSession()}
 function authGate(mode,prefill){const H=document.documentElement;H.classList.add('needauth');let g=$('authgate');if(!g){g=document.createElement('div');g.id='authgate';document.body.append(g)}
  const create=mode==='new',P=prefill||{};
- g.innerHTML=`<div class="agcard"><div class="agbrand">Google_Classroom_Logo.png<span>Classroom</span></div><div id="agbody">
+ g.innerHTML=`<div class="agcard"><div class="agbrand"><img src="/Google_Classroom_Logo.png" style="width:40px;height:40px;border-radius:8px;object-fit:cover"><span>Classroom</span></div><div id="agbody">
   ${create?joinBar(0):''}
   <h1>${create?'Create your account':'Sign in'}</h1><p class="agsub">${create?(P.note?'Almost there: finish signing up below.':'New accounts need the site owner’s OK. Fill this in and press Continue to send your request.'):'Welcome back.'}</p>
   ${create&&NOTE[P.note]?`<div class="agaskw ${NOTE[P.note][0]}" role="status">${ms(NOTE[P.note][1])}<p>${NOTE[P.note][2](P.e||'',P.via||'')}</p></div>`:''}
