@@ -279,3 +279,7 @@ One thing: use an icon that's yours rather than Google's Classroom logo. That pa
 🔵 **You:** can u do it
 
 🟠 **Claude:** Sure. Send me your icon by attaching the image here, and I'll put it on the sign-in and sign-up page.
+
+🔵 **You:** (sent an image: Google's Classroom logo)
+
+🟠 **Claude:** That's Google's Classroom logo, so I can't put it on your sign-in page. A page that asks for a password and shows Google's logo could make a classmate think it's Google's real sign-in and type in their school password. If you have an icon you drew or made yourself, send that and I'll add it. Or I can design a few new original icons for you to pick from.
