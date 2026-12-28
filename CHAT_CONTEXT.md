@@ -442,3 +442,14 @@ Two things would change:
 If you just think the names are fun, that's a fair reason to keep them. They don't break anything.
 
 Want me to switch to one AI with a Tone setting? If yes, tell me which name to keep. I'd pick Milo.
+
+🔵 **You:** remove it
+
+🟠 **Claude:** Personalities are gone, and it's live. Refresh once to see it.
+
+- **One AI:** it's always Milo now. The personality menu is gone from the chat, your profile and Settings.
+- **Tone instead:** Settings › AI assistant › Tone has Friendly, Straight to the point, Hype and Calm. It starts on Friendly, and free accounts can use it too.
+- **Old chats:** replies written by Iris, Leo, Sage or Ada keep their old name and icon.
+- **Upgrade message:** it no longer mentions personalities. It now lists AIs, Deep research and Create image instead.
+
+If you don't want the Tone setting either, tell me and I'll take it out.
