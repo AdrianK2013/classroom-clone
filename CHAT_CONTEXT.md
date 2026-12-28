@@ -356,3 +356,20 @@ Everything still works the same, including your models, projects, voice and save
 Messages from before this update won't show a time, because it was never saved. Old replies will all show the personality you have picked now, for the same reason.
 
 I tested this with a stand-in AI, not the real 5.6 models, so send one quick message to check. If anything looks off, tell me what it says.
+
+🔵 **You:** the ui is quite buggy with the new chatgpt ui now cna yo uuse my plguisn to fix
+
+🟠 **Claude:** You were right, there were real bugs. I used your Impeccable and Superpowers plugins to find and fix them, and the fixes are live. Refresh once to get them.
+
+**Fixed:**
+- **General and Sonnet menus:** in a new chat they opened off the top of the screen. Now they open right by the button you clicked, wherever there's room.
+- **Personality menu:** it opened over the sidebar. Now it opens under the name.
+- **Down arrow button:** it sat on top of the message box. Now it stays above it.
+- **Web page and game preview:** when it opened, the chat jumped away from the newest text. Now it stays at the bottom.
+- **Dark mode:** attached files looked almost black. Now they match the rest.
+- **New chat suggestions:** they made a messy pile. Now they're four short buttons in one neat row on a computer.
+- **Phones:** the model name was cut off ("Sonnet ..."). Now it fits, unless the voice buttons are showing too. When they are, the separate camera button is hidden, and + should still let you take a photo.
+
+I tested new chats, long messages, files, menus, projects and dark mode at five screen sizes, with no errors. That was in a test copy, because your browser is signed out of the site.
+
+If something still looks wrong, send me a screenshot or tell me what you clicked, and I'll fix that exact thing.
