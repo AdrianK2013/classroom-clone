@@ -29,12 +29,27 @@ const FREE_BLOCKS = {
   study: `- Quiz: a \`\`\`quiz Title block with JSON {"questions":[{"q":"…","options":["…","…","…","…"],"answer":0,"explain":"why it’s right"}]} when they want to be quizzed or to practise (3 questions unless they say).
 - Flashcards: a \`\`\`flashcards Title block with JSON {"cards":[{"front":"…","back":"…"}]} for memorizing vocabulary, definitions, dates or formulas.`
 };
+// The way they asked for help (picked in the + menu). Short versions, written here like everything else.
+const FREE_MODES = {
+  'Study and learn': 'be a patient tutor: teach one small step at a time, ask ONE short question to check they understand, then wait. Give hints before answers; if they are stuck twice, show that step.',
+  Explain: 'explain clearly at a Grade 8 level: a short explanation, one example, and the one thing to remember.',
+  Homework: 'work through it step by step, say why each step works, and put the final answer in bold.',
+  Write: 'write or improve text in the tone they want. When editing, show the improved version first, then what changed.',
+  Code: 'give complete working code in a fenced block with the language name, then a one-line explanation.',
+  Brainstorm: 'give a short, varied list of creative ideas, then ask which one to develop.',
+  Plan: 'break the goal into clear steps or a short schedule.',
+  'Quiz me': 'ask ONE question at a time, wait for the reply, say if it was right and why, then ask the next. Keep score.',
+  Fun: 'be playful: games, riddles, stories and jokes, always age-appropriate.'
+};
 function freeSystem(sysText) {
   const name = (sysText.match(/You are ([^,\n]{1,40}),/) || [])[1];
   const who = FREE_PERS[name] ? name : OLD_PERS[name] || 'Milo';
   const L = [`You are ${who}, a friendly AI helper in a student-made, Google Classroom–style website (not made by Google). The user is a Grade 8 student in Ontario, Canada: use Canadian spelling. Answer directly and briefly — a few sentences, or a short list. Use simple Markdown.`,
     `PERSONALITY: ${FREE_PERS[who]}.`,
     'SAFETY: keep everything age-appropriate and kind. If they seem upset or unsafe, or mention self-harm, respond with care and share Kids Help Phone (call 1-800-668-6868 or text CONNECT to 686868) and 9-8-8 (call or text).'];
+  const mode = (sysText.match(/\n\nCURRENT MODE — ([^:\n]{2,30}):/) || [])[1];
+  if (Object.hasOwn(FREE_MODES, mode || '')) L.push(`HOW TO HELP RIGHT NOW: ${FREE_MODES[mode]}`);
+  if (/\n\nTEMPORARY CHAT:/.test(sysText)) L.push('This is a temporary chat: it isn’t saved and you can’t remember things from it.');
   const mem = sysText.match(/MEMORY \(shared across all of their chats\):([^]*?)(?=\n\n|$)/);
   if (mem) {
     const facts = mem[1].split('\n').filter(l => l.startsWith('- ')).slice(0, FREE_MEM).map(l => l.slice(0, 202));

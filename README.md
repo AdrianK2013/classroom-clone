@@ -56,6 +56,15 @@ The email is only an identifier (it's hashed into the storage id and never verif
   - Each AI reply keeps the picture and name of the personality that wrote it (`m.ps`; replies from before use `S.ai.ps0`), so switching only shows from the next reply. Every message and reply shows its time (`m.at`); messages from before this have none.
   - AI chat layout fixes: message-box menus open beside their button towards the side with room (`placeMenu`), the jump-to-latest button sits above the box, the chat stays at the newest message when the side panel or sidebar changes its size, one row of short suggestion chips, tidier phone layout (on phones with voice, the camera is inside +).
   - AI personalities renamed: Milo (friendly), Iris (deep thinker), Leo (hype), Sage (calm), Ada (coding). Their ids in the code stay pip, nova, max, sage, byte.
+  - ChatGPT-style features (all in the "More AI features" block of index.html):
+    - + menu (`toolsHTML`): files, photo, Study and learn, Create image, Deep research, Web search, AIs, and the other modes. The active one shows as a blue chip. Create image and Deep research switch off after one message.
+    - Deep research: up to 6 web searches and 3 page reads per question (about 1 cent a search, on the owner's API key). Owner only.
+    - "/" commands (`slashCmds`), also `/study fractions` in one go.
+    - AIs: 8 ready-made (`BOTS`) and up to 20 of your own (`S.ai.bots`), rude names blocked. A chat keeps its AI in `chat.bot`; replies keep its name and icon in `m.bt`.
+    - Temporary chat (`cur.temp`): never saved, no memory in or out.
+    - Library (`libItems`), Archive (`chat.arch`), Branch in new chat, Try again menu (longer, shorter, easier, another model), one ⋯ menu per chat, voice and speed in Settings › AI features & look.
+    - Free accounts: AIs, Create image and Deep research are locked as upgrades. The study modes work, with short prompts written in `api/ai.js` (`FREE_MODES`).
+  - Esc: closes what's open on top; otherwise it leaves the AI right away, even mid-answer (the part written so far is kept).
 - Known: the model for the daily sync is Opus 5.5; Adrian can switch it to Haiku 5.5 himself (open the task in the Claude desktop app on his computer, Edit, pick the model).
 
 ### Next steps
