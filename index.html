@@ -222,6 +222,23 @@ html.dark #tutor .box,html.dark #tutor .box:focus-within{border-color:transparen
 @media (max-width:1200px){#tutor.cvon #tshare{width:36px;padding:0}#tutor.cvon #tshare .st{display:none}#tutor.cvon .modebtn>.ms{display:none}}
 @media (max-width:440px){#tutor .modebtn>.ms{display:none}#tutor .modebtn{padding:0 8px}#tutor .modebtn .lbl{display:inline;max-width:none}#tutor .hero h3{font-size:25px}#tutor .hhead{padding:0}}
 #tutor .mmenu .seg{background:var(--c-hover)}#tutor .mmenu .seg button.on{background:var(--c-card);color:var(--c-ink)}
+/* real photos */
+#tutor .wid[data-w=photos],#shv .wid[data-w=photos],.wid[data-w=photos]{border:0;background:none;box-shadow:none;overflow:visible;border-radius:0}
+.phb{display:flex;align-items:baseline;gap:12px;justify-content:space-between;margin:8px 2px 0;font:13.5px/19px var(--hd);color:var(--mute)}.phb b{font-weight:600;color:var(--ink)}
+.phg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.phg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.pht,.phs{position:relative;display:block;aspect-ratio:4/5;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--hover)}
+.pht{cursor:zoom-in}.pht img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;transition:transform .3s cubic-bezier(.2,.7,.2,1)}.pht:hover img{transform:scale(1.03)}
+.pht:focus-visible{outline:2px solid #0b66c3;outline-offset:2px}
+.phg.solo{grid-template-columns:minmax(0,320px)}
+.phc{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font:500 13px/17px var(--hd);text-align:left}
+.phs{animation:phs 1.2s ease-in-out infinite alternate}@keyframes phs{to{opacity:.45}}
+.phn{margin:8px 2px 0;color:var(--mute);font-size:13.5px}
+.phe{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;color:var(--mute);font-size:14px}
+.phl{font:500 13px var(--hd);color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.phv{margin:0;display:grid;justify-items:center;gap:12px;min-height:100%;align-content:center}.phv figcaption{display:grid;gap:4px;text-align:center;font:13px/18px var(--hd);color:var(--mute)}.phv b{font-weight:500;color:var(--ink)}.phv a{color:inherit}
+@media (max-width:500px){.phg:not(.three){grid-template-columns:1fr 1fr}.phg.solo:not(.three){grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.phs{animation:none}.pht img{transition:none}}
 /* tools menu, commands, chips */
 .vhide{display:none!important}
 #tutor .mmenu .msep{height:1px;background:var(--c-line);margin:6px 0}
@@ -1853,7 +1870,7 @@ function kidColor(n){const k=String(n).trim().toLowerCase();try{if(S.kc&&S.kc[k]
 function autoKid(n){const MONO=['#01579b','#c2185b','#78909c','#5d4037','#ab47bc','#004d40','#8d6e63','#e65100','#33691e','#1a237e','#880e4f','#4a148c','#006064','#bf360c','#455a64','#827717','#ec407a','#5c6bc0','#00897b','#7e57c2'];let h=7;for(const ch of String(n).toLowerCase())h=(h*31+ch.charCodeAt(0))>>>0;return MONO[h%MONO.length]}
 /* Free plan: Milo and Iris, up to 20 memories the AI saves itself, and a few AI features. The rest is the upgrade.
    (You, the owner, and anyone using their own Claude get everything.) */
-const FREE_CAPS=['study','viz','fus'],FREE_MEM=20;
+const FREE_CAPS=['study','viz','photos','fus'],FREE_MEM=20;
 function freeAI(){if(inClaude()||!PROXY)return false;if(ACCT)return ACCT.plan!=='owner';let pl='';try{pl=localStorage.getItem('clone.ai.plan')||''}catch(_){}return pl!=='owner'}
 /* Tone: how it talks (Settings › AI assistant). Everything else about it stays the same. */
 const TONES=[['friendly','Friendly','Warm and easy to talk to',PERS[0].style],['direct','Straight to the point','Short, with no small talk','direct and efficient: gives the answer first in as few words as it needs, with no small talk, praise or filler'],['hype','Hype','Lots of energy and motivation','energetic and motivating: short punchy sentences, celebrates wins, pushes you to go for it'],['calm','Calm','Quiet and patient','calm, kind and patient: balanced, unhurried advice, and never overwhelming']];
@@ -3271,7 +3288,7 @@ var XCDN='https://cdn.jsdelivr.net/npm/',DOCXJS=XCDN+'docx@9.16.2/dist/index.iif
  LEAFJS=XCDN+'leaflet@1.9.4/dist/leaflet.js',LEAFCSS=XCDN+'leaflet@1.9.4/dist/leaflet.css',JVMJS=XCDN+'jsvectormap@1.6.0/dist/jsvectormap.min.js',JVMWORLD=XCDN+'jsvectormap@1.6.0/dist/maps/world.js',JVMCSS=XCDN+'jsvectormap@1.6.0/dist/jsvectormap.min.css';
 var CSSL={};
 function loadCss(u){return CSSL[u]||(CSSL[u]=new Promise(ok=>{const l=document.createElement('link');l.rel='stylesheet';l.href=u;l.onload=ok;l.onerror=ok;document.head.append(l);setTimeout(ok,4000)}))}
-var CAPS=[['viz','Diagrams & charts','account_tree','Draws flowcharts, mind maps, timelines and charts when they help'],['maps','Maps','map','Shows places on an interactive map'],['img','Create images','palette','Draws pictures, logos and posters you can download'],['files','Make files','description','Makes Word, PDF, PowerPoint and Excel files'],['canvas','Canvas','edit_document','Opens long writing in an editor beside the chat'],['study','Study tools','school','Clickable quizzes and flip-card flashcards'],['calc','Exact maths','calculate','Runs code by itself so numbers come out exactly right'],['links','Read links','link','Opens web pages from links you paste'],['past','Use past chats','history','Looks back at your other chats when you mention them'],['fus','Follow-up ideas','subdirectory_arrow_right','Suggests what to ask next under each answer']];
+var CAPS=[['viz','Diagrams & charts','account_tree','Draws flowcharts, mind maps, timelines and charts when they help'],['maps','Maps','map','Shows places on an interactive map'],['img','Create images','palette','Draws pictures, logos and posters you can download'],['photos','Real photos','image','Shows photos of famous people, places, animals and things from Wikipedia'],['files','Make files','description','Makes Word, PDF, PowerPoint and Excel files'],['canvas','Canvas','edit_document','Opens long writing in an editor beside the chat'],['study','Study tools','school','Clickable quizzes and flip-card flashcards'],['calc','Exact maths','calculate','Runs code by itself so numbers come out exactly right'],['links','Read links','link','Opens web pages from links you paste'],['past','Use past chats','history','Looks back at your other chats when you mention them'],['fus','Follow-up ideas','subdirectory_arrow_right','Suggests what to ask next under each answer']];
 function capOn(k){if(freeAI()&&!FREE_CAPS.includes(k))return false;return !(S.ai&&S.ai.cap&&S.ai.cap[k]===false)}
 function jparse(raw){const t=String(raw||'').trim();const tries=[t];const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)tries.push(t.slice(a,b+1));const c=t.indexOf('['),d=t.lastIndexOf(']');if(c>=0&&d>c)tries.push(t.slice(c,d+1));
  for(const x of tries){try{return JSON.parse(x.replace(/,\s*([}\]])/g,'$1'))}catch(_){}}throw new Error('json')}
@@ -3288,9 +3305,9 @@ function safeBase(t,fb){return String(t||'').replace(/\s*[:|]\s+/g,' - ').replac
 var FT={docx:'docx',word:'docx',pdf:'pdf',pptx:'pptx',slides:'pptx',powerpoint:'pptx',xlsx:'xlsx',excel:'xlsx',spreadsheet:'xlsx'};
 var FTI={docx:['description','Word document','#185abd'],pdf:['picture_as_pdf','PDF','#c5221f'],pptx:['slideshow','PowerPoint','#c43e1c'],xlsx:['table_chart','Excel spreadsheet','#107c41']};
 function safeName(t,ft){return safeBase(t,{docx:'Document',pdf:'Document',pptx:'Presentation',xlsx:'Spreadsheet'}[ft])+'.'+ft}
-var WK={map:'map',maps:'map',image:'image',picture:'image',drawing:'image',quiz:'quiz',flashcards:'cards',flashcard:'cards'};
-var WIC={map:'map',image:'palette',quiz:'quiz',cards:'style',canvas:'edit_document'};
-var WLB={map:'map',image:'picture',quiz:'quiz',cards:'flashcards',canvas:'canvas'};
+var WK={map:'map',maps:'map',image:'image',picture:'image',drawing:'image',quiz:'quiz',flashcards:'cards',flashcard:'cards',photos:'photos',photo:'photos'};
+var WIC={map:'map',photos:'image',image:'palette',quiz:'quiz',cards:'style',canvas:'edit_document'};
+var WLB={map:'map',photos:'photos',image:'picture',quiz:'quiz',cards:'flashcards',canvas:'canvas'};
 function widOf(info){if(!FT||!WK)return null;const i=String(info||'').trim(),w=(i.split(/\s+/)[0]||'').toLowerCase(),t=i.slice(w.length).trim().replace(/^["'“]|["'”]$/g,'');
  if(/^canvas(:[\w+#.-]+)?$/.test(w))return {k:'canvas',lang:(w.split(':')[1]||'').toLowerCase(),t};
  if(FT[w])return {k:'file',ft:FT[w],t};if(WK[w])return {k:WK[w],t};return null}
@@ -3298,7 +3315,7 @@ function fileInfo(ft,src){if(ft==='pptx'){const n=(src.match(/^#{1,3}\s+/gm)||[]
  if(ft==='xlsx'){const r=src.split('\n').filter(l=>l.trim()&&!/^#/.test(l)).length;return Math.max(0,r-1)+' row'+(r===2?'':'s')}
  const w=src.split(/\s+/).filter(Boolean).length;return w<380?w+' words':'about '+Math.max(1,Math.round(w/450))+' pages'}
 function widHTML(W,code,open){const src=String(code||'').replace(/\n$/,''),t=W.t;
- if(open){const lab=W.k==='file'?'Writing '+safeName(t,W.ft)+'…':W.k==='canvas'?'Writing in the canvas…':'Making the '+WLB[W.k]+'…';return `<div class="wid wload"><span class="ms spk">${W.k==='file'?FTI[W.ft][0]:WIC[W.k]}</span>${esc(lab)}</div>`}
+ if(open){const lab=W.k==='file'?'Writing '+safeName(t,W.ft)+'…':W.k==='canvas'?'Writing in the canvas…':W.k==='photos'?'Finding photos…':'Making the '+WLB[W.k]+'…';return `<div class="wid wload"><span class="ms spk">${W.k==='file'?FTI[W.ft][0]:WIC[W.k]}</span>${esc(lab)}</div>`}
  const pre=`<pre class="wsrc" hidden>${esc(src)}</pre>`;
  if(W.k==='file'){const f=FTI[W.ft];return `<div class="wid wfile" data-w="file" data-ft="${W.ft}" data-t="${esc(t)}"><span class="wfi" style="background:${f[2]}">${ms(f[0])}</span><span class="wfm"><b>${esc(safeName(t,W.ft))}</b><small>${f[1]} · ${esc(fileInfo(W.ft,src))}</small></span><span class="wfb"><button type="button" class="fu" data-wview>${ms('visibility')}<span>Preview</span></button><button type="button" class="fu prim" data-wdl>${ms('download')}<span>Download</span></button></span>${pre}</div>`}
  if(W.k==='canvas'){const words=src.split(/\s+/).filter(Boolean).length;return `<div class="wid wfile wcv" data-w="canvas" data-lang="${esc(W.lang)}" data-t="${esc(t)}"><span class="wfi cvic">${ms(W.lang?'code':'edit_document')}</span><span class="wfm"><b>${esc(t||'Canvas')}</b><small>${W.lang?esc(W.lang)+' · '+src.split('\n').length+' lines':words+' words'} · canvas</small></span><span class="wfb"><button type="button" class="fu prim" data-wcv>${ms('open_in_new')}<span>Open</span></button></span>${pre}</div>`}
@@ -3307,10 +3324,53 @@ async function renderWid(root){if(!root)return;
  for(const [el,o] of MAPS)if(!el.isConnected){try{o.leaf&&o.leaf.remove()}catch(_){}try{o.vec&&o.vec.destroy&&o.vec.destroy()}catch(_){}MAPS.delete(el)}
  for(const el of [...root.querySelectorAll('.wid[data-w]:not([data-done])')]){el.dataset.done='1';const k=el.dataset.w;if(k==='file'||k==='canvas')continue;
   const v=el.querySelector('.widv'),src=el.querySelector('.wsrc').textContent;
-  try{if(k==='map')await drawMap(el,v,src);else if(k==='image')drawImg(el,v,src);else if(k==='quiz')drawQuiz(el,v,src);else if(k==='cards')drawCards(el,v,src)}
-  catch(e){if(!el.isConnected)continue;v.innerHTML=`<div class="vizerr"><span class="ms">error</span><span>Couldn’t show this ${WLB[k]} — here’s what the AI wrote.</span></div>`;const p=el.querySelector('.wsrc');p.hidden=false;el.classList.add('bad')}}}
+  try{if(k==='map')await drawMap(el,v,src);else if(k==='image')drawImg(el,v,src);else if(k==='photos')drawPhotos(el,v,src);else if(k==='quiz')drawQuiz(el,v,src);else if(k==='cards')drawCards(el,v,src)}
+  catch(e){if(!el.isConnected)continue;v.innerHTML=`<div class="vizerr"><span class="ms">error</span><span>Couldn’t show ${/s$/.test(WLB[k])?'these':'this'} ${WLB[k]} — here’s what the AI wrote.</span></div>`;const p=el.querySelector('.wsrc');p.hidden=false;el.classList.add('bad')}}}
 function askAI(t){if(busy)return;tq.value=t;autosize();send()}
 const shuffleA=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ----- real photos: looked up on Wikipedia (free licences only), so only well-known people, places, animals and things ----- */
+var PHC=new Map();
+const PH_NO=/porn|erotic|sexual|\bsex\b|genital|\bnud(e|es|ity|ism)\b|penis|vagina|vulva|buttock|hentai|fetish|stripper|playboy|escort|torture|beheading|lynching|corpse|cadaver|massacre|suicide|self-harm|gore\b/i;
+const PH_SKIP=/wax|madame tussaud|signature|autograph|\blogo|\bicon\b|coat of arms|\bmap\b|locator|diagram|grave\b|tomb\b|house|birthplace|poster|statue|mural|street art|graffiti|\bexam\b|certificate|diploma|manuscript|newspaper|\bstamp|\bcoins?\b|ticket|x[- ]?ray/i;
+const phN=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const wpApi=(host,p)=>fetch(`https://${host}/w/api.php?`+new URLSearchParams(Object.assign({action:'query',format:'json',formatversion:'2',origin:'*'},p))).then(r=>{if(!r.ok)throw new Error('net');return r.json()});
+const phText=h=>{try{return new DOMParser().parseFromString(String(h||''),'text/html').body.textContent.replace(/\s+/g,' ').trim().slice(0,80)}catch(_){return ''}};
+function photosOf(name,n){const k=phN(name)+'|'+n;if(!PHC.has(k))PHC.set(k,photoFind(String(name||'').trim().slice(0,120),n).catch(e=>{PHC.delete(k);throw e}));return PHC.get(k)}
+async function photoFind(q,n){if(!q||rudeText(q)||PH_NO.test(q))return {q,no:1};
+ const page=async t=>{const j=await wpApi('en.wikipedia.org',{titles:t,redirects:'1',prop:'pageimages|pageprops|description|info',inprop:'url',ppprop:'disambiguation',piprop:'name',pilicense:'free'});return j.query&&j.query.pages&&j.query.pages[0]};
+ let g=await page(q);
+ if(!g||g.missing||g.invalid){/* small spelling differences only: every word they asked for has to be in the title, so nobody gets mixed up with someone else */
+  const s=await wpApi('en.wikipedia.org',{action:'opensearch',search:q,limit:'3',namespace:'0',redirects:'resolve'}),w=phN(q).split(' '),t=(s[1]||[]).find(t=>{const T=phN(t).split(' ');return w.every(x=>T.includes(x))});g=t?await page(t):null}
+ if(!g||g.missing)return {q,none:1};if(g.pageprops&&'disambiguation' in g.pageprops)return {q,many:1};
+ const desc=g.description||'';if(PH_NO.test(g.title+' '+desc))return {q,no:1};
+ /* a photo's file name has to have every word of the name in it (so not a parent, a rival or another place) */
+ const base=phN(g.title.replace(/\s*\([^)]*\)/g,'')),W=base.split(' ').filter(x=>x.length>1&&!/^(of|the|and|de|la|le|du|von|van)$/.test(x)),art=/logo|flag|poster|statue|house|tomb|map|coat of arms|mural|stamp|coin/i.test(g.title);
+ const fits=t=>{const f=phN(t.replace(/^File:/,'').replace(/\.\w+$/,''));return /\.jpe?g$/i.test(t)&&(art||!PH_SKIP.test(t))&&!PH_NO.test(t)&&!!W.length&&W.every(w=>f.includes(w))};
+ const low=t=>(/ (and|with|vs|v) |fight/.test(phN(t))?2:0)+(/construction|skelet|footing|interior|restaurant|plaque|crater/i.test(t)?3:0),byRank=L=>L.map((t,k)=>[t,k]).sort((a,b)=>low(a[0].title||a[0])-low(b[0].title||b[0])||a[1]-b[1]).map(x=>x[0]);
+ const key=t=>phN(t).replace(/\b(cropped\d*|crop|edit|edited|retouched|restored|restoration|re|file|jpg|jpeg|\d{1,2})\b/g,'').replace(/\s+/g,' ').trim();
+ const II={prop:'imageinfo',iiprop:'url|mime|size|extmetadata',iiurlwidth:'500',iiextmetadatafilter:'LicenseShortName|Artist'},seen=new Set(),out=[];
+ const add=(f,isLead)=>{const i=f&&f.imageinfo&&f.imageinfo[0];if(!i||!i.thumburl||out.length>=n)return;const r=i.width/i.height,ky=key(f.title);if(seen.has(ky))return;if(!isLead&&(i.width<250||r>2.6||r<.4))return;seen.add(ky);const x=i.extmetadata||{};
+  out.push({src:i.thumburl,big:(i.responsiveUrls&&(i.responsiveUrls['2']||i.responsiveUrls['1.5']))||i.thumburl,page:i.descriptionurl||'',by:phText((x.Artist||{}).value),lic:phText((x.LicenseShortName||{}).value)})};
+ const lead=g.pageimage?'File:'+g.pageimage.replace(/_/g,' '):'',drawn=/\.svg$/i.test(lead)&&!art;
+ /* the article's own pictures, in the order they appear in it */
+ const article=async()=>{let names=[];if(n>1||drawn){const j=await wpApi('en.wikipedia.org',{action:'parse',page:g.title,prop:'images'});names=byRank(((j.parse&&j.parse.images)||[]).map(x=>'File:'+x.replace(/_/g,' ')).filter(t=>t!==lead&&fits(t))).slice(0,14)}
+  const T=[drawn?'':lead,...names].filter(Boolean);if(!T.length)return;const j=await wpApi('en.wikipedia.org',Object.assign({titles:T.join('|')},II)),P=(j.query&&j.query.pages)||[];T.forEach(t=>{const f=P.find(f=>f.title===t);if(f&&(t===lead||f.imagerepository!=='local'))add(f,t===lead)})};
+ const commons=async()=>{try{const j=await wpApi('commons.wikimedia.org',Object.assign({generator:'search',gsrsearch:g.title.replace(/[()]/g,' ')+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'40'},II));byRank(((j.query&&j.query.pages)||[]).filter(f=>fits(f.title)).sort((a,b)=>a.index-b.index)).forEach(f=>add(f))}catch(_){}};
+ if(drawn)await commons();if(out.length<n)await article();if(out.length<n&&!drawn)await commons();
+ if(!out.length&&drawn){const j=await wpApi('en.wikipedia.org',Object.assign({titles:lead},II));add(((j.query&&j.query.pages)||[])[0],1)}
+ return {q,title:g.title,desc,url:g.fullurl||'',list:out,none:out.length?0:1}}
+function drawPhotos(el,v,src){let J=JSON.parse(src);if(Array.isArray(J))J={items:J};let A=(J.items||J.photos||[]).map(x=>typeof x==='string'?{name:x}:x).filter(x=>x&&x.name).slice(0,8);if(!A.length)throw new Error('photos');
+ const one=A.length===1;A=A.map(x=>({name:String(x.name),n:Math.max(1,Math.min(one?8:3,Math.round(+x.count)||(one?4:1)))}));const total=Math.min(12,A.reduce((s,x)=>s+x.n,0));
+ const go=async()=>{v.innerHTML=`<div class="phg" aria-busy="true" aria-label="Finding photos">${'<span class="phs"></span>'.repeat(Math.min(total,4))}</div>`;
+  let R;try{R=await Promise.all(A.map(x=>photosOf(x.name,x.n)))}catch(_){v.innerHTML=`<div class="phe">${ms('wifi_off')}<span>Couldn’t reach Wikipedia for the photos.</span><button type="button" class="fu">Try again</button></div>`;v.querySelector('button').onclick=go;return}
+  if(!el.isConnected)return;const T=[];R.forEach(r=>(r.list||[]).forEach(p=>T.push([p,r])));el._ph=T;
+  const miss=R.filter(r=>!(r.list||[]).length),why=r=>r.no?`Photos of “${r.q}” can’t be shown here.`:r.many?`“${r.q}” can mean different things. Ask for a more exact name.`:r.title?`Wikipedia has no free photo for ${r.title}.`:`No photo found for “${r.q}”. I can only show people, places and things that have a Wikipedia page.`;
+  v.innerHTML=(T.length?`<div class="phg${T.length===1?' solo':T.length===3?' three':''}">${T.slice(0,12).map(([p,r],k)=>`<button type="button" class="pht" data-ph="${k}" aria-label="View photo of ${esc(r.title)} larger"><img alt="${esc(r.title)}" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.src)}">${one?'':`<span class="phc">${esc(r.title)}</span>`}</button>`).join('')}</div><div class="phb"><span>${one&&R[0].title?`<b>${esc(R[0].title)}</b>${R[0].desc?' · '+esc(R[0].desc):''}`:'Photos from Wikipedia'}</span>${one&&R[0].url?`<a class="phl" href="${esc(R[0].url)}" target="_blank" rel="noopener noreferrer">Wikipedia</a>`:''}</div>`:'')+miss.map(r=>`<p class="phn">${esc(why(r))}</p>`).join('');
+  v.querySelectorAll('.pht img').forEach(im=>{im.onerror=()=>im.closest('.pht').remove();im.onload=()=>{if(typeof scrollEnd==='function')scrollEnd()}})};
+ go()}
+function openPhoto(el,k){const x=el._ph&&el._ph[k];if(!x)return;const [p,r]=x,cr=[p.by&&'Photo: '+p.by,p.lic].filter(Boolean).join(' · ');
+ openViewer(r.title,`<figure class="phv"><img class="fvimg" alt="${esc(r.title)}" referrerpolicy="no-referrer" src="${esc(p.big)}"><figcaption>${r.desc?`<b>${esc(r.desc)}</b>`:''}<span>${esc(cr)}${p.page?`${cr?' · ':''}<a href="${esc(p.page)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>`:''}</span></figcaption></figure>`,null,'image')}
 
 /* ----- pictures (SVG drawn by the AI, shown as a safe image) ----- */
 function svgOf(src){let t=String(src||'');const a=t.search(/<svg[\s>]/i),b=t.toLowerCase().lastIndexOf('</svg>');if(a<0||b<a)throw new Error('svg');t=t.slice(a,b+6);
@@ -3605,7 +3665,8 @@ function fmtPrompt(){const L=[`FORMATTING (Markdown is displayed nicely): short 
  if(capOn('viz'))L.push(`- Diagram: a \`\`\`mermaid block with valid Mermaid (flowchart TD, mindmap, timeline, sequenceDiagram, stateDiagram-v2…) — when they ask for a diagram, flowchart, mind map or timeline. Keep labels short and wrap labels with spaces or punctuation in double quotes.
 - Chart: a \`\`\`chart block with only JSON like {"type":"bar","title":"…","labels":["A","B"],"datasets":[{"label":"…","data":[3,5]}],"xLabel":"…","yLabel":"…"} (type: bar, line, pie, doughnut, radar, polarArea or scatter with data [{"x":1,"y":2}]) — when they ask for a chart or graph, or numbers are much clearer compared visually. Use real numbers, or say they’re examples.`);
  if(capOn('maps'))L.push(`- Map: a \`\`\`map block with JSON {"title":"…","places":[{"name":"…","lat":43.6532,"lng":-79.3832,"note":"one short line"}],"countries":["CA"],"route":false,"view":"street"} — when they ask where places are, for a map, a route or a trip plan. Use accurate coordinates (4 decimals). "countries" (ISO 2-letter codes) colours whole countries; use "view":"world" for world or continent maps; "route":true connects the places in order.`);
- if(capOn('img'))L.push(`- Picture: a \`\`\`image Title block containing ONE complete SVG (with a viewBox; no scripts, external images or web fonts) — when they ask you to draw or make a picture, logo, poster, icon, avatar, card or illustration. Make it detailed and polished: layered shapes, gradients, shading and good composition. You can’t make photos; if they want a real photo, say so in one line and offer an illustration.`);
+ if(capOn('img'))L.push(`- Picture: a \`\`\`image Title block containing ONE complete SVG (with a viewBox; no scripts, external images or web fonts) — when they ask you to draw or make a picture, logo, poster, icon, avatar, card or illustration. Make it detailed and polished: layered shapes, gradients, shading and good composition. This is for drawings only${capOn('photos')?'; for real photos use the photos block below':'. You can’t show real photos; if they want one, say so in one line and offer an illustration'}.`);
+ if(capOn('photos'))L.push(`- Real photos: a \`\`\`photos Title block with only JSON {"items":[{"name":"Lionel Messi","count":4}]} — whenever they ask to see, show, find or pull up a picture, image or photo of a real well-known person, place, animal, building, object or event, and when one photo really helps an answer about one. "name" is the exact title of its English Wikipedia article, like "Mercury (planet)". For one subject use "count" (1 to 8); for several subjects list each one with count 1. The app finds the photos on Wikipedia and shows names and credits itself. You can’t see them, so don’t describe what is in a photo, and never say you can’t show images. Only well-known people who have a Wikipedia page: for classmates, teachers, family or other private people, say you can only show well-known people. Never for sexual, gory or cruel subjects.`);
  if(capOn('files'))L.push(`- File to download: \`\`\`docx Title or \`\`\`pdf Title (the whole document in Markdown), \`\`\`pptx Title (each slide starts with "# Slide title", then "- " bullet points and an optional "Notes: …" line; the first slide can be a title slide with one subtitle line), \`\`\`xlsx Title (CSV with a header row; formulas like =SUM(B2:B9) are allowed; start extra sheets with a line "## Sheet: Name"). Use when they ask for a document, worksheet, report, handout, presentation, slideshow or spreadsheet file. Put the full content in the block and only a short line outside it.`);
  if(capOn('canvas'))L.push(`- Canvas: \`\`\`canvas Title (Markdown) for long writing they’ll keep working on — essays, stories, reports, letters, speeches or scripts over about 250 words; \`\`\`canvas:python Title (any language name) for longer code they want to edit. It opens in an editor beside the chat. Don’t repeat its content outside the block.`);
  if(capOn('study'))L.push(`- Quiz: \`\`\`quiz Title with JSON {"questions":[{"q":"…","options":["…","…","…","…"],"answer":0,"explain":"why it’s right"}]} ("answer" is the index of the correct option) — when they want to be quizzed or tested or to practise (5 questions unless they say).
@@ -3725,6 +3786,7 @@ msgs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.hasAttribute('data-wcv')&&w){CVVIEW=/^(html|htm|svg)$/.test(w.dataset.lang||'')?'preview':'code';cvApply({title:w.dataset.t,lang:w.dataset.lang||'',text:w.querySelector('.wsrc').textContent},'open');return}
  if(b.hasAttribute('data-wpng')&&w){imgPng(w);return}
  if(b.hasAttribute('data-wsvg')&&w){dlBlob(new Blob([w._svg||''],{type:'image/svg+xml'}),safeBase(w.dataset.t,'Picture')+'.svg');return}
+ if(b.dataset.ph!=null&&w){openPhoto(w,+b.dataset.ph);return}
  if(b.hasAttribute('data-wzoom')&&w){openViewer(w.dataset.t||'Picture',`<div class="fvimgw"><img class="fvimg" alt="${esc(w.dataset.t||'Picture')}" src="${svgUrl(w._svg||'')}"></div>`,()=>imgPng(w),'palette');return}
  if(b.dataset.mp!=null&&w){mapGo(w,+b.dataset.mp);return}
  if(b.hasAttribute('data-artopen')){const box=b.closest('.code');CVVIEW='preview';cvApply({title:box.dataset.t||'Web page',lang:langOf(box)||'html',text:codeOf(box)},'open');return}

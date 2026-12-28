@@ -64,6 +64,7 @@ The email is only an identifier (it's hashed into the storage id and never verif
     - Temporary chat (`cur.temp`): never saved, no memory in or out.
     - Library (`libItems`), Archive (`chat.arch`), Branch in new chat, Try again menu (longer, shorter, easier, another model), one ⋯ menu per chat, voice and speed in Settings › AI features & look.
     - Free accounts: AIs, Create image and Deep research are locked as upgrades. The study modes work, with short prompts written in `api/ai.js` (`FREE_MODES`).
+  - Real photos (`photos` block, `photoFind`/`drawPhotos`/`openPhoto`): looked up on Wikipedia and Wikimedia Commons from the browser, no key. Freely licensed pictures only, always with photographer and licence. Only people, places, animals and things with their own Wikipedia page, never classmates, teachers or other private people. Some subjects are blocked (`PH_NO`). Works for free accounts.
   - Esc: closes what's open on top; otherwise it leaves the AI right away, even mid-answer (the part written so far is kept).
 - Known: the model for the daily sync is Opus 5.5; Adrian can switch it to Haiku 5.5 himself (open the task in the Claude desktop app on his computer, Edit, pick the model).
 

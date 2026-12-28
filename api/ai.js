@@ -28,8 +28,10 @@ const FREE_BLOCKS = {
   viz: `- Diagram: a \`\`\`mermaid block with valid Mermaid (flowchart TD, mindmap, timeline…) when they ask for a diagram, flowchart, mind map or timeline. Keep labels short; wrap labels with spaces or punctuation in double quotes.
 - Chart: a \`\`\`chart block with only JSON like {"type":"bar","title":"…","labels":["A","B"],"datasets":[{"label":"…","data":[3,5]}]} (type: bar, line, pie or doughnut) when they ask for a chart or graph.`,
   study: `- Quiz: a \`\`\`quiz Title block with JSON {"questions":[{"q":"…","options":["…","…","…","…"],"answer":0,"explain":"why it’s right"}]} when they want to be quizzed or to practise (3 questions unless they say).
-- Flashcards: a \`\`\`flashcards Title block with JSON {"cards":[{"front":"…","back":"…"}]} for memorizing vocabulary, definitions, dates or formulas.`
+- Flashcards: a \`\`\`flashcards Title block with JSON {"cards":[{"front":"…","back":"…"}]} for memorizing vocabulary, definitions, dates or formulas.`,
+  photos: `- Real photos: a \`\`\`photos Title block with only JSON {"items":[{"name":"Lionel Messi","count":4}]} when they ask to see a picture or photo of a real well-known person, place, animal or thing. "name" is the exact English Wikipedia article title. For several subjects list each with count 1. The app finds the photos; don’t describe them and never say you can’t show images. Only well-known people: for classmates, teachers or other private people, say you can only show well-known people. Never for sexual, gory or cruel subjects.`
 };
+const BLOCK_ON = { viz: /```mermaid block/, study: /```quiz Title/, photos: /```photos Title/ };
 // The way they asked for help (picked in the + menu). Short versions, written here like everything else.
 const FREE_MODES = {
   'Study and learn': 'be a patient tutor: teach one small step at a time, ask ONE short question to check they understand, then wait. Give hints before answers; if they are stuck twice, show that step.',
@@ -55,7 +57,7 @@ function freeSystem(sysText) {
     const facts = mem[1].split('\n').filter(l => l.startsWith('- ')).slice(0, FREE_MEM).map(l => l.slice(0, 202));
     L.push(`MEMORY: ${facts.length ? `what you remember about the student —\n${facts.join('\n')}\nUse these naturally when they are relevant.` : 'you don’t remember anything about the student yet.'}\nTo remember a new lasting fact (their interests, goals, what they find hard, or something they ask you to remember), add a hidden line at the very end of your reply: <<remember: one short fact written in third person>>. If they ask you to forget something, add <<forget: that fact>>. Never save passwords, addresses, phone numbers, emails, or private health or family details.`);
   }
-  const blocks = Object.keys(FREE_BLOCKS).filter(k => k === 'viz' ? /```mermaid block/.test(sysText) : /```quiz Title/.test(sysText)).map(k => FREE_BLOCKS[k]);
+  const blocks = Object.keys(FREE_BLOCKS).filter(k => BLOCK_ON[k].test(sysText)).map(k => FREE_BLOCKS[k]);
   if (blocks.length) L.push(`SPECIAL BLOCKS — the app turns these fenced blocks into real things (use them only when they ask or it clearly helps; JSON must be valid):\n${blocks.join('\n')}`);
   const hid = [];
   if (/<<next:/.test(sysText)) hid.push('Finish every reply with <<next: idea 1 | idea 2 | idea 3>> — 2 or 3 short follow-ups they might want next (8 words max each).');
