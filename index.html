@@ -167,7 +167,7 @@ html.dark #tutor{--c-bg:#212121;--c-side:#181818;--c-card:#303030;--c-ink:#fff;-
  #tutor .tmain:has(.msgs>.hero:only-child)::after{content:"";order:5;flex:1.35 1 0}
  #tutor .msgs>.hero:only-child>*{order:2;flex:none}
  #tutor .msgs>.hero:only-child>p{align-self:center;text-align:center;padding:0 16px}
- #tutor .tmain:has(.msgs>.hero:only-child)>.tin{order:3;padding-bottom:16px}
+ #tutor .tmain:has(.msgs>.hero:only-child)>.tin{order:3;padding-bottom:16px;position:static}
  #tutor .msgs>.hero:only-child>.sugg{order:4;align-self:center;max-width:720px;padding:0 16px;margin:0}
  #tutor .tmain:has(.msgs>.hero:only-child) .honest{position:absolute;left:0;right:0;bottom:10px}}
 /* message box */
@@ -186,7 +186,7 @@ html.dark #tutor .box,html.dark #tutor .box:focus-within{border-color:transparen
 #tutor .send:disabled{background:var(--c-acc);color:var(--c-on);opacity:.3}
 #tutor .send.stop{background:var(--c-ink);color:var(--c-bg);opacity:1}
 #tutor .honest{color:var(--c-mute)}
-#tutor .mmenu{background:var(--c-card);border:1px solid var(--c-line)}
+#tutor .mmenu{background:var(--c-card);border:1px solid var(--c-line)}#tutor .mdlmenu{width:min(330px,calc(100vw - 40px))}#tutor .mmenu.down{bottom:auto;top:calc(100% + 6px)}
 #tutor .mmenu button.on{background:var(--c-hover)}
 #tutor .mmenu button.on .ms{color:var(--c-acc)}
 /* layout details: plain sidebar rows, name menu at the top left, Share as a button */
@@ -216,6 +216,12 @@ html.dark #tutor .box,html.dark #tutor .box:focus-within{border-color:transparen
 @media (min-width:701px){#tutor #tshare{width:auto;padding:0 12px;gap:6px;border-radius:18px;display:inline-flex;align-items:center}#tshare .st{display:inline;font:400 14px var(--c-sans)}}
 #tutor .sugg button:nth-child(n+5){display:none}
 #tutor .mr.u .uacts{height:26px}
+#tutor .hero .pjchip{margin-bottom:12px}#tutor .msgs>.hero:only-child>div:has(>.pjchip){align-self:center}
+#tutor .fcard{background:var(--c-card);border-color:var(--c-line);color:var(--c-ink)}html.dark body.tfs .cmenu{background:#303030;border-color:#444}
+/* tight spaces: drop extra labels and icons before cutting names short */
+@media (max-width:1200px){#tutor.cvon #tshare{width:36px;padding:0}#tutor.cvon #tshare .st{display:none}#tutor.cvon .modebtn>.ms{display:none}}
+@media (max-width:440px){#tutor .modebtn>.ms{display:none}#tutor .modebtn{padding:0 8px}#tutor .modebtn .lbl{display:inline;max-width:none}#tutor .hero h3{font-size:25px}#tutor .hhead{padding:0}}
+@media (max-width:440px){#tutor .brow:has(#tvoice:not(.hide)) #tcam{display:none}}
 #tutor .mmenu .seg{background:var(--c-hover)}#tutor .mmenu .seg button.on{background:var(--c-card);color:var(--c-ink)}
 /* canvas side panel */
 #tutor .cvp{background:var(--c-bg);border-left-color:var(--c-line)}
@@ -1341,8 +1347,8 @@ html.needauth body>*:not(#authgate):not(.cprompt):not(#shv){display:none!importa
 @keyframes bl{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-.jump{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);display:grid;place-items:center;color:var(--mute);z-index:4}
-.tin{padding:6px 12px 12px;flex:none}
+.jump{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);display:grid;place-items:center;color:var(--mute);z-index:4}
+.tin{padding:6px 12px 12px;flex:none;position:relative}
 .tutor.big .tin{padding:6px calc(100% - var(--cl) - var(--cw)) 14px var(--cl)}
 .tutor.big .jump{left:calc(var(--cl) + var(--cw)/2)}
 .tutor.big{top:0;right:0;bottom:0;left:0;width:100%;height:100%;border-radius:0;box-shadow:none;transform:translateY(18px) scale(.985);transform-origin:50% 100%;transition:transform .28s cubic-bezier(.2,0,0,1),opacity .2s,visibility 0s .28s}
@@ -1596,8 +1602,8 @@ html.dark .wimgb{background:repeating-conic-gradient(#2a2a2a 0 25%,#222 0 50%) 5
    <button class="ib" id="tclose" title="Close" aria-label="Close chat"><span class="ms">close</span></button>
   </div>
   <div class="msgs" id="msgs" aria-live="polite"></div>
-  <button class="jump hide" id="tjump" aria-label="Jump to latest message" title="Jump to latest"><span class="ms">arrow_downward</span></button>
   <div class="tin">
+   <button type="button" class="jump hide" id="tjump" aria-label="Jump to latest message" title="Jump to latest"><span class="ms">arrow_downward</span></button>
    <form class="box" id="tform">
     <div class="pend" id="pend"></div>
     <textarea id="tq" rows="1" placeholder="Ask anything" aria-label="Message"></textarea>
@@ -1902,10 +1908,10 @@ function card(c,hid){
 /* ===== Small pop-up menus (class card ⋮, your own posts ⋮). Arrow keys move, Escape closes. ===== */
 let POP=null;
 function closePop(back){if(!POP)return;const {m,btn}=POP;POP=null;m.remove();btn.setAttribute('aria-expanded','false');if(back&&btn.isConnected)btn.focus()}
-function popMenu(btn,items){closePop();const m=document.createElement('div');m.className='cmenu';m.setAttribute('role','menu');m.setAttribute('aria-label',btn.getAttribute('aria-label')||'Options');
+function popMenu(btn,items,left){closePop();const m=document.createElement('div');m.className='cmenu';m.setAttribute('role','menu');m.setAttribute('aria-label',btn.getAttribute('aria-label')||'Options');
  m.innerHTML=items.map((it,i)=>it.hd?`<div class="cmh" role="presentation">${esc(it.hd)}</div>`:`<button type="button" role="menuitem" data-i="${i}"${it.danger?' class="dng"':''}${it.aria?` aria-label="${esc(it.aria)}"`:''}>${it.icon?ms(it.icon):''}<span>${esc(it.label)}</span></button>`).join('');
  document.body.append(m);const r=btn.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
- let x=Math.max(8,Math.min(r.right-mw,innerWidth-mw-8)),y=r.bottom+4;if(y+mh>innerHeight-8)y=Math.max(8,r.top-mh-4);
+ let x=Math.max(8,Math.min(left?r.left:r.right-mw,innerWidth-mw-8)),y=r.bottom+4;if(y+mh>innerHeight-8)y=Math.max(8,r.top-mh-4);
  m.style.left=x+'px';m.style.top=y+'px';btn.setAttribute('aria-expanded','true');POP={m,btn,x:r.left,y:r.top};
  const its=[...m.querySelectorAll('[role=menuitem]')];its[0].focus();
  m.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const it=items[+b.dataset.i];closePop(!it.keep);it.act()};
@@ -2629,9 +2635,13 @@ const whoHTML=(P,at)=>`${pav(P,28)}<div class="mhd"><b>${esc(P.name)}</b>${timeH
 function applyPersona(){const P=persona();$('thAv').innerHTML=pav(P,34);$('thName').textContent=P.name;$('tper').setAttribute('aria-label',`Personality: ${P.name}. Change personality`);$('tctx').textContent='All-in-one AI'+((cur&&cur.msgs.length?cur.ctx:labelOf(ctx))?' · '+(cur&&cur.msgs.length?cur.ctx:labelOf(ctx)):'')}
 function setMode(m){mode=MODES[m]?m:'general';$('tmodeIco').textContent=MODES[mode].i;$('tmodeLbl').textContent=MODES[mode].l;$('tmenu').classList.add('hide');$('tmode').setAttribute('aria-expanded','false')}
 $('tper').onclick=e=>{e.stopPropagation();const b=$('tper');if(POP&&POP.btn===b)return closePop(true);const cur=persona().id;
- popMenu(b,PERS.map(p=>{const lk=persLocked(p.id);return {label:`${p.name} — ${p.role}${lk?' (upgrade)':''}`,icon:lk?'lock':p.id===cur?'check':p.icon,act:()=>{setStyle(p.id);if(!lk)applyPersona()}}}))};
+ popMenu(b,PERS.map(p=>{const lk=persLocked(p.id);return {label:`${p.name} — ${p.role}${lk?' (upgrade)':''}`,icon:lk?'lock':p.id===cur?'check':p.icon,act:()=>{setStyle(p.id);if(!lk)applyPersona()}}}),true)};
+/* Opens a message-box menu next to its button: above the box in a chat, below it in a new chat where the box sits mid-screen. */
+function placeMenu(btn,m){const f=$('tform');m.classList.remove('hide','down');m.style.left=m.style.right=m.style.maxHeight='';let y=0;for(let e=f;e&&e!==tut;e=e.offsetParent)y+=e.offsetTop;
+ const up=y-66,dn=tut.offsetHeight-y-f.offsetHeight-14,want=Math.min(m.scrollHeight+2,440),down=up<want&&dn>up;m.classList.toggle('down',down);m.style.maxHeight=Math.min(440,Math.max(160,down?dn:up))+'px';
+ m.style.right='auto';m.style.left=Math.max(0,Math.min(btn.offsetLeft-6,f.clientWidth-m.offsetWidth))+'px';const on=m.querySelector('.on');if(on)m.scrollTop=Math.max(0,on.offsetTop-m.clientHeight+on.offsetHeight+8)}
 $('tmode').onclick=e=>{e.stopPropagation();const mn=$('tmenu');if(!mn.classList.contains('hide')){mn.classList.add('hide');$('tmode').setAttribute('aria-expanded','false');return}
- mn.innerHTML=Object.entries(MODES).map(([k,v])=>`<button type="button" role="menuitemradio" aria-checked="${k===mode}" class="${k===mode?'on':''}" data-mode="${k}"><span class="ms">${v.i}</span><span>${esc(v.l)}<small>${esc(v.d)}</small></span></button>`).join('');mn.classList.remove('hide');$('tmode').setAttribute('aria-expanded','true')};
+ mn.innerHTML=Object.entries(MODES).map(([k,v])=>`<button type="button" role="menuitemradio" aria-checked="${k===mode}" class="${k===mode?'on':''}" data-mode="${k}"><span class="ms">${v.i}</span><span>${esc(v.l)}<small>${esc(v.d)}</small></span></button>`).join('');placeMenu($('tmode'),mn);$('tmode').setAttribute('aria-expanded','true')};
 $('tmenu').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){setMode(b.dataset.mode);tq.focus()}};
 document.addEventListener('click',e=>{if(!e.target.closest('#tmenu,#tmode'))$('tmenu').classList.add('hide')});
 function paintModel(){const M=mdl(),E=effOf(S.ai.effort),P=typeof tierPlan==='function'&&tierPlan();if(P){const m=MODELS.find(x=>x.id===tierModel())||M,e=effOf(tierEffort());$('tmodelLbl').textContent=m.n;$('tmodelIco').textContent=e[3];$('tmodel').title=m.n+' · '+e[1]+' effort ('+(GUEST?'guest':'free plan')+')';return}$('tmodelLbl').textContent=M.n;$('tmodelIco').textContent=E[3];$('tmodel').title=M.n+' · '+E[1]+' effort'}
@@ -2640,7 +2650,7 @@ function modelMenuHTML(){const M=mdl();const where=hasClaude()?'Runs on your Cla
  <div class="mh">Effort</div><div class="seg" role="radiogroup" aria-label="Effort">${EFFORTS.map(e=>`<button type="button" role="radio" aria-checked="${e[0]===S.ai.effort}" class="${e[0]===S.ai.effort?'on':''}" data-effort="${e[0]}" title="${esc(e[2])}"><span class="ms">${e[3]}</span>${e[1]}</button>`).join('')}</div>
  <div class="mnote">${esc(effOf(S.ai.effort)[2])}. ${where}</div>`}
 $('tmodel').onclick=e=>{e.stopPropagation();const mn=$('tmdl');$('tmenu').classList.add('hide');if(!mn.classList.contains('hide')){mn.classList.add('hide');$('tmodel').setAttribute('aria-expanded','false');return}
- mn.innerHTML=modelMenuHTML();mn.classList.remove('hide');$('tmodel').setAttribute('aria-expanded','true')};
+ mn.innerHTML=modelMenuHTML();placeMenu($('tmodel'),mn);$('tmodel').setAttribute('aria-expanded','true')};
 $('tmdl').onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-model],[data-effort]');if(!b)return;
  if(b.dataset.model){S.ai.model=b.dataset.model;save();paintModel();$('tmdl').classList.add('hide');$('tmodel').setAttribute('aria-expanded','false');toast(mdl().n+' will answer next');tq.focus()}
  else{S.ai.effort=b.dataset.effort;save();paintModel();$('tmdl').innerHTML=modelMenuHTML()}};
@@ -2670,7 +2680,10 @@ if(!hasClaude()){tts=webTTS();if(tts)tts.onState(({state})=>{if(typeof vTTSState
 $('tbig').onclick=()=>{const b=tut.classList.toggle('big');tut.classList.remove('showlist');$('tbig').innerHTML=ms(b?'close_fullscreen':'open_in_full');$('tbig').title=b?'Shrink':'Expand';renderSide()};
 $('tclose').onclick=()=>closeTutor();
 function scrollEnd(force){if(force||stick)msgs.scrollTop=msgs.scrollHeight}
-msgs.addEventListener('scroll',()=>{stick=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<90;$('tjump').classList.toggle('hide',stick)},{passive:true});
+/* A resize (side panel, sidebar) can move the scroll by itself: that isn't you scrolling up, so stay at the newest message. */
+let mW=0,mH=0;
+msgs.addEventListener('scroll',()=>{if(msgs.clientWidth!==mW||msgs.clientHeight!==mH){mW=msgs.clientWidth;mH=msgs.clientHeight;if(stick&&cur&&cur.msgs.length){scrollEnd();return}}stick=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<90;$('tjump').classList.toggle('hide',stick)},{passive:true});
+if(window.ResizeObserver)new ResizeObserver(()=>{mW=msgs.clientWidth;mH=msgs.clientHeight;if(stick&&cur&&cur.msgs.length)scrollEnd()}).observe(msgs);
 $('tjump').onclick=()=>{msgs.scrollTo({top:msgs.scrollHeight,behavior:'smooth'})};
 function autosize(){tq.style.height='auto';tq.style.height=Math.min(tq.scrollHeight,180)+'px';syncSend()}
 function syncSend(){const b=$('tsend');b.disabled=!busy&&!tq.value.trim()&&!pend.length}
@@ -2678,9 +2691,9 @@ function syncSend(){const b=$('tsend');b.disabled=!busy&&!tq.value.trim()&&!pend
 const HELLO=['What can I help with?','What are you working on?','Ready when you are.','Where should we start?'];
 function hero(){
  sugs=ctx.asg?[['checklist','Help me with this assignment','homework'],['menu_book','Explain the main idea first','explain'],['edit_note','Help me write my answer','write'],['fact_check',"Check my work — I'll attach it",'homework',1]]
-  :[['map','Show me the Seven Wonders of the World on a map','general'],['quiz','Quiz me on Canadian provinces and capitals','general'],['palette','Draw a logo for my soccer team','general'],['slideshow','Make a slideshow about volcanoes','general'],['sports_esports','Build me a snake game I can play','code'],['edit_note','Help me write a persuasive essay','write']];
+  :[['map','Show me the Seven Wonders of the World on a map','general',0,'Seven Wonders map'],['quiz','Quiz me on Canadian provinces and capitals','general',0,'Canada quiz'],['palette','Draw a logo for my soccer team','general',0,'Team logo'],['slideshow','Make a slideshow about volcanoes','general',0,'Volcano slides'],['sports_esports','Build me a snake game I can play','code'],['edit_note','Help me write a persuasive essay','write']];
  msgs.innerHTML=`<div class="hero">${projChip()}<div class="hhead"><h3>${ctx.asg?'What do you need help with?':HELLO[new Date().getHours()%HELLO.length]}</h3></div>${ctx.asg?`<p>We're looking at “${esc(ctx.asg.title)}”.</p>`:''}
- <div class="sugg" data-n="${sugs.length}">${sugs.map((s,i)=>`<button type="button" data-sg="${i}"><span class="ms">${s[0]}</span><span>${esc(s[1])}</span></button>`).join('')}</div></div>`;
+ <div class="sugg" data-n="${sugs.length}">${sugs.map((s,i)=>`<button type="button" data-sg="${i}"><span class="ms">${s[0]}</span><span>${esc(s[4]||s[1])}</span></button>`).join('')}</div></div>`;
  $('tjump').classList.add('hide')}
 function viaHTML(v){if(!v)return '';const n=mName(v.id),e=v.ef?effOf(v.ef)[1]:'';const miss=v.want&&v.id!==v.want&&/^claude-/.test(v.id);return `<span class="via" title="${esc('Answered by '+n+(e?' at '+e.toLowerCase()+' effort':'')+(miss?' — '+mName(v.want)+' was not available':''))}">${esc(n)}${e?' · '+esc(e):''}</span>`}
 function vnavHTML(m){if(!m||!m.vers||m.vers.length<2)return '';const n=m.vers.length,k=m.vi==null?n-1:m.vi;return `<span class="vnav"><button type="button" class="ib" data-vprev ${k>0?'':'disabled'} title="Previous version" aria-label="Previous version">${ms('chevron_left')}</button><span class="vnum" aria-live="polite">${k+1} / ${n}</span><button type="button" class="ib" data-vnext ${k<n-1?'':'disabled'} title="Next version" aria-label="Next version">${ms('chevron_right')}</button></span>`}

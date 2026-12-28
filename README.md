@@ -54,6 +54,7 @@ The email is only an identifier (it's hashed into the storage id and never verif
   - AI chat restyled ChatGPT-style (neutral white / dark grey, system sans font, plain sidebar rows, name menu top left, Share button, round black send button, one-line greeting with the message box centred and 4 suggestion chips under it). No OpenAI logo or name. This replaces the Dec 15 warm look; styles are in `<style id="aiLook">`.
   - AI models updated: Sonnet 5.6 (default), Opus 5.6, Haiku 5.5 (still the newest Haiku; free accounts), Fable 5.2. Old saved choices move up by themselves (`newModel`).
   - Each AI reply keeps the picture and name of the personality that wrote it (`m.ps`; replies from before use `S.ai.ps0`), so switching only shows from the next reply. Every message and reply shows its time (`m.at`); messages from before this have none.
+  - AI chat layout fixes: message-box menus open beside their button towards the side with room (`placeMenu`), the jump-to-latest button sits above the box, the chat stays at the newest message when the side panel or sidebar changes its size, one row of short suggestion chips, tidier phone layout (on phones with voice, the camera is inside +).
 - Known: the model for the daily sync is Opus 5.5; Adrian can switch it to Haiku 5.5 himself (open the task in the Claude desktop app on his computer, Edit, pick the model).
 
 ### Next steps
