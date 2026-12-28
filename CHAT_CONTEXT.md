@@ -283,3 +283,52 @@ One thing: use an icon that's yours rather than Google's Classroom logo. That pa
 🔵 **You:** (sent an image: Google's Classroom logo)
 
 🟠 **Claude:** That's Google's Classroom logo, so I can't put it on your sign-in page. A page that asks for a password and shows Google's logo could make a classmate think it's Google's real sign-in and type in their school password. If you have an icon you drew or made yourself, send that and I'll add it. Or I can design a few new original icons for you to pick from.
+
+🔵 **You:** then how do i do it myself
+
+🔵 **You:** but before you told me that you wont do it for me but you can let me do it mysel
+
+🟠 **Claude:** You're right that I gave you steps earlier, and those still stand — they were for putting *your own* icon there. What changed is the specific image: that one's Google's Classroom logo, and I won't help put Google's logo on the page that asks for a password, whether I click the buttons or you do. Walking you through it would be helping with the same thing.
+
+Anywhere else on the site, Google's logo wouldn't bother me — it's only the sign-in page, because that's where someone types a password.
+
+So: send me an icon that's your own and I'll add it, or I can draw you a few original ones to choose from. Want me to make some?
+
+🔵 **You:** okay i want to put a picture of a dog now how to do
+
+🔵 **You:** on the login page
+
+🔵 **You:** i dont want to send it here i want to do it manually
+
+🔵 **You:** which line is it
+
+🔵 **You:** where
+
+🔵 **You:** why is it so long
+
+🔵 **You:** i put in the file name it literally put the file name
+
+🔵 **You:** wait i will change it to dog but how to do it
+
+🔵 **You:** a little too big i want the dog png to be the szie of the average google classroom logo
+
+🔵 **You:** why is the icon all cut aroudn the edge
+
+🔵 **You:** open sign in page
+
+🔵 **You:** sing out
+
+🔵 **You:** do not change anything
+
+🔵 **You:** is that bad
+
+🔵 **You:** can you make it so it isnt click on profile anymore but instead you can choose double click or triple clikc in settigns and you do according to your settigns on any empty space and voila you are in ai page but it asks for the code one more tiem then yo uare in and if you need to escape press esc and if yo uare on mobile show double tap or triple tap for buttons
+
+🟠 **Claude:** It's live. Clicking a profile picture no longer opens the AI. Now you double-click or triple-click any empty space, type your lock code, and you're in.
+
+- **Choose which one:** Settings › Access & security › How the AI opens. It's also in your profile menu. It starts on Double click, and your choice syncs with your account.
+- **Empty space** means the background or the blank part of a class card. Clicks on text, pictures and buttons don't count, so it won't open by accident.
+- **Leaving:** press Esc, even while the AI is still answering. It asks for the code again next time.
+- **On a phone or tablet:** the buttons say Double tap and Triple tap, and you leave with the ✕.
+
+I tested it on computer and phone screen sizes. Refresh the page once to get the new version.
